@@ -21,7 +21,7 @@
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
 2. `gh run view 46290364795 --json conclusion`; on success #1173 AC4 (above), then shut it.
 3. #1175 (typecheck fix above), then #1178.
-4. Progress page: v78 published 23:58 WIB (version 206); next copy v78 to v79.
+4. Progress page: v79 published 00:40 WIB (version 207); next copy v79 to v80.
 
 ## Parked for Shyden
 
