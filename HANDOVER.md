@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-29 19:15 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at e15d7ca2. No Colima, simulator or USB claim held. Chrome tab 783755 left on dev.yaweloidle.com/roadmap for Shyden.
+**Written:** 2026-11-29 19:39 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 3cec8c09. No Colima, simulator or USB claim held.
 
 ## Shyden's rulings today (all by AskUserQuestion)
 
@@ -14,21 +14,20 @@
 
 ## In flight
 
-- **#1166** (Todo): PR #1167 merged as 1a45e717; dev deploy 46252789802 green in every job. AC1, AC2 met; AC3's dev half assumed a byte check that deploy-dev does not have (only `scripts/verify-prod.ts` compares media), recorded on #1166. **Shut it after reading the next production release's verify** (Shyden approves the release).
-- **#1168 / PR #1170** (P2): green on c7a1ea51 but 2 behind develop (merge hook refused); develop merged in and pushed as 9260b35c (`../yawelo-idle-1168`). Next: `~/.claude/scripts/pr-verdict.sh 1170`; if green on 9260b35c, squash-merge (`--match-head-commit` from a file), read the dev deploy, shut #1168 with evidence, clean worktree + branches.
-- **#425 / draft PR #1172**: CI red by name as intended (run 46258224099: 11 prod.test.ts + 4 prod-site tests × 4 browsers, link not found; red step took 110 s of its 3 min). Code now pushed as b88d2f57: 78105d24 (Holding `kind: 'roadmap'` frame + `roadmapLink` prop, prod roadmap pages, shared `src/views/RoadmapContent.astro`, `src/roadmap/VoyageMount.astro` + `mount.ts` since an Astro island's 2 inline scripts break `script-src 'self'`; mount.test.ts red then green, 3 mutations caught; unit 15,258 passed) and b88d2f57 (tsconfig excludes dist-prod). 0c8dc095/74669b54 are a WIP commit + revert (a Roadmap.astro refactor written before its test; the checkout hook said commit then revert). Drafts in `.superpowers/sdd/425/` were NOT used (written before red). Next: `pr-verdict.sh 1172`; expect every test green; set the prod-site step's limit from the green run; then AC9 (`wrangler deploy --dry-run` of `apps/site/prod/wrangler.jsonc` in CI). Then #1173.
-- **#426**: Cloudflare refuses a rollback across the Roadmap class's creation (quotes on #426); AC2 takes the refusal branch.
-- **#1169**: **done**: PR #1171 merged as e15d7ca2, ticket shut with the evidence, worktree and branches removed.
-- **Board guard**: `$VAR` ids now refused with a message asking for literal ids (case red on the old hook, 11 of 11 green; backup `~/.claude/hooks/in-progress-needs-a-branch.py.bak-2026-11-29`). Live: allowed #1169's move once PR #1171 named it.
+- **#1168**: PR #1170 squash-merged as 3cec8c09 (green on head 9260b35c); lockfile on 0.3.1 read from develop; playwright-devices-25 told. Worktree and local branch removed (remote was already gone). Next: read dev deploy run 46262461240 (was in progress at 19:39), then shut #1168 with evidence (AC1 lockfile 0.3.1 / `>=0.3.1`, AC2 CI green on 9260b35c + local gates, AC3 message sent).
+- **#425 / draft PR #1172**: head f3a3db63 (`../yawelo-idle-425`), develop 3cec8c09 merged in (008211c9). AC8 green on run 46261159854 (prod-site step 18 s; limit now 1 min). AC9 done in code: `scripts/prod-bundle-check.ts` + `npm run check:prod-bundle` step in the browsers job; first real run caught the dev door table in the prod bundle, so `SITE_DOOR`/`doorTo` moved to `apps/site/worker/site-door.ts`; check then passed in 1.2 s; 20 unit tests red on a stub first; 5 mutations caught. Local gates: format, lint, typecheck pass; unit 15,278/15,279 (the one failure is #971's rate-memo 1 s timeout, 43 ms alone, logged on #971). Next: `~/.claude/scripts/pr-verdict.sh 1172`; set the bundle step's limit from its CI time (3x, #476); mark ready; merge when green; then #1173.
+- **#1175** (new, P2, 3 pts, Todo): wrangler 4.169.1 without the `node-domexception` install warning that holds Dependabot #1131 red since 11-26. Research comment on the ticket (candidate: `overrides` formdata-node 6, unmeasured).
+- **#1166** (Todo): shut after reading the next production release's verify.
+- **#426**: Cloudflare refuses a rollback across the Roadmap class's creation; AC2 takes the refusal branch.
 - **#343**: open for AC3, Shyden's Buttondown steps.
 
 ## Resume steps
 
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
-2. `~/.claude/scripts/pr-verdict.sh 1170` (merge if green on 9260b35c) and `~/.claude/scripts/pr-verdict.sh 1172` (green expected on b88d2f57).
-3. #425: step limit, AC9; then #1173 (red test first: dev's pages vs prod's).
-4. #1166 as above.
-5. Progress page: copy `.superpowers/road-to-launch.v73.html` to v74, re-read `board-progress.ts`, publish to the URL in `~/.claude/progress-pages.json`.
+2. Dev deploy 46262461240 → shut #1168.
+3. `~/.claude/scripts/pr-verdict.sh 1172` → AC9 step limit, ready, merge; then #1173 (red test first: dev's pages vs prod's).
+4. #1175 when its priority comes up.
+5. Progress page: copy `.superpowers/road-to-launch.v74.html` to v75, re-read `board-progress.ts`, publish to the URL in `~/.claude/progress-pages.json`.
 
 ## Parked for Shyden
 
