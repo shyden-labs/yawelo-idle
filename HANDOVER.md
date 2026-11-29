@@ -26,7 +26,7 @@
 
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`; read peer messages.
 2. #1178: PR #1187 CI, then merge and AC4/AC5. #1182: steps above.
-3. Progress page: v85 published 06:39 WIB; next copy v85 to v86.
+3. Progress page: v86 published 06:51 WIB (version 214); next copy v86 to v87.
 
 ## Parked for Shyden
 
