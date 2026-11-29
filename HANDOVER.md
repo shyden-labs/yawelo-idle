@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-30 01:05 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 75c11f2b. No Colima, simulator or USB claim held.
+**Written:** 2026-11-30 01:25 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 75c11f2b. No Colima, simulator or USB claim held.
 
 ## Shyden's rulings today (all by AskUserQuestion)
 
@@ -11,7 +11,7 @@
 ## In flight
 
 - **#425**: PR #1172 squash-merged into develop (53d67f26), branch and worktree removed. Ticket open (Todo) for **AC4 only**: Shyden reads the production account's Workers plan (billing page).
-- **#1173**: PR #1177 merged (75c11f2b), deployed (run 46290364795). AC4 measured in Chrome (evidence comment on #1173): home, /id/, 404 all good. **Gap:** dev's `/roadmap` frame is unstyled, while production's roadmap (next release) is the Holding frame. Draft **PR #1179** (`../yawelo-idle-1173b`, branch `site/1173-dev-roadmap-frame`): first commit = the comparison now checks each stylesheet by name (unit red, then green, mutation-checked; local builds show both roadmap pages missing `Holding` + `VoyageMount`). CI on it was running at 01:05; read the failing tests by name, THEN write the code: `src/pages/roadmap.astro` and `id/roadmap.astro` = `prod/pages` versions + `devStrip` (Holding roadmap frame, RoadmapContent, VoyageMount); remove `src/views/Roadmap.astro` if unused. Then merge, deploy, re-measure /roadmap in Chrome, shut #1173, unblock #1178.
+- **#1173**: PR #1177 merged (75c11f2b), deployed (run 46290364795). AC4 measured in Chrome (evidence comment on #1173): home, /id/, 404 all good. **Gap:** dev's `/roadmap` frame is unstyled, while production's roadmap (next release) is the Holding frame. Draft **PR #1179** (`../yawelo-idle-1173b`, branch `site/1173-dev-roadmap-frame`): first commit = the comparison now checks each stylesheet by name (unit red, then green, mutation-checked; local builds show both roadmap pages missing `Holding` + `VoyageMount`). Red on CI by name (run 46291851027: both roadmap pages). Code at e39da97d: dev roadmap pages = production's + `devStrip`; `views/Roadmap.astro` removed; import test pins it (red on the old page). Local: all 6 pages compare clean, unit 15293 passed. CI on e39da97d was running at 01:25. Next: if green (Sonar too), merge, deploy, re-measure /roadmap in Chrome, shut #1173, unblock #1178.
 - **#1175** (In Progress, local branch `deps/1175-wrangler-4-169` in `../yawelo-idle-1175`, uncommitted, unpushed): wrangler ^4.169.1 + `overrides.cloudflare.formdata-node: 6.0.3` passes the warning gate and the unit suite (measured; comment on #1175). Blocked locally by typecheck TS2322 at `apps/door/test/door-in-front.test.ts:189` (`outboundService` now wants Node's global Response). Next: red-first fix at that boundary, no cast; then PR, CI, dev deploy, and shut Dependabot PR 1131 as superseded.
 - **New release process** (repo-template-71): wait for repo-template#231-#237; no new release until then.
 - **#1166**, **#426**, **#343**: as before (next prod release's verify; rollback refusal branch; Shyden's Buttondown steps).
