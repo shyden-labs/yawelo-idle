@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  // The production site Worker (#425): yaweloidle.com, in Yawelo's own
+  // production account. It replaces the assets-only holding page under the
+  // same name once the release pipeline deploys it (#426). The live
+  // roadmap's pages, its API and the signed webhook run the Worker first;
+  // every other path is a static file of the coming-soon site and never
+  // invokes it ("Requests to static assets are free and unlimited",
+  // Cloudflare, read 2026-10-16), so page views do not count against the
+  // Workers Free plan's 100,000 daily requests. No dev gate: production is
+  // public (#425 AC3). Secrets (the webhook's and the read-only App's key)
+  // are Worker secrets set from the `production` environment (#759 AC3).
+  "name": "yawelo-idle-site",
+  "main": "../worker/prod.ts",
+  "compatibility_date": "2026-10-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "yaweloidle.com", "custom_domain": true }],
+  "assets": {
+    "directory": "../dist-prod",
+    "binding": "ASSETS",
+    "run_worker_first": ["/roadmap", "/id/roadmap", "/api/*", "/hooks/github"],
+    "not_found_handling": "404-page",
+  },
+  "vars": {
+    "ROADMAP_APP_ID": "5294556",
+    "ROADMAP_BOARD_ID": "PVT_kwDOEOcG584BlRWb",
+    "ROADMAP_BOARD_TITLE": "Yawelo Idle Stories",
+    "ROADMAP_REPO": "shyden-labs/yawelo-idle",
+  },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "durable_objects": {
+    "bindings": [{ "name": "ROADMAP", "class_name": "Roadmap" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Roadmap"] }],
+}

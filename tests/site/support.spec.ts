@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { COPY } from '../../apps/site/src/copy';
 import type { Locale } from '../../apps/site/src/i18n';
-import { SITE_DOOR } from '../../apps/site/worker/routes';
+import { SITE_DOOR } from '../../apps/site/worker/site-door';
 import { supportPolicy } from '../../apps/site/worker/support';
 import { BEACON } from './beacon';
 

@@ -179,7 +179,7 @@ describe('main (#1003)', () => {
     (argv) => {
       const run = io(files([LOADS], [LOADS]));
       expect(main(argv, run.io)).toBe(2);
-      expect(run.err.join('\n')).toMatch(/engines, web or site/);
+      expect(run.err.join('\n')).toMatch(/engines, web, site or prod-site/);
       expect(run.reads).toEqual([]);
     },
   );

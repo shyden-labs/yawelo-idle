@@ -13,12 +13,8 @@ import {
   type Page,
 } from '../src/i18n';
 import { DOOR_HOST_HEADER, DOOR_SECRET_HEADER } from '../../door/worker/door';
-import {
-  EXEMPT_PATHS,
-  SITE_DOOR,
-  PRIVATE_PATHS,
-  ROADMAP_PATHS,
-} from '../worker/routes';
+import { EXEMPT_PATHS, PRIVATE_PATHS, ROADMAP_PATHS } from '../worker/routes';
+import { SITE_DOOR } from '../worker/site-door';
 import { CONTENT_SECURITY_POLICY as GAME_POLICY } from '../../web/worker/policy';
 import { supportPolicy } from '../worker/support';
 

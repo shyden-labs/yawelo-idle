@@ -1,6 +1,6 @@
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
 import { desktopSuite } from '../desktop-targets';
-import { SITE_DOOR } from '../../apps/site/worker/routes';
+import { SITE_DOOR } from '../../apps/site/worker/site-door';
 import { devPassState } from '../dev-pass-cookie';
 
 /**

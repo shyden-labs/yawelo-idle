@@ -50,7 +50,7 @@ export function checkSuite(
   });
 }
 
-const SUITES: readonly Suite[] = ['engines', 'web', 'site'];
+const SUITES: readonly Suite[] = ['engines', 'web', 'site', 'prod-site'];
 
 const isSuite = (name: string | undefined): name is Suite =>
   name !== undefined && (SUITES as readonly string[]).includes(name);
@@ -71,7 +71,7 @@ export function main(argv: readonly string[], io: Io): number {
   const [suite] = argv;
   if (argv.length !== 1 || !isSuite(suite)) {
     io.error(
-      'usage: node scripts/one-suite-check.ts <suite>, the suite being engines, web or site',
+      'usage: node scripts/one-suite-check.ts <suite>, the suite being engines, web, site or prod-site',
     );
     return 2;
   }

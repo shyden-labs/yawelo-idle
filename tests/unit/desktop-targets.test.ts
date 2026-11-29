@@ -5,6 +5,7 @@ import { desktopProjects } from '@shyden-labs/playwright-devices/desktop';
 import enginesConfig from '../../playwright.engines.config';
 import { webSmokeConfig } from '../../playwright.web.config';
 import { siteSmokeConfig } from '../site/smoke-config';
+import prodSiteConfig from '../../playwright.prod-site.config';
 import { DESKTOP_BROWSERS } from '../desktop-targets';
 
 /**
@@ -86,6 +87,7 @@ const CONFIGS: [string, PlaywrightTestConfig, string][] = [
   ['the web suite, local', webSmokeConfig({}), 'web'],
   ['the web suite, against dev', webSmokeConfig(DEV), 'web'],
   ['the site suite, against dev', siteSmokeConfig(DEV), 'site'],
+  ['the production site, local', prodSiteConfig, 'prod-site'],
 ];
 
 describe.each(CONFIGS)('%s (#1003 AC1, AC2)', (_label, config, suite) => {

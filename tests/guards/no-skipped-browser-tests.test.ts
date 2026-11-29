@@ -11,7 +11,7 @@ import { leftOut } from '../unit/left-out';
  * the test runs.
  */
 
-const SUITES = ['tests/web', 'tests/engines', 'tests/site'];
+const SUITES = ['tests/web', 'tests/engines', 'tests/site', 'tests/prod-site'];
 
 const browserFiles = () =>
   [

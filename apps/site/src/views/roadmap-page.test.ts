@@ -15,13 +15,30 @@ const importsOf = (path: string): string[] =>
   ].map((match) => match[1] ?? '');
 
 describe('the roadmap page’s imports (#827)', () => {
-  it('are the base layout, the voyage map, the copy, the carried board’s id (#1104) and the locale type', () => {
+  it('are the base layout, the roadmap’s content, the voyage map, the copy and the locale type', () => {
     expect(importsOf('./Roadmap.astro')).toEqual([
       '../layouts/Base.astro',
+      './RoadmapContent.astro',
       '../roadmap/VoyageMap.svelte',
+      '../copy',
+      '../i18n',
+    ]);
+  });
+
+  it('reach nothing of the home page from the content dev and production share (#425)', () => {
+    expect(importsOf('./RoadmapContent.astro')).toEqual([
       '../copy',
       '../roadmap/carried',
       '../i18n',
+    ]);
+  });
+
+  it('reach nothing of the home page from production’s map mount (#425)', () => {
+    expect(importsOf('../roadmap/VoyageMount.astro')).toEqual(['./mount']);
+    expect(importsOf('../roadmap/mount.ts')).toEqual([
+      'svelte',
+      '../i18n',
+      './VoyageMap.svelte',
     ]);
   });
 

@@ -17,7 +17,7 @@ export const DESKTOP_BROWSERS = [
 ] as const;
 
 /** Where each suite's run leaves what the shared check reads. */
-export type Suite = 'engines' | 'web' | 'site';
+export type Suite = 'engines' | 'web' | 'site' | 'prod-site';
 
 /**
  * A suite's desktop projects, unfiltered, and the reporters whose output the
