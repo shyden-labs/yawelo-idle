@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { JSONReport } from '@playwright/test/reporter';
-import { checkOneSuite, testsByTarget } from '@shyden-labs/playwright-devices';
+import {
+  checkOneSuite,
+  repoFolder,
+  testsByTarget,
+} from '@shyden-labs/playwright-devices';
 import { desktopGroup } from '@shyden-labs/playwright-devices/desktop';
 import { DESKTOP_BROWSERS, type Suite } from '../tests/desktop-targets.ts';
 
@@ -10,11 +14,13 @@ import { DESKTOP_BROWSERS, type Suite } from '../tests/desktop-targets.ts';
  * same assertions on each, and a group-only test tagged with its reason.
  * scripts/browser-suite.sh leaves in <dir> what Playwright listed
  * (list.json), what it ran (report.json) and each test's assertion count
- * (assertions.json).
+ * (assertions.json). Each test is named from the repository (`cwd`), as the
+ * assertion counter names it since playwright-devices 0.3.0 (#1168).
  */
 export function checkSuite(
   dir: string,
   read: (file: string) => string,
+  cwd: string = process.cwd(),
 ): { totals: string[]; problems: string[] } {
   const json = (name: string): unknown => {
     const file = `${dir}/${name}`;
@@ -26,9 +32,16 @@ export function checkSuite(
       });
     }
   };
+  const tests = (name: string) => {
+    const report = json(name) as JSONReport;
+    const rootDir = (report.config as { rootDir?: string } | undefined)
+      ?.rootDir;
+    const folder = rootDir === undefined ? '' : repoFolder(cwd, rootDir);
+    return testsByTarget(report, 'desktop', folder);
+  };
   return checkOneSuite({
-    listed: testsByTarget(json('list.json') as JSONReport, 'desktop'),
-    ran: testsByTarget(json('report.json') as JSONReport, 'desktop'),
+    listed: tests('list.json'),
+    ran: tests('report.json'),
     groups: desktopGroup(DESKTOP_BROWSERS),
     assertions: json('assertions.json') as Record<
       string,

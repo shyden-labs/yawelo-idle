@@ -49,7 +49,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "@shyden-labs/playwright-devices": ">=0.1.5",
+    "@shyden-labs/playwright-devices": ">=0.3.1",
     "@types/istanbul-lib-coverage": "^2.0.6",
     "@types/istanbul-lib-instrument": "^1.7.8",
     "@types/istanbul-lib-source-maps": "^4.0.4",
