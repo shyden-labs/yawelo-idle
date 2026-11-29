@@ -52,7 +52,24 @@ describe('a dev page against its live page (#1173 AC3)', () => {
 
   it('names a stylesheet live loads and dev does not, the white page Shyden saw', () => {
     const dev = LIVE.replace(STYLE, '');
-    expect(missingFromDev(LIVE, dev)).toEqual(['a stylesheet']);
+    expect(missingFromDev(LIVE, dev)).toEqual(['stylesheet: holding']);
+  });
+
+  it('names a stylesheet live loads when dev loads only another one, the unstyled roadmap frame', () => {
+    const live = LIVE.replace(
+      STYLE,
+      `${STYLE}<link rel="stylesheet" href="/_astro/VoyageMap.x1.css">`,
+    );
+    const dev = live.replace(STYLE, '');
+    expect(missingFromDev(live, dev)).toEqual(['stylesheet: holding']);
+  });
+
+  it('matches a stylesheet by its name, whatever its hash and folder', () => {
+    const dev = LIVE.replace(
+      '/_astro/holding.abc.css',
+      '/_site/holding.Q-9_z.css',
+    );
+    expect(missingFromDev(LIVE, dev)).toEqual([]);
   });
 
   it('names a dev page with no main part at all', () => {
