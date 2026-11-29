@@ -61,30 +61,34 @@ const secretsOf = (name: string): string[] =>
 describe("TEST's holding page config (#784 AC2)", () => {
   const holding = () =>
     readDeployConfig(join(ROOT, 'apps/site/holding-test/wrangler.jsonc'));
-  const devCopy = () =>
-    readDeployConfig(join(ROOT, 'apps/site/holding-dev/wrangler.jsonc'));
-
   it('is named for TEST', () => {
     expect(holding().name).toBe('yawelo-idle-holding-test');
   });
 
-  // The dev copy requires its door (#1078 AC3); TEST's origin does once its
-  // own door goes live (#784 AC4), so the switch is the one other difference.
-  const withoutSwitch = (config: ReturnType<typeof holding>) => ({
-    ...config,
-    name: 'any',
-    vars: { ...config.vars, DOOR_REQUIRED: 'any' },
+  // The holding page's dev copy is gone (#1178), so TEST's settings are
+  // pinned here directly: the locked-down build (scripts/holding-dev.ts) at
+  // its own workers.dev address, the holding script before its files.
+  it('serves the locked-down holding build through the holding script, at its own address', () => {
+    const config = holding();
+    expect(config.main).toMatch(/apps\/site\/worker\/holding\.ts$/);
+    expect({
+      workers_dev: config.workers_dev,
+      preview_urls: config.preview_urls,
+      assets: config.assets,
+    }).toEqual({
+      workers_dev: true,
+      preview_urls: false,
+      assets: {
+        directory: '../dist-holding-dev',
+        binding: 'ASSETS',
+        run_worker_first: true,
+        not_found_handling: '404-page',
+      },
+    });
   });
 
-  it('is the dev copy in every other setting: same script, files and address', () => {
-    expect(withoutSwitch(holding())).toEqual(withoutSwitch(devCopy()));
-  });
-
-  it('admits every request until its own door goes live (#784 AC4), where the dev copy requires its door', () => {
-    expect([
-      holding().vars.DOOR_REQUIRED,
-      devCopy().vars.DOOR_REQUIRED,
-    ]).toEqual(['false', 'true']);
+  it('admits every request until its own door goes live (#784 AC4)', () => {
+    expect(holding().vars.DOOR_REQUIRED).toBe('false');
   });
 });
 

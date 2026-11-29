@@ -362,8 +362,8 @@ describe('legal pages are English and Indonesian (#928)', () => {
 
 /**
  * The dev front door, dev.yaweloidle.com: the site being built, with the game
- * and the roadmap (Shyden, 2026-11-28, #1078: "Built site on dev"; the holding
- * page production shows is at dev-holding). The door reaches this Worker at
+ * and the roadmap (Shyden, 2026-11-28, #1078: "Built site on dev"), its home
+ * live's coming-soon page plus the strip (#1173). The door reaches this Worker at
  * its workers.dev address with the door secret and its own name (#784).
  */
 const front = (path: string, headers: Record<string, string> = {}) =>

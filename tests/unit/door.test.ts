@@ -95,7 +95,9 @@ function origin(response: Response = new Response('origin')) {
 }
 
 describe('the doors (#784)', () => {
-  it('are exactly the dev site, dev API, dev holding page and the TEST holding page, each on yaweloidle.com with its Worker and environment', () => {
+  // dev-holding.yaweloidle.com is gone (#1178, Shyden: "Remove it now"):
+  // dev.yaweloidle.com shows the same coming-soon page plus the strip.
+  it('are exactly the dev site, dev API and the TEST holding page, each on yaweloidle.com with its Worker and environment', () => {
     expect(
       [...DOORS].map(([host, door]) => [
         host.split('.')[0],
@@ -106,7 +108,6 @@ describe('the doors (#784)', () => {
     ).toEqual([
       ['dev', 'yaweloidle.com', 'yawelo-idle-site-dev', 'dev'],
       ['dev-api', 'yaweloidle.com', 'yawelo-idle-sync-dev', 'dev'],
-      ['dev-holding', 'yaweloidle.com', 'yawelo-idle-holding-dev', 'dev'],
       ['test', 'yaweloidle.com', 'yawelo-idle-holding-test', 'test'],
     ]);
   });

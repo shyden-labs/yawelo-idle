@@ -180,7 +180,7 @@ describe('the web smoke suite against dev (#123 DoD)', () => {
     expectEdgeInstalledBefore(job, 'npm run test:web:dev');
   });
 
-  it('posts dev-verified only once the dev smoke, the site suite (#827), the holding page’s dev copy (#621) and the roadmap (#708) have passed', () => {
+  it('posts dev-verified only once the dev smoke, the site suite (#827) and the roadmap (#708) have passed (the holding page’s dev copy went in #1178)', () => {
     const posting = Object.entries(deployDev.jobs).filter(([, job]) =>
       (job.steps ?? []).some((step) =>
         /context=dev-verified\b/.test(runOf(step)),
@@ -190,7 +190,6 @@ describe('the web smoke suite against dev (#123 DoD)', () => {
     expect(needsOf(deployDev.jobs['dev-verified'])).toEqual([
       'smoke',
       'site-smoke',
-      'verify-holding',
       'verify-roadmap',
     ]);
   });
