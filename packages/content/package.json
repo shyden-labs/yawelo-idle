@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit --incremental"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@yawelo-idle/core": "*",

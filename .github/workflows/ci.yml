@@ -125,10 +125,10 @@ jobs:
       # by 2026-11-14 the file took 290 s and the step timed out (#969), so
       # the four copies now run at once. The step's new time is on #969.
       # By 2026-11-30 the step took 178-296 s over 17 runs and one hit 300 s
-      # (#1182; Shyden kept 5 min and chose a faster test). Each copy now
-      # reuses the Typecheck step's `tsc --incremental` info (laptop: 54-65 s
-      # cold, 35-44 s reused), and the type-stop case breaks the first tsc in
-      # the chain. The next 10 runs' times are on #1182.
+      # (#1182; Shyden kept 5 min and chose a faster test). The type-stop
+      # case now breaks the first tsc in the chain (206 -> 154 s on CI);
+      # `tsc --incremental` was tried and saved nothing on CI, so it is not
+      # used. The next 10 runs' times are on #1182.
       - name: Integration tests
         timeout-minutes: 5
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}

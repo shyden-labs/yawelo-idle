@@ -44,5 +44,3 @@ apps/door/worker/worker-configuration.d.ts
 
 # The API reserve's commit stamp, written by deploy-prod.yml (#1013).
 apps/sync-worker/reserve/public/commit.txt
-# tsc --incremental build info (#1182): local state, never tracked.
-*.tsbuildinfo

@@ -32,7 +32,7 @@
     "prelint": "npm run --silent types",
     "lint": "node scripts/lint.ts",
     "pretypecheck": "npm run --silent types",
-    "typecheck": "tsc --noEmit --incremental && tsc --noEmit --incremental -p tests/web && tsc --noEmit --incremental -p tests/site && tsc --noEmit --incremental -p tests/engines && tsc --noEmit --incremental -p tests/prod-site && npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/web && tsc --noEmit -p tests/site && tsc --noEmit -p tests/engines && tsc --noEmit -p tests/prod-site && npm run typecheck --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build": "npm run build --workspaces --if-present",

@@ -7,6 +7,6 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit --incremental"
+    "typecheck": "tsc --noEmit"
   }
 }

@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vitest run -c vitest.harness.config.ts",
     "types": "wrangler types --strict-vars=false",
-    "typecheck": "tsc --noEmit --incremental"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@yawelo-idle/lockdown": "*",
