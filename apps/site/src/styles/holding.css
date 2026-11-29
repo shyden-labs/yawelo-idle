@@ -131,6 +131,17 @@ a:focus-visible,
   text-align: center;
 }
 
+/*
+ * The roadmap's map fills the stage's width instead of its own: a centred
+ * flex column sizes a child to its content, so the whole sea widened the page
+ * (160 px sideways at 320 px on dev, run 46294174050, #1173). The sea then
+ * scrolls inside its box, as on the old frame.
+ */
+.stage > [data-voyage-map] {
+  align-self: stretch;
+  min-width: 0;
+}
+
 .wordmark,
 .heading {
   margin: 0;
