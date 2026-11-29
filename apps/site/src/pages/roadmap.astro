@@ -1,5 +1,11 @@
 ---
-import Roadmap from '../views/Roadmap.astro';
+import Holding from '../layouts/Holding.astro';
+import RoadmapContent from '../views/RoadmapContent.astro';
+import VoyageMount from '../roadmap/VoyageMount.astro';
 ---
 
-<Roadmap locale="en" />
+<Holding locale="en" kind="roadmap" devStrip>
+  <RoadmapContent locale="en">
+    <VoyageMount />
+  </RoadmapContent>
+</Holding>
