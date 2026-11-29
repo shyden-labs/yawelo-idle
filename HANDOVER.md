@@ -5,7 +5,8 @@
 ## In flight
 
 - **#343** (P0, In Progress), branch `compliance/343-launch-list-law`, worktree `../yawelo-idle-343`, head 2c378804, one docs commit, **not pushed**. It adds `docs/compliance/launch-list.md` (AC2): Buttondown's DPA and API checked against UU PDP. Two gaps: the 72-hour processor breach notice can use up the whole UU PDP window, and click tracking goes beyond the list's purpose (recommendation: turn it off). It also recommends an Art. 56(4) consent line on the #344 form (commented on #344).
-- The unit run on the first commit had 2 timeouts at load 19 and swap 6.5 GB (recorded on #971). A second run on 2c378804 was running at hand-off (background, **DEAD after /clear**). Re-run: `cd ../yawelo-idle-343 && source ~/.claude/scripts/test-lock.zsh heavy unit-343 && npm run test:unit`.
+- Unit runs, both recorded on #971: the first commit had 2 timeouts (load 19, swap 6.5 GB); 2c378804 had 8 failures, 6 of them 1 s timeouts (load 105, swap 8.1 GB, a peer's Java at 111 % CPU). No clean run yet, so no push. Re-run when the laptop is quiet: `cd ../yawelo-idle-343 && source ~/.claude/scripts/test-lock.zsh heavy unit-343 && npm run test:unit`.
+- Progress page v67 published 08:30 WIB.
 
 ## Done this session
 
