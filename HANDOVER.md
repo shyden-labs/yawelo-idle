@@ -27,7 +27,7 @@
 2. `~/.claude/scripts/pr-verdict.sh 1170` (merge if green) and `~/.claude/scripts/pr-verdict.sh 1172`; read the 4 new `tests/prod-site` tests red by name (plus the 11 prod.test.ts ones), then the pages.
 3. #1166 as above.
 4. #425 pages after CI red; #1169.
-5. Progress page: `copy `.superpowers/road-to-launch.v72.html` to v73 and edit (re-read `board-progress.ts` first), publish to the URL in `~/.claude/progress-pages.json`.
+5. Progress page: `copy `.superpowers/road-to-launch.v72.html`to v73 and edit (re-read`board-progress.ts`first), publish to the URL in`~/.claude/progress-pages.json`.
 
 ## Parked for Shyden
 
