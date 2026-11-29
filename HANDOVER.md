@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-28 22:46 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 35365624 (#986). main at e9345241. No Colima, simulator or USB claim held. No worktree or branch open but this one. board-next: #1078 (P0, Todo: its remaining steps are Shyden's).
+**Written:** 2026-11-29 07:13 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 35365624 (#986). main at e9345241. No Colima, simulator or USB claim held. No worktree or branch open but this one. board-next: #1078 (P0, Todo: its remaining steps are Shyden's).
 
 ## In flight
 
@@ -20,10 +20,10 @@ Nothing. develop's deploy-dev 46160327177 (35365624) green on every step: Unit t
 
 ## Parked for Shyden
 
-- #1078: check the site Worker holds no leftover `DEV_PASSWORD` secret, then delete `DEV_BASIC_AUTH_PASSWORD` from the dev environment; then sign in once in Safari, Firefox and Edge (AC5).
+- #1078 AC5: sign in once in Safari, Firefox and Edge (the old dev password is now removed from GitHub and from the site-dev Worker, 2026-11-29, evidence on #1078).
 - Buttondown (#343): once the second free account exists, its API key goes in as a dev environment secret. The live `yawelo` account's keys stay untouched.
 - #1152 AC4: read the next release's deploy-prod run, then close.
 
 ## Devices
 
-#1149 (P0) blocks #992/#993, and those also wait on playwright-devices#68 (0.2.2; playwright-devices-25 messages when it's on npm). Yawelo has no device code yet.
+#1149 (P0) blocks #992/#993, and those also wait on playwright-devices 0.2.2, now on npm (2026-11-29); only #1149 remains. Yawelo has no device code yet.
