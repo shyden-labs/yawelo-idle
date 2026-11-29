@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { COPY } from '../../apps/site/src/copy';
 import { PROD_WRANGLER_CONFIGS, readDeployConfig } from './wrangler-configs';
 
 /**
@@ -130,5 +131,15 @@ describe('production has no dev gate (#425 AC3)', () => {
       workers_dev: true,
       routes: undefined,
     });
+  });
+});
+
+describe('the coming-soon page’s link to the roadmap (#425 AC6)', () => {
+  it('uses the English words Shyden approved on 2026-11-29', () => {
+    expect(COPY.en.roadmapLink).toBe('Follow the progress');
+  });
+
+  it('uses the Indonesian read back by Google on 2026-11-29', () => {
+    expect(COPY.id.roadmapLink).toBe('Ikuti perkembangannya');
   });
 });

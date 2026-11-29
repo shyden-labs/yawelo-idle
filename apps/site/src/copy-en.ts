@@ -396,4 +396,11 @@ export const COPY_EN = {
     body: line('There is no page at this address.', 'site §3'),
     home: line('Back to the home page', 'site §3'),
   },
+  /** The production coming-soon page's one link to the live roadmap (#425 AC6). */
+  holding: {
+    roadmapLink: line(
+      'Follow the progress',
+      'file:docs/translations/2026-11-29-roadmap-link-id.md',
+    ),
+  },
 };

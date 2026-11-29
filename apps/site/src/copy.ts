@@ -165,6 +165,8 @@ export interface Copy {
   notFoundTitle: string;
   notFoundBody: string;
   homeLink: string;
+  /** The production coming-soon page's link to the roadmap (#425 AC6). */
+  roadmapLink: string;
   voyage: VoyageCopy;
   support: SupportCopy;
   map: MapCopy;
@@ -195,6 +197,7 @@ export const COPY: Record<Locale, Copy> = {
     notFoundTitle: COPY_EN.notFound.title.text,
     notFoundBody: COPY_EN.notFound.body.text,
     homeLink: COPY_EN.notFound.home.text,
+    roadmapLink: COPY_EN.holding.roadmapLink.text,
     voyage: VOYAGE_PLACEHOLDER,
     support: {
       intro: COPY_EN.support.intro.text,
@@ -257,6 +260,9 @@ export const COPY: Record<Locale, Copy> = {
     notFoundTitle: 'Halaman tidak ditemukan',
     notFoundBody: 'Tidak ada halaman di alamat ini.',
     homeLink: 'Kembali ke beranda',
+    // Google read-back 2026-11-29: "Follow the developments"
+    // (docs/translations/2026-11-29-roadmap-link-id.md).
+    roadmapLink: 'Ikuti perkembangannya',
     // The page's own text is Indonesian, each line read back by Google
     // Cloud Translation (docs/translations/2026-11-24-roadmap-words-id.md and
     // docs/translations/2026-11-14-roadmap-id.md, #830). No ticket-titles

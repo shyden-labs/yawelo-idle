@@ -71,9 +71,10 @@ describe('the production site Worker’s webhook (#425 AC2)', () => {
   it('accepts only POST', async () => {
     const { env } = production();
     const answer = await ask(env, HOOK_PATH);
-    expect({ status: answer.status, allow: answer.headers.get('Allow') }).toEqual(
-      { status: 405, allow: 'POST' },
-    );
+    expect({
+      status: answer.status,
+      allow: answer.headers.get('Allow'),
+    }).toEqual({ status: 405, allow: 'POST' });
   });
 });
 
@@ -106,9 +107,10 @@ describe('the production site Worker’s roadmap API (#425 AC2)', () => {
   it('passes the live socket to the board', async () => {
     const { env, board } = production();
     const answer = await ask(env, ROADMAP_PATHS.live);
-    expect({ text: await answer.text(), calls: board.fetch.mock.calls.length }).toEqual(
-      { text: 'socket', calls: 1 },
-    );
+    expect({
+      text: await answer.text(),
+      calls: board.fetch.mock.calls.length,
+    }).toEqual({ text: 'socket', calls: 1 });
   });
 });
 
@@ -116,17 +118,19 @@ describe('the production site Worker keeps the private paths private (#425 AC2, 
   it('answers 404 for the roadmap’s health, without asking the board', async () => {
     const { env, board } = production();
     const answer = await ask(env, ROADMAP_PATHS.health);
-    expect({ status: answer.status, asked: board.health.mock.calls.length }).toEqual(
-      { status: 404, asked: 0 },
-    );
+    expect({
+      status: answer.status,
+      asked: board.health.mock.calls.length,
+    }).toEqual({ status: 404, asked: 0 });
   });
 
   it('answers 404 for the private API docs, without reading a file', async () => {
     const { env, files } = production();
     const answer = await ask(env, PRIVATE_PATHS.docs);
-    expect({ status: answer.status, read: files.fetch.mock.calls.length }).toEqual(
-      { status: 404, read: 0 },
-    );
+    expect({
+      status: answer.status,
+      read: files.fetch.mock.calls.length,
+    }).toEqual({ status: 404, read: 0 });
   });
 
   it('answers 404 for the private API spec', async () => {
@@ -156,5 +160,44 @@ describe('the production site Worker’s pages (#425 AC2)', () => {
     const { env } = production();
     const answer = await ask(env, '/api/nothing-here');
     expect(await answer.text()).toBe('file /api/nothing-here');
+  });
+});
+
+/** The coming-soon page's policy (holding/public/_headers), plus the live map's reads. */
+const ROADMAP_POLICY =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+describe('the production roadmap pages’ headers (#425 AC7)', () => {
+  it('sets a content security policy reading only its own origin', async () => {
+    const { env } = production(null);
+    const answer = await ask(env, '/roadmap');
+    expect(answer.headers.get('Content-Security-Policy')).toBe(ROADMAP_POLICY);
+  });
+
+  it('sets the same policy on the Indonesian page', async () => {
+    const { env } = production(null);
+    const answer = await ask(env, '/id/roadmap');
+    expect(answer.headers.get('Content-Security-Policy')).toBe(ROADMAP_POLICY);
+  });
+
+  it('stops MIME sniffing, referrer leaks and every powerful browser feature', async () => {
+    const { env } = production(null);
+    const answer = await ask(env, '/roadmap');
+    expect({
+      nosniff: answer.headers.get('X-Content-Type-Options'),
+      referrer: answer.headers.get('Referrer-Policy'),
+      permissions: answer.headers.get('Permissions-Policy'),
+    }).toEqual({
+      nosniff: 'nosniff',
+      referrer: 'no-referrer',
+      permissions:
+        'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+    });
+  });
+
+  it('leaves any other file’s headers to the built files', async () => {
+    const { env } = production();
+    const answer = await ask(env, '/api/nothing-here');
+    expect(answer.headers.get('Content-Security-Policy')).toBeNull();
   });
 });

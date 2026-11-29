@@ -16,6 +16,7 @@ import { markWebRequest } from '@yawelo-idle/lockdown';
 import { HOOK_PATH, isPrivatePath, isRoadmapPath } from './routes';
 import { api, hook, roadmap, type SiteEnv } from './roadmap-routes';
 import { carryBoard } from './carry';
+import { withPageHeaders } from './page-headers';
 
 export { Roadmap } from './roadmap';
 
@@ -28,9 +29,9 @@ export default {
       if (isRoadmapPath(path)) return api(allowed, env);
       if (isPrivatePath(path))
         return Promise.resolve(new Response(null, { status: 404 }));
-      return env.ASSETS.fetch(allowed).then((page) =>
-        carryBoard(path, page, () => roadmap(env).snapshot()),
-      );
+      return env.ASSETS.fetch(allowed)
+        .then((page) => carryBoard(path, page, () => roadmap(env).snapshot()))
+        .then((page) => withPageHeaders(path, page));
     });
   },
 } satisfies ExportedHandler<SiteEnv>;
