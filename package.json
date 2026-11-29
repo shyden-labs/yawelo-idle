@@ -26,6 +26,7 @@
     "test:engines": "scripts/browser-suite.sh engines playwright.engines.config.ts",
     "test:web": "npm run build --workspace @yawelo-idle/web && scripts/browser-suite.sh web playwright.web.config.ts",
     "test:web:dev": "scripts/browser-suite.sh web playwright.web.config.ts",
+    "check:prod-bundle": "node scripts/prod-bundle-check.ts",
     "test:prod-site": "npm run build:prod --workspace @yawelo-idle/site && scripts/browser-suite.sh prod-site playwright.prod-site.config.ts",
     "test:site:dev": "scripts/browser-suite.sh site playwright.site.config.ts",
     "prelint": "npm run --silent types",

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  doorTo as siteDoorTo,
   isPrivatePath,
   PRIVATE_PATHS,
   servesPrivate,
   UNREADABLE,
 } from './routes';
+import { doorTo as siteDoorTo } from './site-door';
 
 describe('servesPrivate (#846, #589)', () => {
   it('keeps the health report and private docs off the production host', () => {

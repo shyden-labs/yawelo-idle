@@ -5,7 +5,6 @@
  */
 
 import { isProdHost, PROD_HOSTNAME } from '@yawelo-idle/lockdown';
-import { DOORS } from '../../door/worker/door';
 
 /** Where GitHub's org webhooks deliver (#341). */
 export const HOOK_PATH = '/hooks/github';
@@ -30,19 +29,6 @@ export const ROADMAP_PATHS = {
 /** Whether `pathname` is one of the roadmap's paths. */
 export function isRoadmapPath(pathname: string): boolean {
   return (Object.values(ROADMAP_PATHS) as readonly string[]).includes(pathname);
-}
-
-/**
- * The dev site Worker's door, dev.yaweloidle.com (#784, #1013), which shows
- * the site being built (Shyden, 2026-11-28, #1078: "Built site on dev"; the
- * holding page production shows is at the holding Worker's own door).
- */
-export const SITE_DOOR = doorTo('yawelo-idle-site-dev');
-
-/** The door that reaches `worker`; a Worker no door reaches is refused. */
-export function doorTo(worker: string): string {
-  for (const [host, door] of DOORS) if (door.worker === worker) return host;
-  throw new Error(`no door reaches ${worker}`);
 }
 
 /** The game's paths, forwarded to the game Worker. */

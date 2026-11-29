@@ -307,11 +307,19 @@ jobs:
         timeout-minutes: 1
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:web
-      # #425 AC8: no limit measured yet; the first run sets it (#476).
+      # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
+      # is over 3 times it (#476).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
-        timeout-minutes: 3
+        timeout-minutes: 1
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:prod-site
+      # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
+      # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the
+      # laptop; no CI run measured yet, so the first run sets it (#476).
+      - name: Production bundle (wrangler deploy --dry-run against the production config)
+        timeout-minutes: 1
+        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
+        run: npm run check:prod-bundle
 
   # Every suite pull-request CI runs, under coverage, one after another, in a
   # job of its own so the unit step above keeps coverage off (#728). It fails
