@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run -c vitest.harness.config.ts",
-    "typecheck": "tsc --noEmit -p worker && tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental -p worker && tsc --noEmit --incremental",
     "types": "wrangler types worker/worker-configuration.d.ts --strict-vars=false"
   }
 }

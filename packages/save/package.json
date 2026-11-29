@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p properties"
+    "typecheck": "tsc --noEmit --incremental && tsc --noEmit --incremental -p test && tsc --noEmit --incremental -p properties"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
