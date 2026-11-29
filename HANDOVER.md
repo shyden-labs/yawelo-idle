@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-29 23:59 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 53d67f26. No Colima, simulator or USB claim held.
+**Written:** 2026-11-30 00:45 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 75c11f2b. No Colima, simulator or USB claim held.
 
 ## Shyden's rulings today (all by AskUserQuestion)
 
@@ -11,16 +11,16 @@
 ## In flight
 
 - **#425**: PR #1172 squash-merged into develop (53d67f26), branch and worktree removed. Ticket open (Todo) for **AC4 only**: Shyden reads the production account's Workers plan (billing page).
-- **#1173 / draft PR #1177** (`../yawelo-idle-1173`, branch `site/1173-dev-never-behind-live`, head ab8f3881): tests red first on CI (run 46281702170, 8 new tests failing by name), then code: dev's `/`, `/id/` and 404s render `Holding` with `devStrip` (+ roadmap link on home); `holding-video.ts` integration copies the play rule into dev's dist; `views/Home.astro`, `views/NotFound.astro`, `launchListSoon` removed; `tests/live-pages.ts` comparison (unit-tested, mutation-checked). Unit suite 15289 passed locally. CI on 4b17c08f failed on one old test alone (apps/door door-in-front, the superseded #1078 expectation); bfb097ee updated it (all tests green); SonarCloud then failed on new-code coverage 75% < 80% (the holdingVideo hook line), so ab8f3881 adds a mutation-checked hook test; under CI at 00:20 WIB. Next: if green, mark ready, squash-merge; then AC4 (real browser on dev after deploy, light and dark; the coming-soon page is dark-only, so both schemes show the dark page: record that) and close.
-- **#1175** (P2): ShyTalk (#575, PR #578) and shyden.co.uk PROVED the override `"overrides": { "cloudflare": { "formdata-node": "6.0.3" } }` with wrangler 4.169.1 by real dev deploys (ShyTalk run 46284246810). shyden.co.uk also had to move workerd 1.20261127.1's allowScripts entry. Recorded on #1175. Do it next: own branch, red first (npm ci warning), measure our dev deploy.
+- **#1173**: PR #1177 squash-merged (75c11f2b) after every check green on ab8f3881 (door test updated to the new ruling; a hook test lifted Sonar new-code coverage over 80%). Branch and worktree removed. Ticket open for **AC4**: dev deploy run 46290364795 (75c11f2b) was in progress at 00:45; when it succeeds, open dev.yaweloidle.com `/` and `/id/` in the Yawelo Chrome profile, light and dark (the page is dark-only, so both show the dark page: record that), check stylesheet, video and roadmap link; evidence on #1173; then shut it and unblock #1178.
+- **#1175** (In Progress, local branch `deps/1175-wrangler-4-169` in `../yawelo-idle-1175`, uncommitted, unpushed): wrangler ^4.169.1 + `overrides.cloudflare.formdata-node: 6.0.3` passes the warning gate and the unit suite (measured; comment on #1175). Blocked locally by typecheck TS2322 at `apps/door/test/door-in-front.test.ts:189` (`outboundService` now wants Node's global Response). Next: red-first fix at that boundary, no cast; then PR, CI, dev deploy, and shut Dependabot PR 1131 as superseded.
 - **New release process** (repo-template-71): wait for repo-template#231-#237; no new release until then.
 - **#1166**, **#426**, **#343**: as before (next prod release's verify; rollback refusal branch; Shyden's Buttondown steps).
 
 ## Resume steps
 
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
-2. `~/.claude/scripts/pr-verdict.sh 1177` (it can return while queued: re-run once the run finishes). Green → `gh pr ready 1177`, merge with `--match-head-commit` from a file; clean branch and worktree; #1173 AC4 after the dev deploy.
-3. #1175, then #1178.
+2. `gh run view 46290364795 --json conclusion`; on success #1173 AC4 (above), then shut it.
+3. #1175 (typecheck fix above), then #1178.
 4. Progress page: v78 published 23:58 WIB (version 206); next copy v78 to v79.
 
 ## Parked for Shyden
