@@ -92,6 +92,15 @@ body {
   line-height: 1.5;
 }
 
+.dev-strip {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--muted);
+  background: var(--bg-glow);
+  text-align: center;
+  font-size: 0.875rem;
+}
+
 .switch {
   display: flex;
   justify-content: flex-end;

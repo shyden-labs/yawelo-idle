@@ -156,7 +156,6 @@ export interface Copy {
   /** The hero tagline (#334), shown on the holding page (#621). */
   tagline: string;
   titles: Record<LocalisedPage, string>;
-  launchListSoon: string;
   /**
    * The one translated line the English legal page carries for readers of
    * this language when it has no legal text of its own (#925, #928).
@@ -192,7 +191,6 @@ export const COPY: Record<Locale, Copy> = {
       support: COPY_EN.support.title.text,
       supportTicket: COPY_EN.support.ticketTitle.text,
     },
-    launchListSoon: 'The launch list opens soon.',
     englishOnlyNote: 'This page is available in English only.',
     notFoundTitle: COPY_EN.notFound.title.text,
     notFoundBody: COPY_EN.notFound.body.text,
@@ -254,7 +252,6 @@ export const COPY: Record<Locale, Copy> = {
       support: 'Bantuan',
       supportTicket: 'Tiket bantuan Anda',
     },
-    launchListSoon: 'Daftar peluncuran segera dibuka.',
     // Google read-back 2026-11-08: "This page is available in English only."
     englishOnlyNote: 'Halaman ini hanya tersedia dalam bahasa Inggris.',
     notFoundTitle: 'Halaman tidak ditemukan',

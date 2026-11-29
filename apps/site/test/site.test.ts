@@ -373,18 +373,42 @@ const front = (path: string, headers: Record<string, string> = {}) =>
     ...headers,
   });
 
-describe('the dev front door shows the site being built (#1078)', () => {
-  it.each(['/', '/id/'])(
-    'shows the site being built at %s, noindex added',
-    async (path) => {
+/**
+ * Dev is never behind live (#1173; Shyden, 2026-11-29): the front door's
+ * home is production's coming-soon page, its video and its link to the
+ * roadmap, with the development strip added. It replaced #1078's unfinished
+ * home, a 904-byte unstyled page.
+ */
+describe('the dev front door shows what live shows, plus the strip (#1078, #1173)', () => {
+  it.each([
+    ['en', '/'],
+    ['id', '/id/'],
+  ] as const)(
+    'shows the %s coming-soon page at %s with the strip, noindex added',
+    async (locale, path) => {
       const response = await front(path);
       expect(response.status).toBe(200);
       expect(response.headers.get('X-Robots-Tag')).toBe(NO_INDEX);
       const html = await response.text();
-      expect(html).toContain(' data-dev-strip>');
-      expect(html).not.toContain(' data-coming-soon>');
+      expect(html).toContain(
+        `<p class="dev-strip" data-dev-strip>${COPY[locale].devStrip}</p>`,
+      );
+      expect(html).toContain(' data-coming-soon>');
+      expect(html).toMatch(
+        /<link rel="stylesheet" href="\/_site\/[^"]+\.css">/,
+      );
+      expect(html).toContain('<video class="trailer"');
+      expect(html).toContain(
+        `<a class="roadmap-link" href="${pagePath(locale, 'roadmap')}">${COPY[locale].roadmapLink}</a>`,
+      );
     },
   );
+
+  it('serves the promo video’s play rule the coming-soon page loads', async () => {
+    const response = await front('/holding-video.js');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('prefers-reduced-motion');
+  });
 
   it('serves blocking robots.txt on the front door', async () => {
     const response = await front('/robots.txt');
@@ -432,12 +456,12 @@ describe('through the dev site’s door, the site being built (#784, #1078)', ()
     [DOOR_HOST_HEADER]: SITE_DOOR,
   });
 
-  it('shows the site being built at the workers.dev address with the door secret', async () => {
+  it('shows the coming-soon page with the strip at the workers.dev address with the door secret (#1173)', async () => {
     const response = await get(`${DEV}/`, through(DOOR_SECRET));
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain(' data-dev-strip>');
-    expect(html).not.toContain(' data-coming-soon>');
+    expect(html).toContain(' data-coming-soon>');
   });
 
   it('refuses a wrong door secret, whatever door it names', async () => {

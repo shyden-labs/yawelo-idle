@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import { SITE } from './src/i18n.ts';
 import { commitStamp } from './commit-stamp.ts';
+import { holdingVideo } from './holding-video.ts';
 
 /**
  * The coming-soon site (website spec §7, W10): prerendered pages in English
@@ -22,7 +23,11 @@ export default defineConfig({
   // needs no hash.
   build: { format: 'preserve', assets: '_site', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [svelte(), commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
+  integrations: [
+    svelte(),
+    commitStamp(process.env['YAWELO_IDLE_COMMIT']),
+    holdingVideo(),
+  ],
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',
