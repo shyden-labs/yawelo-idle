@@ -1,8 +1,10 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-29 18:50 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at e15d7ca2. No Colima, simulator or USB claim held.
+**Written:** 2026-11-29 19:15 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at e15d7ca2. No Colima, simulator or USB claim held. Chrome tab 783755 left on dev.yaweloidle.com/roadmap for Shyden.
 
 ## Shyden's rulings today (all by AskUserQuestion)
+
+- **Dev is never behind live** (19:10 WIB, after seeing dev.yaweloidle.com as a white page): dev = what is live plus what is about to ship. Global CLAUDE.md rule added; ticket **#1173** (P0, 3 pts, Todo, blocked by #425): dev home serves production's build (#425's coming-soon + roadmap link) + dev strip; unfinished pages only as extras; a test compares dev's pages with prod's. Measured: dev `/` = 904-byte unstyled skeleton at e15d7ca2; `/roadmap` fine; dev-holding fine.
 
 - Public roadmap first: #425, #426, #457, #759, #1068 are P0; #1068 blocks #759; #1149 blocks #1068.
 - #425: **"Link + plain frame"**; link words "Follow the progress" (he picked "Follow our progress", reworded as the option said), id "Ikuti perkembangannya" (Google both ways).
@@ -13,9 +15,8 @@
 ## In flight
 
 - **#1166** (Todo): PR #1167 merged as 1a45e717; dev deploy 46252789802 green in every job. AC1, AC2 met; AC3's dev half assumed a byte check that deploy-dev does not have (only `scripts/verify-prod.ts` compares media), recorded on #1166. **Shut it after reading the next production release's verify** (Shyden approves the release).
-- **#1168 / PR #1170** (P2): cause found and fixed on Yawelo's side (not a playwright-devices change; correction on #1168, playwright-devices-25 told): `scripts/one-suite-check.ts` now passes `repoFolder(cwd, report.config.rootDir)` to `testsByTarget`, matching the 0.3 assertion counter's ids. Unit test red with the CI message, then green; unit suite 15,216 passed. Pushed as c7a1ea51 (`../yawelo-idle-1168`); CI running. Next: `~/.claude/scripts/pr-verdict.sh 1170`; if green on that head, squash-merge, read the dev deploy, shut #1168 with evidence, clean the worktree and branches.
-- **#425 / draft PR #1172**: CI **red by name as intended** (run 46252570589: the 11 `apps/site/test/prod.test.ts` tests, nothing else; list in `../yawelo-idle-425/.superpowers/sdd/425/ci-red-46252570589.txt`). AC8: new `prod-site` browser suite committed and pushed as 4b39076e (at 18:49 WIB sonar-coverage was red with exactly the 11 expected `prod.test.ts` tests; build-and-test still running) (`playwright.prod-site.config.ts`, `tests/prod-site/`, `npm run test:prod-site`, CI step after the web smoke, suite registered in one-suite-check, desktop-targets, tsconfig, guards). Its two unit rows ran red then green; unit suite 15,252 passed (log `.superpowers/sdd/425/unit-ac8.log`). Next: read the 4 new tests red by name on CI (expected: link not found on the stub pages), set the step's limit from the run. Then copy the drafts in `.superpowers/sdd/425/pages/` (→ `apps/site/prod/pages/`) and `Holding.astro.draft` (→ `apps/site/src/layouts/Holding.astro`), add svelte() to `astro.prod.config.ts`. The page is dark-only (`color-scheme: dark`); `tests/unit/holding-contrast.test.ts` already pins `--mint` on both backgrounds.
-- **#425** (P0, 5 pts), `../yawelo-idle-425`, branch `site/425-prod-site-worker`, 4 commits to 4b39076e (config + entry; headers + link copy; CI-only build tests + stub pages; AC8 suite). Unit suite passed (15,250); pushed; draft PR #1172 (see above). Then AC9 (CI `wrangler deploy --dry-run` of `apps/site/prod/wrangler.jsonc`). AC4 waits on Shyden.
+- **#1168 / PR #1170** (P2): green on c7a1ea51 but 2 behind develop (merge hook refused); develop merged in and pushed as 9260b35c (`../yawelo-idle-1168`). Next: `~/.claude/scripts/pr-verdict.sh 1170`; if green on 9260b35c, squash-merge (`--match-head-commit` from a file), read the dev deploy, shut #1168 with evidence, clean worktree + branches.
+- **#425 / draft PR #1172**: CI red by name as intended (run 46258224099: 11 prod.test.ts + 4 prod-site tests × 4 browsers, link not found; red step took 110 s of its 3 min). Code now pushed as b88d2f57: 78105d24 (Holding `kind: 'roadmap'` frame + `roadmapLink` prop, prod roadmap pages, shared `src/views/RoadmapContent.astro`, `src/roadmap/VoyageMount.astro` + `mount.ts` since an Astro island's 2 inline scripts break `script-src 'self'`; mount.test.ts red then green, 3 mutations caught; unit 15,258 passed) and b88d2f57 (tsconfig excludes dist-prod). 0c8dc095/74669b54 are a WIP commit + revert (a Roadmap.astro refactor written before its test; the checkout hook said commit then revert). Drafts in `.superpowers/sdd/425/` were NOT used (written before red). Next: `pr-verdict.sh 1172`; expect every test green; set the prod-site step's limit from the green run; then AC9 (`wrangler deploy --dry-run` of `apps/site/prod/wrangler.jsonc` in CI). Then #1173.
 - **#426**: Cloudflare refuses a rollback across the Roadmap class's creation (quotes on #426); AC2 takes the refusal branch.
 - **#1169**: **done**: PR #1171 merged as e15d7ca2, ticket shut with the evidence, worktree and branches removed.
 - **Board guard**: `$VAR` ids now refused with a message asking for literal ids (case red on the old hook, 11 of 11 green; backup `~/.claude/hooks/in-progress-needs-a-branch.py.bak-2026-11-29`). Live: allowed #1169's move once PR #1171 named it.
@@ -24,10 +25,10 @@
 ## Resume steps
 
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
-2. `~/.claude/scripts/pr-verdict.sh 1170` (merge if green) and `~/.claude/scripts/pr-verdict.sh 1172`; read the 4 new `tests/prod-site` tests red by name (plus the 11 prod.test.ts ones), then the pages.
-3. #1166 as above.
-4. #425 pages after CI red; #1169.
-5. Progress page: `copy `.superpowers/road-to-launch.v72.html`to v73 and edit (re-read`board-progress.ts`first), publish to the URL in`~/.claude/progress-pages.json`.
+2. `~/.claude/scripts/pr-verdict.sh 1170` (merge if green on 9260b35c) and `~/.claude/scripts/pr-verdict.sh 1172` (green expected on b88d2f57).
+3. #425: step limit, AC9; then #1173 (red test first: dev's pages vs prod's).
+4. #1166 as above.
+5. Progress page: copy `.superpowers/road-to-launch.v73.html` to v74, re-read `board-progress.ts`, publish to the URL in `~/.claude/progress-pages.json`.
 
 ## Parked for Shyden
 
