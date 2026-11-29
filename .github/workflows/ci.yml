@@ -307,6 +307,11 @@ jobs:
         timeout-minutes: 1
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:web
+      # #425 AC8: no limit measured yet; the first run sets it (#476).
+      - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
+        timeout-minutes: 3
+        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
+        run: npm run test:prod-site
 
   # Every suite pull-request CI runs, under coverage, one after another, in a
   # job of its own so the unit step above keeps coverage off (#728). It fails

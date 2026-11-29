@@ -49,6 +49,7 @@ const TSCONFIGS = [
   'packages/ui/test/tsconfig.json',
   'packages/ui/tsconfig.json',
   'tests/engines/tsconfig.json',
+  'tests/prod-site/tsconfig.json',
   'tests/site/tsconfig.json',
   'tests/web/tsconfig.json',
   'tsconfig.json',
