@@ -1,34 +1,27 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-29 22:05 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 3cec8c09. No Colima, simulator or USB claim held.
+**Written:** 2026-11-29 23:59 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 53d67f26. No Colima, simulator or USB claim held.
 
 ## Shyden's rulings today (all by AskUserQuestion)
 
-- **Dev is never behind live** (19:10 WIB, after seeing dev.yaweloidle.com as a white page): dev = what is live plus what is about to ship. Global CLAUDE.md rule added; ticket **#1173** (P0, 3 pts, Todo, blocked by #425): dev home serves production's build (#425's coming-soon + roadmap link) + dev strip; unfinished pages only as extras; a test compares dev's pages with prod's. Measured: dev `/` = 904-byte unstyled skeleton at e15d7ca2; `/roadmap` fine; dev-holding fine.
-
-- Public roadmap first: #425, #426, #457, #759, #1068 are P0; #1068 blocks #759; #1149 blocks #1068.
-- #425: **"Link + plain frame"**; link words "Follow the progress" (he picked "Follow our progress", reworded as the option said), id "Ikuti perkembangannya" (Google both ways).
-- #457: **"Smallest useful check"**: once a day, the production roadmap's board read only; ~2 requests a day; Estimate 2. Recorded on #457 and #759.
-- Board guard: **"Add it for every project"**: `~/.claude/hooks/in-progress-needs-a-branch.py` (+ `.test.py`, 10 cases, red on a stub, mutation-checked, live-checked), registered in `~/.claude/settings.json`; global CLAUDE.md names it.
-- Via peers: git hooks queue on the lock (#1169); move to playwright-devices 0.3.1 now (#1168).
+- **Dev is never behind live** (global rule): #1173 in flight, below.
+- **dev-holding.yaweloidle.com: "Remove it now"** (23:30 WIB, #1173 AC5): filed as **#1178** (P2, 3 pts, Todo, blocked by #1173).
+- Earlier today: public roadmap tickets #425, #426, #457, #759, #1068 are P0; #425 "Link + plain frame", words "Follow the progress" / "Ikuti perkembangannya"; #457 "Smallest useful check"; in-progress-needs-a-branch hook for every project.
 
 ## In flight
 
-- **#1168**: shut 2026-11-29 with evidence (lockfile 0.3.1, CI green on 9260b35c, dev deploy 46262461240 success on 3cec8c09).
-- **#1176**: closed not planned: filed from this stale handover checkout (lacks ad8d9332/#1043); develop and main already name yaweloidle.com. Memory saved: measure from origin/develop.
-- **#425 / draft PR #1172**: head 727931a7 (`../yawelo-idle-425`). Run 46263356570 went red on one real failure (script-loads' SCRIPTS list lacked `scripts/prod-bundle-check.ts`, now added) and board-orphans on a GitHub HTTP 504 (re-runs on the push). AC9 bundle step: 2 s on CI, limit stays 1 min (Actions' minimum), comment updated. CI on 727931a7 was in progress at 22:05. Next: `~/.claude/scripts/pr-verdict.sh 1172`; if green, mark ready and squash-merge; then #1173 (red test first: dev's pages vs prod's).
-- **#1175** (new, P2, 3 pts, Todo): wrangler 4.169.1 without the `node-domexception` install warning that holds Dependabot #1131 red since 11-26. Research comment on the ticket (candidate: `overrides` formdata-node 6, unmeasured).
-- **New release process (Shyden via repo-template-71, 2026-11-29)**: tag-driven releases replace release PRs/cuts. Until the template lands (repo-template#231-#237): no new release, default branch unchanged. Clashes sent to repo-template-71 (default branch already develop, PR-to-main deploy-prod + rollback-prod and their pin tests, no TEST deploy workflow, no cron). File the adoption ticket when the pattern arrives.
-- **#1166** (Todo): shut after reading the next production release's verify.
-- **#426**: Cloudflare refuses a rollback across the Roadmap class's creation; AC2 takes the refusal branch.
-- **#343**: open for AC3, Shyden's Buttondown steps.
+- **#425**: PR #1172 squash-merged into develop (53d67f26), branch and worktree removed. Ticket open (Todo) for **AC4 only**: Shyden reads the production account's Workers plan (billing page).
+- **#1173 / draft PR #1177** (`../yawelo-idle-1173`, branch `site/1173-dev-never-behind-live`, head 4b17c08f): tests red first on CI (run 46281702170, 8 new tests failing by name), then code: dev's `/`, `/id/` and 404s render `Holding` with `devStrip` (+ roadmap link on home); `holding-video.ts` integration copies the play rule into dev's dist; `views/Home.astro`, `views/NotFound.astro`, `launchListSoon` removed; `tests/live-pages.ts` comparison (unit-tested, mutation-checked). Unit suite 15289 passed locally. CI on 4b17c08f was running at 23:59 (run 46286883496). Next: if green, mark ready, squash-merge; then AC4 (real browser on dev after deploy, light and dark; the coming-soon page is dark-only, so both schemes show the dark page: record that) and close.
+- **#1175** (P2): ShyTalk (#575, PR #578) and shyden.co.uk PROVED the override `"overrides": { "cloudflare": { "formdata-node": "6.0.3" } }` with wrangler 4.169.1 by real dev deploys (ShyTalk run 46284246810). shyden.co.uk also had to move workerd 1.20261127.1's allowScripts entry. Recorded on #1175. Do it next: own branch, red first (npm ci warning), measure our dev deploy.
+- **New release process** (repo-template-71): wait for repo-template#231-#237; no new release until then.
+- **#1166**, **#426**, **#343**: as before (next prod release's verify; rollback refusal branch; Shyden's Buttondown steps).
 
 ## Resume steps
 
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
-2. `~/.claude/scripts/pr-verdict.sh 1172` → ready, merge; then #1173.
-3. #1175 when its priority comes up.
-4. Progress page: v77 published 22:04 WIB (version 205); next copy v77 to v78.
+2. `~/.claude/scripts/pr-verdict.sh 1177` (it can return while queued: re-run once the run finishes). Green → `gh pr ready 1177`, merge with `--match-head-commit` from a file; clean branch and worktree; #1173 AC4 after the dev deploy.
+3. #1175, then #1178.
+4. Progress page: v78 published 23:58 WIB (version 206); next copy v78 to v79.
 
 ## Parked for Shyden
 
