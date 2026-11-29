@@ -12,14 +12,28 @@ import { mediaUrl } from '../media';
 
 interface Props {
   locale: Locale;
-  /** The home page, or the 404, which has no address of its own. */
-  kind: 'home' | 'notFound';
+  /**
+   * The home page, the 404 (which has no address of its own), or the plain
+   * frame round the production roadmap (#425), whose content is the slot.
+   */
+  kind: 'home' | 'notFound' | 'roadmap';
+  /**
+   * Whether the home page links to the live roadmap (#425 AC6): production
+   * only, since the TEST and dev holding copies serve no roadmap.
+   */
+  roadmapLink?: boolean;
 }
 
-const { locale, kind } = Astro.props;
+const { locale, kind, roadmapLink = false } = Astro.props;
 const copy = COPY[locale];
 const other = otherLocale(locale);
-const title = kind === 'home' ? copy.titles.home : copy.notFoundTitle;
+const TITLES = {
+  home: copy.titles.home,
+  notFound: copy.notFoundTitle,
+  roadmap: copy.titles.roadmap,
+} as const;
+const title = TITLES[kind];
+const switchPage = kind === 'roadmap' ? 'roadmap' : 'home';
 ---
 
 <!doctype html>
@@ -31,16 +45,21 @@ const title = kind === 'home' ? copy.titles.home : copy.notFoundTitle;
     <meta name="yawelo-idle-commit" content="%YAWELO_IDLE_COMMIT%" />
     <meta name="description" content={copy.tagline} />
     <title>{title}</title>
-    {kind === 'home' &&
-      alternates('home').map(({ hreflang, href }) => (
+    {kind !== 'notFound' &&
+      alternates(switchPage).map(({ hreflang, href }) => (
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))}
     {kind === 'home' && <script is:inline src="/holding-video.js" defer />}
   </head>
   <body>
     <nav class="switch">
+      {kind === 'roadmap' && (
+        <a class="home" href={pagePath(locale, 'home')}>
+          {copy.homeLink}
+        </a>
+      )}
       <a
-        href={pagePath(other, 'home')}
+        href={pagePath(other, switchPage)}
         hreflang={other}
         lang={other}
         data-language-switch
@@ -76,7 +95,16 @@ const title = kind === 'home' ? copy.titles.home : copy.notFoundTitle;
               type="video/webm"
             />
           </video>
+          {roadmapLink && (
+            <p>
+              <a class="roadmap-link" href={pagePath(locale, 'roadmap')}>
+                {copy.roadmapLink}
+              </a>
+            </p>
+          )}
         </>
+      ) : kind === 'roadmap' ? (
+        <slot />
       ) : (
         <>
           <h1 class="heading">{copy.notFoundTitle}</h1>

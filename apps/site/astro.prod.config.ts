@@ -1,3 +1,4 @@
+import svelte from '@astrojs/svelte';
 import { defineConfig } from 'astro/config';
 import { SITE } from './src/i18n.ts';
 import { commitStamp } from './commit-stamp.ts';
@@ -23,7 +24,7 @@ export default defineConfig({
   outDir: './dist-prod',
   build: { format: 'preserve', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
+  integrations: [svelte(), commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',

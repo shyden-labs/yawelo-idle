@@ -1,0 +1,34 @@
+---
+/**
+ * The roadmap's words and held board (#827), with the voyage map in the slot:
+ * framed by the site's base layout on dev (Roadmap.astro, an Astro island) and
+ * by the plain holding frame in production (#425, prod/pages/roadmap.astro,
+ * VoyageMount.astro, which needs no inline script).
+ */
+import { COPY } from '../copy';
+import { CARRIED_ID } from '../roadmap/carried';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = COPY[locale];
+// The page's own text is in its language (#830); the voyage's labels are
+// English placeholders in both locales for now.
+const copyLang = 'en';
+---
+
+<h1>{copy.titles.roadmap}</h1>
+<p lang={locale}>{copy.voyage.intro}</p>
+<p lang={locale}>{copy.voyage.launch}</p>
+<p lang={locale}>{copy.voyage.howToRead}</p>
+{copy.voyage.englishNote !== null && (
+  <p lang={locale}>{copy.voyage.englishNote}</p>
+)}
+<!-- The held board, written in by the site Worker at request time (#1104). -->
+<script is:inline type="application/json" id={CARRIED_ID}></script>
+<slot />
+<noscript>
+  <p lang={copyLang}>{copy.voyage.needsScript}</p>
+</noscript>
