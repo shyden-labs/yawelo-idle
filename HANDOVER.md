@@ -1,30 +1,28 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-29 07:46 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 35365624 (#986). main at e9345241. No Colima, simulator or USB claim held.
+**Written:** 2026-11-29 08:21 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 1ac28f1a (#1164). main at e9345241. No Colima, simulator or USB claim held.
 
 ## In flight
 
-- **PR #1164** (`compliance/635-data-protection-law`, worktree `../yawelo-idle-635`, head ea249e31, one docs commit, pushed): the #635 research note `docs/compliance/data-protection-law.md`, plus spec §14.1/D11/§10.1 and website spec §6.1 updates. The unit suite passed on the laptop (15,215 of 15,215). CI was running at hand-off: board-orphans passed; build-and-test and sonarcloud were in progress.
-- #635 is In Progress. It closes by hand after the merge, with each AC cited: AC1 is the note, AC2 Shyden's answers (recorded in the note), AC3 the counted search table, AC4 the re-rank section.
+- **#343** (P0, In Progress), branch `compliance/343-launch-list-law`, worktree `../yawelo-idle-343`, head 2c378804, one docs commit, **not pushed**. It adds `docs/compliance/launch-list.md` (AC2): Buttondown's DPA and API checked against UU PDP. Two gaps: the 72-hour processor breach notice can use up the whole UU PDP window, and click tracking goes beyond the list's purpose (recommendation: turn it off). It also recommends an Art. 56(4) consent line on the #344 form (commented on #344).
+- The unit run on the first commit had 2 timeouts at load 19 and swap 6.5 GB (recorded on #971). A second run on 2c378804 was running at hand-off (background, **DEAD after /clear**). Re-run: `cd ../yawelo-idle-343 && source ~/.claude/scripts/test-lock.zsh heavy unit-343 && npm run test:unit`.
 
 ## Done this session
 
-- #635 research: Indonesia's UU 27/2022 governs. Shyden's answers (2026-11-29): under-18s play on the device until a parent consents; free-text names stay; the game is not aimed at the EU or UK, with no representatives; no paid review; the log store is chosen when logging ships.
-- Filed #1162 (under-18 on-device mode plus parent consent, P3, 8 points) and #1163 (OCR and read PP 33/2026, PP 71/2019 and PP 17/2025, P3, 3 points). #246 is now blocked by #1163. Comments on #344 (age box to 18+), #246 and #929.
-- Progress page republished (v66, 07:45 WIB).
+- PR #1164 merged (1ac28f1a); #635 closed by hand with each AC cited; its worktree and branches removed.
 
 ## Resume steps
 
-1. `ListAgents`; read PR #1164's CI (`~/.claude/scripts/pr-verdict.sh 1164`, in the background). Merge into develop if every step is green on the head SHA.
-2. After the merge: close #635 by hand with the AC citations, then remove the worktree `../yawelo-idle-635` and the local and remote branch.
+1. `ListAgents`. Re-run the unit suite in `../yawelo-idle-343`; push only on 15,215 of 15,215, then open the PR into develop (`Refs #343`) and read CI with `~/.claude/scripts/pr-verdict.sh <pr>` in the background.
+2. Merge when every step is green on the head SHA. #343 stays open for AC3 (below).
 3. Run board-next from `../yawelo-idle-dev-scripts` (detach to origin/develop first).
 
 ## Parked for Shyden
 
+- #343 AC3: sign up the second free Buttondown account (dev list) on another address; then turn click tracking off on both accounts (open tracking is off unless turned on), read back from settings; then a test unsubscribe on dev.
 - #1078 AC5: sign in once each in Safari, Firefox and Edge.
-- Buttondown (#343): the second free account's API key goes in as a dev secret.
 - #1152 AC4: read the next release's deploy-prod run, then close.
-- #344: approve the new launch-list line "I am 18 or older" (en + id) when that story is worked.
+- #344: approve the "I am 18 or older" line and the "held by Buttondown in the United States" line (en + id) when that story is worked.
 
 ## Devices
 
