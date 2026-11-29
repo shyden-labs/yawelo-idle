@@ -1,32 +1,34 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-30 01:40 WIB, session `yawelo-idle-a7`. Branch `handover/2026-10-17-d`. develop at 1b42257c (dev deploy run 46294174050: deployed and verified, **site-smoke red**, below). No Colima, simulator or USB claim held; no local server running.
+**Written:** 2026-11-30 06:45 WIB, session `yawelo-idle-79`. Branch `handover/2026-10-17-d`. develop at 1f0744b4 (#1183). No Colima, simulator or USB claim held; no local server running.
 
-## Shyden's rulings today (all by AskUserQuestion)
+## Shyden's rulings (all by AskUserQuestion)
 
-- **Dev is never behind live** (global rule): #1173 in flight, below.
-- **dev-holding.yaweloidle.com: "Remove it now"** (23:30 WIB, #1173 AC5): filed as **#1178** (P2, 3 pts, Todo, blocked by #1173).
-- Earlier today: public roadmap tickets #425, #426, #457, #759, #1068 are P0; #425 "Link + plain frame", words "Follow the progress" / "Ikuti perkembangannya"; #457 "Smallest useful check"; in-progress-needs-a-branch hook for every project.
+- **dev-holding.yaweloidle.com: "Remove it now"** (2026-11-29, #1173 AC5): #1178, in flight below.
+- **#1182: "Make the test faster"**, keeping the 5-minute limit.
+- New global rule 2026-11-30: a smoke test runs only after a deploy: filed #1186.
+
+## Done this session
+
+- **#1173 closed**: PR #1184 merged (903657f3); deploy-dev 46321832017 green in every job incl. site-smoke; Chrome at 320 px: 0 px sideways, map 288 px, en + id (comment 7264462239).
+- **#1181 closed**: PR #1183 merged (1f0744b4); deploy-dev 46323008877 green; Chrome on the new code: 200 JSON `{pass}`, aud shydesk, kind embed, 300 s (comment 7264606788). shydesk-b3 unblocked shydesk#302.
+- Filed **#1186** (P2, 5, Todo, blocked by repo-template#243). repo-template-62 messages when #243 merges.
+- Progress page v84 published (version 212). v85 followed at 06:39 WIB with the right time.
 
 ## In flight
 
-- **#1173** (In Progress): PR #1179 merged (1b42257c). Dev's `site-smoke` then failed in all 4 browsers (`tests/site/roadmap.spec.ts:95`: page scrolls 160 px sideways at 320 px, map box 0). Fix: draft **PR #1184** (`../yawelo-idle-1173c`, branch `site/1173-roadmap-frame-width`, head dc411d41): `holding.css` `.stage > [data-voyage-map] { align-self: stretch; min-width: 0 }`. Measured on dev in Chrome with the rule injected: overflow 160 → 0, map box scrolls 352 px (both languages). Unit 15293 passed. Next: CI green + Sonar → ready, merge (SHA file + `test -s` in the same command; #1173 to Todo in the same call), read dev's `site-smoke` by name, then shut #1173 (evidence comment), unblock #1178.
-- **#1181** (P0, In Progress, new): dev door's embed swap answered Access's login page as a JSON 200 (measured in Chrome). Draft **PR #1183** (`../yawelo-idle-1181`, head 51c3a63e): `redirect: 'manual'`, 3xx → 502, 200 that isn't JSON with a string `pass` → 502; 4 tests red first. Unit 15298 passed. The template sign-in answers `{"pass":"…"}` (repo-template `scripts/dev-pass/signin.ts:72`, read); the template took the same fix (repo-template#238) and will add the pass check (#241). Other half: shyden.co.uk#1263 AC5 (Access Bypass app on `dev-signin.shyden.co.uk/embed`), waiting on Shyden; shyden-co-uk-ff messages when live. Then AC2: re-measure in Chrome (`fetch('/__devpass/embed?for=shydesk.shydesk-non-prod.workers.dev',{method:'POST'})` from a dev.yaweloidle.com page; report status, aud, kind, never the token) and tell shydesk-01 (it holds shydesk#302 until then).
-- **#1182** (P0, 3 pts, Todo, new; blocks #1175): CI "Integration tests" runs 178–296 s against its 5-min limit (17 runs measured); PR #1180 timed out. **Shyden: "Make the test faster"** (keep 5 min). Long pole `tests/integration/pre-push.test.ts` (4 concurrent whole-repo copies; per-case times and three candidate routes on #1182). Next ticket by priority after the PRs above.
-- **#1175** (In Progress): draft **PR #1180** (head 0e522675), everything green except build-and-test (Integration timeout, #1182). Waits on #1182; then re-push nothing, just let CI run on #1182's merge via update-branch.
-- **New release process** (repo-template-71): wait for repo-template#231-#237; no new release until then.
-- **#1166**, **#426**, **#343**: as before.
+- **#1182** (P0, In Progress): draft **PR #1185** (head 6b141092, `../yawelo-idle-1182`). Measured (comment 7264623755): step 203 s (was 208); type-stop 206 → 154 s; clean 203 → 200.6 s, so `--incremental` did not help on CI. Next: (1) find out whether the copies read `*.tsbuildinfo`; if `--incremental` adds nothing, take it out again (value test); (2) lint is now the long pole: route (a) `scripts/lint.ts` stops at its first failing group and the lint break goes in the first group. That changes what a developer sees locally, so ask Shyden first (AskUserQuestion, plain words); (3) AC2 = slowest of the next 10 runs < 210 s.
+- **#1178** (In Progress): draft **PR #1187** (head 5a023748, `../yawelo-idle-1178`). 13 unit tests red first by name. One slip to tell Shyden: `web-smoke-harness`'s dev-verified pin was changed after the code, not red first (dev-config's red test covers the same change). verify-prod's end-to-end case is kept without the door. Next: draft PR, CI, merge. Then AC4: delete the Worker `yawelo-idle-holding-dev` in the non-prod account and read it back. The front door deploys only with a release, so it still routes dev-holding until then. AC5: write exact steps for Shyden to remove the `dev-holding.yaweloidle.com` custom domain in the PROD account.
+- **#1175**: PR #1180 waits on #1182; update-branch after #1185 merges.
+- **New release process** (repo-template-71): wait for repo-template#231-#237.
 
 ## Resume steps
 
-1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`; read peer messages (shyden-co-uk-ff on /embed shape and the Bypass).
-2. PR #1184 (#1173 fix) and PR #1183 (#1181): all 7 checks passed at 05:19 WIB; re-read the head SHA, mark ready, merge.
-3. #1182 (make pre-push.test faster), then #1175's PR #1180, then #1178.
-4. Progress page: v83 published 05:19 WIB (version 211); next copy v83 to v84.
+1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`; read peer messages.
+2. #1178: PR #1187 CI, then merge and AC4/AC5. #1182: steps above.
+3. Progress page: v85 published 06:39 WIB; next copy v85 to v86.
 
 ## Parked for Shyden
-
-- shyden.co.uk#1263 AC5: approve the Access Bypass app on dev-signin's /embed (asked by shyden-co-uk-ff).
 
 - #425 AC4: the production account's Workers plan (billing page).
 - #343 AC3: second Buttondown account, click tracking off, a test unsubscribe.
