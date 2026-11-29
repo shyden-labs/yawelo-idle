@@ -15,9 +15,9 @@ interface Spec {
 }
 
 /** A Playwright JSON report of one spec file. */
-function report(specs: Spec[]): string {
+function report(specs: Spec[], rootDir?: string): string {
   return JSON.stringify({
-    config: {},
+    config: rootDir === undefined ? {} : { rootDir },
     errors: [],
     stats: {},
     suites: [
@@ -98,6 +98,27 @@ describe('checkSuite (#1003)', () => {
     });
     const out = checkSuite('one-suite/web', files([LOADS], [LOADS], uneven));
     expect(out.problems).not.toEqual([]);
+  });
+
+  it('names each test from the repository, as the assertion counter does (#1168)', () => {
+    const rootDir = '/repo/tests/browser';
+    const read = (file: string): string => {
+      const byName: Record<string, string> = {
+        'one-suite/web/list.json': report([LOADS], rootDir),
+        'one-suite/web/report.json': report([LOADS], rootDir),
+        'one-suite/web/assertions.json': JSON.stringify(
+          Object.fromEntries(
+            ALL.map((b) => [b, { 'tests/browser/a.spec.ts › loads': 2 }]),
+          ),
+        ),
+      };
+      const body = byName[file];
+      if (body === undefined) throw new Error(`ENOENT: ${file}`);
+      return body;
+    };
+    const out = checkSuite('one-suite/web', read, '/repo');
+    expect(out.problems).toEqual([]);
+    expect(out.totals).toHaveLength(4);
   });
 
   it('names a file the run did not write', () => {
