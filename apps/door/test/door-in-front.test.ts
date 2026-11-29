@@ -312,15 +312,17 @@ describe('the holding page’s dev copy behind its door (#784 AC4)', () => {
     }).toEqual({ status: 200, page: true, doorErrors: [] });
   });
 
-  it('leaves the dev site’s door to the site being built, no password asked (#1078)', async () => {
+  // Dev is never behind live (#1173): the dev site's home is live's
+  // coming-soon page with the development strip added.
+  it('leaves the dev site’s door to the dev site, live’s page plus the strip, no password asked (#1078, #1173)', async () => {
     const response = await throughDoor(SITE_WORKER, '/');
     const page = await response.text();
     expect({
       status: response.status,
       challenge: response.headers.get('WWW-Authenticate'),
-      built: page.includes(' data-dev-strip>'),
-      holding: page.includes(' data-coming-soon>'),
-    }).toEqual({ status: 200, challenge: null, built: true, holding: false });
+      strip: page.includes(' data-dev-strip>'),
+      comingSoon: page.includes(' data-coming-soon>'),
+    }).toEqual({ status: 200, challenge: null, strip: true, comingSoon: true });
   });
 
   it('refuses a request straight to it without the secret, 403', async () => {
