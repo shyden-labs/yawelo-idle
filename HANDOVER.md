@@ -21,7 +21,7 @@
 1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`.
 2. PR #1179 (above).
 3. #1175 (typecheck fix above), then #1178.
-4. Progress page: v80 published 01:05 WIB (version 208); next copy v80 to v81.
+4. Progress page: v81 published 01:25 WIB (version 209); next copy v81 to v82.
 
 ## Parked for Shyden
 
