@@ -21,9 +21,13 @@ const commands = (): string[] =>
     .filter((line) => line !== '' && !line.startsWith('#'));
 
 describe('the pre-push hook (#547)', () => {
-  it('runs format, lint and typecheck, in that order, and nothing else', () => {
+  it('waits its turn in the machine-wide queue, then runs format, lint and typecheck, in that order, and nothing else (#1169)', () => {
     expect(commands()).toEqual([
       'set -euo pipefail',
+      'lock="$HOME/.claude/scripts/test-lock.zsh"',
+      'if [ -z "${TEST_LOCK_HELD:-}" ] && [ -f "$lock" ]; then',
+      `exec zsh -f -c 'source "$1" heavy "pre-push \${PWD:t}" terminal || exit $?; shift; exec "$@"' zsh "$lock" "$0" "$@"`,
+      'fi',
       'npm run --silent format:check',
       'npm run --silent lint',
       'npm run --silent typecheck',
