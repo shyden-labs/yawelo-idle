@@ -125,8 +125,14 @@ const started = (worker: Door | undefined): Door => {
   return worker;
 };
 
-/** The origin the door's outgoing request names, served by its local Worker. */
-const toOrigin = async (request: Request) => {
+/**
+ * The origin the door's outgoing request names, served by its local Worker.
+ * Wrangler 4.169 types this handler as returning Node's own Response, and its
+ * own handler returns `globalThis.fetch`'s answer, while the local Worker
+ * answers with miniflare's (an older undici's): an ordinary answer is copied
+ * into Node's Response (#1175).
+ */
+const toOrigin = async (request: Request): Promise<Response> => {
   const host = new URL(request.url).hostname;
   const worker = host.endsWith(`.${ORIGIN_DOMAIN}`)
     ? host.slice(0, -`.${ORIGIN_DOMAIN}`.length)
@@ -137,12 +143,20 @@ const toOrigin = async (request: Request) => {
     method: request.method,
     headers: Object.fromEntries(request.headers),
   });
-  if (answer.status !== 101) return answer;
+  if (answer.status !== 101)
+    return new Response(answer.body, {
+      status: answer.status,
+      statusText: answer.statusText,
+      headers: [...answer.headers],
+    });
   // This handoff is Node's fetch, whose WebSocket client offers compression
   // that the door's own request never did, so the origin's 101 names an
   // extension and the door refuses it ("added Sec-WebSocket-Extensions when
   // client did not offer any", PR #940's run on 948ebee1). The 101 goes back
   // without that one header, as the origin answers the door's real request.
+  // It stays miniflare's Response, the one that carries a WebSocket: Node's
+  // refuses status 101 ("init["status"] must be in the range of 200 to 599",
+  // measured on Node 26.13.0, #1175).
   const headers = Object.fromEntries(answer.headers);
   delete headers['sec-websocket-extensions'];
   const Answer = answer.constructor as new (
@@ -152,7 +166,7 @@ const toOrigin = async (request: Request) => {
       headers: Record<string, string>;
       webSocket: unknown;
     },
-  ) => typeof answer;
+  ) => Response;
   return new Answer(null, {
     status: 101,
     headers,
