@@ -79,7 +79,6 @@ function callAt(step: string): WranglerCall {
 /** The deploys of a tracked config, each dry-run as its step runs it. */
 const DRY_RUNS = [
   'deploy-dev.yml / deploy / Deploy the game Worker',
-  "deploy-dev.yml / deploy / Deploy the holding page's dev copy",
   'deploy-dev.yml / deploy / Deploy the site Worker with its secrets',
   'deploy-prod.yml / deploy / Deploy the holding page, tagged with this commit',
   'deploy-prod.yml / deploy / Deploy the API reserve, tagged with this commit',
@@ -118,14 +117,14 @@ describe('every wrangler call reads the config it means (#627)', () => {
 
 describe('the planted controls (#627 AC3)', () => {
   const SITE = { config: 'apps/site/wrangler.jsonc' };
-  const HOLDING_DEV = { config: 'apps/site/holding-dev/wrangler.jsonc' };
+  const HOLDING_TEST = { config: 'apps/site/holding-test/wrangler.jsonc' };
 
-  it("the holding page's dev copy and the dev site are told apart", () => {
+  it("TEST's holding page and the dev site are told apart", () => {
     expect(describeMeant(ROOT, SITE)).toBe(
       'apps/site/wrangler.jsonc: yawelo-idle-site-dev, assets apps/site/dist',
     );
-    expect(describeMeant(ROOT, HOLDING_DEV)).toBe(
-      'apps/site/holding-dev/wrangler.jsonc: yawelo-idle-holding-dev, assets apps/site/dist-holding-dev',
+    expect(describeMeant(ROOT, HOLDING_TEST)).toBe(
+      'apps/site/holding-test/wrangler.jsonc: yawelo-idle-holding-test, assets apps/site/dist-holding-dev',
     );
   });
 
@@ -133,14 +132,16 @@ describe('the planted controls (#627 AC3)', () => {
     expect(
       describeRead(
         ROOT,
-        readUnderNpm({ from: 'apps/site/holding-dev', configArgs: [] }),
+        readUnderNpm({ from: 'apps/site/holding-test', configArgs: [] }),
       ),
     ).toBe(describeMeant(ROOT, SITE));
   });
 
-  it('the same form dry-runs the dev site: its assets, not the dev copy', () => {
+  it("the same form dry-runs the dev site: its assets, not TEST's holding page", () => {
     expect(
-      assetsReported(dryRun({ from: 'apps/site/holding-dev', configArgs: [] })),
+      assetsReported(
+        dryRun({ from: 'apps/site/holding-test', configArgs: [] }),
+      ),
     ).toBe(assetsOf(ROOT, SITE));
   });
 
@@ -149,22 +150,22 @@ describe('the planted controls (#627 AC3)', () => {
       describeRead(
         ROOT,
         readUnderNpm({
-          from: 'apps/site/holding-dev',
+          from: 'apps/site/holding-test',
           configArgs: ['--config', 'wrangler.jsonc'],
         }),
       ),
     ).toBe(describeMeant(ROOT, SITE));
   });
 
-  it('the repository-root form with --config reads the dev copy', () => {
+  it("the repository-root form with --config reads TEST's holding page", () => {
     expect(
       describeRead(
         ROOT,
         readUnderNpm({
           from: '.',
-          configArgs: ['--config', 'apps/site/holding-dev/wrangler.jsonc'],
+          configArgs: ['--config', 'apps/site/holding-test/wrangler.jsonc'],
         }),
       ),
-    ).toBe(describeMeant(ROOT, HOLDING_DEV));
+    ).toBe(describeMeant(ROOT, HOLDING_TEST));
   });
 });

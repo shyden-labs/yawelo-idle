@@ -4,7 +4,10 @@
  * (the development strip, what is about to ship), never drop from it. What a
  * page shows is its `<main>`: every run of text and every address it links or
  * loads. The build's own hashed files (`/_astro/`, `/_site/`) differ between
- * builds, so they are not compared; a stylesheet is compared by being there.
+ * builds, so they are not compared; a stylesheet is compared by its name
+ * before the build's hash (`Holding` in `/_site/Holding.DA1-AM8o.css`), so a
+ * page that loads only another stylesheet still shows as unstyled (#1173:
+ * dev's roadmap frame, measured 2026-11-30).
  */
 const mainOf = (html: string): string =>
   /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html)?.[1] ?? '';
@@ -20,8 +23,10 @@ const addresses = (html: string): string[] =>
     .map(([, address]) => address ?? '')
     .filter((address) => !/^\/_(?:astro|site)\//.test(address));
 
-const hasStylesheet = (html: string): boolean =>
-  /<link\b[^>]*\srel="stylesheet"/i.test(html);
+const stylesheets = (html: string): string[] =>
+  [
+    ...html.matchAll(/<link\b[^>]*\srel="stylesheet"[^>]*\shref="([^"]+)"/gi),
+  ].map(([, href]) => (href ?? '').replace(/^.*\//, '').replace(/\..*$/, ''));
 
 export const missingFromDev = (live: string, dev: string): string[] => {
   const liveMain = mainOf(live);
@@ -35,6 +40,8 @@ export const missingFromDev = (live: string, dev: string): string[] => {
     ...addresses(liveMain)
       .filter((address) => !devAddresses.has(address))
       .map((address) => `address: ${address}`),
-    ...(hasStylesheet(live) && !hasStylesheet(dev) ? ['a stylesheet'] : []),
+    ...stylesheets(live)
+      .filter((name) => !stylesheets(dev).includes(name))
+      .map((name) => `stylesheet: ${name}`),
   ];
 };

@@ -41,10 +41,6 @@ function healthy(): DoorAnswers {
       plain: answer(401),
       page: answer(302, { location: signin('dev-api.yaweloidle.com') }),
     },
-    'dev-holding.yaweloidle.com': {
-      plain: answer(401),
-      page: answer(302, { location: signin('dev-holding.yaweloidle.com') }),
-    },
     'test.yaweloidle.com': { plain: answer(200), page: answer(200) },
   };
 }
@@ -106,12 +102,12 @@ describe('doorProblems', () => {
 
   it('names a DEV door that sends a page visit somewhere other than its own sign-in', () => {
     const answers = healthy();
-    answers['dev-holding.yaweloidle.com'] = {
-      ...(healthy()['dev-holding.yaweloidle.com'] as DoorAnswer),
+    answers['dev-api.yaweloidle.com'] = {
+      ...(healthy()['dev-api.yaweloidle.com'] as DoorAnswer),
       page: answer(302, { location: signin('dev.yaweloidle.com') }),
     };
     expect(doorProblems(answers)).toEqual([
-      `dev-holding.yaweloidle.com: a page visit with no pass went to ${signin('dev.yaweloidle.com')}, expected ${signin('dev-holding.yaweloidle.com')}`,
+      `dev-api.yaweloidle.com: a page visit with no pass went to ${signin('dev.yaweloidle.com')}, expected ${signin('dev-api.yaweloidle.com')}`,
     ]);
   });
 
@@ -130,11 +126,9 @@ describe('verifyDoors', () => {
     expect(await verifyDoors(lookFrom(healthy(), seen))).toEqual([]);
     expect(seen.sort()).toEqual([
       'page https://dev-api.yaweloidle.com/',
-      'page https://dev-holding.yaweloidle.com/',
       'page https://dev.yaweloidle.com/',
       'page https://test.yaweloidle.com/',
       'plain https://dev-api.yaweloidle.com/',
-      'plain https://dev-holding.yaweloidle.com/',
       'plain https://dev.yaweloidle.com/',
       'plain https://test.yaweloidle.com/',
     ]);
@@ -147,12 +141,7 @@ describe('verifyDoors', () => {
       return lookFrom(healthy())(url, headers);
     };
     await verifyDoors(look);
-    expect(sent).toEqual([
-      PAGE_HEADERS,
-      PAGE_HEADERS,
-      PAGE_HEADERS,
-      PAGE_HEADERS,
-    ]);
+    expect(sent).toEqual([PAGE_HEADERS, PAGE_HEADERS, PAGE_HEADERS]);
   });
 
   it('names a door whose request failed outright', async () => {
@@ -169,7 +158,7 @@ describe('doorVerdict', () => {
     expect(doorVerdict([])).toEqual({
       code: 0,
       lines: [
-        '✓ front door: dev.yaweloidle.com, dev-api.yaweloidle.com, dev-holding.yaweloidle.com refuse a request with no pass and send a page visit to the sign-in; test.yaweloidle.com forwards with no check',
+        '✓ front door: dev.yaweloidle.com, dev-api.yaweloidle.com refuse a request with no pass and send a page visit to the sign-in; test.yaweloidle.com forwards with no check',
       ],
     });
   });
