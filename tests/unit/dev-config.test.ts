@@ -60,6 +60,13 @@ describe('the dev Workers’ deploy configs', () => {
     });
   });
 
+  it('keeps the site Worker’s logs, so an uncaught exception can be read (#1188)', () => {
+    expect(byName('yawelo-idle-site-dev').observability).toMatchObject({
+      enabled: true,
+      logs: { enabled: true, invocation_logs: true },
+    });
+  });
+
   it('reads the roadmap from the one board, into a SQLite Durable Object, on visit, with no schedule (#341, #1074)', () => {
     const site = byName('yawelo-idle-site-dev');
     expect(site.vars).toMatchObject({
