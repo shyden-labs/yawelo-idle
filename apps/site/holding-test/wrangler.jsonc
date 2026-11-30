@@ -6,8 +6,8 @@
   // that is the holding page alone today. It is the dev copy's build (crawlers
   // blocked, noindex, made by scripts/holding-dev.ts) under TEST's own name,
   // so TEST's deploy key, limited to TEST's Workers, reaches nothing of DEV's.
-  // Every setting but the name equals ../holding-dev/wrangler.jsonc, which
-  // tests/unit/test-environment.test.ts pins. Deployed by deploy-test.yml.
+  // tests/unit/test-environment.test.ts pins its settings (the dev copy it
+  // once matched went in #1178). Deployed by deploy-test.yml.
   "name": "yawelo-idle-holding-test",
   "main": "../worker/holding.ts",
   "compatibility_date": "2026-10-20",

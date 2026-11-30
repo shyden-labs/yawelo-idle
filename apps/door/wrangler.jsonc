@@ -18,7 +18,6 @@
   "routes": [
     { "pattern": "dev.yaweloidle.com", "custom_domain": true },
     { "pattern": "dev-api.yaweloidle.com", "custom_domain": true },
-    { "pattern": "dev-holding.yaweloidle.com", "custom_domain": true },
     { "pattern": "test.yaweloidle.com", "custom_domain": true },
   ],
 }
