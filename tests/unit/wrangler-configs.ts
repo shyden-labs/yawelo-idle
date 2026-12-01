@@ -70,6 +70,7 @@ export interface DeployConfig {
   durable_objects: unknown;
   migrations: unknown;
   triggers: unknown;
+  observability: unknown;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -93,6 +94,7 @@ export function readDeployConfig(path: string): DeployConfig {
     durable_objects,
     migrations,
     triggers,
+    observability,
   } = raw;
   if (typeof name !== 'string') throw new Error(`${path}: no name`);
   if (main !== undefined && typeof main !== 'string')
@@ -115,5 +117,6 @@ export function readDeployConfig(path: string): DeployConfig {
     durable_objects,
     migrations,
     triggers,
+    observability,
   };
 }
