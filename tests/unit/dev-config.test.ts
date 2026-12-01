@@ -80,7 +80,9 @@ describe('the dev Workers’ deploy configs', () => {
     expect(site.migrations).toEqual([
       { tag: 'v1', new_sqlite_classes: ['Roadmap'] },
     ]);
-    expect(site.triggers).toEqual({});
+    // Stated empty, not left out: a missing list leaves old crons running
+    // (#1188, tests/unit/cron-triggers.test.ts).
+    expect(site.triggers).toEqual({ crons: [] });
   });
 
   it('reads the board as the read-only App yawelo-idle-roadmap, by its id (#341 AC8)', () => {
