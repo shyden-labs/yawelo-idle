@@ -127,6 +127,8 @@ const KNOWN_KEYS = new Set([
   'main',
   'migrations',
   'name',
+  // The Worker's own logs (#1188): kept in its own account, reaching nothing.
+  'observability',
   'pages_build_output_dir',
   'preview_urls',
   'r2_buckets',

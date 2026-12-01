@@ -69,8 +69,7 @@ const ORDER = [
   'Install (a warning fails it)',
   'Audit (an advisory without a current exception fails it)',
   'Format',
-  'Lint (zero warnings)',
-  'Typecheck (tsc, svelte-check)',
+  'Pre-push hook, run as is: format, lint, typecheck (#1182)',
   'Unit tests',
   'Guards (whole-repo checks)',
   'Integration tests',
@@ -104,8 +103,7 @@ const DOCS_ONLY = [
 
 /** Every other step, and its whole condition. */
 const SKIPPED: Record<string, string> = {
-  'Lint (zero warnings)': `\${{ ${SKIP} }}`,
-  'Typecheck (tsc, svelte-check)': `\${{ ${SKIP} }}`,
+  'Pre-push hook, run as is: format, lint, typecheck (#1182)': `\${{ ${SKIP} }}`,
   'Integration tests': `\${{ ${SKIP} }}`,
   'Properties (every property at its full count)': `\${{ ${SKIP} }}`,
   'Pacing bots (under 2 minutes)': `\${{ ${SKIP} }}`,

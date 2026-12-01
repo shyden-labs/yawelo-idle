@@ -60,6 +60,13 @@ describe('the dev Workers’ deploy configs', () => {
     });
   });
 
+  it('keeps the site Worker’s logs, so an uncaught exception can be read (#1188)', () => {
+    expect(byName('yawelo-idle-site-dev').observability).toMatchObject({
+      enabled: true,
+      logs: { enabled: true, invocation_logs: true },
+    });
+  });
+
   it('reads the roadmap from the one board, into a SQLite Durable Object, on visit, with no schedule (#341, #1074)', () => {
     const site = byName('yawelo-idle-site-dev');
     expect(site.vars).toMatchObject({
@@ -73,7 +80,9 @@ describe('the dev Workers’ deploy configs', () => {
     expect(site.migrations).toEqual([
       { tag: 'v1', new_sqlite_classes: ['Roadmap'] },
     ]);
-    expect(site.triggers).toEqual({});
+    // Stated empty, not left out: a missing list leaves old crons running
+    // (#1188, tests/unit/cron-triggers.test.ts).
+    expect(site.triggers).toEqual({ crons: [] });
   });
 
   it('reads the board as the read-only App yawelo-idle-roadmap, by its id (#341 AC8)', () => {

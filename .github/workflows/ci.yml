@@ -103,12 +103,16 @@ jobs:
         run: node scripts/npm-audit.ts
       - name: Format
         run: npm run format:check
-      - name: Lint (zero warnings)
+      # The real pre-push hook, run on this checkout (#1182, Shyden's route A,
+      # 2026-12-01): format, lint (zero warnings) and typecheck (tsc,
+      # svelte-check), in that order. This run is the proof the hook passes
+      # clean code with the real tools, so the integration suite no longer
+      # copies the repository to prove it (that case took 200-255 s of the
+      # Integration step's 5 minutes). Format also runs above, for docs-only.
+      # CI has no ~/.claude test lock, so the hook runs straight through.
+      - name: 'Pre-push hook, run as is: format, lint, typecheck (#1182)'
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        run: npm run lint
-      - name: Typecheck (tsc, svelte-check)
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        run: npm run typecheck
+        run: .githooks/pre-push
       - name: Unit tests
         run: npm run test:unit
       # Tests that read or parse the whole repository (#475), docs-only
@@ -120,15 +124,16 @@ jobs:
       # hook, git on fixture repositories, scripts loading under Node (#490).
       # A unit test starts no process. One measured limit. Since #818 the
       # suite runs the real pre-push hook on four copies of the repository
-      # (clean, then a break at each gate). Measured on PR #821's first run,
-      # 2026-10-31: the step took 3 min 40 s, the pre-push file 217 s of it;
-      # by 2026-11-14 the file took 290 s and the step timed out (#969), so
-      # the four copies now run at once. The step's new time is on #969.
-      # By 2026-11-30 the step took 178-296 s over 17 runs and one hit 300 s
-      # (#1182; Shyden kept 5 min and chose a faster test). The type-stop
-      # case now breaks the first tsc in the chain (206 -> 154 s on CI);
-      # `tsc --incremental` was tried and saved nothing on CI, so it is not
-      # used. The next 10 runs' times are on #1182.
+      # (a break at each gate). Measured on PR #821's first run, 2026-10-31:
+      # the step took 3 min 40 s, the pre-push file 217 s of it; by
+      # 2026-11-14 the file took 290 s and the step timed out (#969), so the
+      # copies run at once. By 2026-11-30 the step took 178-296 s over 17
+      # runs and one hit 300 s (#1182; Shyden kept 5 min and chose a faster
+      # test). The type-stop case breaks the first tsc in the chain (206 ->
+      # 154 s on CI); `tsc --incremental` saved nothing, so it is not used.
+      # The clean-copy case moved to the step above (route A, 2026-12-01):
+      # the slowest case left is type-stop, 154-196 s measured. The next 10
+      # runs' times are on #1182.
       - name: Integration tests
         timeout-minutes: 5
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
