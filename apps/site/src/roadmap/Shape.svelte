@@ -15,8 +15,8 @@
   const { shape }: Props = $props();
 </script>
 
-<svelte:element this={shape.tag} {...shape.attrs}
-  >{#if shape.text !== undefined}{shape.text}{/if}{#each shape.children as child, i (i)}<Self
+<svelte:element this={shape.tag} {...shape.attrs}>
+  {#if shape.text !== undefined}{shape.text}{/if}{#each shape.children as child, i (i)}<Self
       shape={child}
-    />{/each}</svelte:element
->
+    />{/each}
+</svelte:element>
