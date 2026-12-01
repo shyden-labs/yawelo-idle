@@ -5,6 +5,9 @@
   "name": "yawelo-idle-sync-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   // The sync API, in the non-PROD account (#784): no dev credential may
   // reach the production account that holds the yaweloidle.com zone, so dev
   // has no Custom Domain. It is served at dev-api.yaweloidle.com through the
