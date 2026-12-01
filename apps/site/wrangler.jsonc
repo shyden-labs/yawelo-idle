@@ -14,6 +14,9 @@
   "name": "yawelo-idle-site-dev",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   // Deployed to the non-PROD account (#784) with no Custom Domain:
   // dev.yaweloidle.com reaches it through the front door (apps/door, #1013).
   // Its workers.dev address is where the site being built is seen (#673),
@@ -21,6 +24,13 @@
   // No preview URLs.
   "workers_dev": true,
   "preview_urls": false,
+  // Logs kept (#1188): the Worker showed about 140 uncaught exceptions a day
+  // that nothing could read. Query strings are left out of the logged URLs.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

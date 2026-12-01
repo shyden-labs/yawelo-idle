@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { runOf } from './workflow-steps';
 
 /**
  * What the pre-push hook runs (#547). The laptop runs no test suite but the
@@ -32,5 +34,46 @@ describe('the pre-push hook (#547)', () => {
       'npm run --silent lint',
       'npm run --silent typecheck',
     ]);
+  });
+});
+
+/**
+ * CI runs the real hook on the checkout itself (#1182, Shyden's route A,
+ * 2026-12-01): that run is the proof the hook passes clean code with the
+ * real tools, so the integration suite no longer copies the repository to
+ * prove it, and lint and typecheck are not run a second time as steps of
+ * their own.
+ */
+interface Step {
+  name?: string;
+  run?: unknown;
+  if?: string;
+}
+
+const buildAndTest = (): Step[] =>
+  (
+    parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+      jobs: Record<string, { steps?: Step[] }>;
+    }
+  ).jobs['build-and-test']?.steps ?? [];
+
+const runs = (): string[] => buildAndTest().map((step) => runOf(step));
+
+describe('CI runs the pre-push hook as is (#1182)', () => {
+  it('runs .githooks/pre-push on the checkout, on every change but docs-only', () => {
+    const step = buildAndTest().find((s) => runOf(s) === HOOK);
+    expect(step?.if).toBe("${{ steps.classify.outputs.scope != 'docs-only' }}");
+  });
+
+  it('runs it before the unit suite, so a broken gate fails first', () => {
+    expect(runs().indexOf(HOOK)).toBeGreaterThan(-1);
+    expect(runs().indexOf(HOOK)).toBeLessThan(
+      runs().indexOf('npm run test:unit'),
+    );
+  });
+
+  it('runs lint and typecheck through the hook alone, never as steps of their own', () => {
+    expect(runs()).not.toContain('npm run lint');
+    expect(runs()).not.toContain('npm run typecheck');
   });
 });

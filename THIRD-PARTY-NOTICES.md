@@ -10,7 +10,7 @@ text they ship follows the list, printed once with the packages it covers.
 ## Packages
 
 - `@noble/hashes` 2.4.0 (MIT)
-- `@open-spaced-repetition/srs-kit` 1.0.0 (BSD-3-Clause)
+- `@open-spaced-repetition/srs-kit` 1.0.1 (BSD-3-Clause)
 - `@scarf/scarf` 1.4.0 (Apache-2.0)
 - `@stdlib/array-float32` 0.2.3 (Apache-2.0)
 - `@stdlib/array-float64` 0.2.3 (Apache-2.0)
@@ -177,7 +177,7 @@ text they ship follows the list, printed once with the packages it covers.
 - `resolve` 1.22.12 (MIT)
 - `supports-preserve-symlinks-flag` 1.0.0 (MIT)
 - `swagger-ui-dist` 5.36.0 (Apache-2.0)
-- `ts-fsrs` 6.0.0 (MIT)
+- `ts-fsrs` 6.0.1 (MIT)
 - `zod` 4.6.7 (MIT)
 
 ## Licence and notice texts
