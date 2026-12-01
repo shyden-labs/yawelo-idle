@@ -21,6 +21,13 @@
   // No preview URLs.
   "workers_dev": true,
   "preview_urls": false,
+  // Logs kept (#1188): the Worker showed about 140 uncaught exceptions a day
+  // that nothing could read. Query strings are left out of the logged URLs.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
