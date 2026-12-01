@@ -24,13 +24,25 @@ interface Props {
    */
   roadmapLink?: boolean;
   /**
-   * The development strip (#1173): dev serves these same pages, with the
-   * strip added, so dev is never behind live. Production never sets it.
+   * The development strip (#1173): shown on dev's roadmap only (#1190, Shyden:
+   * the home page is the pitch). Production never sets it.
    */
   devStrip?: boolean;
+  /**
+   * The dev build's invisible mark, `data-dev-build` on <html> (#1190): what
+   * scripts/verify-dev.ts checks, now that the home page shows no strip. Every
+   * dev page sets it; production never does.
+   */
+  devBuild?: boolean;
 }
 
-const { locale, kind, roadmapLink = false, devStrip = false } = Astro.props;
+const {
+  locale,
+  kind,
+  roadmapLink = false,
+  devStrip = false,
+  devBuild = false,
+} = Astro.props;
 const copy = COPY[locale];
 const other = otherLocale(locale);
 const TITLES = {
@@ -43,7 +55,7 @@ const switchPage = kind === 'roadmap' ? 'roadmap' : 'home';
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-dev-build={devBuild || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
