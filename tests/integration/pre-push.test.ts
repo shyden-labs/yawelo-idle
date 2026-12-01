@@ -48,7 +48,10 @@ const BREAKS = {
     text: 'export function brokenLint(): void {\n  debugger;\n}\n',
   },
   type: {
-    path: 'packages/progress/src/broken-type.ts',
+    // In scripts/, which the root `tsc` checks first: typecheck is one `&&`
+    // chain, so it stops there in seconds instead of running every workspace
+    // (#1182).
+    path: 'scripts/broken-type.ts',
     // tsc's TS2322 (a string assigned to a number), formatted and lint-clean.
     text: "export const brokenType: number = 'not a number';\n",
   },
