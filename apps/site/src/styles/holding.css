@@ -223,13 +223,14 @@ a:focus-visible,
 
 /*
  * The trailer takes the height the rest of the home page leaves (#1190): at
- * most the screen less about 440 px for the switch, wordmark, pill, tagline,
+ * most the screen less about 500 px for the switch, wordmark, pill, tagline,
  * button and gaps, so the page fits one screen from 320×568 to 1920×1080.
- * Its width follows from 16:9.
+ * Its width follows from 16:9. 440 px left 13-46 px of scroll at 1440×900,
+ * where the wordmark is at its largest (CI run 46761521106).
  */
 .trailer {
   display: block;
-  width: min(100%, 960px, max(160px, calc((100svh - 440px) * 16 / 9)));
+  width: min(100%, 960px, max(160px, calc((100svh - 500px) * 16 / 9)));
   height: auto;
   aspect-ratio: 16 / 9;
   margin-top: clamp(0px, 1svh, 12px);
