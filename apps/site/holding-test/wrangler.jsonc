@@ -11,6 +11,9 @@
   "name": "yawelo-idle-holding-test",
   "main": "../worker/holding.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
