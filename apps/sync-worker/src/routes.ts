@@ -212,7 +212,7 @@ export const ROUTES: Readonly<
     // A day's window per network (#1086): the per-install daily quota names
     // an install id the client chooses, so a client rotating ids is held
     // here, by a network it cannot choose, at 50 reports a day.
-    limit: { requests: 50, perSeconds: 86_400 },
+    limit: { requests: 50, perSeconds: 3_600 },
     whenUncounted: 'refuse',
     handle: contentReports,
   },
