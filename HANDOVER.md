@@ -1,37 +1,34 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-11-30 07:28 WIB, session `yawelo-idle-79`. Branch `handover/2026-10-17-d`. develop at c31a29d1 (#1185). No Colima, simulator or USB claim held; no local server running.
+**Written:** 2026-12-02 21:41 WIB, session `yawelo-idle-6a`, before a laptop restart. Main checkout on `handover/2026-10-17-d` (this file, committed and pushed). develop at **b68b60b9** (#1129). Nothing local is running: no Colima, simulator or USB claim, no server, no background job. No local job is DEAD.
 
-## Shyden's rulings (all by AskUserQuestion)
+## Closed this session (7)
 
-- **#1182: lint keeps checking every group** (2026-11-30); no stop at first failure.
-- Yawelo Chrome profile connected; Worker delete approved ("Connected, go ahead").
+#1175 (wrangler 4.169.1), #1193 (cross-spawn advisory), #1197 (minimatch + ws advisories), #1194 (Dependabot follow-ups), #1195 (svelte 5.59.2, 20 KB budget, Shyden's call), #1202 (Retry-After test, proven with a mutation), #1200 (@playwright/test 1.65.2, wrangler 4.170.0). Every Dependabot PR is merged. The only open PR is draft #1205.
 
-## Done this session
+## Open work, in order
 
-- **#1178 closed**: PR #1187 merged (0d75f932); deploy-dev 46325745046 green in every job. Worker `yawelo-idle-holding-dev` deleted in Non-Prod and read back (4 Workers left); dev-holding doesn't resolve (comment 7265016915).
-- **#1182**: PR #1185 merged (c31a29d1): type break moved to scripts/, `--incremental` tried and dropped (normalised by format time it saved nothing; table in comment 7265108830). **AC2 not met**: the clean case runs at about 6x format, ~255 s on a slow runner. Ticket is Todo; the next idea must cut the clean case.
-- Filed **#1188** (P0, 3, In Progress): dev site Worker, 142 uncaught exceptions a day, observability off. Hypothesis to test, not proven: the board re-read every 10 min (errors ~6/h).
-- **#1186 unblocked** (repo-template#243 closed, 21e374a); copy list on the ticket (comment 7265142439). ETA given to repo-template-62: start 2026-12-01, land by 2026-12-02, low confidence. Message it when #1186 lands.
-- PR #1180 (#1175) branch updated after #1185.
-- Progress page v87 published 07:27 WIB (version 215).
-
-## In flight
-
-- **#1188**: **PR #1189** (`../yawelo-idle-1188`, branch `fix/1188-site-dev-exceptions`) turns on site-dev logs. CI running. Next: merge (update-branch first if behind), wait for the dev deploy, then read the exceptions in Non-Prod → `yawelo-idle-site-dev` → Observability (Yawelo Chrome profile), and record them on #1188 (AC1). Then a red test reproducing the throw, the fix, 24 h of 0 errors (AC3), and a check of the live Worker (AC4).
-- **#1180** (#1175): CI on the updated branch; merge when green.
-
-## Resume steps
-
-1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`; read peer messages.
-2. `~/.claude/scripts/pr-verdict.sh 1189` and `1180`; merge each when every check is green on its head.
-3. #1188 AC1 as above. Then #1182 (clean case), then #1186.
-4. Progress page: copy v87 to v88.
+1. **#1186** (P2, In Progress): worktree `../yawelo-idle-1186`, branch `ci/1186-smoke-after-deploy` at **60b5667d**, pushed, **draft PR #1205**. Done: AC4 (pre-merge "smoke" renamed end-to-end; tests red first). Next: AC1–AC3, copying repo-template develop 62ee78ba's `.github/workflows/smoke.yml`, `scripts/smoke*.ts` and `smoke-checks.json`. Plan: `.superpowers/sdd/1186/plan.md`. Read CI on #1205 first (the guards suite runs there only).
+2. **#1188** (P0, Todo: no branch left): the dev cron is gone ("No cron triggers configured", read 2026-12-01 23:28Z). AC3: from **2026-12-02 23:30Z (06:30 WIB 3 Dec)**, read Non-Prod → `yawelo-idle-site-dev` → Observability for 24 h of 0 errors, in the Yawelo Chrome profile, then close.
+3. **#1182** (P0, Todo: no branch left): fix merged (#1196, 0181ce0a). AC2: list the Integration-tests step time of the next 10 CI runs on the ticket; close if the slowest is under 210 s.
+4. **#1190** (P3, Todo): waits on Shyden (below).
+5. Devices: #992/#993 wait on playwright-devices#7. It says (2026-12-02) #53/#110 are merged, a CI simulator round is running, and #55/#56 are its top work; a dated ETA follows. Shyden asked it to focus on unblocking.
+6. Then `board-next.ts`.
 
 ## Parked for Shyden
 
+- **#1190 AC4**: add **yaweloidle@gmail.com as a member of the Shyden Labs Cloudflare account** (it owns dev-signin; the login refused yaweloidle with "restricted to members of the account"). Then, in the Yawelo profile: dev.yaweloidle.com → Cloudflare → yaweloidle, check / and /id/ at a desktop width and 390×844, post screenshots, close #1190 (evidence so far: comment 7332682396).
 - #425 AC4: the production account's Workers plan (billing page).
 - #343 AC3: second Buttondown account, click tracking off, a test unsubscribe.
 - #1068 AC8: look at the voyage map on dev.
 - #1078 AC5: sign in once each in Safari, Firefox and Edge.
 - #1152 AC4: read the next release's deploy-prod run, then shut it.
+
+## Progress page
+
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v91.html`. It keeps every past update in a collapsed "Past updates (40)" toggle (global rule 2026-12-02). On the next new version, copy v91 → v92 and move v91's latest update into the top of the toggle (n → 41); see memory `project-road-to-launch-artifact`.
+
+## Resume steps
+
+1. `ListAgents`; `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`; read peer messages.
+2. Work "Open work, in order" from the top.
