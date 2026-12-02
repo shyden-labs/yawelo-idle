@@ -262,12 +262,30 @@ describe('the placeholder pages, in both languages (#332 AC1, AC2)', () => {
   });
 
   it.each(PAGES)(
+    '%s %s carries the dev mark on <html> (#1190)',
+    async (locale, page) => {
+      const html = await (await get(`${DEV}${pagePath(locale, page)}`)).text();
+      expect(html).toMatch(/<html lang="[a-z]+"[^>]* data-dev-build[\s>]/);
+    },
+  );
+
+  it.each(PAGES.filter(([, page]) => page !== 'home'))(
     '%s %s carries the development strip in its language',
     async (locale, page) => {
       const html = await (await get(`${DEV}${pagePath(locale, page)}`)).text();
       expect(html).toContain(
         `<p class="dev-strip" data-dev-strip>${COPY[locale].devStrip}</p>`,
       );
+    },
+  );
+
+  it.each(PAGES.filter(([, page]) => page === 'home'))(
+    '%s %s shows no development strip: the home page is the pitch (Shyden, #1190)',
+    async (locale, page) => {
+      const html = await (await get(`${DEV}${pagePath(locale, page)}`)).text();
+      expect(html).toContain(' data-coming-soon>');
+      expect(html).not.toContain('data-dev-strip');
+      expect(html).not.toContain(COPY[locale].devStrip);
     },
   );
 
@@ -308,7 +326,8 @@ describe('the placeholder pages, in both languages (#332 AC1, AC2)', () => {
       const html = await response.text();
       expect(html).toContain(`<html lang="${locale}"`);
       expect(html).toContain(COPY[locale].notFoundTitle);
-      expect(html).toContain(COPY[locale].devStrip);
+      expect(html).toMatch(/<html lang="[a-z]+"[^>]* data-dev-build[\s>]/);
+      expect(html).not.toContain(COPY[locale].devStrip);
     },
   );
 });
@@ -384,15 +403,14 @@ describe('the dev front door shows what live shows, plus the strip (#1078, #1173
     ['en', '/'],
     ['id', '/id/'],
   ] as const)(
-    'shows the %s coming-soon page at %s with the strip, noindex added',
+    'shows the %s coming-soon page at %s with the dev mark and no strip, noindex added',
     async (locale, path) => {
       const response = await front(path);
       expect(response.status).toBe(200);
       expect(response.headers.get('X-Robots-Tag')).toBe(NO_INDEX);
       const html = await response.text();
-      expect(html).toContain(
-        `<p class="dev-strip" data-dev-strip>${COPY[locale].devStrip}</p>`,
-      );
+      expect(html).toMatch(/<html lang="[a-z]+"[^>]* data-dev-build[\s>]/);
+      expect(html).not.toContain(COPY[locale].devStrip);
       expect(html).toContain(' data-coming-soon>');
       expect(html).toMatch(
         /<link rel="stylesheet" href="\/_site\/[^"]+\.css">/,
@@ -441,7 +459,7 @@ describe('the dev front door shows what live shows, plus the strip (#1078, #1173
 
   it('keeps the site being built at the Worker’s own address', async () => {
     const html = await (await get(`${DEV}/`)).text();
-    expect(html).toContain(' data-dev-strip>');
+    expect(html).toContain(' data-dev-build');
   });
 });
 
@@ -456,11 +474,11 @@ describe('through the dev site’s door, the site being built (#784, #1078)', ()
     [DOOR_HOST_HEADER]: SITE_DOOR,
   });
 
-  it('shows the coming-soon page with the strip at the workers.dev address with the door secret (#1173)', async () => {
+  it('shows the coming-soon page with the dev mark at the workers.dev address with the door secret (#1173)', async () => {
     const response = await get(`${DEV}/`, through(DOOR_SECRET));
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain(' data-dev-strip>');
+    expect(html).toContain(' data-dev-build');
     expect(html).toContain(' data-coming-soon>');
   });
 

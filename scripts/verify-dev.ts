@@ -91,8 +91,12 @@ export const SITE_PAGES: readonly string[] = ['/id/', GAME_SHELL];
 /** The site being built's pages, at the site Worker's own address (#673). */
 export const PREVIEW_PAGES: readonly string[] = ['/', '/id/', '/roadmap'];
 
-/** The site being built's mark, an attribute Base.astro writes (#673). */
-const SITE_MARK = /<[a-z][^>]*\sdata-dev-strip[\s>=]/;
+/**
+ * The site being built's mark (#673): `data-dev-build` on <html>, which every
+ * dev page carries (Base.astro, and Holding.astro's `devBuild`), now that the
+ * home page shows no strip (#1190).
+ */
+const SITE_MARK = /<[a-z][^>]*\sdata-dev-build[\s>=]/;
 
 /** Any sign that a response carries the app rather than a challenge. */
 const APP_MARKUP = /<(?:!doctype|html|meta|script)\b/i;
@@ -267,7 +271,7 @@ export function siteJudgement(
       probe,
       SITE_MARK,
       'the site being built',
-      'data-dev-strip',
+      'data-dev-build',
     ),
   ]);
 }
