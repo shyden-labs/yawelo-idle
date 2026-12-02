@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestHarness } from '../../../tests/support/create-covered-harness';
 import { SECRETS, throughDoor } from './door';
+import { windowOf } from '../src/limit';
 
 /**
  * POST /v1/content-reports against real local D1 (#52 AC1 to AC4, AC6 to AC8;
@@ -173,13 +174,32 @@ describe('the route limit (#1046, #1086) applies to reports', () => {
           })
         ).status,
       );
+    // The day window ends at UTC midnight (windows are whole multiples of a
+    // day since the epoch, src/limit.ts), so Retry-After is the seconds left
+    // until then: read the clock either side of the request, since it may
+    // tick between. A fixed floor such as "> 60" failed in the last minute of
+    // a UTC day (#1202, deploy-dev run 46772580371).
+    const before = windowOf(Date.now(), 86_400).retryAfter;
     const refused = await post(report('install-net-50', 'lex.a'), {
       'cf-connecting-ip': '198.51.100.21',
     });
+    const after = windowOf(Date.now(), 86_400).retryAfter;
     expect.soft(statuses).toEqual(Array<number>(50).fill(201));
     expect.soft(refused.status).toBe(429);
     expect.soft(refused.headers.get('retry-after')).toMatch(/^[1-9]\d*$/);
-    expect.soft(Number(refused.headers.get('retry-after'))).toBeGreaterThan(60);
+    const retryAfter = Number(refused.headers.get('retry-after'));
+    // If midnight passed during the request the window wrapped (after >
+    // before), and either side of the wrap is right.
+    const inWindow =
+      after <= before
+        ? retryAfter >= after && retryAfter <= before
+        : retryAfter <= before || retryAfter >= after;
+    expect
+      .soft(
+        inWindow,
+        `Retry-After ${String(retryAfter)}, window ${String(after)}..${String(before)}`,
+      )
+      .toBe(true);
     expect.soft(await refused.json()).toEqual({ error: 'too_many_requests' });
     expect.soft(await reportsOf('install-net-50')).toEqual([]);
     expect.soft(await quotaOf('install-net-50')).toEqual([]);
