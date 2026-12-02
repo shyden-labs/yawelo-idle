@@ -241,7 +241,7 @@ describe('the request limits (#164 AC2)', () => {
       statuses.at(-2),
       statuses.at(-1),
       last?.headers.get('retry-after'),
-    ]).toEqual([201, 429, String(24 * 60 * 60 - 30)]);
+    ]).toEqual([201, 429, String(60 * 60 - 30)]);
   });
 
   it('counts every address in one network together', async () => {
