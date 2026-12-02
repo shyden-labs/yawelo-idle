@@ -47,8 +47,11 @@ it('runs the tested Worker before any asset, as the deployed one does', () => {
 /**
  * The roadmap reads on visit, not on a timer (Shyden, 2026-11-22, #1074): no
  * schedule costs anything while nobody visits. The tested config is held
- * equal to this one above, so it has none either.
+ * equal to this one above, so it has none either. The list is stated empty
+ * rather than left out: wrangler leaves a Worker's old crons in place when
+ * the list is missing, and #1088's removal left a ten-minute cron firing on
+ * dev into a Worker with no scheduled() (#1188).
  */
-it('runs nothing on a schedule (#1074)', () => {
-  expect(config('wrangler.jsonc')).not.toHaveProperty('triggers');
+it('runs nothing on a schedule (#1074, #1188)', () => {
+  expect(config('wrangler.jsonc')).toHaveProperty('triggers', { crons: [] });
 });

@@ -33,7 +33,7 @@ interface Job {
 /**
  * A job that runs a browser suite installs Edge once, before the suite, as
  * root, inside one limit (#1003). Playwright's image carries Chromium, Firefox
- * and WebKit only (its v1.65.1 Dockerfile.noble), and Edge's installer needs
+ * and WebKit only (its v1.65.2 Dockerfile.noble), and Edge's installer needs
  * root, so the job sets no `--user`. Its download is cached between runs
  * (#1092, tests/unit/edge-install-ci.test.ts), so the step runs the command
  * inside a timeout that names a stalled download.

@@ -81,7 +81,8 @@ describe('the production site Worker’s config (#425 AC1)', () => {
       d1_databases: [],
       r2_buckets: [],
       kv_namespaces: [],
-      triggers: { crons: undefined },
+      // Stated empty, so a deploy clears any old cron (#1188).
+      triggers: { crons: [] },
     });
   });
 });

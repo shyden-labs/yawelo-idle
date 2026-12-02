@@ -28,11 +28,11 @@
 {:else}
   <div role="alertdialog" aria-labelledby="save-damaged" lang={locale}>
     <p id="save-damaged">{t(locale, 'save.allDamaged')}</p>
-    <button type="button" onclick={onStartNew}
-      >{t(locale, 'save.startNew')}</button
-    >
-    <button type="button" onclick={onKeepAndClose}
-      >{t(locale, 'save.keepAndClose')}</button
-    >
+    <button type="button" onclick={onStartNew}>
+      {t(locale, 'save.startNew')}
+    </button>
+    <button type="button" onclick={onKeepAndClose}>
+      {t(locale, 'save.keepAndClose')}
+    </button>
   </div>
 {/if}
