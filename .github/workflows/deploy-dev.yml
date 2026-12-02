@@ -486,7 +486,7 @@ jobs:
         run: npm run test:site:dev
       # Each failing test's screenshot and page snapshot (#864), only when
       # the suite itself failed: a step before it failing leaves nothing to
-      # upload. No trace is kept (tests/site/smoke-config.ts): it would
+      # upload. No trace is kept (tests/site/e2e-config.ts): it would
       # carry the DEV pass into this public artifact.
       - name: Upload the failing tests' screenshots and page snapshots
         if: ${{ failure() && steps.suite.outcome == 'failure' }}
