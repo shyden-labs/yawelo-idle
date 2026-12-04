@@ -7,7 +7,7 @@ import { desktopSuite } from './tests/desktop-targets';
  * seconds of CPU per engine and the web app's own e2e suite will want the
  * machine.
  */
-/** The engines page server's port: clear of the web smoke's wrangler dev. */
+/** The engines page server's port: clear of the web end-to-end suite's wrangler dev. */
 const PAGE_PORT = 8793;
 
 export default defineConfig({

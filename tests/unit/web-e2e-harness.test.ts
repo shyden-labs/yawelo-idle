@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import { webSmokeConfig } from '../../playwright.web.config';
-import { siteSmokeConfig } from '../site/smoke-config';
+import { webE2eConfig } from '../../playwright.web.config';
+import { siteE2eConfig } from '../site/e2e-config';
 import { desktopProjects } from '@shyden-labs/playwright-devices/desktop';
 import { runOf } from './workflow-steps';
 import { DESKTOP_BROWSERS } from '../desktop-targets';
 import { expectEdgeInstalledBefore } from './edge-install';
 
 /**
- * The web smoke suite stays wired (#123 AC3), locally and against dev (#123
+ * The web end-to-end suite stays wired (#123 AC3), locally and against dev (#123
  * DoD: "the journey re-run against dev"). A Playwright project dropped from
  * the config, a server that is not the built game, a retry, or a CI step
  * removed would let the suite pass by not running what it claims; this fails
@@ -45,11 +45,11 @@ const deployDev = parse(
 ) as { jobs: Record<string, Job> };
 
 /** The suite as `npm run test:web` runs it: no dev URL in the environment. */
-const local = () => webSmokeConfig({});
+const local = () => webE2eConfig({});
 /** The suite as deploy-dev runs it against dev. */
 const DEV_URL = 'https://dev.yaweloidle.com/';
 const dev = () =>
-  webSmokeConfig({
+  webE2eConfig({
     WEB_SMOKE_URL: DEV_URL,
     DEV_PASS: 'the machine pass',
   });
@@ -89,7 +89,7 @@ const jobsRunning = (run: string): [string, Job][] =>
     (job.steps ?? []).some((step) => runOf(step) === run),
   );
 
-describe('the web smoke suite (#123 AC3)', () => {
+describe('the web end-to-end suite (#123 AC3)', () => {
   it('runs on every desktop browser (#883, #1003)', () => {
     expect(local().projects).toEqual(desktopProjects(DESKTOP_BROWSERS));
   });
@@ -130,7 +130,7 @@ describe('the web smoke suite (#123 AC3)', () => {
   });
 });
 
-describe('the web smoke suite against dev (#123 DoD)', () => {
+describe('the web end-to-end suite against dev (#123 DoD)', () => {
   it('targets the address it is given, sends no password, and starts no server: the door is the gate (#1078 AC3)', () => {
     expect(dev().use?.baseURL).toBe(DEV_URL);
     expect(dev().use?.httpCredentials).toBeUndefined();
@@ -143,7 +143,7 @@ describe('the web smoke suite against dev (#123 DoD)', () => {
   });
 
   it('refuses a dev address without a DEV pass (#1078 AC1)', () => {
-    expect(() => webSmokeConfig({ WEB_SMOKE_URL: DEV_URL })).toThrow(
+    expect(() => webE2eConfig({ WEB_SMOKE_URL: DEV_URL })).toThrow(
       /WEB_SMOKE_URL is set but DEV_PASS is not/,
     );
   });
@@ -243,7 +243,7 @@ describe('the web smoke suite against dev (#123 DoD)', () => {
 // the door, which only the door itself can send.
 const SITE_URL = 'https://dev.yaweloidle.com/';
 const site = () =>
-  siteSmokeConfig({
+  siteE2eConfig({
     SITE_SMOKE_URL: SITE_URL,
     DEV_PASS: 'the machine pass',
   });
@@ -256,7 +256,7 @@ describe('the site suite against dev (#827)', () => {
 
   it('refuses a dev address without a DEV pass (#1078 AC1)', () => {
     expect(() =>
-      siteSmokeConfig({
+      siteE2eConfig({
         SITE_SMOKE_URL: SITE_URL,
       }),
     ).toThrow(/SITE_SMOKE_URL is set but DEV_PASS is not/);
@@ -273,7 +273,7 @@ describe('the site suite against dev (#827)', () => {
   });
 
   it('refuses to run with no address: it runs against dev only', () => {
-    expect(() => siteSmokeConfig({})).toThrow(/SITE_SMOKE_URL is not set/);
+    expect(() => siteE2eConfig({})).toThrow(/SITE_SMOKE_URL is not set/);
   });
 
   it('runs on every desktop browser (#883, #1003), retrying nothing', () => {
@@ -350,5 +350,25 @@ describe('the site suite against dev (#827)', () => {
     const ciPins = Object.values(ci.jobs).flatMap(pinned);
     expect(ciPins.length).toBeGreaterThan(0);
     expect(pinned(deployDev.jobs['site-smoke'])).toEqual([ciPins[0]]);
+  });
+});
+
+/**
+ * A smoke check runs after a deploy, against what was deployed (global rule,
+ * 2026-11-30; #1186 AC4). Nothing before a merge is called smoke: ci.yml's
+ * browser suites are end-to-end.
+ */
+describe('no pre-merge job or step is named smoke (#1186)', () => {
+  it('names no ci.yml job smoke', () => {
+    expect(Object.keys(ci.jobs).filter((name) => /smoke/i.test(name))).toEqual(
+      [],
+    );
+  });
+
+  it('names no ci.yml step smoke', () => {
+    const names = Object.values(ci.jobs).flatMap((job) =>
+      (job.steps ?? []).map((step) => step.name ?? ''),
+    );
+    expect(names.filter((name) => /smoke/i.test(name))).toEqual([]);
   });
 });
