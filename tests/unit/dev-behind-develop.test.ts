@@ -3,6 +3,7 @@ import {
   ISSUE_TITLE,
   checkDev,
   judgeDev,
+  readServed,
   type GitHub,
 } from '../../scripts/dev-behind-develop';
 
@@ -236,5 +237,33 @@ describe('what the check prints is one line (#1007)', () => {
     });
     expect(said).not.toMatch(/[\r\n]/);
     expect(said).toContain('down ::warning::planted');
+  });
+});
+
+describe('readServed reads /health through the DEV door (#1211)', () => {
+  const answering = (status: number, body: unknown) => {
+    const calls: { url: string; headers: Headers }[] = [];
+    const fetcher = (input: URL | string, init?: RequestInit) => {
+      calls.push({ url: String(input), headers: new Headers(init?.headers) });
+      return Promise.resolve(new Response(JSON.stringify(body), { status }));
+    };
+    return { calls, fetcher };
+  };
+
+  it('sends the pass as X-Dev-Pass to /health and returns the commit', async () => {
+    const { calls, fetcher } = answering(200, { ok: true, commit: HEAD });
+    await expect(
+      readServed('https://dev-api.example', 'the-pass', fetcher),
+    ).resolves.toBe(HEAD);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe('https://dev-api.example/health');
+    expect(calls[0]?.headers.get('X-Dev-Pass')).toBe('the-pass');
+  });
+
+  it('names the status the door answers with', async () => {
+    const { fetcher } = answering(401, {});
+    await expect(
+      readServed('https://dev-api.example', 'the-pass', fetcher),
+    ).rejects.toThrow('sync /health status 401');
   });
 });

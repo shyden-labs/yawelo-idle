@@ -6,9 +6,9 @@
  * kept serving an older commit and nothing noticed. This check, run daily by
  * `.github/workflows/dev-behind-develop.yml`, compares develop's head with
  * the commit dev's sync API reports at `/health` (the field
- * `scripts/verify-dev.ts` judges; `/health` needs no password, so the check
- * holds no secret). When dev serves another commit and the head is more than
- * 30 minutes old, or dev cannot be read at all, it opens an issue assigned
+ * `scripts/verify-dev.ts` judges), read through the API's dev door with a
+ * machine DEV pass the workflow mints (#1211). When dev serves another
+ * commit and the head is more than 30 minutes old, or dev cannot be read at all, it opens an issue assigned
  * to ShydenMcM, or comments on the open one, naming both commits and the
  * newest deploy-dev run. Recovery is dispatching deploy-dev on develop.
  */
@@ -175,9 +175,21 @@ function restGitHub(token: string): GitHub {
   };
 }
 
-/** The commit dev's sync API reports at /health. */
-async function readServed(syncUrl: string): Promise<string> {
-  const response = await fetch(new URL('/health', syncUrl));
+/** The door's DEV pass header (apps/door/worker/dev-pass/door.ts). */
+const PASS_HEADER = 'X-Dev-Pass';
+
+/**
+ * The commit dev's sync API reports at /health, read through its dev door
+ * with a machine DEV pass (#1211).
+ */
+export async function readServed(
+  syncUrl: string,
+  pass: string,
+  fetcher: (url: URL, init: RequestInit) => Promise<Response> = fetch,
+): Promise<string> {
+  const response = await fetcher(new URL('/health', syncUrl), {
+    headers: { [PASS_HEADER]: pass },
+  });
   if (!response.ok)
     throw new Error(`sync /health status ${String(response.status)}`);
   const body = record(await response.json());
@@ -195,6 +207,7 @@ function required(name: string): string {
 
 if (import.meta.main) {
   const syncUrl = required('DEV_SYNC_URL');
+  const pass = required('DEV_PASS');
   // The planted failure (#497 AC2): a dispatch may stand in an older served
   // commit, so the issue path is proven on GitHub itself.
   const standIn = process.env['STAND_IN_SERVED'] ?? '';
@@ -203,7 +216,7 @@ if (import.meta.main) {
     repo: required('GITHUB_REPOSITORY'),
     now: new Date(),
     readServed: () =>
-      standIn === '' ? readServed(syncUrl) : Promise.resolve(standIn),
+      standIn === '' ? readServed(syncUrl, pass) : Promise.resolve(standIn),
   });
   console.log(said);
   // Behind is not a pass: the run goes red as well as opening the issue.
