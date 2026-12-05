@@ -1,4 +1,4 @@
-import { ESLint, type Linter } from 'eslint';
+import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 import { coreDeterminism } from '../../eslint.core-determinism';
@@ -20,11 +20,18 @@ const eslint = new ESLint({
     { files: ['**/*.ts'], ...tseslint.configs.disableTypeChecked },
   ],
 });
-let computed: Promise<Linter.Config> | undefined;
-const config = (): Promise<Linter.Config> =>
-  (computed ??= eslint.calculateConfigForFile(
-    CORE_FIXTURE,
-  ) as Promise<Linter.Config>);
+/** The config ESLint computes for a file, or a failure naming the file it has none for. */
+const calculated = async (
+  filePath: string,
+): Promise<ESLint.CalculatedConfig> => {
+  const found = await eslint.calculateConfigForFile(filePath);
+  if (found === undefined)
+    throw new Error(`ESLint has no config for ${filePath}`);
+  return found;
+};
+let computed: Promise<ESLint.CalculatedConfig> | undefined;
+const config = (): Promise<ESLint.CalculatedConfig> =>
+  (computed ??= calculated(CORE_FIXTURE));
 
 describe('the full ESLint config holds core’s source to the bans (#477, #26 AC3)', () => {
   it('has the four bans to apply', () => {
@@ -45,7 +52,7 @@ describe('the full ESLint config holds core’s source to the bans (#477, #26 AC
   );
 
   it('ignores an inline eslint-disable in core’s source', async () => {
-    expect((await config()).linterOptions?.noInlineConfig).toBe(true);
+    expect((await config()).linterOptions.noInlineConfig).toBe(true);
   });
 
   it('reports a banned form linted through it, and nothing else', async () => {
