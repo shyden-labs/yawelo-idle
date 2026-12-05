@@ -4,6 +4,7 @@ import {
   checkDev,
   judgeDev,
   readServed,
+  servedReader,
   type GitHub,
 } from '../../scripts/dev-behind-develop';
 
@@ -265,5 +266,51 @@ describe('readServed reads /health through the DEV door (#1211)', () => {
     await expect(
       readServed('https://dev-api.example', 'the-pass', fetcher),
     ).rejects.toThrow('sync /health status 401');
+  });
+});
+
+describe('servedReader wires the check from the environment (#1211)', () => {
+  const ENV = {
+    DEV_SYNC_URL: 'https://dev-api.example',
+    DEV_PASS: 'the-pass',
+  };
+  const recording = () => {
+    const passes: (string | null)[] = [];
+    const fetcher = (_url: URL, init: RequestInit) => {
+      passes.push(new Headers(init.headers).get('X-Dev-Pass'));
+      return Promise.resolve(
+        new Response(JSON.stringify({ commit: HEAD }), { status: 200 }),
+      );
+    };
+    return { passes, fetcher };
+  };
+
+  it('reads /health with DEV_PASS', async () => {
+    const { passes, fetcher } = recording();
+    await expect(servedReader(ENV, fetcher)()).resolves.toBe(HEAD);
+    expect(passes).toEqual(['the-pass']);
+  });
+
+  it('names a missing DEV_PASS before reading anything', () => {
+    const { passes, fetcher } = recording();
+    expect(() =>
+      servedReader({ DEV_SYNC_URL: ENV.DEV_SYNC_URL }, fetcher),
+    ).toThrow('DEV_PASS is not set');
+    expect(passes).toEqual([]);
+  });
+
+  it('names an empty DEV_SYNC_URL', () => {
+    const { fetcher } = recording();
+    expect(() => servedReader({ ...ENV, DEV_SYNC_URL: '' }, fetcher)).toThrow(
+      'DEV_SYNC_URL is not set',
+    );
+  });
+
+  it('reports the stood-in commit without reading dev (#497 AC2)', async () => {
+    const { passes, fetcher } = recording();
+    await expect(
+      servedReader({ ...ENV, STAND_IN_SERVED: OLDER }, fetcher)(),
+    ).resolves.toBe(OLDER);
+    expect(passes).toEqual([]);
   });
 });

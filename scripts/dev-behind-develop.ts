@@ -185,7 +185,7 @@ const PASS_HEADER = 'X-Dev-Pass';
 export async function readServed(
   syncUrl: string,
   pass: string,
-  fetcher: (url: URL, init: RequestInit) => Promise<Response> = fetch,
+  fetcher: (url: URL, init: RequestInit) => Promise<Response>,
 ): Promise<string> {
   const response = await fetcher(new URL('/health', syncUrl), {
     headers: { [PASS_HEADER]: pass },
@@ -198,25 +198,40 @@ export async function readServed(
   return body.commit;
 }
 
-function required(name: string): string {
-  const value = process.env[name];
+function required(
+  env: Readonly<Record<string, string | undefined>>,
+  name: string,
+): string {
+  const value = env[name];
   if (value === undefined || value === '')
     throw new Error(`${name} is not set`);
   return value;
 }
 
+/**
+ * How the check reads the commit dev serves, from the environment: through
+ * the API's dev door with DEV_PASS (#1211), or, on a dispatch planting a
+ * failure (#497 AC2), the stood-in commit without reading dev at all.
+ */
+export function servedReader(
+  env: Readonly<Record<string, string | undefined>>,
+  fetcher: (url: URL, init: RequestInit) => Promise<Response>,
+): () => Promise<string> {
+  const syncUrl = required(env, 'DEV_SYNC_URL');
+  const pass = required(env, 'DEV_PASS');
+  const standIn = env['STAND_IN_SERVED'] ?? '';
+  return () =>
+    standIn === ''
+      ? readServed(syncUrl, pass, fetcher)
+      : Promise.resolve(standIn);
+}
+
 if (import.meta.main) {
-  const syncUrl = required('DEV_SYNC_URL');
-  const pass = required('DEV_PASS');
-  // The planted failure (#497 AC2): a dispatch may stand in an older served
-  // commit, so the issue path is proven on GitHub itself.
-  const standIn = process.env['STAND_IN_SERVED'] ?? '';
   const said = await checkDev({
-    github: restGitHub(required('GITHUB_TOKEN')),
-    repo: required('GITHUB_REPOSITORY'),
+    github: restGitHub(required(process.env, 'GITHUB_TOKEN')),
+    repo: required(process.env, 'GITHUB_REPOSITORY'),
     now: new Date(),
-    readServed: () =>
-      standIn === '' ? readServed(syncUrl, pass) : Promise.resolve(standIn),
+    readServed: servedReader(process.env, fetch),
   });
   console.log(said);
   // Behind is not a pass: the run goes red as well as opening the issue.
