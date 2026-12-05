@@ -1,31 +1,33 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-06 01:05 WIB, session `yawelo-idle-e4`, while Shyden is AFK (relayed by repo-template-9a: carry on by Priority, park his decisions). Main checkout on `handover/2026-10-17-d`. develop at **c03049e4** (#1206). No Colima, simulator or USB claim; nothing local running; no local job is DEAD. Worktrees: only `../yawelo-idle-1186`.
+**Written:** 2026-12-06 06:42 WIB, session `yawelo-idle-e4`, while Shyden is AFK (carry on by Priority, park his decisions). Main checkout on `handover/2026-10-17-d`. develop at **c03049e4**. No Colima, simulator or USB claim; nothing local running; no local job is DEAD. Worktrees: only `../yawelo-idle-1186`.
 
-## Done this session (5 closed)
+## This session
 
-- **#1182**: Integration step, slowest of the next 10 runs 165 s (55% of 300 s). Table on the ticket.
-- **#1211** (filed this session, P0): dev-behind-develop had been red daily since ≥2026-11-28 (401 at the DEV door). PR #1212 (568677b5) mints a machine DEV pass; dispatched run 47550725092: `✓ dev serves develop's head`. **#1063** shut with it.
-- **#1213** (filed, P2): eslint 10.16, typescript-eslint 8.74, vite 8.4.1 with their fixes, PR #1214 (eb115bed). Dependabot #1208, #1209 and #1210 closed as taken.
-- **#956** (on the board now, P2, 1 pt): dependabot-daily red explained (old runs; clears after 2026-12-10). Shut it once the next weekly npm run succeeds and the daily is green.
+- Dependabot #1207 was closed by Dependabot (superseded). Its replacement **#1215** (eslint-plugin-astro, astro, svelte-check) was brought up to date with develop; CI was running on the new head 5f5ebf62. Merge when every check is green on that head.
+- **#1186**: develop merged into the branch (53a87eb1), unit suite green locally (239 files, 15,307 tests), pushed, PR #1205 marked ready (AC4 only; Refs, the ticket stays open). Finding posted on the ticket: TEST's `verify` job and PROD's verify step already run `scripts/verify-prod.ts` after each deploy, covering everything AC1/AC2 list and more; repo-template's smoke.yml has no 404 or video check. Route question parked for Shyden: (a) verify-prod is the smoke (rename/move jobs, no new script; recommended) or (b) copy smoke.yml and extend it. AC3 waits on the same answer.
+- Progress page v94 published (06:42 WIB, "Past updates (43)").
 
 ## Open work, in order
 
-1. Dependabot **#1206** merged (c03049e4, develop's head). **#1207** (eslint-plugin-astro 3.2.3): lockfile conflict, `@dependabot recreate` asked; merge when it comes back green.
-2. **#1188** (P0): AC3 needs Chrome (no browser connected this session): Non-Prod → `yawelo-idle-site-dev` → Observability, 24 h of 0 errors, in the Yawelo profile.
-3. **#1186** (P2, In Progress, draft PR #1205): AC1–AC3 per `.superpowers/sdd/1186/plan.md`; read CI on #1205 first.
-4. Then `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"` (it names #343, whose last AC is Shyden's).
+1. **#1215**: read checks on its head; merge (squash, `--match-head-commit` from a file) if green.
+2. **#1205**: merge when CI is green on 53a87eb1 (or its later head).
+3. **#1186** AC1–AC3: wait for Shyden's (a)/(b) answer (comment on the ticket).
+4. **#1188** (P0) AC3: needs Chrome (Yawelo profile): Non-Prod → `yawelo-idle-site-dev` → Observability, 24 h of 0 errors.
+5. Then `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"` (it names #343, whose last AC is Shyden's).
 
 ## Parked for Shyden
 
-- **Promo video soundtrack** (asked by shyden-co-uk-7d for shyden.co.uk#1359): is it music only, with no speech? No record in this repo. Also, the live file (1,773,496 B) is not the 2,930,881 B file #1166 records.
+- **#1186 route** (a) or (b), above.
+- **Promo video soundtrack** (shyden-co-uk-7d, shyden.co.uk#1359): music only, no speech? Also the live file (1,773,496 B) is not the 2,930,881 B file #1166 records.
 - **#1190 AC4**: add yaweloidle@gmail.com as a member of the Shyden Labs Cloudflare account; then screenshots of dev.yaweloidle.com.
-- **#1188 AC3**: connect Chrome (Yawelo profile) for the Observability read.
-- #343 AC3 (second Buttondown account), #425 AC4, #1068 AC8, #1078 AC5, #1152 AC4 as before.
+- **#1188 AC3**: connect Chrome (Yawelo profile).
+- #343 AC3, #425 AC4, #1068 AC8, #1078 AC5, #1152 AC4 as before.
+- #956: shut once the next weekly npm Dependabot run succeeds and the daily is green (after 2026-12-10).
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v93.html` ("Past updates (42)"). Next: v94 with the toggle at 43.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v94.html`. Next: v95 with the toggle at 44.
 
 ## Resume steps
 
