@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 30
     # The image the coverage job in ci.yml measures in, so the suites run alike.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
       options: --user 1001
     outputs:
       scope: ${{ steps.classify.outputs.scope }}
@@ -130,7 +130,7 @@ jobs:
           name: sonar-coverage
           path: coverage/
       - name: Scan
-        uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:

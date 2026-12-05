@@ -29,7 +29,8 @@ const switchable = page === undefined || localesOf(page).includes(other);
 ---
 
 <!doctype html>
-<html lang={locale}>
+<!-- Base serves dev's pages only, so it always carries the dev mark (#1190). -->
+<html lang={locale} data-dev-build>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

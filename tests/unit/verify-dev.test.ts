@@ -83,12 +83,14 @@ const holding = (sha: string) =>
       '</html>',
       '<body><p class="badge" data-coming-soon>Soon</p></body></html>',
     );
-/** The site being built as its build writes it (Base.astro, #673). */
+/**
+ * The site being built as its build writes it: the dev mark on <html>, and no
+ * visible strip on the home page (Holding.astro, #673, #1190).
+ */
 const site = (sha: string) =>
-  page(sha).replace(
-    '</html>',
-    '<body><p class="dev-strip" data-dev-strip>In development</p></body></html>',
-  );
+  page(sha)
+    .replace('<html>', '<html lang="en" data-dev-build>')
+    .replace('</html>', '<body><p data-coming-soon>Soon</p></body></html>');
 
 describe('siteProblems (#673)', () => {
   it('accepts the site being built with its commit, noindex and mark', () => {
@@ -96,10 +98,20 @@ describe('siteProblems (#673)', () => {
     expect(judged.problems).toEqual([]);
   });
 
+  it('fails a page that shows the strip but carries no dev mark (#1190)', () => {
+    const stripOnly = page(SHA).replace(
+      '</html>',
+      '<body><p class="dev-strip" data-dev-strip>In development</p></body></html>',
+    );
+    expect(siteProblems(probe(200, stripOnly, noindex), SHA, 'site /')).toEqual(
+      ['site /: not the site being built: no data-dev-build mark'],
+    );
+  });
+
   it('fails the holding page served in its place', () => {
     expect(
       siteProblems(probe(200, holding(SHA), noindex), SHA, 'site /'),
-    ).toEqual(['site /: not the site being built: no data-dev-strip mark']);
+    ).toEqual(['site /: not the site being built: no data-dev-build mark']);
   });
 });
 
@@ -1053,8 +1065,8 @@ describe('verifyDev', () => {
     reset();
     plantHolding = true;
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'web: not the site being built: no data-dev-strip mark',
-      'web /id/: not the site being built: no data-dev-strip mark',
+      'web: not the site being built: no data-dev-build mark',
+      'web /id/: not the site being built: no data-dev-build mark',
     ]);
   });
 
@@ -1064,7 +1076,7 @@ describe('verifyDev', () => {
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual(
       PREVIEW_PAGES.map(
         (path) =>
-          `site ${path}: not the site being built: no data-dev-strip mark`,
+          `site ${path}: not the site being built: no data-dev-build mark`,
       ),
     );
   });

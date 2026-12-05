@@ -9,8 +9,21 @@ import { contrast } from './contrast';
  * 2026-11-25): the coming-soon page's one link to the live roadmap, measured
  * against the page's own background and the sky's glow behind the text, then
  * pressed for real to reach the roadmap page in the same language. One test
- * per mode and language.
+ * per mode and language. The same journey proves the page fits one screen at
+ * each size with the button on it, and that the link is a button: its own
+ * background, its text read against it (Shyden, 2026-11-30, #1190).
  */
+
+/** Portrait phones, a tablet and desktops (#1190 AC2), each a step. */
+const SCREENS = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+] as const;
 
 /** WCAG 2.2 AA for body text. */
 const TEXT_AA = 4.5;
@@ -19,12 +32,20 @@ type Mode = 'light' | 'dark';
 
 interface Colours {
   readonly link: string;
-  readonly background: string;
-  readonly glow: string;
+  readonly button: string;
+}
+
+/** How far the page overflows the screen, and where the button sits. */
+interface Fit {
+  readonly down: number;
+  readonly sideways: number;
+  readonly buttonTop: number;
+  readonly buttonBottom: number;
+  readonly height: number;
 }
 
 function journey(mode: Mode, locale: Locale): void {
-  test(`${mode} mode, ${locale}: the coming-soon link to the roadmap reads at ${String(TEXT_AA)}:1 and opens the roadmap (#425 AC6, AC8)`, async ({
+  test(`${mode} mode, ${locale}: the coming-soon page fits one screen at every size, its roadmap button reads at ${String(TEXT_AA)}:1 and opens the roadmap (#425 AC6, AC8, #1190)`, async ({
     page,
     hasTouch,
     baseURL,
@@ -43,19 +64,47 @@ function journey(mode: Mode, locale: Locale): void {
     await expect(link).toHaveText(copy.roadmapLink);
 
     const colours: Colours = await link.evaluate((element) => {
-      const root = getComputedStyle(document.documentElement);
-      return {
-        link: getComputedStyle(element).color,
-        background: getComputedStyle(document.body).backgroundColor,
-        glow: root.getPropertyValue('--bg-glow'),
-      };
+      const style = getComputedStyle(element);
+      return { link: style.color, button: style.backgroundColor };
     });
+    // A button, not a bare link: a solid background of its own.
     expect
-      .soft(contrast(colours.link, colours.background), 'link on the page')
-      .toBeGreaterThanOrEqual(TEXT_AA);
+      .soft(colours.button, 'the link has a background of its own')
+      .toMatch(/^rgb\(/);
     expect
-      .soft(contrast(colours.link, colours.glow), 'link on the sky’s glow')
+      .soft(contrast(colours.link, colours.button), 'text on the button')
       .toBeGreaterThanOrEqual(TEXT_AA);
+
+    // one scenario: widths go inside one journey, each a step (global rule, 2026-11-13).
+    for (const screen of SCREENS) {
+      const size = `${String(screen.width)}×${String(screen.height)}`;
+      await page.setViewportSize(screen);
+      await page.reload();
+      await expect(link).toBeVisible();
+      const fit: Fit = await link.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const root = document.documentElement;
+        return {
+          down: root.scrollHeight - window.innerHeight,
+          sideways: root.scrollWidth - window.innerWidth,
+          buttonTop: box.top,
+          buttonBottom: box.bottom,
+          height: window.innerHeight,
+        };
+      });
+      expect
+        .soft(fit.down, `${size}: no scrolling down`)
+        .toBeLessThanOrEqual(0);
+      expect
+        .soft(fit.sideways, `${size}: no scrolling sideways`)
+        .toBeLessThanOrEqual(0);
+      expect
+        .soft(fit.buttonTop, `${size}: the button starts on screen`)
+        .toBeGreaterThanOrEqual(0);
+      expect
+        .soft(fit.buttonBottom, `${size}: the button ends on screen`)
+        .toBeLessThanOrEqual(fit.height);
+    }
 
     await press(link, hasTouch);
     await expect(page).toHaveURL(

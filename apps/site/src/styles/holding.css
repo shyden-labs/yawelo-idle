@@ -18,6 +18,8 @@
   --pill-from: #6ff0a8;
   --pill-to: #48d6e8;
   --pill-text: #04201a;
+  /* The roadmap button (#1190): white text on deep teal, a mint edge. */
+  --cta-bg: #0b2e2c;
   --glow: rgb(127 243 207 / 45%);
   --glow-soft: rgb(127 243 207 / 20%);
   --star-blue: rgb(111 168 255 / 85%);
@@ -38,6 +40,7 @@
     --pill-from: #ffffff;
     --pill-to: #ffffff;
     --pill-text: #000000;
+    --cta-bg: #ffffff;
     --glow: transparent;
     --glow-soft: transparent;
     --star-blue: transparent;
@@ -126,8 +129,9 @@ a:focus-visible,
   justify-content: center;
   /* The viewport less the language switch's row, so short content centres. */
   min-height: calc(100svh - 72px);
-  gap: 20px;
-  padding: 24px 16px 48px;
+  /* Tighter on short screens, so the home page fits one screen (#1190). */
+  gap: clamp(8px, 2.2svh, 20px);
+  padding: clamp(8px, 2.5svh, 24px) 16px clamp(12px, 4svh, 48px);
   text-align: center;
 }
 
@@ -180,12 +184,56 @@ a:focus-visible,
   font-size: clamp(1.05rem, 2.8vw, 1.35rem);
 }
 
+/*
+ * The roadmap button (#1190): a glowing pill in the page's Batik night look,
+ * with a decorative arrow that screen readers skip (the empty alt text after
+ * the slash). Its text and edge are measured by holding-contrast.test.ts.
+ */
+.roadmap-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.6em 1.5em;
+  border: 2px solid var(--mint);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--cta-bg);
+  box-shadow: 0 0 20px var(--glow-soft);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.roadmap-link::after {
+  content: '→' / '';
+}
+
+.roadmap-link:hover {
+  box-shadow: 0 0 28px var(--glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roadmap-link:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/*
+ * The trailer takes the height the rest of the home page leaves (#1190): at
+ * most the screen less about 500 px for the switch, wordmark, pill, tagline,
+ * button and gaps, so the page fits one screen from 320×568 to 1920×1080.
+ * Its width follows from 16:9. 440 px left 13-46 px of scroll at 1440×900,
+ * where the wordmark is at its largest (CI run 46761521106).
+ */
 .trailer {
   display: block;
-  width: min(100%, 960px);
+  width: min(100%, 960px, max(160px, calc((100svh - 500px) * 16 / 9)));
   height: auto;
   aspect-ratio: 16 / 9;
-  margin-top: 12px;
+  margin-top: clamp(0px, 1svh, 12px);
   border-radius: 16px;
   background: var(--video-bg);
   box-shadow: 0 0 40px var(--glow-soft);

@@ -5,8 +5,10 @@
 # comments on the open one) and the run goes red. Recover by dispatching
 # deploy-dev on develop.
 #
-# /health needs no password, so this job holds no stored secret and names no
-# environment; the run's own token reads the runs and writes the issue.
+# The API's dev door checks a DEV pass (#1078), so the job mints a machine
+# pass from the shared sign-in with the dev environment's Access service
+# token, as deploy-dev's door check does (#1155), and the script sends it
+# (#1211). The run's own token reads the runs and writes the issue.
 # A dispatch may stand in an older served commit: the planted failure that
 # proves the issue path on GitHub itself (#497 AC2).
 name: dev-behind-develop
@@ -29,6 +31,7 @@ jobs:
   check:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-26.04
+    environment: dev
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,6 +45,27 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ steps.node.outputs.version }}
+      - name: Get a DEV pass for the API’s dev door
+        timeout-minutes: 1
+        shell: bash
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          pass=$(node --input-type=module -e "
+            const answer = await fetch('https://dev-signin.shyden.co.uk/machine?for=dev-api.yaweloidle.com', {
+              method: 'POST',
+              headers: {
+                'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID,
+                'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET,
+              },
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!answer.ok) throw new Error('the sign-in answered ' + answer.status + ' to the machine pass request');
+            process.stdout.write((await answer.json()).pass);
+          ")
+          echo "::add-mask::$pass"
+          echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Compare develop's head with the commit dev serves
         env:
           DEV_SYNC_URL: https://dev-api.yaweloidle.com
