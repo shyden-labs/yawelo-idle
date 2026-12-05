@@ -23,7 +23,7 @@ const REVIEW_STATUSES = [
 const VISIBLE = /\S/;
 
 /** A string holding at least one character that is not whitespace. */
-const visible = z.string().regex(VISIBLE, { message: 'is empty' });
+const visible = z.string().regex(VISIBLE, { error: 'is empty' });
 
 /**
  * Who changed an item (#51 AC3): Claude, the operator, or the player report
@@ -103,14 +103,14 @@ const lexiconItem = z.strictObject({
     .array(z.string())
     .min(1)
     .refine((tags) => new Set(tags).size === tags.length, {
-      message: 'a tag appears twice',
+      error: 'a tag appears twice',
     }),
   example: z.strictObject({ target: z.string(), translation: z.string() }),
   cefr: z.enum(CEFR_LEVELS),
   // Required for an `en` target; checked on the course, which knows it.
   pronunciation: z
     .string()
-    .regex(VISIBLE, { message: 'is whitespace only' })
+    .regex(VISIBLE, { error: 'is whitespace only' })
     .optional(),
   // Spoken audio is a later update (spec D5); the slot exists and is unused.
   audio: z.string().optional(),
