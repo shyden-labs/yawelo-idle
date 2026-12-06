@@ -3,7 +3,7 @@ import { desktopSuite } from './tests/desktop-targets';
 import { devPassState } from './tests/dev-pass-cookie';
 
 /**
- * The web app's smoke suite (#123 AC3): the BUILT game, loaded in each
+ * The web app's end-to-end suite (#123 AC3): the BUILT game, loaded in each
  * browser engine.
  *
  * `npm run test:web` builds first and serves the game through its own Worker
@@ -20,7 +20,7 @@ import { devPassState } from './tests/dev-pass-cookie';
  */
 const PORT = 8791;
 
-export function webSmokeConfig(
+export function webE2eConfig(
   env: Readonly<Record<string, string | undefined>>,
 ): ReturnType<typeof defineConfig> {
   const shared: PlaywrightTestConfig = {
@@ -66,4 +66,4 @@ export function webSmokeConfig(
   });
 }
 
-export default webSmokeConfig(process.env);
+export default webE2eConfig(process.env);

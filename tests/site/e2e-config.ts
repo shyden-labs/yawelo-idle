@@ -12,7 +12,7 @@ import { devPassState } from '../dev-pass-cookie';
  * pass is its only key: the door is the dev site's only gate (#1078 AC3).
  */
 
-export function siteSmokeConfig(
+export function siteE2eConfig(
   env: Readonly<Record<string, string | undefined>>,
 ): ReturnType<typeof defineConfig> {
   const target = env['SITE_SMOKE_URL'];
