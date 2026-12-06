@@ -1,34 +1,32 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-06 09:00 WIB, session `yawelo-idle-e4`. Main checkout on `handover/2026-10-17-d`. No worktrees besides the main one; local branches: develop, main, this handover branch. No Colima, simulator or USB claim; nothing local running; no local job is DEAD. Chrome tabs I opened are all closed.
+**Written:** 2026-12-07 00:32 WIB, session `yawelo-idle-e4`. Main checkout on `handover/2026-10-17-d`. One extra worktree: `../yawelo-idle-423` on `423-privacy-notice`. Local branches: develop, main, this handover branch, 423-privacy-notice. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
-## Done this session
+## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
-- **#1216** (filed from playwright-devices-d5's census): prettier 3.10.2, PR #1217 → 45c8cdcb; deploy-dev 47585335757 all green. Closed.
-- Dependabot **#1215** merged (640397ca); #1207 had been superseded.
-- **#1186** AC4: PR #1205 merged (e19b783b). AC1–AC3 are **blocked by shyden-labs/repo-template#275** (Shyden: consistency through the template, no duplication). The template's smoke gains status, media and byte-compare checks covering all of verify-prod.ts (six points sent; ETA 2026-12-10). Adopt it when repo-template-9a says it has landed, then retire the duplicated verify-prod checks. Board: Todo.
-- **#1188** closed: 0 errors on all 7 versions of `yawelo-idle-site-dev` over 24 h (read in the Yawelo profile).
-- **#343** closed: dev Buttondown account `yawelo-dev`, "Yawelo Idle (dev)", yaweloidle+dev@gmail.com, tracking off. AC2 per #635, with Shyden ruling an 18+ box: **#344 AC1 changed from 13 to 18**; **#1218** filed (P3, 3 pts) to read PP 33/2026's official text **before 16 Jan 2027**.
-- **#1166**: Shyden said the promo soundtrack is music only, no speech. Sent to shyden-co-uk-7d. The size question is settled (1,773,496 B is the intended re-encode).
-- **#1190** AC4: desktop 1200×828 measured, en and id, pass (comment 7449591107). **Phone width NOT measured**: `resize_window` does nothing on Shyden's Chrome window (outer stays 1200×828). Shyden chose screenshots through his own Chrome and dev-signin; **no Cloudflare member was added**.
+*"regardless of projects being mid-way, the entire ci process needs to be redone before moving on with anything else."* Start no new work in product or CI until repo-template hands over the new CI and environments process designed with Shyden. A P0 security fix that can't wait goes to Shyden first. The 2026-12-06 one-main decision (#1219) is being re-planned in that design, so the #288 and #289 ETAs no longer stand.
 
-## Open work, in order
+## Parked
 
-1. `node scripts/board-next.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"` → **#423** (P0): the site's privacy notice for the launch list.
-2. #1190: measure 390×844 (en and id). Ask Shyden to resize that Chrome window by hand, or use another real-browser route he approves.
-3. #1186: when repo-template#275 lands (messages from repo-template-9a).
+- **#423** (privacy notice, In Progress, draft PR #1221 into develop). The English was approved by Shyden on 2026-12-06: retention "deleted 30 days after launch", AC3 (ICO) dropped, the corrected cookie line, and the headings "How long it is kept" and "Who holds the list". Decisions and sources: issue comment 7450163287. The Indonesian was read back by Google (`docs/translations/2026-12-06-privacy-notice-id.md`).
+  - Pushed: b2d6245e (red tests plus the text as data). The red deploy-dev run 47628063517 stopped at build-and-test on the four splitAround tests, as intended, so the deploy and the browser test did not run.
+  - **Local only, not pushed:** 0cb70b31 (the page renders the notice; unused COPY_EN.privacy headings removed). The **hands-on section is open**: `apps/site/src/split-around.ts` at `TODO(shyden)`. Its body is the 4 lines given in the session. Shyden types them, then I check them.
+  - After that: push a scratch branch with the old view and without site.test's heading change, and dispatch deploy-dev on it to see `tests/site/privacy.spec.ts` fail by name. Then push the branch and take it through CI to merge. AC5 (the form's link) waits on #344.
+- **#1219** (adopt the release process, P2, 8 pts): paused, blocked by repo-template#288 and #289. Rewrite it from the new design.
+- **#1220** (wrangler 4.171.0, P2, 1 pt): filed, not started.
+- **#1186**: blocked by repo-template#275 (re-planned with the CI design).
 
 ## Parked for Shyden
 
-- #1190 phone width (above). #425 AC4, #1068 AC8, #1078 AC5, #1152 AC4 (next release) as before.
+- #1190 phone width 390×844 (resize the Chrome window by hand). #425 AC4, #1068 AC8, #1078 AC5, #1152 AC4 (next release).
 - #956: shut after the next weekly npm Dependabot run and a green daily (after 2026-12-10).
-- #992 and #993 wait on playwright-devices#7 and #16 (streak 1 of 5; ETA waits on Shyden's ruling there).
+- #992 and #993 wait on playwright-devices#7 and #16.
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v95.html` ("Past updates (44)"). Next: v96 with the toggle at 45.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` ("Past updates (45)"). Next: v97.
 
 ## Resume steps
 
-1. `ListAgents`; `board-next.ts`; read peer messages.
-2. Work "Open work, in order" from the top.
+1. `ListAgents`; read peer messages. Is the CI pause lifted? If not, do nothing but answer messages.
+2. Once it lifts: `board-next.ts`, then finish #423 from "Parked" above.
