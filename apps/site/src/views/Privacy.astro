@@ -7,7 +7,8 @@
  */
 import Base from '../layouts/Base.astro';
 import { COPY, LEGAL } from '../copy';
-import { LOCALES, localesOf, type LegalLocale } from '../i18n';
+import { LOCALES, localesOf, pagePath, type LegalLocale } from '../i18n';
+import { splitAround } from '../split-around';
 
 interface Props {
   locale: LegalLocale;
@@ -18,6 +19,17 @@ const withoutLegalText =
   locale === 'en'
     ? LOCALES.filter((reader) => !localesOf('privacy').includes(reader))
     : [];
+const support = pagePath(locale, 'support');
+/** A line of the notice, its words naming the support form linked to it (#423). */
+const parts = (text: string) =>
+  text.includes(legal.supportLink)
+    ? splitAround(text, legal.supportLink)
+    : undefined;
+/** The opening line, with no heading, then each section. */
+const blocks: readonly { heading?: string; paragraphs: readonly string[] }[] = [
+  { paragraphs: [legal.intro] },
+  ...legal.sections,
+];
 ---
 
 <Base locale={locale} page="privacy" title={legal.title}>
@@ -28,4 +40,21 @@ const withoutLegalText =
   ))}
   <h1>{legal.title}</h1>
   <p data-governing-language>{legal.governs}</p>
+  {blocks.map(({ heading, paragraphs }) => (
+    <>
+      {heading !== undefined && <h2>{heading}</h2>}
+      {paragraphs.map((text) => {
+        const around = parts(text);
+        return around === undefined ? (
+          <p data-legal-text>{text}</p>
+        ) : (
+          <p data-legal-text>
+            {around[0]}
+            <a href={support}>{legal.supportLink}</a>
+            {around[1]}
+          </p>
+        );
+      })}
+    </>
+  ))}
 </Base>

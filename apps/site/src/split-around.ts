@@ -4,5 +4,6 @@
  * exactly once.
  */
 export function splitAround(text: string, phrase: string): [string, string] {
+  // TODO(shyden): split the text around the phrase, refusing unless it stands exactly once
   throw new Error(`not written yet: "${phrase}" in "${text}"`);
 }
