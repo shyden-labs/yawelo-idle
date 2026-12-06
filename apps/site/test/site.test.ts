@@ -370,9 +370,14 @@ describe('legal pages are English and Indonesian (#928)', () => {
       expect(html).toContain(
         `<p data-governing-language>${LEGAL[locale][page].governs}</p>`,
       );
-      // The request counts line (#164 AC2), as the page escapes it.
-      expect(html).toContain(
-        `<p data-request-counts>${LEGAL[locale][page].requestCounts.replaceAll("'", '&#39;')}</p>`,
+      // Every heading of the notice (#423), in order, as the page escapes it.
+      const headings = [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(
+        (match) => match[1],
+      );
+      expect(headings).toEqual(
+        LEGAL[locale][page].sections.map((section) =>
+          section.heading.replaceAll("'", '&#39;'),
+        ),
       );
       expect(html).not.toContain('data-english-only-note');
     },
