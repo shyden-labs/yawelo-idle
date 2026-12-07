@@ -18,9 +18,9 @@
 - Sent repo-template-9a the 4 CI-design facts and the full services list (2026-12-07). It recorded the build-once blockers for our rollout turn: MEDIA_ORIGIN is baked into the site (apps/site/src/media.ts:14), and TEST serves a separate holding build (scripts/holding-dev.ts).
 - **#1186**: #275 is superseded. verify-prod's checks become this repo's own Playwright `@smoke` tests. Now blocked by #1219.
 
-## Waiting on Shyden's ruling (raised by repo-template, 2026-12-07)
+## Paid items ruled (Shyden, 2026-12-07)
 
-- Paid items: the spec's Workers Paid launch prerequisite (`docs/superpowers/specs/2026-10-01-yawelo-idle-design.md:279`, `:522`) and the planned Steam fee. Build toward neither until he rules (global rule: no paid product without his AskUserQuestion approval with its cost).
+- **Workers Paid NOT approved:** the game stays on the Workers Free plan. **#1223** (P3, 5 pts) reworks server replay to fit Free and rewrites the spec's three Workers Paid mentions (`2026-10-01-yawelo-idle-design.md:279`, `:522`, §15 risk). It blocks #250 and #253. Approved: the Steam fee, the Sparked Host mailbox and the domain renewals.
 
 ## Parked for Shyden
 
