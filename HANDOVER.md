@@ -14,6 +14,8 @@
   - After that: push a scratch branch with the old view and without site.test's heading change, and dispatch deploy-dev on it to see `tests/site/privacy.spec.ts` fail by name. Then push the branch and take it through CI to merge. AC5 (the form's link) waits on #344.
 - **#1219** (adopt the release process, P2, 8 pts): paused. The new CI and environments design is approved (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`, d19f587). Rollout order: shyden-labs/ci, then shyden.co.uk as the pilot, then Yawelo. Rewrite the ACs from that spec when Yawelo's turn comes. Blocked by repo-template#292 (CI rollout step 1); add the shyden.co.uk pilot ticket as a blocker when repo-template-9a names it.
 - **#1220** (wrangler 4.171.0, P2, 1 pt): filed, not started.
+- **#1222** (drop the retired CF Access headers from deploy-dev, P2, 2 pts): filed 2026-12-07, blocked by #1219.
+- Sent repo-template-9a the 4 CI-design facts and the full services list (2026-12-07). It recorded the build-once blockers for our rollout turn: MEDIA_ORIGIN is baked into the site (apps/site/src/media.ts:14), and TEST serves a separate holding build (scripts/holding-dev.ts).
 - **#1186**: #275 is superseded. verify-prod's checks become this repo's own Playwright `@smoke` tests. Now blocked by #1219.
 
 ## Parked for Shyden
