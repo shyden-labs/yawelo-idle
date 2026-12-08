@@ -8,6 +8,10 @@
 - `handover/2026-10-17-d`: this commit, pushed after a prettier fix.
 - **The 2026-11-05 `728-probe` stash is still only on this laptop** (`stash@{0}`). It is committed on local branch `backup/728-probe-stash-2026-11-05` (`fb9d8d8d`, diff identical to the stash), but pre-push lint refuses that push: `vitest.coverage-probe.config.ts` is in no tsconfig. It is past the 30-day backup age; dropping it is Shyden's call.
 
+## FIRST: P0 #1224 (Shyden approved "Fix it now", 2026-12-08)
+
+Shyden's ruling (relayed by repo-template-00, 2026-12-08): a merge to `main` NEVER deploys production; production deploys only by hand from a `v*` tag, or as a rollback, behind the `production` reviewer. `.github/workflows/deploy-prod.yml` breaks it (`on: push: branches: [main]`). #1224 (P0, 3 pts, on the board) lifts the pause for this ticket only. Start it before anything else: `git switch develop && git pull && npm ci`, then `git switch -c 1224-prod-from-tag-only`; tests red first (ACs 1 and 2 on the issue), then the workflow change; AC4's environment policy (admit `v*` tags) may need Shyden in the GitHub settings: give exact steps. This session's hands-on hand-over was not used; offer it on #1224 (e.g. the `if:` ref guard).
+
 ## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
 _"regardless of projects being mid-way, the entire ci process needs to be redone before moving on with anything else."_ Start no new work in product or CI until repo-template hands over the new CI and environments process designed with Shyden. A P0 security fix that can't wait goes to Shyden first. The 2026-12-06 one-main decision (#1219) is being re-planned in that design, so the #288 and #289 ETAs no longer stand.
@@ -40,5 +44,5 @@ https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-la
 
 ## Resume steps
 
-1. `ListAgents`; read peer messages. Is the CI pause lifted? If not, do nothing but answer messages.
+1. `ListAgents`; read peer messages. Then P0 #1224 (above), which Shyden approved despite the pause. Otherwise, while the CI pause holds, do nothing but answer messages.
 2. Once it lifts: `board-next.ts`, then finish #423 from "Parked" above.
