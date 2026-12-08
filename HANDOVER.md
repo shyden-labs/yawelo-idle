@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-07 02:45 WIB, session `yawelo-idle-e4`. Main checkout on `handover/2026-10-17-d`. One extra worktree: `../yawelo-idle-423` on `423-privacy-notice`. Local branches: develop, main, this handover branch, 423-privacy-notice. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-07 02:45 WIB, session `yawelo-idle-e4`. Main checkout on `handover/2026-10-17-d`. No extra worktree (removed 2026-12-08 under the new one-checkout rule; resume #423 with `git switch 423-privacy-notice` here). Its local commit `0cb70b31` (the feat commit) is NOT yet on origin. Local branches: develop, main, this handover branch, 423-privacy-notice. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
 ## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
