@@ -351,17 +351,6 @@ export const COPY_EN = {
 
   privacy: {
     title: line('Privacy', 'site §6.3'),
-    collected: line('What is collected', 'site §6.3'),
-    basis: line('Why it may be held', 'site §6.3'),
-    withdraw: line('How to withdraw your consent', 'site §6.3'),
-    logging: line('What the servers log', 'site §6.3'),
-    cookies: line('Cookies and analytics', 'site §6.3'),
-    noCookies: line(
-      'This site sets no cookies. Visits are counted with Cloudflare Web Analytics, which stores nothing on your device and does not fingerprint you.',
-      'W17',
-      'site §3',
-      'site §6.3',
-    ),
   },
 
   /** The support and ticket pages around ShyDesk's piece (#860, approved 2026-11-22). */
