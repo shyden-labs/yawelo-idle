@@ -1,6 +1,10 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-07 02:45 WIB, session `yawelo-idle-e4`. Main checkout on `handover/2026-10-17-d`. No extra worktree (removed 2026-12-08 under the new one-checkout rule; resume #423 with `git switch 423-privacy-notice` here). Its local commit `0cb70b31` (the feat commit) is NOT yet on origin. Local branches: develop, main, this handover branch, 423-privacy-notice. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-08 15:29 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees); the `../yawelo-idle-423` worktree was removed. Main checkout on `handover/2026-10-17-d`. Every local branch is pushed and reads back on origin; the 2026-11-05 `728-probe` stash was committed to `backup/728-probe-stash-2026-11-05` and pushed, then dropped (see "Shutdown pushes" for SHAs). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+
+## Shutdown pushes (2026-12-08)
+
+See the commit after this one, or `git log -1 origin/<branch>`, for each SHA: `handover/2026-10-17-d`, `423-privacy-notice` (now includes 0cb70b31), `backup/728-probe-stash-2026-11-05` (a backup: keep 30 days, then Shyden's call).
 
 ## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
@@ -10,9 +14,9 @@
 
 - **#423** (privacy notice, In Progress, draft PR #1221 into develop). The English was approved by Shyden on 2026-12-06: retention "deleted 30 days after launch", AC3 (ICO) dropped, the corrected cookie line, and the headings "How long it is kept" and "Who holds the list". Decisions and sources: issue comment 7450163287. The Indonesian was read back by Google (`docs/translations/2026-12-06-privacy-notice-id.md`).
   - Pushed: b2d6245e (red tests plus the text as data). The red deploy-dev run 47628063517 stopped at build-and-test on the four splitAround tests, as intended, so the deploy and the browser test did not run.
-  - **Local only, not pushed:** 0cb70b31 (the page renders the notice; unused COPY_EN.privacy headings removed). The **hands-on section is open**: `apps/site/src/split-around.ts` at `TODO(shyden)`. Its body is the 4 lines given in the session. Shyden types them, then I check them.
+  - **Pushed 2026-12-08 at shutdown:** 0cb70b31 (the page renders the notice; unused COPY_EN.privacy headings removed). The **hands-on section is open**: `apps/site/src/split-around.ts` at `TODO(shyden)`. Its body is the 4 lines given in the session. Shyden types them, then I check them.
   - After that: push a scratch branch with the old view and without site.test's heading change, and dispatch deploy-dev on it to see `tests/site/privacy.spec.ts` fail by name. Then push the branch and take it through CI to merge. AC5 (the form's link) waits on #344.
-- **#1219** (adopt the release process, P2, 8 pts): paused. The new CI and environments design is approved (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`, d19f587). Rollout order: shyden-labs/ci, then shyden.co.uk as the pilot, then Yawelo. Rewrite the ACs from that spec when Yawelo's turn comes. Blocked by repo-template#292 (CI rollout step 1); add the shyden.co.uk pilot ticket as a blocker when repo-template-9a names it.
+- **#1219** (adopt the release process, P2, 8 pts): paused. The new CI and environments design is approved (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`, d19f587). Rollout order: shyden-labs/ci, then shyden.co.uk as the pilot, then Yawelo. Rewrite the ACs from that spec when Yawelo's turn comes. Copy from repo-template tag v0.1.0 (26e1adc, read back 2026-12-08); first release here is v0.1.0 (versions start at 0); add this repo to ~/.claude/one-main-repos.json when it switches. Blocked by repo-template#292 (open until a Dependabot auto-merge, Shyden's "Require lockfile" policy and deleting its develop) and shyden.co.uk#1419 (the pilot). repo-template-00 messages when each lands.
 - **#1220** (wrangler 4.171.0, P2, 1 pt): filed, not started.
 - **#1222** (drop the retired CF Access headers from deploy-dev, P2, 2 pts): filed 2026-12-07, blocked by #1219.
 - Sent repo-template-9a the 4 CI-design facts and the full services list (2026-12-07). It recorded the build-once blockers for our rollout turn: MEDIA_ORIGIN is baked into the site (apps/site/src/media.ts:14), and TEST serves a separate holding build (scripts/holding-dev.ts).
