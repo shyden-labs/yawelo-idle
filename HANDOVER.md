@@ -1,6 +1,11 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-08 15:39 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Generated `apps/door/` leftovers from the 423 branch were removed (they failed the format check). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-09 05:07 WIB, before Shyden shut the laptop down (this session only answered repo-template#328; the rest is unchanged from 2026-12-08 15:39 WIB). One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Generated `apps/door/` leftovers from the 423 branch were removed (they failed the format check). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+
+## This session (repo-template#328 reply)
+
+- Answered repo-template-ae's hosting survey: every environment is already Workers (static assets), nothing on Pages; evidence from the 8 wrangler.jsonc on origin/develop, not the CF API (no local credential).
+- **Waiting on Shyden:** should a ticket be filed for the stale `wrangler pages deploy` comment at `apps/web/commit-stamp.ts:7`? File it (1 pt, P5) unless he says skip.
 
 ## Shutdown pushes (2026-12-08)
 
