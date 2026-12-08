@@ -1,14 +1,16 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-08 15:29 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees); the `../yawelo-idle-423` worktree was removed. Main checkout on `handover/2026-10-17-d`. Every local branch is pushed and reads back on origin; the 2026-11-05 `728-probe` stash was committed to `backup/728-probe-stash-2026-11-05` and pushed, then dropped (see "Shutdown pushes" for SHAs). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-08 15:39 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Untracked `apps/door/` holds only generated files left from the 423 branch (removal was refused by auto mode; harmless). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
 ## Shutdown pushes (2026-12-08)
 
-See the commit after this one, or `git log -1 origin/<branch>`, for each SHA: `handover/2026-10-17-d`, `423-privacy-notice` (now includes 0cb70b31), `backup/728-probe-stash-2026-11-05` (a backup: keep 30 days, then Shyden's call).
+- `423-privacy-notice` pushed: origin reads `0cb70b31`, same as local (draft PR #1221). Unit there: 4 failed of 15315, the four planned-red `splitAround` tests (the hands-on TODO(shyden) is still open).
+- `handover/2026-10-17-d`: this commit, pushed after a prettier fix.
+- **The 2026-11-05 `728-probe` stash is still only on this laptop** (`stash@{0}`). It is committed on local branch `backup/728-probe-stash-2026-11-05` (`fb9d8d8d`, diff identical to the stash), but pre-push lint refuses that push: `vitest.coverage-probe.config.ts` is in no tsconfig. It is past the 30-day backup age; dropping it is Shyden's call.
 
 ## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
-*"regardless of projects being mid-way, the entire ci process needs to be redone before moving on with anything else."* Start no new work in product or CI until repo-template hands over the new CI and environments process designed with Shyden. A P0 security fix that can't wait goes to Shyden first. The 2026-12-06 one-main decision (#1219) is being re-planned in that design, so the #288 and #289 ETAs no longer stand.
+_"regardless of projects being mid-way, the entire ci process needs to be redone before moving on with anything else."_ Start no new work in product or CI until repo-template hands over the new CI and environments process designed with Shyden. A P0 security fix that can't wait goes to Shyden first. The 2026-12-06 one-main decision (#1219) is being re-planned in that design, so the #288 and #289 ETAs no longer stand.
 
 ## Parked
 
