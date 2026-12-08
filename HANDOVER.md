@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-08 15:39 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Untracked `apps/door/` holds only generated files left from the 423 branch (removal was refused by auto mode; harmless). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-08 15:39 WIB, session `yawelo-idle-e4`, before Shyden shut the laptop down. One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Generated `apps/door/` leftovers from the 423 branch were removed (they failed the format check). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
 ## Shutdown pushes (2026-12-08)
 
