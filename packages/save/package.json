@@ -12,7 +12,7 @@
   "dependencies": {
     "@noble/hashes": "2.4.0",
     "@yawelo-idle/core": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "zod": "^4.6.5"
   },
   "devDependencies": {
