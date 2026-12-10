@@ -77,6 +77,27 @@ describe('the production release (#621 AC4)', () => {
     expect(job('deploy-prod.yml', 'test').needs).toBe('tag-only');
   });
 
+  it('refuses, by name, a tag whose commit is not on main (#1224)', () => {
+    // A release is a tag on main: a v* tag pushed on a commit no pull request
+    // merged would otherwise reach the approval looking like a release.
+    const onMain = step(
+      'deploy-prod.yml',
+      'tag-only',
+      'Refuse a tag whose commit is not on main',
+    );
+    expect(onMain.env).toEqual({
+      GH_TOKEN: '$' + '{{ github.token }}',
+      REPO: '$' + '{{ github.repository }}',
+      SHA: '$' + '{{ github.sha }}',
+    });
+    expect(onMain.run).toContain(
+      'gh api "repos/$REPO/compare/main...$SHA" --jq .status',
+    );
+    expect(onMain.run).toContain(
+      'echo "::error::$SHA is not on main (compare status: $status)"',
+    );
+  });
+
   it('runs the whole build-and-test suite on the released commit first', () => {
     expect(job('deploy-prod.yml', 'test').uses).toBe(
       './.github/workflows/ci.yml',
