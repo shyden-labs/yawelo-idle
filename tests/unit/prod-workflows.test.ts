@@ -53,11 +53,28 @@ const environmentOf = (each: Job): string | undefined =>
     : each.environment?.name;
 
 describe('the production release (#621 AC4)', () => {
-  it('runs on a push to main and by hand, and on nothing else', () => {
+  // Shyden, 2026-12-08 (#1224): "updating main does NOT trigger a deploy to
+  // production. Deploys to production are manual and are based on release
+  // versions/tags".
+  it('runs only by hand, never on a push or another workflow (#1224 AC1)', () => {
     expect(workflow('deploy-prod.yml').on).toEqual({
-      push: { branches: ['main'] },
       workflow_dispatch: null,
     });
+  });
+
+  it('refuses, by name, any ref but a v* tag before the tests or the approval (#1224 AC1)', () => {
+    const guard = step(
+      'deploy-prod.yml',
+      'tag-only',
+      'Refuse any ref but a v* tag',
+    );
+    expect(environmentOf(job('deploy-prod.yml', 'tag-only'))).toBeUndefined();
+    expect(guard.env).toEqual({ REF: '$' + '{{ github.ref }}' });
+    expect(guard.run).toContain('refs/tags/v*)');
+    expect(guard.run).toContain(
+      'echo "::error::deploy-prod runs only from a v* release tag, not $REF"',
+    );
+    expect(job('deploy-prod.yml', 'test').needs).toBe('tag-only');
   });
 
   it('runs the whole build-and-test suite on the released commit first', () => {
@@ -67,9 +84,9 @@ describe('the production release (#621 AC4)', () => {
     expect(job('deploy-prod.yml', 'deploy').needs).toBe('test');
   });
 
-  it('deploys only from main, in the production environment Shyden approves', () => {
+  it('deploys only from a v* tag, in the production environment Shyden approves (#1224 AC1)', () => {
     const deploy = job('deploy-prod.yml', 'deploy');
-    expect(deploy.if).toBe("github.ref == 'refs/heads/main'");
+    expect(deploy.if).toBe("startsWith(github.ref, 'refs/tags/v')");
     expect(environmentOf(deploy)).toBe('production');
   });
 
@@ -338,5 +355,27 @@ describe('dev can never deploy production (#621 AC7)', () => {
     );
     expect(files).toContain('deploy-dev.yml');
     expect(naming).toEqual(['deploy-prod.yml', 'rollback-prod.yml']);
+  });
+});
+
+describe('nothing but a person starts a production run (#1224 AC2)', () => {
+  // runtime population: the workflows on disk, so a new one is judged too.
+  const naming = readdirSync(WORKFLOWS)
+    .filter((file) => /\.ya?ml$/.test(file))
+    .filter((file) =>
+      Object.values(workflow(file).jobs).some(
+        (each) => environmentOf(each) === 'production',
+      ),
+    )
+    .sort();
+
+  it('finds the production workflows', () => {
+    expect(naming.length).toBeGreaterThan(0);
+  });
+
+  it.each(naming)('%s has no push or workflow_run trigger', (file) => {
+    const triggers = Object.keys(workflow(file).on);
+    expect(triggers).not.toContain('push');
+    expect(triggers).not.toContain('workflow_run');
   });
 });
