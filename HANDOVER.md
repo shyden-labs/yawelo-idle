@@ -54,7 +54,7 @@ _"regardless of projects being mid-way, the entire ci process needs to be redone
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` was v96; Live was updated 2026-12-08 15:54 WIB with no local copy; this session edited the live page in place (2026-12-11 update) and saved it as `.superpowers/road-to-launch.v99.html`. Next: v100.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` was v96; Live was updated 2026-12-08 15:54 WIB with no local copy; this session edited the live page in place (2026-12-11 update) (live version 1796941836-78a0). No local copy matches live: read the live page before any whole-page publish; edit_version needs none.
 
 ## Resume steps
 
