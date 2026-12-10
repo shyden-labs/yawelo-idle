@@ -1,21 +1,30 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-09 05:07 WIB, before Shyden shut the laptop down (this session only answered repo-template#328; the rest is unchanged from 2026-12-08 15:39 WIB). One checkout only (Shyden's 2026-12-08 rule: branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Main checkout on `handover/2026-10-17-d`, installed for it. Generated `apps/door/` leftovers from the 423 branch were removed (they failed the format check). No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-11 05:30 WIB, for Shyden's laptop shutdown. One checkout only (branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Checkout on `handover/2026-10-17-d`. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
-## This session (repo-template#328 reply)
+## FIRST: P0 #1233 css-what advisories (Shyden approved "Start it now", 2026-12-10)
 
-- Answered repo-template-ae's hosting survey: every environment is already Workers (static assets), nothing on Pages; evidence from the 8 wrangler.jsonc on origin/develop, not the CF API (no local credential).
-- **Waiting on Shyden:** should a ticket be filed for the stale `wrangler pages deploy` comment at `apps/web/commit-stamp.ts:7`? File it (1 pt, P5) unless he says skip.
+Three moderate advisories published 2026-12-10 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff), fixed in css-what 8.1.0. Path: apps/site > astro 7.4.14 > svgo 4.1.0 (latest, asks css-what ^7, css-select ^6) > css-what 7.0.0. They fail build-and-test's "Audit" step on every PR, #1232 included (#1224 is linked as blocked by #1233). Fix by npm `overrides` (`"css-what": "8.1.0"`), test red first (AC1: no css-what below 8.1.0 in package-lock.json), then build the site and run unit. ShyDesk did the same (shyden-labs/shydesk#379; 9 of 9 cheerio selector checks passed on 8.1.0); we go through svgo, so measure svgo on 8 here. File the AC4 follow-up (drop the override once svgo takes 8.1.0). Steps: `git switch develop && git pull && npm ci && git switch -c 1233-css-what-override`. Hands-on: the override line is a mechanical dependency edit, but a real code change may come up; offer it at level 1.
+
+## P0 #1224 (2026-12-10)
+
+- Branch `1224-prod-from-tag-only`, PR #1232 into develop, head 2ec173d9 (pushed, read back with ls-remote). Red tests 7950e86c and 1bd574c0, each seen failing first; code 461852cb and 2ec173d9; unit 15312 of 15312 passed locally.
+- `deploy-prod.yml`: `workflow_dispatch` only. A new `tag-only` job (no environment) refuses, by name, any ref but a `v*` tag and any tag whose commit is not on `main` (GitHub's compare API must say `identical` or `behind`). `deploy` has `if: startsWith(github.ref, 'refs/tags/v')`. Rollback is unchanged (dispatch from main).
+- **AC4 is Shyden's:** the App gets 403 on deployment-branch-policies. Steps: Settings > Environments > production > Deployment branches and tags > Add deployment branch or tag rule > Ref type **Tag**, pattern `v*` > Add rule. Keep `main` (rollback runs from it). Then read back: `gh api repos/shyden-labs/yawelo-idle/environments/production/deployment-branch-policies`.
+- **Suggested to Shyden (not an AC):** a ruleset protecting `refs/tags/v*` (only he or the App creates them; no update or delete). It belongs to #1219's release process: ask before filing.
+- CI on 2ec173d9: every check passed except build-and-test, which failed only at the audit step (#1233). After #1233 merges: update the branch, read CI by name, merge.
+- AC5 after merge: read the Actions run list after the next merge to main (no deploy-prod run), and dispatch deploy-prod on a branch to see `tag-only` refuse it by name.
+- Removed stale generated `apps/dev-hosts/` (retired by #1043); it failed the pre-push format check.
+- Clean-up pass done 2026-12-10 (logged in reference-cleanup.md). On Shyden's word the 728-probe stash and `backup/728-probe-stash-2026-11-05` are deleted.
+
+## Carried over
+
+- repo-template#328 hosting reply was sent. Still waiting on Shyden: file a ticket for the stale `wrangler pages deploy` comment at `apps/web/commit-stamp.ts:7` (1 pt, P5) unless he says skip.
 
 ## Shutdown pushes (2026-12-08)
 
 - `423-privacy-notice` pushed: origin reads `0cb70b31`, same as local (draft PR #1221). Unit there: 4 failed of 15315, the four planned-red `splitAround` tests (the hands-on TODO(shyden) is still open).
 - `handover/2026-10-17-d`: this commit, pushed after a prettier fix.
-- **The 2026-11-05 `728-probe` stash is still only on this laptop** (`stash@{0}`). It is committed on local branch `backup/728-probe-stash-2026-11-05` (`fb9d8d8d`, diff identical to the stash), but pre-push lint refuses that push: `vitest.coverage-probe.config.ts` is in no tsconfig. It is past the 30-day backup age; dropping it is Shyden's call.
-
-## FIRST: P0 #1224 (Shyden approved "Fix it now", 2026-12-08)
-
-Shyden's ruling (relayed by repo-template-00, 2026-12-08): a merge to `main` NEVER deploys production; production deploys only by hand from a `v*` tag, or as a rollback, behind the `production` reviewer. `.github/workflows/deploy-prod.yml` breaks it (`on: push: branches: [main]`). #1224 (P0, 3 pts, on the board) lifts the pause for this ticket only. Start it before anything else: `git switch develop && git pull && npm ci`, then `git switch -c 1224-prod-from-tag-only`; tests red first (ACs 1 and 2 on the issue), then the workflow change; AC4's environment policy (admit `v*` tags) may need Shyden in the GitHub settings: give exact steps. This session's hands-on hand-over was not used; offer it on #1224 (e.g. the `if:` ref guard).
 
 ## PAUSED: all new work stops (Shyden, 2026-12-07, relayed by repo-template-9a)
 
@@ -45,9 +54,10 @@ _"regardless of projects being mid-way, the entire ci process needs to be redone
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` was v96; v97 (`.superpowers/road-to-launch.v97.html`, "Past updates (46)"). Next: v98.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` was v96; Live was updated 2026-12-08 15:54 WIB with no local copy; this session edited the live page in place (2026-12-11 update) and saved it as `.superpowers/road-to-launch.v99.html`. Next: v100.
 
 ## Resume steps
 
-1. `ListAgents`; read peer messages. Then P0 #1224 (above), which Shyden approved despite the pause. Otherwise, while the CI pause holds, do nothing but answer messages.
-2. Once it lifts: `board-next.ts`, then finish #423 from "Parked" above.
+1. `ListAgents`; read peer messages.
+2. P0 #1233 (above), then update #1232's branch, read CI by name and merge #1224's PR. Give Shyden the AC4 environment steps again if the `v*` rule is not there (read back first). Both P0s were approved despite the pause.
+3. Otherwise, while the CI pause holds, only answer messages. Once it lifts: `board-next.ts`, then finish #423 from "Parked".
