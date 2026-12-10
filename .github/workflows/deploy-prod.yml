@@ -47,6 +47,23 @@ jobs:
               exit 1
               ;;
           esac
+      # A release is a tag on main: the tag's commit must be main's or one of
+      # its ancestors ("identical" or "behind" main), never a commit no pull
+      # request merged.
+      - name: Refuse a tag whose commit is not on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          status=$(gh api "repos/$REPO/compare/main...$SHA" --jq .status)
+          case "$status" in
+            identical | behind) echo "$SHA is on main" ;;
+            *)
+              echo "::error::$SHA is not on main (compare status: $status)"
+              exit 1
+              ;;
+          esac
 
   # Always a full run: the docs-only path never applies
   # (tests/unit/ci-fast-path.test.ts). A reusable-workflow call may not set
