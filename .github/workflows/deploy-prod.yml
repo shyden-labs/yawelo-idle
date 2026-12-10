@@ -1,23 +1,24 @@
-# Releases main to production (#621). A release is a pull request from develop
-# into main that Shyden merges (operator, 2026-10-16: "Merge develop into
-# main"). The push runs the whole build-and-test suite on that commit, then
-# the deploy job waits for Shyden's approval in the `production` environment,
-# which admits main alone. It deploys the holding page as the assets-only
-# Worker yawelo-idle-site in the production account, tagged with the commit
-# so rollback-prod.yml can return to it, and verifies it from outside. Only
-# when every check passes does it deploy the front door (apps/door, #784)
-# and check that from outside too. All of it is one job, so a release asks
-# for one approval: GitHub asks again for every job naming an environment
-# (Shyden, 2026-11-28, #1152: "only 1 manual approval step required. deploy
-# the door after the deploy-prod verification is successful").
+# Releases a version tag to production (#621, #1224). A merge to main never
+# deploys production (Shyden, 2026-12-08: "updating main does NOT trigger a
+# deploy to production. Deploys to production are manual and are based on
+# release versions/tags"). Shyden starts this by hand on a v* tag; any other
+# ref is refused by name before the tests or the approval. It runs the whole
+# build-and-test suite on that commit, then the deploy job waits for
+# Shyden's approval in the `production` environment. It deploys the holding
+# page as the assets-only Worker yawelo-idle-site in the production account,
+# tagged with the commit so rollback-prod.yml can return to it, and verifies
+# it from outside. Only when every check passes does it deploy the front
+# door (apps/door, #784) and check that from outside too. All of it is one
+# job, so a release asks for one approval: GitHub asks again for every job
+# naming an environment (Shyden, 2026-11-28, #1152: "only 1 manual approval
+# step required. deploy the door after the deploy-prod verification is
+# successful").
 #
 # Every Cloudflare secret here is a `production` ENVIRONMENT secret, never a
 # repository secret, and no dev workflow names that environment
 # (tests/unit/workflow-secrets.test.ts, tests/unit/prod-workflows.test.ts).
 name: deploy-prod
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,17 +30,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The push is always a full run: the docs-only path never applies
+  # A dispatch from a branch fails here, naming the ref, before the tests run
+  # or the approval is asked (#1224 AC1).
+  tag-only:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Refuse any ref but a v* tag
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "Releasing $REF" ;;
+            *)
+              echo "::error::deploy-prod runs only from a v* release tag, not $REF"
+              exit 1
+              ;;
+          esac
+      # A release is a tag on main: the tag's commit must be main's or one of
+      # its ancestors ("identical" or "behind" main), never a commit no pull
+      # request merged.
+      - name: Refuse a tag whose commit is not on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          status=$(gh api "repos/$REPO/compare/main...$SHA" --jq .status)
+          case "$status" in
+            identical | behind) echo "$SHA is on main" ;;
+            *)
+              echo "::error::$SHA is not on main (compare status: $status)"
+              exit 1
+              ;;
+          esac
+
+  # Always a full run: the docs-only path never applies
   # (tests/unit/ci-fast-path.test.ts). A reusable-workflow call may not set
   # timeout-minutes; ci.yml's own job carries it.
   test:
+    needs: tag-only
     uses: ./.github/workflows/ci.yml
 
   deploy:
     needs: test
-    # A dispatch from any other branch stops here; the environment admits
-    # main alone as well.
-    if: github.ref == 'refs/heads/main'
+    # The second lock: the environment admits v* tags alone as well.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-26.04
     # The deploys take about 2 minutes; verify-prod and verify-api each wait
     # at most 60 looks, 10 s apart, for a new Custom Domain's DNS and
