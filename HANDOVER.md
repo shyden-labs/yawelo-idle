@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-11 05:30 WIB, for Shyden's laptop shutdown. One checkout only (branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Checkout on `handover/2026-10-17-d`. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-11 15:27 WIB, for Shyden's laptop shutdown. The session before it only recorded repo-template v0.2.0 (974c9bf8, pushed); no work is in progress or uncommitted, and Shyden has not yet been asked how hands-on to be: ask first. This note's own commit is local, not pushed. One checkout only (branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Checkout on `handover/2026-10-17-d`. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
 
 ## FIRST: P0 #1233 css-what advisories (Shyden approved "Start it now", 2026-12-10)
 
