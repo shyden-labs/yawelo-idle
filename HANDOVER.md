@@ -19,6 +19,8 @@ Three moderate advisories published 2026-12-10 (GHSA-4x64-245j-54h4, GHSA-2xp8-p
 
 ## Carried over
 
+- **Hands-On player card in the README** (asked by hands-on-9c, 2026-12-12; it says Shyden approved it for every project, shyden-labs/hands-on#5): put this exact line just under the README title, on its own ticket and PR: `[![Shyden's coding progress](https://shyden-labs.github.io/hands-on/card.svg)](https://progress.shyden.co.uk)`. Not started: confirm with Shyden first (the 2026-12-07 pause still stands), and it can only merge after #1233. Message hands-on-9c with the PR link when it opens and again when it merges.
+
 - repo-template#328 hosting reply was sent. Still waiting on Shyden: file a ticket for the stale `wrangler pages deploy` comment at `apps/web/commit-stamp.ts:7` (1 pt, P5) unless he says skip.
 
 ## Shutdown pushes (2026-12-08)
