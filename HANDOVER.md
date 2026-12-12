@@ -17,6 +17,10 @@ Three moderate advisories published 2026-12-10 (GHSA-4x64-245j-54h4, GHSA-2xp8-p
 - Removed stale generated `apps/dev-hosts/` (retired by #1043); it failed the pre-push format check.
 - Clean-up pass done 2026-12-10 (logged in reference-cleanup.md). On Shyden's word the 728-probe stash and `backup/728-probe-stash-2026-11-05` are deleted.
 
+## P0 #1237 Node 26.15.0 (filed 2026-12-13 on hands-on-9c's report; not started)
+
+26.15.0 is a security release (nodejs.org, 2026-12-07); we pin 26.13.1 in `docker/node/Dockerfile:1` and `tests/unit/node-version.test.ts:57-58` (comments in `ci-node-cache.test.ts`). Estimate 2, P0, Todo, blocked by #1233. Test red first, move every pin in one PR, close Dependabot #1226 (26.14.0). Ask Shyden before starting (pause rule: a P0 goes to him first). Tell hands-on-9c the PR link and when it merges.
+
 ## Carried over
 
 - **Hands-On player card in the README** (asked by hands-on-9c, 2026-12-12; it says Shyden approved it for every project, shyden-labs/hands-on#5): put this exact line just under the README title, on its own ticket and PR: `[![Shyden's coding progress](https://shyden-labs.github.io/hands-on/card.svg)](https://progress.shyden.co.uk)`. Not started: confirm with Shyden first (the 2026-12-07 pause still stands), and it can only merge after #1233. Message hands-on-9c with the PR link when it opens and again when it merges.
