@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-11 15:27 WIB, for Shyden's laptop shutdown. The session before it only recorded repo-template v0.2.0 (974c9bf8, pushed); no work is in progress or uncommitted, and Shyden has not yet been asked how hands-on to be: ask first. This note's own commit is local, not pushed. One checkout only (branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). Checkout on `handover/2026-10-17-d`. No Colima, simulator or USB claim; nothing local running; no local job is DEAD.
+**Written:** 2026-12-14 05:23 WIB, for Shyden's laptop shutdown (relayed by repo-template-f8). Shyden has not written to this session since 2026-12-11, so the hands-on question and the handover questions are still unasked: ask them first. Since then: P0 #1237 filed (Node 26.15.0) and the Hands-On README card request queued; no code changed. All commits are local on `handover/2026-10-17-d` (last pushed be9a006c), working tree clean. One checkout only (branches by `git switch -c` here, no worktrees; after a switch whose lockfile differs, `npm ci` and remove stale build folders by name). No Colima, simulator or USB claim; nothing local running; no local job is DEAD. External waits: none of ours running in CI.
 
 ## FIRST: P0 #1233 css-what advisories (Shyden approved "Start it now", 2026-12-10)
 
@@ -60,7 +60,7 @@ _"regardless of projects being mid-way, the entire ci process needs to be redone
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, file `.superpowers/road-to-launch.v96.html` was v96; Live was updated 2026-12-08 15:54 WIB with no local copy; this session edited the live page in place (2026-12-11 update) (live version 1796941836-78a0). No local copy matches live: read the live page before any whole-page publish; edit_version needs none.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb, updated 2026-12-14 05:23 WIB in place (live version 1797200679-2d30; 49 past updates). No local copy: read the live page before any whole-page publish; edit_version needs none.
 
 ## Resume steps
 
