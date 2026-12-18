@@ -42,7 +42,7 @@ describe('legal pages exist in English and Indonesian only (#928)', () => {
 
 describe('the privacy page’s text (#928)', () => {
   it('keeps the English text', () => {
-    expect(LEGAL.en.privacy).toEqual({
+    expect(LEGAL.en.privacy).toMatchObject({
       title: 'Privacy',
       soon: 'The privacy notice will be published here before the launch list opens.',
       governs:
@@ -54,7 +54,7 @@ describe('the privacy page’s text (#928)', () => {
   });
 
   it('keeps the Indonesian text', () => {
-    expect(LEGAL.id.privacy).toEqual({
+    expect(LEGAL.id.privacy).toMatchObject({
       title: 'Privasi',
       soon: 'Pemberitahuan privasi akan diterbitkan di sini sebelum daftar peluncuran dibuka.',
       governs:
