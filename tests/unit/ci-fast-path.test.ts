@@ -47,6 +47,13 @@ const idOf = (step: Step) => step.name ?? step.uses?.split('@')[0] ?? '?';
 const SKIP = "steps.classify.outputs.scope != 'docs-only'";
 
 /**
+ * A step runs on docs-only unless its condition reads the classifier: the
+ * squash-only step's condition picks the branch (#1219), not the scope.
+ */
+const runsOnDocsOnly = (step: Step) =>
+  step.if === undefined || !step.if.includes('steps.classify');
+
+/**
  * A step's condition skips it on docs-only: the skip alone, or the skip with
  * more added by `&&` (the Edge cache's save, #1092). An `||` could run it there.
  */
@@ -135,15 +142,11 @@ describe('build-and-test’s steps (#360 AC2)', () => {
   });
 
   it('on docs-only, run exactly the default-branch check, checkout, Node, the classifier, the squash-only check, install, the audit, Format, the unit suite and the guards', () => {
-    expect(
-      steps()
-        .filter((s) => s.if === undefined)
-        .map(idOf),
-    ).toEqual(DOCS_ONLY);
+    expect(steps().filter(runsOnDocsOnly).map(idOf)).toEqual(DOCS_ONLY);
   });
 
   it('every other step carries the skip, each condition whole (AC5)', () => {
-    const conditioned = steps().filter((s) => s.if !== undefined);
+    const conditioned = steps().filter((s) => !runsOnDocsOnly(s));
     expect(Object.fromEntries(conditioned.map((s) => [idOf(s), s.if]))).toEqual(
       SKIPPED,
     );

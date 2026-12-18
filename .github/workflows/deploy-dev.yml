@@ -14,7 +14,8 @@
 name: deploy-dev
 on:
   push:
-    branches: [develop]
+    # main too, so main is safe to merge into before develop goes (#1219).
+    branches: [develop, main]
   # Started by hand, it deploys whichever branch it is run on (#961: anything
   # can deploy to dev at any time), and a push event GitHub drops
   # (2026-10-08, #497) is recovered by dispatching it on develop.
