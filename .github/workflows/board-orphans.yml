@@ -42,14 +42,14 @@ jobs:
           fi
       - name: Mint the board token (read-only roadmap App)
         id: board-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: Iv23liVLjRN8twjcTmN0
           private-key: ${{ secrets.ROADMAP_APP_KEY }}
           owner: shyden-labs
           permission-issues: read
           permission-organization-projects: read
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -59,7 +59,7 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       - name: No ticket is In Progress without a branch or open pull request

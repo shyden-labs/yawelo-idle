@@ -27,7 +27,7 @@ jobs:
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -40,12 +40,12 @@ jobs:
       # Node's download, kept between runs under its exact version (#1118,
       # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
       # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache@v6.1.0
         timeout-minutes: 5
         with:
           path: /__t/node/${{ steps.node.outputs.version }}
           key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         timeout-minutes: 5
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -76,7 +76,7 @@ jobs:
       - name: Restore the Edge download
         id: edge-cache
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           # apt's lists ride along (#1136): Playwright's image ships none, so
           # Edge's own `apt-get update` would fetch them, and with the Ubuntu
@@ -115,7 +115,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Save the Edge download for later runs
         if: ${{ steps.classify.outputs.scope != 'docs-only' && steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: |
             /root/edge-debs

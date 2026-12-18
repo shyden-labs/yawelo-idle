@@ -38,8 +38,8 @@ const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
 const NOT_DOCS = "steps.classify.outputs.scope != 'docs-only'";
-const SHA = '55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
-const CACHE_SHA = `${SHA} # v6.1.0`;
+const SHA = 'v6.1.0';
+const CACHE_SHA = SHA;
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.

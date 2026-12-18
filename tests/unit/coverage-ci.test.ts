@@ -61,7 +61,7 @@ describe('the coverage job (#728)', () => {
     const [upload] = uploads;
     expect(upload).toBeGreaterThan(measure ?? Infinity);
     const step = steps()[upload ?? -1];
-    expect(step?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+    expect(step?.uses).toMatch(/^actions\/upload-artifact@v\d+\.\d+\.\d+$/);
     expect(step?.if).toBe(
       "${{ !cancelled() && (steps.measure.outcome == 'success' || steps.measure.outcome == 'failure') }}",
     );

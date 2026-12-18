@@ -129,22 +129,38 @@ describe('the CI supply chain is pinned', () => {
     expect(read.sort()).toEqual(parsedUses().sort());
   });
 
-  it('every third-party action is pinned to a full commit SHA', () => {
-    const uses = externalUses();
-    const unpinned = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}(?=\s|$)/.test(text))
-      .map(({ where, text }) => `${where} ${text}`);
+  // GitHub's workflow lockfile (global rule 2026-12-07, Shyden's choice over
+  // SHA pins): each action names its exact version tag and
+  // .github/workflows/actions.lock holds the commit (`gh actions-lock`).
+  // A reusable workflow call is not in a lockfile (GitHub's lockfile docs),
+  // so repo-template's calls stay full SHAs with their version comment.
+  const isReusableCall = (text: string) => text.includes('/.github/workflows/');
+  const lockfile = () => readFileSync(join(WORKFLOWS, 'actions.lock'), 'utf8');
 
-    expect(unpinned, 'a mutable tag can be repointed under us').toEqual([]);
+  it('every action names an exact version tag that actions.lock pins for its workflow (#1219)', () => {
+    const lock = lockfile();
+    const loose = externalUses()
+      .filter(({ text }) => !isReusableCall(text))
+      .filter(({ where, text }) => {
+        const m = /uses:\s*([^@\s]+)@(v\d+\.\d+\.\d+)(?=\s|$)/.exec(text);
+        if (m === null) return true;
+        const [owner = '', repo = ''] = (m[1] ?? '').split('/');
+        const file = where.split(':')[0] ?? '';
+        const section =
+          lock.split(`'.github/workflows/${file}':`)[1]?.split(/\n {4}'/)[0] ??
+          '';
+        return !section.includes(`'${owner}/${repo}@${m[2] ?? ''}'`);
+      })
+      .map(({ where, text }) => `${where} ${text}`);
+    expect(loose, 'an action not locked can be repointed under us').toEqual([]);
   });
 
-  it('every pinned action names the version its SHA resolves to', () => {
-    const uses = externalUses();
-    const opaque = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}\s+#\s*v\d/.test(text))
+  it('every reusable workflow call is a full commit SHA with its version comment (#1219)', () => {
+    const opaque = externalUses()
+      .filter(({ text }) => isReusableCall(text))
+      .filter(({ text }) => !/@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+/.test(text))
       .map(({ where, text }) => `${where} ${text}`);
-
-    expect(opaque, 'a bare SHA bump is unreviewable by a human').toEqual([]);
+    expect(opaque, 'a lockfile does not cover a reusable call').toEqual([]);
   });
 });
 

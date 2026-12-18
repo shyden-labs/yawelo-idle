@@ -34,7 +34,7 @@ const jobOf = (file: string, id: string): Job =>
     }
   ).jobs[id] ?? {};
 
-const CACHE = 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
+const CACHE = 'actions/cache@v6.1.0';
 
 describe.each([
   ['ci.yml', 'build-and-test'],
