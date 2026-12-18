@@ -167,7 +167,7 @@ text they ship follows the list, printed once with the packages it covers.
 - `break_infinity.js` 2.2.0 (MIT)
 - `debug` 2.6.9 (MIT)
 - `es-errors` 1.3.0 (MIT)
-- `fflate` 0.8.3 (MIT)
+- `fflate` 0.8.4 (MIT)
 - `function-bind` 1.1.2 (MIT)
 - `hasown` 2.0.4 (MIT)
 - `is-core-module` 2.17.0 (MIT)
