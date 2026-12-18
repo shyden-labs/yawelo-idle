@@ -92,6 +92,8 @@ describe('board-orphans.yml (#580)', () => {
       'client-id': 'Iv23liVLjRN8twjcTmN0',
       'private-key': '${{ secrets.ROADMAP_APP_KEY }}',
       owner: 'shyden-labs',
+      // This repository alone (zizmor's github-app audit, #1219).
+      repositories: 'yawelo-idle',
       'permission-issues': 'read',
       'permission-organization-projects': 'read',
     });

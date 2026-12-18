@@ -216,7 +216,7 @@ describe('the ICU and CLDR print (#942 AC4)', () => {
       (s) => idOf(s) === "Print Node's ICU and CLDR versions (#942)",
     );
     expect(print?.run).toBe(
-      "node -p '`icu ${process.versions.icu} cldr ${process.versions.cldr}`'",
+      `node -p "'icu ' + process.versions.icu + ' cldr ' + process.versions.cldr"`,
     );
   });
 });
