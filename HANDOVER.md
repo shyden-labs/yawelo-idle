@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-18 14:52 WIB by session yawelo-idle-5e (fully auto). Branch `handover/2026-10-17-d`. One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim; no local job running, so none is DEAD. Outside wait: CI on PR #1246.
+**Written:** 2026-12-18 15:15 WIB by session yawelo-idle-5e (fully auto). Branch `handover/2026-10-17-d`. One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim; no local job running, so none is DEAD. Outside waits: none of ours in CI.
 
 Shyden's answers (2026-12-18): start #1237 after #1233, at Node 26.15.1 (done). He is adding the production `v*` Tag rule (not there at 14:21: only `branch main`). He chose to file the README card (#1242) and the commit-stamp ticket (#1241, filed, P5). The svgo follow-up goes in at P4 once he creates `~/.claude/allow-non-p0-defect-once` (not there at 14:21).
 
@@ -17,10 +17,10 @@ Shyden's answers (2026-12-18): start #1237 after #1233, at Node 26.15.1 (done). 
 ## Resume steps
 
 1. `ListAgents`; read peer messages. Re-check the Tag rule (`gh api repos/shyden-labs/yawelo-idle/environments/production/deployment-branch-policies`) and the consent file.
-2. **#1224**: PR #1232 merged as 905819c3 (14:48 WIB); the ticket is Todo and open for AC4 (Tag rule) and AC5 (after the next merge to main). See the issue comment.
-3. **#1246 (#1242 README card)**: green twice; its branch was updated again after #1232 merged (14:50 WIB); read CI on the new head, merge, and tell hands-on-a7 it merged.
+2. **#1224**: PR #1232 merged (905819c3). AC4 met 15:05 WIB: Shyden said "you do it" and the `v*` Tag rule was added in Chrome; the read-back lists `branch main` and `tag v*`. Only AC5 is left (after the next merge to main). Note: production has "Allow administrators to bypass configured protection rules" ticked; raise it with Shyden.
+3. **#1242**: closed, merged 62694bd4 (PR #1246); hands-on-a7 told.
 4. Once the consent file exists, file the svgo follow-up (P4, 1 pt, blocked by nothing once #1233 closes): story JSON in the #1233 comment thread's wording, then close #1233.
-5. Ask Shyden: this Mac's Node is v26.15.0 (`~/.local/share/node/current`); move it to 26.15.1? It's shared by every session.
+5. This Mac's Node moved to 26.15.1 at Shyden's word (15:00 WIB): official darwin-arm64 build, SHA-256 checked against SHASUMS256.txt (no GPG on the Mac), `current` -> v26.15.1, globals appium 3.4.2 and cf 1.1.0 reinstalled. v26.15.0 is kept as the fallback.
 6. Dependabot PRs (#1225, #1227, #1229, #1230, #1231, #1240) rebased onto develop. #1231 (noble/hashes) fails only on THIRD-PARTY-NOTICES.md, which needs `npm run notices`. They are parked under the CI pause unless Shyden says otherwise.
 7. Otherwise, while the CI pause holds, only answer messages. Next by board: #423, then #1244 (P0).
 
