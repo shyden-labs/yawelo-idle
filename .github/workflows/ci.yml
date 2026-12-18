@@ -278,23 +278,15 @@ jobs:
           restore-keys: msedge-apt-
       # 23 installs in the last 30 successful runs to 2026-11-27 took 16–42 s
       # warm and 146 s cold (run 45778515231, a new cache prefix fetching
-      # 221 MB), so 3 times the slowest is 438 s (#476, #1139). The inner
-      # 440 s fires before the step's 8 minutes, so a stall names the
-      # download it was on. No `--with-deps`
+      # 221 MB). A try has 250 s; a stalled or failed download is named and
+      # tried once more, 15 s later, and apt carries on a part-fetched
+      # package (#1250, scripts/try-download.ts). No `--with-deps`
       # (#1136): in run 45770365466 it fetched 34.2 MB of Ubuntu lists and
       # installed nothing, the image already holding every package.
       - name: Install Edge (Playwright's image lacks it)
-        timeout-minutes: 8
+        timeout-minutes: 9
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          timeout --kill-after=5 440 npx --no playwright install msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log" || status=$?
-          if [ "$status" = 124 ]; then
-            echo "::error::Edge install stalled at 440 s; its last download was: $(grep -E '^Get:' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"
-          fi
-          exit "$status"
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge
       - name: Read the installed Edge version and drop older downloads
         id: edge
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
