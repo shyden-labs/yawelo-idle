@@ -286,7 +286,9 @@ jobs:
       - name: Install Edge (Playwright's image lacks it)
         timeout-minutes: 9
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge
+        run: |
+          printf '%s\n' 'if [ ! -e /tmp/stalled ]; then touch /tmp/stalled; echo; echo "Get:1 https://forced-stall.invalid edge"; sleep 999; fi' 'exec npx --no playwright install msedge' > /tmp/first-stalls.sh
+          node scripts/try-download.ts Edge 2 250 15 sh /tmp/first-stalls.sh
       - name: Read the installed Edge version and drop older downloads
         id: edge
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
