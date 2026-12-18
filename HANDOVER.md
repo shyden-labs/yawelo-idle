@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-19 04:20 WIB by session yawelo-idle-5e (fully auto). Checked-out branch `1219-checks` (draft PR #1253 against main, head dd4c4709, nothing uncommitted). One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim; no local job running. Outside waits: TEST deploy run 50336712379 of eb2bc946 (Shyden approved); move PR #1252's checks; Shyden's two steps on #1252. repo-template-6e's answers to step 3's three questions (#1219 comment 7844055119).
+**Written:** 2026-12-19 04:16 WIB by session yawelo-idle-5e (fully auto). Checked-out branch `1219-checks` (draft PR #1253 against main, head dd4c4709, nothing uncommitted). One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim; no local job running. Outside waits: TEST deploy run 50336712379 of eb2bc946 (Shyden approved); move PR #1252's checks; Shyden's two steps on #1252. repo-template-6e's answers to step 3's three questions (#1219 comment 7844055119).
 
 Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
@@ -34,5 +34,5 @@ https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `s
 - ~03:20 WIB: `release-cut` removed from main's ruleset (Chrome, Shyden's passkey). Shyden merged #1252 (6e885f0c). develop and main: same tree 9fff7937. deploy-dev from main green (50356735551). Release branch deleted.
 - ~03:30 WIB: step 3 started on `1219-checks` from main, pinned v0.4.3.
 - ~03:45 WIB: step 3 commit 6c1180bd on `1219-checks` (local): pull-request.yml at v0.4.3 with the browsers project job, browsers.yml, ci.yml workflow_call only, Dependabot to main with the template calls grouped, the per-repo workflow tests removed. Then removed sonarcloud.yml, check-release-cut.yml, scripts release-cut.ts and sonar-verdict.ts and their tests, required-checks.test.ts and the workflow-honesty helper (uncommitted, unit suite running). Next: husky + lint-staged replacing `.githooks` (and its two tests), `gh actions-lock`, push, open the checks PR against main.
-- ~04:20 WIB: step 3 committed in four commits (6c1180bd, d08661e5, d1258d5a, dd4c4709), unit 15115 passed, typecheck clean, pushed; draft PR #1253 against main.
+- ~04:16 WIB: step 3 committed in four commits (6c1180bd, d08661e5, d1258d5a, dd4c4709), unit 15115 passed, typecheck clean, pushed; draft PR #1253 against main.
 
