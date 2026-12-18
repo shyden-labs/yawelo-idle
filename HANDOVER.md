@@ -22,7 +22,8 @@ Shyden's answers (2026-12-18): start #1237 after #1233, at Node 26.15.1 (done). 
 4. Once the consent file exists, file the svgo follow-up (P4, 1 pt, blocked by nothing once #1233 closes): story JSON in the #1233 comment thread's wording, then close #1233.
 5. This Mac's Node moved to 26.15.1 at Shyden's word (15:00 WIB): official darwin-arm64 build, SHA-256 checked against SHASUMS256.txt (no GPG on the Mac), `current` -> v26.15.1, globals appium 3.4.2 and cf 1.1.0 reinstalled. v26.15.0 is kept as the fallback.
 6. Dependabot PRs (#1225, #1227, #1229, #1230, #1231, #1240) rebased onto develop. #1231 (noble/hashes) fails only on THIRD-PARTY-NOTICES.md, which needs `npm run notices`. They are parked under the CI pause unless Shyden says otherwise.
-7. Otherwise, while the CI pause holds, only answer messages. Next by board: #423, then #1244 (P0).
+7. #1219 (develop-to-main move): `release-cut`, a required check on main, runs on pull_request_target, which GitHub now blocks. Steps are in the #1219 comment (repo-template#384).
+8. Otherwise, while the CI pause holds, only answer messages. Next by board: #423, then #1244 (P0).
 
 ## Parked (unchanged)
 
