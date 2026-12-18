@@ -5,24 +5,20 @@
  */
 
 import { isProdHost, PROD_HOSTNAME } from '@yawelo-idle/lockdown';
-import { DOORS } from '../../door/worker/door';
-import { doorOf, type Equal } from '../../door/worker/origin';
-import { passesTheDoor } from './support';
 
 /** Where GitHub's org webhooks deliver (#341). */
 export const HOOK_PATH = '/hooks/github';
 
 /**
- * Paths a caller without the password must reach. GitHub's webhook cannot
- * send Basic credentials, and each delivery is signed instead (#341).
+ * Paths the door passes on without a DEV pass (apps/door/worker/doors.ts
+ * `openPost`): GitHub's webhook cannot sign in, and each delivery is signed
+ * instead (#341). The site still requires the door's secret on them (#1078).
  */
 export const EXEMPT_PATHS: readonly string[] = [HOOK_PATH];
 
 /**
- * The roadmap's paths (#341), behind the password on dev like every page.
- * Not every engine sends its cached Basic credentials on the socket upgrade
- * (WebKit on Linux answered 401, deploy-dev run 41398540143, #829); the dev
- * login cookie carries the socket through.
+ * The roadmap's paths (#341), behind the door on dev like every page: the
+ * DEV pass is a cookie, which every browser sends on the socket upgrade too.
  */
 export const ROADMAP_PATHS = {
   snapshot: '/api/roadmap.json',
@@ -35,67 +31,6 @@ export function isRoadmapPath(pathname: string): boolean {
   return (Object.values(ROADMAP_PATHS) as readonly string[]).includes(pathname);
 }
 
-/**
- * The dev site Worker's door, dev.yaweloidle.com (#784, #1013), whose pages
- * are the holding page production shows (#673; Shyden, 2026-10-18: "Dev
- * shows holding"). Behind it, this Worker is reached at its workers.dev
- * address, so the holding page follows the door a request came through; the
- * site being built stays at that address, behind the same gate.
- */
-export const HOLDING_DOOR = doorTo('yawelo-idle-site-dev');
-
-/** The door that reaches `worker`; a Worker no door reaches is refused. */
-export function doorTo(worker: string): string {
-  for (const [host, door] of DOORS) if (door.worker === worker) return host;
-  throw new Error(`no door reaches ${worker}`);
-}
-
-/**
- * Whether a page request is the holding page's to answer: through the dev
- * site's door. `door` is the door a request came through, named only once
- * its secret is believed (apps/door/worker/origin.ts), else undefined.
- */
-export function showsHolding(door: string | undefined): boolean {
-  return door === HOLDING_DOOR;
-}
-
-/**
- * Which pages `request` gets (#673, #784, #1013): the holding page's dev copy
- * through the dev site's door, else the site being built. The door is believed only with `secret`, compared by `equal` (the
- * runtime's constant-time comparison in the Worker).
- */
-export async function pagesFor(
-  request: Request,
-  secret: string | undefined,
-  equal: Equal,
-): Promise<'holding' | 'site'> {
-  // The support pages and the full site's own files go through the holding
-  // door to the site (Shyden, 2026-11-22, #860).
-  if (passesTheDoor(new URL(request.url).pathname)) return 'site';
-  const door = await doorOf(request, secret, equal);
-  return showsHolding(door) ? 'holding' : 'site';
-}
-
-/** A binding that answers a request: a service binding or the static assets. */
-export interface Pages {
-  fetch(request: Request): Promise<Response>;
-}
-
-/**
- * The pages `request` gets (`pagesFor`), answered by `holding` or `site`
- * with the request untouched.
- */
-export async function servePages(
-  request: Request,
-  secret: string | undefined,
-  equal: Equal,
-  holding: Pages,
-  site: Pages,
-): Promise<Response> {
-  const shown = await pagesFor(request, secret, equal);
-  return (shown === 'holding' ? holding : site).fetch(request);
-}
-
 /** The game's paths, forwarded to the game Worker. */
 export function isGamePath(pathname: string): boolean {
   return pathname === '/play' || pathname.startsWith('/play/');
@@ -105,7 +40,7 @@ export function isGamePath(pathname: string): boolean {
  * Whether the private paths are served on `hostname`: the roadmap's health
  * report (#846: its timings, counters and raw error text are internal) and
  * the private API docs (#589). Never on the public host; on dev they stay
- * behind the password, for dev verify and the operator.
+ * behind the door, for dev verify and the operator.
  */
 export function servesPrivate(hostname: string): boolean {
   return !isProdHost(hostname, PROD_HOSTNAME);

@@ -3,6 +3,7 @@ node_modules/
 dist/
 dist-holding/
 dist-holding-dev/
+dist-prod/
 build/
 .vite/
 # Astro's generated types (`astro sync`, run by build and check)

@@ -27,9 +27,14 @@ import { describe, expect, it } from 'vitest';
  * not assumed. The copy shares this checkout's installed node_modules by
  * symlink, since installing in each copy would cost minutes.
  *
- * The four runs are independent copies, so they run at once (#969): one
- * after another they took 290 s of the step's 5-minute limit on 2026-11-14,
- * and the time grows with the repository.
+ * The runs are independent copies, so they run at once (#969): one after
+ * another they took 290 s of the step's 5-minute limit on 2026-11-14, and
+ * the time grows with the repository.
+ *
+ * The clean case is not here (#1182, Shyden's route A, 2026-12-01): CI's
+ * build-and-test job runs the real hook on the checkout itself, a step
+ * pinned by tests/unit/pre-push-hook.test.ts, and that run is the proof the
+ * hook passes clean code. Here it took 200-255 s, the step's longest case.
  */
 
 const HOOK = '.githooks/pre-push';
@@ -48,7 +53,10 @@ const BREAKS = {
     text: 'export function brokenLint(): void {\n  debugger;\n}\n',
   },
   type: {
-    path: 'packages/progress/src/broken-type.ts',
+    // In scripts/, which the root `tsc` checks first: typecheck is one `&&`
+    // chain, so it stops there in seconds instead of running every workspace
+    // (#1182).
+    path: 'scripts/broken-type.ts',
     // tsc's TS2322 (a string assigned to a number), formatted and lint-clean.
     text: "export const brokenType: number = 'not a number';\n",
   },
@@ -114,14 +122,6 @@ describe('the pre-push hook (#123 AC2, #818)', () => {
   it('is executable', () => {
     expect(statSync(HOOK).mode & 0o111).toBe(0o111);
   });
-
-  it.concurrent(
-    'passes a clean copy of the repository, run with the real tools',
-    async ({ expect }) => {
-      const run = await runHook([]);
-      expect(run.status, run.output).toBe(0);
-    },
-  );
 
   it.concurrent.for(GATES.map((gate, index) => [gate, index] as const))(
     'stops at the %s gate, running no gate after it',

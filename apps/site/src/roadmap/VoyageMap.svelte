@@ -168,8 +168,10 @@
           data-close
           onclick={() => {
             open = null;
-          }}>{words.close}</button
+          }}
         >
+          {words.close}
+        </button>
       </div>
     {/if}
     <div class="progress">

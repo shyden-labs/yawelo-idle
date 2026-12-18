@@ -1,9 +1,8 @@
-// The DEV site Worker (website spec §7.2, #332, #673), all behind the shared
-// dev password (#39, W15): /play/* forwarded to the game Worker by service
-// binding, the roadmap API and webhook, and the pages. Through the front
-// door, dev.yaweloidle.com (#1013), the pages are the holding page production
-// shows (HOLDING below); at the workers.dev address they are the prerendered
-// site being built, from ./dist.
+// The DEV site Worker (website spec §7.2, #332, #673), all behind its door,
+// the dev site's only gate (#1078 AC3): /play/* forwarded to the game Worker by service
+// binding, the roadmap API and webhook, and the pages: the prerendered site
+// being built, from ./dist, through the front door, dev.yaweloidle.com
+// (#1013), and at the workers.dev address alike (Shyden, 2026-11-28, #1078).
 //
 // Cloudflare serves a matching asset WITHOUT invoking a Worker unless
 // `run_worker_first` is set, so the gate in worker/index.ts would never see
@@ -15,6 +14,9 @@
   "name": "yawelo-idle-site-dev",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   // Deployed to the non-PROD account (#784) with no Custom Domain:
   // dev.yaweloidle.com reaches it through the front door (apps/door, #1013).
   // Its workers.dev address is where the site being built is seen (#673),
@@ -22,6 +24,13 @@
   // No preview URLs.
   "workers_dev": true,
   "preview_urls": false,
+  // Logs kept (#1188): the Worker showed about 140 uncaught exceptions a day
+  // that nothing could read. Query strings are left out of the logged URLs.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -30,13 +39,8 @@
     "not_found_handling": "404-page",
   },
   // The game Worker has no address of its own; this binding is its only way
-  // in, so it is deployed first. HOLDING is the holding page's dev copy,
-  // which the dev front door shows in place of the site being built (#673),
-  // so it is deployed first too.
-  "services": [
-    { "binding": "GAME", "service": "yawelo-idle-web-dev" },
-    { "binding": "HOLDING", "service": "yawelo-idle-holding-dev" },
-  ],
+  // in, so it is deployed first.
+  "services": [{ "binding": "GAME", "service": "yawelo-idle-web-dev" }],
   // The live roadmap (#341): the one board it reads, as the read-only App
   // yawelo-idle-roadmap; its snapshot lives in the Roadmap Durable Object
   // (SQLite storage, the only kind on the Free plan, spec §10 R1), and a
@@ -51,9 +55,9 @@
     "ROADMAP_BOARD_ID": "PVT_kwDOEOcG584BlRWb",
     "ROADMAP_BOARD_TITLE": "Yawelo Idle Stories",
     "ROADMAP_REPO": "shyden-labs/yawelo-idle",
-    // "false" until the doors go live on 2026-11-15 (#784 AC4); the deploy
-    // then sets "true" with DOOR_SECRET, and any other value requires the door.
-    "DOOR_REQUIRED": "false",
+    // The origin refuses a request without its door secret (#784 AC4,
+    // #1078 AC3); only "false" admits every request.
+    "DOOR_REQUIRED": "true",
   },
   // The Worker version, so a deploy's first visit reads the board with the
   // new code (#1074).

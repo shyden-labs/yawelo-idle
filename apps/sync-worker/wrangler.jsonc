@@ -5,6 +5,9 @@
   "name": "yawelo-idle-sync-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   // The sync API, in the non-PROD account (#784): no dev credential may
   // reach the production account that holds the yaweloidle.com zone, so dev
   // has no Custom Domain. It is served at dev-api.yaweloidle.com through the
@@ -18,9 +21,9 @@
     "COMMIT": "local",
     // The sign-up switch (#1079): "open" or "closed"; anything else is closed.
     "SIGNUPS": "open",
-    // "false" until the doors go live on 2026-11-15 (#784 AC4); the deploy
-    // then sets "true" with DOOR_SECRET, and any other value requires the door.
-    "DOOR_REQUIRED": "false",
+    // The origin refuses a request without its door secret (#784 AC4,
+    // #1078 AC3); only "false" admits every request.
+    "DOOR_REQUIRED": "true",
   },
   // Named, with no id, so no id is ever copied in by hand. The deploy creates
   // the database when it is missing (scripts/ensure-d1.ts, #357), then binds

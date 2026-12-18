@@ -11,7 +11,7 @@ import { leftOut } from '../unit/left-out';
  * the test runs.
  */
 
-const SUITES = ['tests/web', 'tests/engines', 'tests/site'];
+const SUITES = ['tests/web', 'tests/engines', 'tests/site', 'tests/prod-site'];
 
 const browserFiles = () =>
   [
@@ -34,7 +34,7 @@ describe('the browser suites skip nothing (#883 AC4)', () => {
         'playwright.site.config.ts',
         'playwright.web.config.ts',
         'tests/engines/golden-log.spec.ts',
-        'tests/site/smoke-config.ts',
+        'tests/site/e2e-config.ts',
         'tests/web/shell.spec.ts',
       ]),
     );

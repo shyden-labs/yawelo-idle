@@ -571,6 +571,63 @@ describe('getting an embed pass for page code', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('asks the sign-in not to follow a redirect, so a login page never stands in for its answer (#1181)', async () => {
+    await ask();
+    expect(signinCall().redirect).toBe('manual');
+  });
+
+  it('answers 502 with no body when the sign-in redirects, as Cloudflare Access does to its login page (#1181)', async () => {
+    signin.mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { location: 'https://shyden.cloudflareaccess.com/login' },
+      }),
+    );
+    const response = await ask();
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe('');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it("answers 502 with no body when the sign-in's 200 is a page, not JSON, measured on dev 2026-11-30 (#1181)", async () => {
+    signin.mockResolvedValue(
+      new Response(
+        '<!DOCTYPE html><title>Sign in ・ Cloudflare Access</title>',
+        {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        },
+      ),
+    );
+    const response = await ask();
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe('');
+  });
+
+  it("answers 502 with no body when the sign-in's JSON is not a pass (#1181)", async () => {
+    signin.mockResolvedValue(
+      new Response('{"error":"nope"}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    const response = await ask();
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe('');
+  });
+
+  it("answers 502 with no body when the sign-in's JSON does not parse (#1181)", async () => {
+    signin.mockResolvedValue(
+      new Response('{"pass":', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    const response = await ask();
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe('');
+  });
+
   it('is not found on a door with no sign-in to ask, and is never forwarded', async () => {
     const response = await door(
       new Request(url(`/__devpass/embed?for=${API_HOST}`), {

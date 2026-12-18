@@ -1,0 +1,16 @@
+---
+/**
+ * The voyage map for production (#425 AC7): mounted by a bundled module
+ * script, because an Astro island adds two inline scripts that the
+ * production policy (`script-src 'self'`) refuses. The map renders nothing on
+ * the server (it reads the held board in the browser), so mounting it there
+ * loses nothing. The locale is the page's `lang`.
+ */
+---
+
+<div data-voyage-map></div>
+<script>
+  import { mountVoyageMap } from './mount';
+
+  mountVoyageMap(document);
+</script>

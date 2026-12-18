@@ -3,7 +3,7 @@ import { randomBytes, type webcrypto } from 'node:crypto';
 import { unstable_startWorker } from 'wrangler';
 import { createTestHarness } from '../../../tests/support/create-covered-harness';
 import { coveredStartWorker } from '../../../tests/support/covered-start-worker';
-import { DOOR_SECRET_HEADER, DOORS } from '../worker/door';
+import { DOORS } from '../worker/door';
 import { PASS_HEADER, SIGNIN_ORIGIN } from '../worker/dev-pass/door';
 import { mintPass, type SigningKey } from '../worker/dev-pass/pass';
 
@@ -21,8 +21,6 @@ const SECRET = randomBytes(32).toString('hex');
 const ORIGIN_DOMAIN = 'origins.invalid';
 const SYNC_WORKER = 'yawelo-idle-sync-dev';
 const SITE_WORKER = 'yawelo-idle-site-dev';
-const HOLDING_WORKER = 'yawelo-idle-holding-dev';
-const DEV_PASSWORD = randomBytes(16).toString('hex');
 
 const doorTo = (worker: string): string => {
   const found = [...DOORS].find(([, door]) => door.worker === worker);
@@ -44,7 +42,7 @@ const behindItsDoor = {
 
 /**
  * The origins in one harness, from their real configs, so the site's GAME
- * and HOLDING service bindings resolve as they do in the account (as
+ * service binding resolves as they do in the account (as
  * apps/site/test/site.test.ts runs them). The pages and the game come from
  * the site's own harness build, which `npm run test:worker` runs first.
  */
@@ -60,38 +58,11 @@ const origins = createTestHarness({
     {
       configPath: './site/wrangler.jsonc',
       vars: behindItsDoor.vars,
-      secrets: { ...behindItsDoor.secrets, DEV_PASSWORD },
+      secrets: behindItsDoor.secrets,
     },
     { configPath: './web/wrangler.jsonc' },
-    // The holding page's dev copy as its real config deploys it, but serving
-    // the harness build's holding pages: the dev copy's own folder is made
-    // only by the dev deploy (scripts/holding-dev.ts).
-    {
-      config: {
-        name: HOLDING_WORKER,
-        main: './site/worker/holding.ts',
-        compatibility_date: '2026-10-20',
-        assets: {
-          directory: './site/dist-holding',
-          binding: 'ASSETS',
-          run_worker_first: true,
-          not_found_handling: '404-page',
-        },
-      },
-      ...behindItsDoor,
-    },
   ],
 });
-
-/** A request straight to an origin Worker, past its door. */
-const straightTo = (
-  worker: string,
-  path: string,
-  init?: { headers: Record<string, string> },
-) =>
-  origins
-    .getWorker(worker)
-    .fetch(`https://${worker}.${ORIGIN_DOMAIN}${path}`, init);
 
 type Door = Awaited<ReturnType<typeof unstable_startWorker>>;
 let door: Door | undefined;
@@ -126,24 +97,38 @@ const started = (worker: Door | undefined): Door => {
   return worker;
 };
 
-/** The origin the door's outgoing request names, served by its local Worker. */
-const toOrigin = async (request: Request) => {
+/**
+ * The origin the door's outgoing request names, served by its local Worker.
+ * Wrangler 4.169 types this handler as returning Node's own Response, and its
+ * own handler returns `globalThis.fetch`'s answer, while the local Worker
+ * answers with miniflare's (an older undici's): an ordinary answer is copied
+ * into Node's Response (#1175).
+ */
+const toOrigin = async (request: Request): Promise<Response> => {
   const host = new URL(request.url).hostname;
   const worker = host.endsWith(`.${ORIGIN_DOMAIN}`)
     ? host.slice(0, -`.${ORIGIN_DOMAIN}`.length)
     : '';
-  if (![SYNC_WORKER, SITE_WORKER, HOLDING_WORKER].includes(worker))
+  if (![SYNC_WORKER, SITE_WORKER].includes(worker))
     throw new Error(`no local origin for ${host}`);
   const answer = await origins.getWorker(worker).fetch(request.url, {
     method: request.method,
     headers: Object.fromEntries(request.headers),
   });
-  if (answer.status !== 101) return answer;
+  if (answer.status !== 101)
+    return new Response(answer.body, {
+      status: answer.status,
+      statusText: answer.statusText,
+      headers: [...answer.headers],
+    });
   // This handoff is Node's fetch, whose WebSocket client offers compression
   // that the door's own request never did, so the origin's 101 names an
   // extension and the door refuses it ("added Sec-WebSocket-Extensions when
   // client did not offer any", PR #940's run on 948ebee1). The 101 goes back
   // without that one header, as the origin answers the door's real request.
+  // It stays miniflare's Response, the one that carries a WebSocket: Node's
+  // refuses status 101 ("init["status"] must be in the range of 200 to 599",
+  // measured on Node 26.13.0, #1175).
   const headers = Object.fromEntries(answer.headers);
   delete headers['sec-websocket-extensions'];
   const Answer = answer.constructor as new (
@@ -153,7 +138,7 @@ const toOrigin = async (request: Request) => {
       headers: Record<string, string>;
       webSocket: unknown;
     },
-  ) => typeof answer;
+  ) => Response;
   return new Answer(null, {
     status: 101,
     headers,
@@ -219,136 +204,6 @@ describe('the sync Worker behind its door (#784 AC4)', () => {
       body: expect.stringContaining('"ok":true') as unknown,
       doorErrors: [],
     });
-  });
-
-  it('refuses a request straight to it without the secret, 403', async () => {
-    const response = await straightTo(SYNC_WORKER, '/health');
-    expect(response.status).toBe(403);
-    expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.text()).toBe('forbidden');
-  });
-
-  it('refuses a request straight to it with a wrong secret, 403', async () => {
-    const response = await straightTo(SYNC_WORKER, '/health', {
-      headers: { [DOOR_SECRET_HEADER]: 'not-the-secret' },
-    });
-    expect(response.status).toBe(403);
-  });
-
-  it('answers a request straight to it with the secret, as CI sends it', async () => {
-    const response = await straightTo(SYNC_WORKER, '/health', {
-      headers: { [DOOR_SECRET_HEADER]: SECRET },
-    });
-    expect(response.status).toBe(200);
-  });
-});
-
-describe('the dev site Worker behind its door (#784 AC4)', () => {
-  const HOOK = '/hooks/github';
-
-  it('lets a request through its door past the door check', async () => {
-    // The webhook path answers before the dev password: a GET is 405.
-    const response = await throughDoor(SITE_WORKER, HOOK);
-    expect({
-      status: response.status,
-      allow: response.headers.get('allow'),
-    }).toEqual({ status: 405, allow: 'POST' });
-  });
-
-  it('refuses a request straight to it without the secret, 403', async () => {
-    const response = await straightTo(SITE_WORKER, HOOK);
-    expect(response.status).toBe(403);
-    expect(await response.text()).toBe('forbidden');
-  });
-
-  it('refuses a request straight to it with a wrong secret, 403', async () => {
-    const response = await straightTo(SITE_WORKER, HOOK, {
-      headers: { [DOOR_SECRET_HEADER]: 'not-the-secret' },
-    });
-    expect(response.status).toBe(403);
-  });
-
-  const upgrade = {
-    Upgrade: 'websocket',
-    Authorization: `Basic ${btoa(`dev:${DEV_PASSWORD}`)}`,
-  };
-
-  it('accepts the live roadmap’s WebSocket upgrade straight, with the secret', async () => {
-    const response = await straightTo(SITE_WORKER, '/api/roadmap/live', {
-      headers: { ...upgrade, [DOOR_SECRET_HEADER]: SECRET },
-    });
-    const socket = response.webSocket;
-    socket?.accept();
-    socket?.close(1000, 'done');
-    expect({
-      status: response.status,
-      socket: socket !== null,
-      body: response.status === 101 ? '' : await response.text(),
-    }).toEqual({ status: 101, socket: true, body: '' });
-  });
-
-  it('passes the live roadmap’s WebSocket upgrade through its door', async () => {
-    const response = await throughDoor(
-      SITE_WORKER,
-      '/api/roadmap/live',
-      upgrade,
-    );
-    const socket = response.webSocket;
-    socket?.accept();
-    socket?.close(1000, 'done');
-    expect({
-      status: response.status,
-      socket: socket !== null,
-      body: response.status === 101 ? '' : await response.text(),
-      doorErrors: doorLogs.filter((log) => log.level === 'error'),
-    }).toEqual({ status: 101, socket: true, body: '', doorErrors: [] });
-  });
-});
-
-describe('the holding page’s dev copy behind its door (#784 AC4)', () => {
-  it('answers through its own door with the holding page', async () => {
-    const response = await throughDoor(HOLDING_WORKER, '/');
-    expect({
-      status: response.status,
-      page: (await response.text()).includes('<html'),
-      doorErrors: doorLogs.filter((log) => log.level === 'error'),
-    }).toEqual({ status: 200, page: true, doorErrors: [] });
-  });
-
-  it('answers through the dev site’s door with the holding page, the site passing the secret on', async () => {
-    const response = await throughDoor(SITE_WORKER, '/', {
-      Authorization: `Basic ${btoa(`dev:${DEV_PASSWORD}`)}`,
-    });
-    expect({
-      status: response.status,
-      page: (await response.text()).includes('<html'),
-    }).toEqual({ status: 200, page: true });
-  });
-
-  it('refuses a request straight to it without the secret, 403', async () => {
-    const response = await straightTo(HOLDING_WORKER, '/');
-    expect(response.status).toBe(403);
-    expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.text()).toBe('forbidden');
-  });
-
-  it('refuses a request for a missing page straight to it without the secret, 403, never its 404 page', async () => {
-    const response = await straightTo(HOLDING_WORKER, '/no-such-page');
-    expect(response.status).toBe(403);
-  });
-
-  it('refuses a request straight to it with a wrong secret, 403', async () => {
-    const response = await straightTo(HOLDING_WORKER, '/', {
-      headers: { [DOOR_SECRET_HEADER]: 'not-the-secret' },
-    });
-    expect(response.status).toBe(403);
-  });
-
-  it('answers a request straight to it with the secret, as CI sends it', async () => {
-    const response = await straightTo(HOLDING_WORKER, '/', {
-      headers: { [DOOR_SECRET_HEADER]: SECRET },
-    });
-    expect(response.status).toBe(200);
   });
 });
 

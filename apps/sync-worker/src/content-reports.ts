@@ -34,7 +34,7 @@ const codePoints = (value: string): number =>
   (value.match(/./gsu) ?? []).length;
 
 const text = z.string().refine((value) => codePoints(value) <= MAX_TEXT, {
-  message: `at most ${String(MAX_TEXT)} characters`,
+  error: `at most ${String(MAX_TEXT)} characters`,
 });
 
 /** A short identifier the client sends: a version, an id. */

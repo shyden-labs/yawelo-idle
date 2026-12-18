@@ -35,19 +35,21 @@ jobs:
     # the digest pins it (both enforced by tests/unit/supply-chain.test.ts).
     # It runs as uid 1001, the runner's own user, as probed in run 36923761040.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
       options: --user 1001
     steps:
       # GitHub raises Dependabot security fixes against the default branch
       # only, and reads dependabot.yml and the issue forms from it, so it must
-      # be develop (#460). First, and outside the docs-only skips, so a wrong
-      # default fails every run in seconds.
-      - name: The default branch is develop
+      # be the branch this gate guards (#460): develop, or main once main
+      # takes over from develop (repo-template v0.4.0, #1219). First, and
+      # outside the docs-only skips, so a wrong default fails every run in
+      # seconds.
+      - name: The default branch is develop or main
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ "$DEFAULT_BRANCH" != "develop" ]; then
-            echo "::error::The default branch is '$DEFAULT_BRANCH', not develop, so Dependabot security fixes and its config live outside the develop gate (#460). Set it in Settings > General > Default branch."
+          if [ "$DEFAULT_BRANCH" != "develop" ] && [ "$DEFAULT_BRANCH" != "main" ]; then
+            echo "::error::The default branch is '$DEFAULT_BRANCH', not develop or main, so Dependabot security fixes and its config live outside the gate (#460, #1219). Set it in Settings > General > Default branch."
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,7 +71,7 @@ jobs:
         with:
           path: /__t/node/${{ steps.node.outputs.version }}
           key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -89,7 +91,10 @@ jobs:
       # applies to develop with the run's own token (they are public), needs
       # no install, and runs on docs-only too: a ruleset can change between
       # any two pull requests.
+      # develop's ruleset goes when main takes over (#1219), so the check
+      # judges develop alone: a pull request into it, or a push to it.
       - name: Develop merges by squash only (#679)
+        if: github.base_ref == 'develop' || github.ref_name == 'develop'
         timeout-minutes: 1
         env:
           GH_TOKEN: ${{ github.token }}
@@ -103,12 +108,16 @@ jobs:
         run: node scripts/npm-audit.ts
       - name: Format
         run: npm run format:check
-      - name: Lint (zero warnings)
+      # The real pre-push hook, run on this checkout (#1182, Shyden's route A,
+      # 2026-12-01): format, lint (zero warnings) and typecheck (tsc,
+      # svelte-check), in that order. This run is the proof the hook passes
+      # clean code with the real tools, so the integration suite no longer
+      # copies the repository to prove it (that case took 200-255 s of the
+      # Integration step's 5 minutes). Format also runs above, for docs-only.
+      # CI has no ~/.claude test lock, so the hook runs straight through.
+      - name: 'Pre-push hook, run as is: format, lint, typecheck (#1182)'
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        run: npm run lint
-      - name: Typecheck (tsc, svelte-check)
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
-        run: npm run typecheck
+        run: .githooks/pre-push
       - name: Unit tests
         run: npm run test:unit
       # Tests that read or parse the whole repository (#475), docs-only
@@ -120,10 +129,16 @@ jobs:
       # hook, git on fixture repositories, scripts loading under Node (#490).
       # A unit test starts no process. One measured limit. Since #818 the
       # suite runs the real pre-push hook on four copies of the repository
-      # (clean, then a break at each gate). Measured on PR #821's first run,
-      # 2026-10-31: the step took 3 min 40 s, the pre-push file 217 s of it;
-      # by 2026-11-14 the file took 290 s and the step timed out (#969), so
-      # the four copies now run at once. The step's new time is on #969.
+      # (a break at each gate). Measured on PR #821's first run, 2026-10-31:
+      # the step took 3 min 40 s, the pre-push file 217 s of it; by
+      # 2026-11-14 the file took 290 s and the step timed out (#969), so the
+      # copies run at once. By 2026-11-30 the step took 178-296 s over 17
+      # runs and one hit 300 s (#1182; Shyden kept 5 min and chose a faster
+      # test). The type-stop case breaks the first tsc in the chain (206 ->
+      # 154 s on CI); `tsc --incremental` saved nothing, so it is not used.
+      # The clean-copy case moved to the step above (route A, 2026-12-01):
+      # the slowest case left is type-stop, 154-196 s measured. The next 10
+      # runs' times are on #1182.
       - name: Integration tests
         timeout-minutes: 5
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
@@ -196,7 +211,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
     # Firefox refuses to start as root in a home another user owns (PR
     # #1054): Playwright's own advice is HOME=/root.
     env:
@@ -220,7 +235,7 @@ jobs:
         with:
           path: /__t/node/${{ steps.node.outputs.version }}
           key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -298,15 +313,29 @@ jobs:
           key: msedge-apt-${{ steps.edge.outputs.version }}
       # Each suite: one measured limit, at least 3 times its slowest run
       # (#476), and none inside it. On PR #1054 with Edge: engines 27 and 32 s
-      # (96 s), web smoke 9 and 11 s (33 s).
+      # (96 s), web end-to-end 9 and 11 s (33 s).
       - name: Cross-engine determinism (Node, Chromium, Firefox, WebKit, Edge)
         timeout-minutes: 2
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:engines
-      - name: Web smoke (the built game in a local Worker, on every desktop browser)
+      - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
         timeout-minutes: 1
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:web
+      # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
+      # is over 3 times it (#476).
+      - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
+        timeout-minutes: 1
+        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
+        run: npm run test:prod-site
+      # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
+      # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the
+      # laptop, 2 s on CI (run 46263356570); 1 minute is Actions' smallest
+      # limit (#476).
+      - name: Production bundle (wrangler deploy --dry-run against the production config)
+        timeout-minutes: 1
+        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
+        run: npm run check:prod-bundle
 
   # Every suite pull-request CI runs, under coverage, one after another, in a
   # job of its own so the unit step above keeps coverage off (#728). It fails
@@ -317,7 +346,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -338,7 +367,7 @@ jobs:
         with:
           path: /__t/node/${{ steps.node.outputs.version }}
           key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
           node-version: ${{ steps.node.outputs.version }}

@@ -6,18 +6,23 @@
   "name": "yawelo-idle-site-roadmap-test",
   "main": "test/roadmap-worker/test-worker.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   "workers_dev": true,
   "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": true,
     "not_found_handling": "404-page",
   },
-  "services": [
-    { "binding": "GAME", "service": "yawelo-idle-web-dev" },
-    { "binding": "HOLDING", "service": "yawelo-idle-holding-dev" },
-  ],
+  "services": [{ "binding": "GAME", "service": "yawelo-idle-web-dev" }],
   "vars": {
     // ShyDesk's dev host (#860), as wrangler.jsonc sets it.
     "SHYDESK_HOST": "https://shydesk.shydesk-non-prod.workers.dev",
@@ -25,7 +30,7 @@
     "ROADMAP_BOARD_ID": "PVT_kwDOEOcG584BlRWb",
     "ROADMAP_BOARD_TITLE": "Yawelo Idle Stories",
     "ROADMAP_REPO": "shyden-labs/yawelo-idle",
-    "DOOR_REQUIRED": "false",
+    "DOOR_REQUIRED": "true",
   },
   // The Worker version, so a deploy's first visit reads the board with the
   // new code (#1074).

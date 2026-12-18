@@ -8,7 +8,6 @@ import {
 import type { AddressInfo } from 'node:net';
 import {
   NO_INDEX,
-  basicAuthorization,
   failureReason,
   gateJudgement,
   gameShellJudgement,
@@ -16,8 +15,6 @@ import {
   gateProblems,
   healthJudgement,
   healthProblems,
-  holdingJudgement,
-  holdingProblems,
   leaked,
   PREVIEW_PAGES,
   roadmapJudgement,
@@ -32,9 +29,6 @@ import {
   SITE_PAGES,
   siteJudgement,
   siteProblems,
-  stylesheetJudgement,
-  stylesheetOf,
-  stylesheetProblems,
   verifyDev,
   webJudgement,
   webProblems,
@@ -56,7 +50,6 @@ warm.close();
 
 const SHA = 'd547bd669678987eb85b5807d1a26ea55eaeb987';
 const OLD = '1f660b30f75d081ae6559d175e5c0c3e26acb84c';
-const PASSWORD = 'pä:ss';
 /** The dev door secret CI holds to stand in for the door (#1078). */
 const DOOR_SECRET = 'door-sëcret';
 const ROBOTS = '# blocked\nUser-agent: *\nDisallow: /\n';
@@ -79,7 +72,6 @@ const shell = (sha: string) =>
 const noindex = { 'x-robots-tag': NO_INDEX };
 const policy = { 'content-security-policy': CONTENT_SECURITY_POLICY };
 const STYLESHEET = '/_astro/Holding.Bd-ZPiSZ.css';
-const CSS = 'text/css; charset=utf-8';
 /** The holding page as its build writes it (Holding.astro, #673). */
 const holding = (sha: string) =>
   page(sha)
@@ -91,43 +83,14 @@ const holding = (sha: string) =>
       '</html>',
       '<body><p class="badge" data-coming-soon>Soon</p></body></html>',
     );
-/** The site being built as its build writes it (Base.astro, #673). */
+/**
+ * The site being built as its build writes it: the dev mark on <html>, and no
+ * visible strip on the home page (Holding.astro, #673, #1190).
+ */
 const site = (sha: string) =>
-  page(sha).replace(
-    '</html>',
-    '<body><p class="dev-strip" data-dev-strip>In development</p></body></html>',
-  );
-
-describe('holdingProblems (#673)', () => {
-  it('accepts the holding page with its commit, noindex and mark', () => {
-    const judged = holdingJudgement(probe(200, holding(SHA), noindex), SHA);
-    expect(judged.problems).toEqual([]);
-  });
-
-  it('fails the site being built served in its place', () => {
-    expect(holdingProblems(probe(200, site(SHA), noindex), SHA)).toEqual([
-      'web: not the holding page: no data-coming-soon mark',
-    ]);
-  });
-
-  it('fails a page that names the mark only in its text', () => {
-    const text = page(SHA).replace(
-      '</html>',
-      '<body><p>data-coming-soon</p></body></html>',
-    );
-    expect(holdingProblems(probe(200, text, noindex), SHA)).toEqual([
-      'web: not the holding page: no data-coming-soon mark',
-    ]);
-  });
-
-  it('fails a non-200 and judges nothing after it', () => {
-    const judged = holdingJudgement(probe(404, holding(SHA), noindex), SHA);
-    expect(judged).toEqual({
-      checked: ['status'],
-      problems: ['web: status 404 with the password, expected 200'],
-    });
-  });
-});
+  page(sha)
+    .replace('<html>', '<html lang="en" data-dev-build>')
+    .replace('</html>', '<body><p data-coming-soon>Soon</p></body></html>');
 
 describe('siteProblems (#673)', () => {
   it('accepts the site being built with its commit, noindex and mark', () => {
@@ -135,75 +98,23 @@ describe('siteProblems (#673)', () => {
     expect(judged.problems).toEqual([]);
   });
 
+  it('fails a page that shows the strip but carries no dev mark (#1190)', () => {
+    const stripOnly = page(SHA).replace(
+      '</html>',
+      '<body><p class="dev-strip" data-dev-strip>In development</p></body></html>',
+    );
+    expect(siteProblems(probe(200, stripOnly, noindex), SHA, 'site /')).toEqual(
+      ['site /: not the site being built: no data-dev-build mark'],
+    );
+  });
+
   it('fails the holding page served in its place', () => {
     expect(
       siteProblems(probe(200, holding(SHA), noindex), SHA, 'site /'),
-    ).toEqual(['site /: not the site being built: no data-dev-strip mark']);
+    ).toEqual(['site /: not the site being built: no data-dev-build mark']);
   });
 });
 
-describe('stylesheetOf (#673)', () => {
-  it('names the stylesheet the page links', () => {
-    expect(stylesheetOf(holding(SHA))).toBe(STYLESHEET);
-  });
-
-  it('names none in a page that links none', () => {
-    expect(stylesheetOf(site(SHA))).toBeUndefined();
-  });
-
-  it('names none for a link that is not a stylesheet', () => {
-    expect(
-      stylesheetOf('<link rel="alternate" href="/_astro/x.css">'),
-    ).toBeUndefined();
-  });
-
-  it('names the stylesheet whatever the order of its attributes', () => {
-    expect(stylesheetOf(`<link href="${STYLESHEET}" rel="stylesheet">`)).toBe(
-      STYLESHEET,
-    );
-  });
-});
-
-describe('stylesheetProblems (#673)', () => {
-  const label = `web ${STYLESHEET}`;
-
-  it('accepts CSS with noindex', () => {
-    const judged = stylesheetJudgement(
-      label,
-      probe(200, 'body{}', { 'content-type': CSS, ...noindex }),
-    );
-    expect(judged.problems).toEqual([]);
-  });
-
-  it('fails a stylesheet served as a page', () => {
-    expect(
-      stylesheetProblems(
-        label,
-        probe(200, '<html>', { 'content-type': 'text/html', ...noindex }),
-      ),
-    ).toEqual([`${label}: Content-Type is "text/html", expected text/css`]);
-  });
-
-  it('fails a stylesheet without the noindex header', () => {
-    expect(
-      stylesheetProblems(label, probe(200, 'body{}', { 'content-type': CSS })),
-    ).toEqual([`${label}: X-Robots-Tag is null, expected "${NO_INDEX}"`]);
-  });
-
-  it('fails a non-200 and judges nothing after it', () => {
-    const judged = stylesheetJudgement(label, probe(404, '', noindex));
-    expect(judged).toEqual({
-      checked: ['status'],
-      problems: [`${label}: status 404 with the password, expected 200`],
-    });
-  });
-});
-
-/**
- * Node's fetch throws `TypeError: fetch failed` and keeps the real reason (a
- * DNS miss, a reset, a TLS refusal) in `cause` (#1101: a dev deploy failed
- * naming only "fetch failed").
- */
 describe('failureReason (#1101)', () => {
   it("names the cause's code and message", () => {
     const cause = Object.assign(new Error('read ECONNRESET'), {
@@ -244,49 +155,40 @@ describe('failureReason (#1101)', () => {
   });
 });
 
-describe('basicAuthorization', () => {
-  it('encodes the password as UTF-8 after a fixed username', () => {
-    const header = basicAuthorization(PASSWORD);
-    expect(header.startsWith('Basic ')).toBe(true);
-    const bytes = Uint8Array.from(atob(header.slice(6)), (c) =>
-      c.charCodeAt(0),
-    );
-    expect(new TextDecoder().decode(bytes)).toBe(`verify-dev:${PASSWORD}`);
-  });
-});
-
 describe('gateProblems', () => {
-  it('accepts a 401 Basic challenge with no app in it', () => {
-    const judged = gateJudgement('web', probe(401, 'testers only', challenge));
-    expect(judged.problems).toEqual([]);
+  it("accepts the origin's 403 refusal with no app in it", () => {
+    expect(gateJudgement('web', probe(403, 'forbidden')).problems).toEqual([]);
   });
 
-  it('fails a 200, naming the missing gate', () => {
+  it('fails a 200, naming the missing door', () => {
     expect(gateProblems('web', probe(200, page(SHA)))).toEqual([
-      'web: answered 200, expected 401; the password gate is not in front of it',
-      'web: no Basic WWW-Authenticate challenge',
+      'web: answered 200, expected 403; the door is not in front of it',
       'web: the response carries app markup',
     ]);
   });
 
-  it.each([
-    ['a non-Basic challenge', { 'www-authenticate': 'Bearer' }],
-    ['no challenge at all', {}],
-  ])('fails a 401 with %s', (_case, headers) => {
-    expect(gateProblems('web', probe(401, '', headers))).toEqual([
-      'web: no Basic WWW-Authenticate challenge',
+  it('fails the retired password challenge, which is not the door (#1078)', () => {
+    expect(gateProblems('web', probe(401, 'testers only', challenge))).toEqual([
+      'web: answered 401, expected 403; the door is not in front of it',
+      'web: still asks for a password',
     ]);
   });
 
-  it('fails a 401 that still carries the page', () => {
-    expect(gateProblems('web', probe(401, page(SHA), challenge))).toEqual([
+  it('fails a 403 that still asks for a password', () => {
+    expect(gateProblems('web', probe(403, 'forbidden', challenge))).toEqual([
+      'web: still asks for a password',
+    ]);
+  });
+
+  it('fails a 403 that still carries the page', () => {
+    expect(gateProblems('web', probe(403, page(SHA)))).toEqual([
       'web: the response carries app markup',
     ]);
   });
 
-  it('fails a redirect, which is not the challenge', () => {
-    expect(gateProblems('web', probe(302, '', challenge))).toEqual([
-      'web: answered 302, expected 401; the password gate is not in front of it',
+  it('fails a redirect, which is not the refusal', () => {
+    expect(gateProblems('web', probe(302, ''))).toEqual([
+      'web: answered 302, expected 403; the door is not in front of it',
     ]);
   });
 });
@@ -323,7 +225,7 @@ describe('robotsProblems', () => {
 
   it('fails a challenge in place of robots.txt', () => {
     expect(robotsProblems(probe(401, ROBOTS))).toEqual([
-      'robots.txt: status 401 without credentials, expected 200',
+      'robots.txt: status 401 through the door, expected 200',
     ]);
   });
 });
@@ -351,7 +253,7 @@ describe('webProblems', () => {
       'web: no yawelo-idle-commit meta tag in the page',
     ]);
     expect(webProblems(probe(401, '', noindex), SHA)).toEqual([
-      'web: status 401 with the password, expected 200',
+      'web: status 401 through the door, expected 200',
     ]);
   });
 });
@@ -379,7 +281,7 @@ describe('scriptProblems (#332)', () => {
   it('fails a non-200 and judges nothing after it', () => {
     expect(scriptJudgement('web /x.js', probe(404))).toEqual({
       checked: ['status'],
-      problems: ['web /x.js: status 404 with the password, expected 200'],
+      problems: ['web /x.js: status 404 through the door, expected 200'],
     });
   });
 
@@ -709,7 +611,7 @@ describe('roadmapProblems (#341)', () => {
 /**
  * verifyDev end to end over real HTTP: a local server stands in for both dev
  * hosts. `/health` is the ungated sync API; every other path is the web host,
- * which answers the Basic challenge unless the password is right, except
+ * which refuses 403 without its door secret (#1078), except
  * robots.txt. The `let`s below switch it between healthy and broken states.
  */
 describe('verifyDev', () => {
@@ -718,14 +620,12 @@ describe('verifyDev', () => {
   /** The site Worker's own address, which shows the site being built (#673). */
   let siteServer: Server;
   let siteBase = '';
-  /** The front door serves the site being built in place of the holding page. */
-  let plantSite = false;
+  /** The front door serves the holding page in place of the site being built. */
+  let plantHolding = false;
   /** The site's own address serves the holding page in place of the site. */
   let siteServesHolding = false;
   /** The site's own address serves its pages to anyone. */
   let ungatedSite = false;
-  /** The status the holding page's stylesheet answers with. */
-  let styleStatus = 200;
   let served = SHA;
   let gated = true;
   let tagged = true;
@@ -749,7 +649,7 @@ describe('verifyDev', () => {
   /** How many requests to `stalePath` find OLD before it turns current (#581). */
   let stalePathLooks = Number.POSITIVE_INFINITY;
   let stalePathSeen = 0;
-  /** A page path that answers `failStatus` with the password (#581). */
+  /** A page path that answers `failStatus` through the door (#581). */
   let failPath = '';
   let failStatus = 500;
   /** A page path served to anyone, as if the gate did not cover it. */
@@ -761,7 +661,8 @@ describe('verifyDev', () => {
   const seenUrls: string[] = [];
   let webStale = 0;
   let healthStale = 0;
-  const seenAuthorization: string[] = [];
+  /** Each request's door secret, or '' without one (#1078). */
+  const seenSecrets: string[] = [];
   /** Each request's door name, or '-' without the right secret (#1078). */
   const seenDoors: string[] = [];
   /** What /api/roadmap/health answers to an authorised request (#341). */
@@ -781,8 +682,8 @@ describe('verifyDev', () => {
       const tag: Record<string, string> = tagged
         ? { 'x-robots-tag': NO_INDEX }
         : {};
-      const authorization = req.headers.authorization ?? '';
-      seenAuthorization.push(authorization);
+      const secret = String(req.headers['x-yawelo-door-secret'] ?? '');
+      seenSecrets.push(secret);
       // The origins believe a door's name only alongside its secret, as
       // apps/door/worker/origin.ts doorOf does (#1078).
       const door =
@@ -790,7 +691,8 @@ describe('verifyDev', () => {
           ? String(req.headers['x-yawelo-door'] ?? '-')
           : '-';
       seenDoors.push(`${role}:${req.url ?? ''} ${door}`);
-      const authorised = authorization === basicAuthorization(PASSWORD);
+      // The origins require their door (#1078): its secret is the only key.
+      const authorised = secret === DOOR_SECRET;
       if (req.url === '/health') {
         // The sync Worker, behind its door (origin.ts behindDoor).
         if (door !== 'dev-api.yaweloidle.com') {
@@ -836,12 +738,7 @@ describe('verifyDev', () => {
         res.end('export {};');
         return;
       }
-      if (role === 'web' && req.url === STYLESHEET && authorised) {
-        res.writeHead(styleStatus, { 'content-type': CSS, ...tag });
-        res.end('body{}');
-        return;
-      }
-      if (req.url === '/robots.txt') {
+      if (req.url === '/robots.txt' && authorised) {
         if (dropRobots) {
           req.socket.destroy();
           return;
@@ -859,14 +756,14 @@ describe('verifyDev', () => {
       }
       const ungated = role === 'site' ? ungatedSite : req.url === ungatedPath;
       if (gated && !authorised && !ungated) {
-        if (redirectGateOnce && authorization === '') {
+        if (redirectGateOnce && secret === '') {
           redirectGateOnce = false;
           res.writeHead(302, { location: '/login', ...tag });
           res.end();
           return;
         }
-        res.writeHead(401, { ...challenge, ...tag });
-        res.end('testers only');
+        res.writeHead(403, { 'content-type': 'text/plain', ...tag });
+        res.end('forbidden');
         return;
       }
       webStale += 1;
@@ -889,14 +786,9 @@ describe('verifyDev', () => {
         res.end(noScript ? page(commit) : shell(commit));
       else if (role === 'site')
         res.end(siteServesHolding ? holding(commit) : site(commit));
-      // The site Worker shows the holding page at its door only; at its own
-      // address it shows the site being built.
-      else
-        res.end(
-          plantSite || door !== 'dev.yaweloidle.com'
-            ? site(commit)
-            : holding(commit),
-        );
+      // The site Worker shows the site being built at its door and at its
+      // own address (#1078).
+      else res.end(plantHolding ? holding(commit) : site(commit));
     };
 
   const listen = async (handler: Server): Promise<string> => {
@@ -924,15 +816,13 @@ describe('verifyDev', () => {
     syncUrl: base,
     gameUrl: `${base}/retired-game/`,
     sha: SHA,
-    password: PASSWORD,
     doorSecret: DOOR_SECRET,
   });
 
   const reset = () => {
-    plantSite = false;
+    plantHolding = false;
     siteServesHolding = false;
     ungatedSite = false;
-    styleStatus = 200;
     served = SHA;
     gated = true;
     tagged = true;
@@ -956,7 +846,7 @@ describe('verifyDev', () => {
     seenUrls.length = 0;
     webStale = 0;
     healthStale = 0;
-    seenAuthorization.length = 0;
+    seenSecrets.length = 0;
     seenDoors.length = 0;
     roadmap = {
       lastEventAt: null,
@@ -982,7 +872,7 @@ describe('verifyDev', () => {
     const replaced = (at: number) =>
       `roadmap: last check ${before(at)} was made before the deploy at ${new Date(at).toISOString()}, by the code that deploy replaced`;
 
-    it('visits once, then waits past checks the old code made and judges the first one after the deploy, with the password', async () => {
+    it('visits once, then waits past checks the old code made and judges the first one after the deploy, through the door', async () => {
       reset();
       const at = deployed();
       roadmapLooks = [
@@ -1005,11 +895,11 @@ describe('verifyDev', () => {
         ROADMAP,
         ROADMAP,
       ]);
-      expect(seenAuthorization).toEqual([
-        basicAuthorization(PASSWORD),
-        basicAuthorization(PASSWORD),
-        basicAuthorization(PASSWORD),
-        basicAuthorization(PASSWORD),
+      expect(seenSecrets).toEqual([
+        DOOR_SECRET,
+        DOOR_SECRET,
+        DOOR_SECRET,
+        DOOR_SECRET,
       ]);
       // At the site Worker's own address, standing in for its door (#1078):
       // once the origins require the door, nothing else would be let in.
@@ -1124,22 +1014,21 @@ describe('verifyDev', () => {
       ...SITE_PAGES,
       ...PREVIEW_PAGES.map((path) => `site:${path}`),
       '/robots.txt',
-      STYLESHEET,
       SCRIPT,
       '/play/',
       'site:/',
       '/retired-game/',
     ]);
-    expect(seenAuthorization).toEqual([
+    // No password anywhere: the door secret is the only key (#1078).
+    expect(seenSecrets).toEqual([
       '',
-      basicAuthorization(`${PASSWORD}x`),
-      basicAuthorization(PASSWORD),
-      '',
-      ...SITE_PAGES.map(() => basicAuthorization(PASSWORD)),
-      ...PREVIEW_PAGES.map(() => basicAuthorization(PASSWORD)),
-      '',
-      basicAuthorization(PASSWORD),
-      basicAuthorization(PASSWORD),
+      `${DOOR_SECRET}x`,
+      DOOR_SECRET,
+      DOOR_SECRET,
+      ...SITE_PAGES.map(() => DOOR_SECRET),
+      ...PREVIEW_PAGES.map(() => DOOR_SECRET),
+      DOOR_SECRET,
+      DOOR_SECRET,
       '',
       '',
       '',
@@ -1149,16 +1038,15 @@ describe('verifyDev', () => {
     // site being built and the retired game address carry no door at all.
     const front = (path: string) => `web:${path} dev.yaweloidle.com`;
     expect(seenDoors).toEqual([
-      front('/'),
-      front('/'),
+      'web:/ -',
+      'web:/ -',
       front('/'),
       'web:/health dev-api.yaweloidle.com',
       ...SITE_PAGES.map(front),
       ...PREVIEW_PAGES.map((path) => `site:${path} -`),
       front('/robots.txt'),
-      front(STYLESHEET),
       front(SCRIPT),
-      front('/play/'),
+      'web:/play/ -',
       'site:/ -',
       'web:/retired-game/ -',
     ]);
@@ -1173,21 +1061,12 @@ describe('verifyDev', () => {
     expect(PREVIEW_PAGES).toEqual(['/', '/id/', '/roadmap']);
   });
 
-  it('fails a front door serving the site being built in place of the holding page (#673)', async () => {
+  it('fails a front door serving the holding page in place of the site being built (#1078)', async () => {
     reset();
-    plantSite = true;
+    plantHolding = true;
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'web: not the holding page: no data-coming-soon mark',
-      'web /id/: not the holding page: no data-coming-soon mark',
-      'web: no stylesheet in the page',
-    ]);
-  });
-
-  it('fails a holding page whose stylesheet is not served (#673)', async () => {
-    reset();
-    styleStatus = 404;
-    expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      `web ${STYLESHEET}: status 404 with the password, expected 200`,
+      'web: not the site being built: no data-dev-build mark',
+      'web /id/: not the site being built: no data-dev-build mark',
     ]);
   });
 
@@ -1197,7 +1076,7 @@ describe('verifyDev', () => {
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual(
       PREVIEW_PAGES.map(
         (path) =>
-          `site ${path}: not the site being built: no data-dev-strip mark`,
+          `site ${path}: not the site being built: no data-dev-build mark`,
       ),
     );
   });
@@ -1206,9 +1085,8 @@ describe('verifyDev', () => {
     reset();
     ungatedSite = true;
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'site without credentials: answered 200, expected 401; the password gate is not in front of it',
-      'site without credentials: no Basic WWW-Authenticate challenge',
-      'site without credentials: the response carries app markup',
+      'site without the door secret: answered 200, expected 403; the door is not in front of it',
+      'site without the door secret: the response carries app markup',
     ]);
   });
 
@@ -1242,7 +1120,7 @@ describe('verifyDev', () => {
     // test before it ran (measured on #332).
     // The roadmap's health is no longer among the last look's probes: its
     // own job judges it once a check after the deploy exists (#708).
-    expect(requests, 'two looks of nine probes, then one of fifteen').toBe(33);
+    expect(requests, 'two looks of nine probes, then one of fourteen').toBe(32);
     expect(problems).toEqual([]);
   });
 
@@ -1250,7 +1128,7 @@ describe('verifyDev', () => {
     reset();
     failPath = '/roadmap';
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'site /roadmap: status 500 with the password, expected 200',
+      'site /roadmap: status 500 through the door, expected 200',
     ]);
     expect(requests, 'one look of nine probes').toBe(9);
   });
@@ -1260,9 +1138,8 @@ describe('verifyDev', () => {
     ungatedPath = '/play/';
     const problems = await verifyDev(target(), { polls: 3, pollMs: 0 });
     expect(problems).toEqual([
-      'game without credentials: answered 200, expected 401; the password gate is not in front of it',
-      'game without credentials: no Basic WWW-Authenticate challenge',
-      'game without credentials: the response carries app markup',
+      'game without the door secret: answered 200, expected 403; the door is not in front of it',
+      'game without the door secret: the response carries app markup',
     ]);
   });
 
@@ -1298,10 +1175,10 @@ describe('verifyDev', () => {
     gated = false;
     const problems = await verifyDev(target(), { polls: 3, pollMs: 0 });
     expect(problems).toContain(
-      'web without credentials: answered 200, expected 401; the password gate is not in front of it',
+      'web without the door secret: answered 200, expected 403; the door is not in front of it',
     );
     expect(problems).toContain(
-      'web with a wrong password: answered 200, expected 401; the password gate is not in front of it',
+      'web with a wrong door secret: answered 200, expected 403; the door is not in front of it',
     );
     expect(requests, 'the two gate probes of the first look').toBe(2);
   });
@@ -1314,8 +1191,8 @@ describe('verifyDev', () => {
     // test before it ran (measured on #332).
     expect(
       requests,
-      'two stale looks of four probes, then one of fifteen',
-    ).toBe(23);
+      'two stale looks of four probes, then one of fourteen',
+    ).toBe(22);
     expect(problems).toEqual([]);
   });
 
@@ -1335,7 +1212,7 @@ describe('verifyDev', () => {
     staleLooks = 5;
     authorisedStatus = 500;
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'web: status 500 with the password, expected 200',
+      'web: status 500 through the door, expected 200',
     ]);
     expect(requests, 'one look of four probes').toBe(4);
   });
@@ -1346,7 +1223,7 @@ describe('verifyDev', () => {
     served = OLD;
     const problems = await verifyDev(target(), { polls: 3, pollMs: 0 });
     expect(problems).toContain(
-      'web without credentials: answered 200, expected 401; the password gate is not in front of it',
+      'web without the door secret: answered 200, expected 403; the door is not in front of it',
     );
     expect(requests, 'the two gate probes of the first look').toBe(2);
   });
@@ -1355,10 +1232,9 @@ describe('verifyDev', () => {
     reset();
     redirectGateOnce = true;
     expect(await verifyDev(target(), { polls: 3, pollMs: 0 })).toEqual([
-      'web without credentials: answered 302, expected 401; the password gate is not in front of it',
-      'web without credentials: no Basic WWW-Authenticate challenge',
+      'web without the door secret: answered 302, expected 403; the door is not in front of it',
     ]);
-    expect(requests, 'one look of fifteen probes').toBe(15);
+    expect(requests, 'one look of fourteen probes').toBe(14);
   });
 
   it('fails at once when a host that has answered drops a connection', async () => {
@@ -1381,7 +1257,7 @@ describe('verifyDev', () => {
         new RegExp(`^robots\\.txt: request to ${base}/robots\\.txt failed: `),
       ),
     ]);
-    expect(requests, 'one look of fifteen probes').toBe(15);
+    expect(requests, 'one look of fourteen probes').toBe(14);
   });
 
   it('fails when the noindex header is missing everywhere', async () => {
@@ -1398,7 +1274,6 @@ describe('verifyDev', () => {
         (path) =>
           `site ${path}: X-Robots-Tag is null, expected "noindex, nofollow, noarchive"`,
       ),
-      `web ${STYLESHEET}: X-Robots-Tag is null, expected "noindex, nofollow, noarchive"`,
       `web ${SCRIPT}: X-Robots-Tag is null, expected "noindex, nofollow, noarchive"`,
     ]);
   });
@@ -1436,7 +1311,7 @@ describe('verifyDev', () => {
     expect(requests, 'the sync host, looked at twice').toBe(2);
   });
 
-  it('never puts the password in a problem', async () => {
+  it('never puts the door secret in a problem', async () => {
     const once = { polls: 1, pollMs: 0 };
     reset();
     gated = false;
@@ -1462,9 +1337,9 @@ describe('verifyDev', () => {
       once,
     );
     // Every kind of message: a judged leak, a wait, judged answers, failed requests.
-    expect(leaking).toHaveLength(6);
+    expect(leaking).toHaveLength(4);
     expect(stale).toHaveLength(3);
-    expect(untagged).toHaveLength(9);
+    expect(untagged).toHaveLength(8);
     expect(unreachable).toHaveLength(3);
     expect(roadmapWaited).toHaveLength(2);
     expect(roadmapUnreachable).toHaveLength(1);
@@ -1476,12 +1351,7 @@ describe('verifyDev', () => {
       ...roadmapWaited,
       ...roadmapUnreachable,
     ];
-    const credential = basicAuthorization(PASSWORD).slice(6);
-    const showingPassword = reported.filter((p) => p.includes(PASSWORD));
     const showingDoorSecret = reported.filter((p) => p.includes(DOOR_SECRET));
     expect(showingDoorSecret).toEqual([]);
-    const showingCredential = reported.filter((p) => p.includes(credential));
-    expect(showingPassword).toEqual([]);
-    expect(showingCredential).toEqual([]);
   });
 });

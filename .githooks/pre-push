@@ -9,7 +9,21 @@
 # in CI on the pull request.
 # `npm install` installs this hook: the root `prepare` script points git's
 # core.hooksPath at .githooks.
+#
+# One push's checks at a time (#1169, after shyden-labs/repo-template#229;
+# Shyden 2026-11-29: "only 1 sessions should have access to run these checks
+# at a time due to memory constraints, but we mustn't break or skip any
+# checks"): on Shyden's Mac the hook first waits its turn in the machine-wide
+# queue, ~/.claude/scripts/test-lock.zsh, then runs itself again holding it
+# (the lock sets TEST_LOCK_HELD, so the second run goes straight to the
+# checks). A machine without the queue, CI included, runs the same checks at
+# once. Nothing is skipped either way.
 set -euo pipefail
+
+lock="$HOME/.claude/scripts/test-lock.zsh"
+if [ -z "${TEST_LOCK_HELD:-}" ] && [ -f "$lock" ]; then
+  exec zsh -f -c 'source "$1" heavy "pre-push ${PWD:t}" terminal || exit $?; shift; exec "$@"' zsh "$lock" "$0" "$@"
+fi
 
 npm run --silent format:check
 npm run --silent lint

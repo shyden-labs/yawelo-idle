@@ -63,10 +63,6 @@ export const DOORS: ReadonlyMap<string, Door> = new Map([
     { worker: 'yawelo-idle-sync-dev', environment: 'dev' },
   ],
   [
-    'dev-holding.yaweloidle.com',
-    { worker: 'yawelo-idle-holding-dev', environment: 'dev' },
-  ],
-  [
     'test.yaweloidle.com',
     { worker: 'yawelo-idle-holding-test', environment: 'test' },
   ],

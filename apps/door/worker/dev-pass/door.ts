@@ -81,6 +81,21 @@ async function acceptPass(request: Request, env: DoorEnv): Promise<Response> {
   });
 }
 
+/** Whether the sign-in's 200 is its JSON answer carrying a pass, not some other page (#1181). */
+function isEmbedAnswer(body: string): boolean {
+  try {
+    const answer: unknown = JSON.parse(body);
+    return (
+      typeof answer === 'object' &&
+      answer !== null &&
+      'pass' in answer &&
+      typeof answer.pass === 'string'
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** For page code on this door's own origin: the visitor's pass, swapped for an embed pass to `?for=`. */
 async function embedPass(
   request: Request,
@@ -104,10 +119,16 @@ async function embedPass(
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ pass, for: audience }).toString(),
+      // A login page in front of the sign-in (Cloudflare Access) answers with
+      // a redirect; followed, its page came back as a 200 (#1181).
+      redirect: 'manual',
     }),
   );
+  if (answer.status >= 300 && answer.status < 400) return reply(502);
   if (answer.status !== 200) return reply(answer.status);
-  return new Response(await answer.text(), {
+  const body = await answer.text();
+  if (!isEmbedAnswer(body)) return reply(502);
+  return new Response(body, {
     status: 200,
     headers: {
       'cache-control': 'no-store',

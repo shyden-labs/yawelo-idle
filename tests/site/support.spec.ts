@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { COPY } from '../../apps/site/src/copy';
 import type { Locale } from '../../apps/site/src/i18n';
-import { HOLDING_DOOR } from '../../apps/site/worker/routes';
+import { SITE_DOOR } from '../../apps/site/worker/site-door';
 import { supportPolicy } from '../../apps/site/worker/support';
+import { BEACON } from './beacon';
 
 /**
  * The support pages on dev (#860), through the dev front door: the only dev
@@ -11,15 +12,9 @@ import { supportPolicy } from '../../apps/site/worker/support';
  * it; Yawelo Idle forwards nothing (Shyden, 2026-11-22). Real clicks only
  * (global real-tests rule).
  */
-const DOOR = `https://${HOLDING_DOOR}`;
+const DOOR = `https://${SITE_DOOR}`;
 const SHYDESK_DEV = 'https://shydesk.shydesk-non-prod.workers.dev';
 const TURNSTILE = 'https://challenges.cloudflare.com';
-/**
- * Cloudflare Web Analytics' beacon, which Cloudflare injects on every page:
- * the site-wide exception (website spec W17; measured on dev 2026-11-23,
- * deploy run 45069145980). It reports to the page's own origin.
- */
-const BEACON = 'https://static.cloudflareinsights.com';
 const ALLOWED = [DOOR, SHYDESK_DEV, TURNSTILE, BEACON];
 /** A made-up token: the ticket view opens and says what it says about it. */
 const TOKEN = '#t=not-a-real-ticket';

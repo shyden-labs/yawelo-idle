@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import type { PlaywrightTestConfig } from '@playwright/test';
 import { desktopProjects } from '@shyden-labs/playwright-devices/desktop';
 import enginesConfig from '../../playwright.engines.config';
-import { webSmokeConfig } from '../../playwright.web.config';
-import { siteSmokeConfig } from '../site/smoke-config';
+import { webE2eConfig } from '../../playwright.web.config';
+import { siteE2eConfig } from '../site/e2e-config';
+import prodSiteConfig from '../../playwright.prod-site.config';
 import { DESKTOP_BROWSERS } from '../desktop-targets';
 
 /**
@@ -17,7 +18,6 @@ import { DESKTOP_BROWSERS } from '../desktop-targets';
 const DEV = {
   WEB_SMOKE_URL: 'https://dev.yaweloidle.com/',
   SITE_SMOKE_URL: 'https://dev.shyden.co.uk/',
-  DEV_BASIC_AUTH_PASSWORD: 'the dev password',
   DEV_PASS: 'the machine pass',
 };
 
@@ -84,9 +84,10 @@ function reporters(suite: string): PlaywrightTestConfig['reporter'] {
 
 const CONFIGS: [string, PlaywrightTestConfig, string][] = [
   ['the cross-engine check', enginesConfig, 'engines'],
-  ['the web suite, local', webSmokeConfig({}), 'web'],
-  ['the web suite, against dev', webSmokeConfig(DEV), 'web'],
-  ['the site suite, against dev', siteSmokeConfig(DEV), 'site'],
+  ['the web suite, local', webE2eConfig({}), 'web'],
+  ['the web suite, against dev', webE2eConfig(DEV), 'web'],
+  ['the site suite, against dev', siteE2eConfig(DEV), 'site'],
+  ['the production site, local', prodSiteConfig, 'prod-site'],
 ];
 
 describe.each(CONFIGS)('%s (#1003 AC1, AC2)', (_label, config, suite) => {

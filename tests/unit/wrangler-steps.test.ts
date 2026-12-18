@@ -48,25 +48,11 @@ const CALLS = [
     start: 'the package root apps/web',
   },
   {
-    step: `${DEV}Deploy the holding page's dev copy`,
-    command: 'deploy',
-    from: '.',
-    configArgs: ['--config', 'apps/site/holding-dev/wrangler.jsonc'],
-    start: 'the repository root',
-  },
-  {
     step: `${DEV}Deploy the site Worker with its secrets`,
     command: 'deploy',
     from: 'apps/site',
     configArgs: [],
     start: 'the package root apps/site',
-  },
-  {
-    step: 'deploy-door.yml / deploy / Deploy the front door',
-    command: 'deploy',
-    from: '.',
-    configArgs: ['--config', 'apps/door/wrangler.jsonc'],
-    start: 'the repository root',
   },
   {
     step: 'deploy-prod.yml / deploy / Deploy the holding page, tagged with this commit',
@@ -80,6 +66,13 @@ const CALLS = [
     command: 'deploy',
     from: '.',
     configArgs: ['--config', 'apps/sync-worker/reserve/wrangler.jsonc'],
+    start: 'the repository root',
+  },
+  {
+    step: 'deploy-prod.yml / deploy / Deploy the front door',
+    command: 'deploy',
+    from: '.',
+    configArgs: ['--config', 'apps/door/wrangler.jsonc'],
     start: 'the repository root',
   },
   {
@@ -183,11 +176,11 @@ describe('where npm starts a wrangler call (#627 AC2)', () => {
   it("refuses the 2026-10-16 form, a subfolder of a package, by step and with npm's reason", () => {
     expect(() =>
       startingPoint(
-        { step: 'planted / ship / Deploy', from: 'apps/site/holding-dev' },
+        { step: 'planted / ship / Deploy', from: 'apps/site/holding-test' },
         ROOTS,
       ),
     ).toThrow(
-      "planted / ship / Deploy: apps/site/holding-dev is a subfolder of the package apps/site: npm runs npx at the package root, so wrangler reads apps/site's config, not apps/site/holding-dev's (deploy-dev run 38889757344)",
+      "planted / ship / Deploy: apps/site/holding-test is a subfolder of the package apps/site: npm runs npx at the package root, so wrangler reads apps/site's config, not apps/site/holding-test's (deploy-dev run 38889757344)",
     );
   });
 

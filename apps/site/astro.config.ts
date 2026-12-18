@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import { SITE } from './src/i18n.ts';
 import { commitStamp } from './commit-stamp.ts';
+import { holdingVideo } from './holding-video.ts';
 
 /**
  * The coming-soon site (website spec §7, W10): prerendered pages in English
@@ -17,12 +18,16 @@ import { commitStamp } from './commit-stamp.ts';
 export default defineConfig({
   site: SITE,
   output: 'static',
-  // The full site's own files live under /_site/, so the holding door can let
-  // them through to the support pages (#860) apart from the holding page's
-  // /_astro/; nothing is inlined, so the support pages' policy needs no hash.
+  // The full site's own files live under /_site/, apart from the holding
+  // page's /_astro/ (#860); nothing is inlined, so the support pages' policy
+  // needs no hash.
   build: { format: 'preserve', assets: '_site', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [svelte(), commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
+  integrations: [
+    svelte(),
+    commitStamp(process.env['YAWELO_IDLE_COMMIT']),
+    holdingVideo(),
+  ],
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',

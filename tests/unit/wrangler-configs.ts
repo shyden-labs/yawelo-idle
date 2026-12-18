@@ -3,14 +3,13 @@ import { join } from 'node:path';
 import { unstable_readConfig } from 'wrangler';
 
 /**
- * The dev deploy configs: four Workers (one the holding page's dev copy,
- * #621).
- * dev-config.test.ts reads these four by name; that they are every wrangler
+ * The dev deploy configs: three Workers (the holding page's dev copy went
+ * in #1178).
+ * dev-config.test.ts reads these three by name; that they are every wrangler
  * config in the repo is a walk of the tree, held by the guards suite
  * (tests/guards/wrangler-configs.test.ts, #530).
  */
 export const WRANGLER_CONFIGS = [
-  'apps/site/holding-dev/wrangler.jsonc',
   'apps/site/wrangler.jsonc',
   'apps/sync-worker/wrangler.jsonc',
   'apps/web/wrangler.jsonc',
@@ -20,13 +19,15 @@ export const WRANGLER_CONFIGS = [
  * The production deploy configs: the front door (#784), a bindingless
  * forwarding Worker that door-config.test.ts reads, and the holding page
  * (#621), an assets-only Worker that prod-config.test.ts reads, and the API
- * reserve (#1013), another that api-reserve.test.ts reads. All are in
+ * reserve (#1013), another that api-reserve.test.ts reads, and the production
+ * site Worker (#425), which prod-site-config.test.ts reads. All are in
  * the production account; the guards suite's walk counts them with the dev
  * configs.
  */
 export const PROD_WRANGLER_CONFIGS = [
   'apps/door/wrangler.jsonc',
   'apps/site/holding/wrangler.jsonc',
+  'apps/site/prod/wrangler.jsonc',
   'apps/sync-worker/reserve/wrangler.jsonc',
 ] as const;
 
@@ -69,6 +70,7 @@ export interface DeployConfig {
   durable_objects: unknown;
   migrations: unknown;
   triggers: unknown;
+  observability: unknown;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -92,6 +94,7 @@ export function readDeployConfig(path: string): DeployConfig {
     durable_objects,
     migrations,
     triggers,
+    observability,
   } = raw;
   if (typeof name !== 'string') throw new Error(`${path}: no name`);
   if (main !== undefined && typeof main !== 'string')
@@ -114,5 +117,6 @@ export function readDeployConfig(path: string): DeployConfig {
     durable_objects,
     migrations,
     triggers,
+    observability,
   };
 }

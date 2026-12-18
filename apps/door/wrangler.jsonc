@@ -13,12 +13,14 @@
   "name": "yawelo-idle-door",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-20",
+  // No timers: wrangler clears a Worker's old crons only when this
+  // list is stated, so it is stated empty (#1188).
+  "triggers": { "crons": [] },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
     { "pattern": "dev.yaweloidle.com", "custom_domain": true },
     { "pattern": "dev-api.yaweloidle.com", "custom_domain": true },
-    { "pattern": "dev-holding.yaweloidle.com", "custom_domain": true },
     { "pattern": "test.yaweloidle.com", "custom_domain": true },
   ],
 }

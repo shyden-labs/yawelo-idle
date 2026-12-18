@@ -1,4 +1,4 @@
-import { ESLint, type Linter } from 'eslint';
+import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 import { NO_WAKE_LOCK_SYNTAX } from '../../eslint.no-wake-lock';
@@ -23,8 +23,15 @@ const eslint = new ESLint({
     },
   ],
 });
-const configFor = (filePath: string): Promise<Linter.Config> =>
-  eslint.calculateConfigForFile(filePath) as Promise<Linter.Config>;
+/** The config ESLint computes for a file, or a failure naming the file it has none for. */
+const configFor = async (
+  filePath: string,
+): Promise<ESLint.CalculatedConfig> => {
+  const found = await eslint.calculateConfigForFile(filePath);
+  if (found === undefined)
+    throw new Error(`ESLint has no config for ${filePath}`);
+  return found;
+};
 
 /** The options a rule carries after its severity. */
 const optionsOf = (entry: unknown): unknown[] => [entry].flat().slice(1);

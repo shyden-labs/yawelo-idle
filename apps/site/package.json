@@ -7,22 +7,23 @@
     "build": "astro build",
     "build:holding": "astro build --config astro.holding.config.ts",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && astro check --minimumSeverity hint && tsc --noEmit -p worker && tsc --noEmit -p test/roadmap-worker && tsc --noEmit -p test/roadmap",
-    "build:harness": "npm run build --workspace @yawelo-idle/web && astro build && astro build --config astro.holding.config.ts",
+    "build:harness": "npm run build --workspace @yawelo-idle/web && astro build && astro build --config astro.holding.config.ts && astro build --config astro.prod.config.ts",
     "test": "npm run build:harness && vitest run -c vitest.harness.config.ts",
-    "types": "wrangler types worker/worker-configuration.d.ts --strict-vars=false"
+    "types": "wrangler types worker/worker-configuration.d.ts --strict-vars=false",
+    "build:prod": "astro build --config astro.prod.config.ts"
   },
   "dependencies": {
     "@yawelo-idle/core": "*",
     "@yawelo-idle/lockdown": "*",
     "@yawelo-idle/progress": "*",
     "@yawelo-idle/web": "*",
-    "swagger-ui-dist": "^5.35.1"
+    "swagger-ui-dist": "^5.36.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/svelte": "^9.1.6",
+    "@astrojs/svelte": "^9.1.7",
     "ajv": "^8.20.0",
-    "astro": "^7.4.13",
-    "svelte-check": "^4.7.8"
+    "astro": "^7.4.14",
+    "svelte-check": "^4.7.9"
   }
 }

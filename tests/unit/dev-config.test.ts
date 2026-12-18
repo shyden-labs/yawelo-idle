@@ -60,6 +60,13 @@ describe('the dev Workers’ deploy configs', () => {
     });
   });
 
+  it('keeps the site Worker’s logs, so an uncaught exception can be read (#1188)', () => {
+    expect(byName('yawelo-idle-site-dev').observability).toMatchObject({
+      enabled: true,
+      logs: { enabled: true, invocation_logs: true },
+    });
+  });
+
   it('reads the roadmap from the one board, into a SQLite Durable Object, on visit, with no schedule (#341, #1074)', () => {
     const site = byName('yawelo-idle-site-dev');
     expect(site.vars).toMatchObject({
@@ -73,7 +80,9 @@ describe('the dev Workers’ deploy configs', () => {
     expect(site.migrations).toEqual([
       { tag: 'v1', new_sqlite_classes: ['Roadmap'] },
     ]);
-    expect(site.triggers).toEqual({});
+    // Stated empty, not left out: a missing list leaves old crons running
+    // (#1188, tests/unit/cron-triggers.test.ts).
+    expect(site.triggers).toEqual({ crons: [] });
   });
 
   it('reads the board as the read-only App yawelo-idle-roadmap, by its id (#341 AC8)', () => {
@@ -94,10 +103,9 @@ describe('the dev Workers’ deploy configs', () => {
     expect(game.routes).toBeUndefined();
   });
 
-  it('binds the game and the holding page’s dev copy, and nothing else, to the site Worker (#332, #673)', () => {
+  it('binds the game, and nothing else, to the site Worker: no holding page behind its door (#332, #1078)', () => {
     expect(byName('yawelo-idle-site-dev').services).toEqual([
       { binding: 'GAME', service: byName('yawelo-idle-web-dev').name },
-      { binding: 'HOLDING', service: byName('yawelo-idle-holding-dev').name },
     ]);
   });
 
@@ -111,28 +119,18 @@ describe('the dev Workers’ deploy configs', () => {
     });
   });
 
-  it('runs the holding page’s dev copy’s script before its files, so its door check sees every request (#784 AC4)', () => {
-    const holding = byName('yawelo-idle-holding-dev');
-    expect(holding.main).toMatch(/apps\/site\/worker\/holding\.ts$/);
-    expect(holding.assets).toEqual({
-      directory: '../dist-holding-dev',
-      binding: 'ASSETS',
-      run_worker_first: true,
-      not_found_handling: '404-page',
-    });
-  });
-
-  it('admits every request to the holding page’s dev copy until the doors go live, as the other origins do (#784 AC4)', () => {
-    expect(byName('yawelo-idle-holding-dev').vars).toEqual({
-      DOOR_REQUIRED: 'false',
-    });
-  });
+  it.each(['yawelo-idle-site-dev', 'yawelo-idle-sync-dev'])(
+    'has %s refuse a request without its door secret, with no password behind it (#784 AC4, #1078 AC3)',
+    (name) => {
+      expect(byName(name).vars).toMatchObject({ DOOR_REQUIRED: 'true' });
+    },
+  );
 
   it('serves the sync Worker on workers.dev with no route (#395)', () => {
     expect(byName('yawelo-idle-sync-dev').routes).toBeUndefined();
   });
 
-  it('keeps each public dev Worker’s workers.dev address, the holding page’s dev copy’s too for its door, and the game at none, with no preview URLs (#395, #332, #429, #768, #784)', () => {
+  it('keeps each public dev Worker’s workers.dev address and the game at none, and no holding page dev copy (#1178), with no preview URLs (#395, #332, #429, #768, #784)', () => {
     expect(
       configs()
         .map(({ config }) => [
@@ -142,7 +140,6 @@ describe('the dev Workers’ deploy configs', () => {
         ])
         .sort(),
     ).toEqual([
-      ['yawelo-idle-holding-dev', true, false],
       ['yawelo-idle-site-dev', true, false],
       ['yawelo-idle-sync-dev', true, false],
       ['yawelo-idle-web-dev', false, false],
@@ -172,18 +169,29 @@ describe('the dev Workers’ deploy configs', () => {
     ).toEqual([]);
   });
 
-  it('checks the dev hostnames against the real Workers straight after verify-dev, with the login and the webhook secret (#816)', () => {
+  it('checks the dev hostnames against the real Workers after verify-dev and its two DEV passes, with the login and the webhook secret (#816, #1155)', () => {
     const steps = verifySteps();
     const at = steps.findIndex(
       (step) => runOf(step) === 'node scripts/verify-dev.ts',
     );
     expect(at).toBeGreaterThanOrEqual(0);
-    const next = steps[at + 1] ?? {};
+    expect(steps.slice(at + 1, at + 3).map((step) => step.name)).toEqual([
+      'Get a DEV pass for the site’s dev door',
+      'Get a DEV pass for the API’s dev door',
+    ]);
+    const next = steps[at + 3] ?? {};
     expect(runOf(next)).toBe('node scripts/verify-dev-hosts.ts');
     expect(next.env).toEqual({
-      DEV_BASIC_AUTH_PASSWORD: '${{ secrets.DEV_BASIC_AUTH_PASSWORD }}',
       ROADMAP_WEBHOOK_SECRET: '${{ secrets.ROADMAP_WEBHOOK_SECRET }}',
     });
+  });
+
+  it('hands no step the retired dev password: the door is the only gate (#1078 AC3)', () => {
+    const text = readFileSync(
+      join(ROOT, '.github/workflows/deploy-dev.yml'),
+      'utf8',
+    );
+    expect(text.match(/DEV_BASIC_AUTH_PASSWORD/g) ?? []).toEqual([]);
   });
 
   it('names the site’s dev hostname as the dev environment’s address, in both jobs (#429)', () => {
@@ -198,24 +206,11 @@ describe('the dev Workers’ deploy configs', () => {
     expect(workflow.jobs['verify']?.environment).toEqual(dev);
   });
 
-  it('verifies the holding page’s dev copy at its own address, standing in for its door, in the dev environment (#768, #1078)', () => {
-    const verify = jobSteps('verify-holding').find(
-      (step) => runOf(step) === 'node scripts/verify-prod.ts --dev-copy',
-    );
-    const holding = byName('yawelo-idle-holding-dev').name;
-    expect(verify?.env).toStrictEqual({
-      DEV_HOLDING_URL: `https://${holding}.${DEV_WORKERS_SUBDOMAIN}.workers.dev`,
-      DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
-      EXPECTED_SHA: '${{ github.sha }}',
-    });
-    // The dev environment holds DEV_DOOR_SECRET.
+  it('has no job verifying a holding page dev copy, which is gone (#1178)', () => {
     const workflow = parse(
       readFileSync(join(ROOT, '.github/workflows/deploy-dev.yml'), 'utf8'),
-    ) as { jobs: Record<string, { environment?: unknown }> };
-    expect(workflow.jobs['verify-holding']?.environment).toEqual({
-      name: 'dev',
-      url: `https://${devHost('yawelo-idle-site-dev')}`,
-    });
+    ) as { jobs: Record<string, unknown> };
+    expect(Object.keys(workflow.jobs)).not.toContain('verify-holding');
   });
 
   it('reaches a dev Worker this repo deploys from every dev door (#429, #784, #1013)', () => {
@@ -223,11 +218,7 @@ describe('the dev Workers’ deploy configs', () => {
       [...DOORS.values()]
         .filter((door) => door.environment === 'dev')
         .map((door) => byName(door.worker).name),
-    ).toEqual([
-      'yawelo-idle-site-dev',
-      'yawelo-idle-sync-dev',
-      'yawelo-idle-holding-dev',
-    ]);
+    ).toEqual(['yawelo-idle-site-dev', 'yawelo-idle-sync-dev']);
   });
 
   it('declares no secret as a plain var (the password is a Worker secret)', () => {
@@ -379,13 +370,6 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
         'npx --no wrangler deploy --config wrangler.deploy.jsonc --var "COMMIT:${GITHUB_SHA}" --secrets-file "$SECRETS_FILE"',
       ),
       holds('npx --no wrangler deploy'),
-      // The holding page's dev copy (#621 AC8), named from the repository
-      // root: from its subfolder, npx would run wrangler at apps/site, which
-      // reads the dev site's config (deploy-dev run 38889757344). Before
-      // the site Worker, whose HOLDING binding names it (#673).
-      holds(
-        'npx --no wrangler deploy --config apps/site/holding-dev/wrangler.jsonc',
-      ),
       holds('npx --no wrangler deploy --secrets-file "$SECRETS_FILE"'),
     ]);
   });
@@ -433,6 +417,17 @@ describe('the sync Worker’s secrets, uploaded by the deploy (#164 AC2)', () =>
   });
 });
 
+describe('the holding page’s dev copy, removed (#1178)', () => {
+  it('is neither built, given secrets nor deployed by the dev deploy', () => {
+    const runs = deploySteps().map((step) => runOf(step));
+    expect(
+      runs.filter((run) =>
+        /build:holding|holding-dev|holding-secrets/.test(run),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('the dev secrets, uploaded by the deploy (#357, #341)', () => {
   it('is written from the dev environment secret, then deployed with the site Worker (#332)', () => {
     const steps = deploySteps();
@@ -454,7 +449,6 @@ describe('the dev secrets, uploaded by the deploy (#357, #341)', () => {
     );
     expect(write).toBeGreaterThanOrEqual(0);
     expect(steps[write]?.env).toEqual({
-      DEV_PASSWORD: '${{ secrets.DEV_BASIC_AUTH_PASSWORD }}',
       ROADMAP_WEBHOOK_SECRET: '${{ secrets.ROADMAP_WEBHOOK_SECRET }}',
       ROADMAP_APP_KEY: '${{ secrets.ROADMAP_APP_KEY }}',
       DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
@@ -471,14 +465,6 @@ describe('the game and the site, deployed in binding order (#332 AC7)', () => {
         step['working-directory'] === dir &&
         runOf(step).startsWith('npx --no wrangler deploy'),
     );
-  /** The holding page's dev copy, deployed from the repository root (#621 AC8). */
-  const holdingDeploy = () =>
-    deploySteps().findIndex(
-      (step) =>
-        runOf(step) ===
-        'npx --no wrangler deploy --config apps/site/holding-dev/wrangler.jsonc',
-    );
-
   it('deploys the game before the site, whose GAME binding names it', () => {
     const game = deployIn('apps/web');
     expect(game).toBeGreaterThanOrEqual(0);
@@ -493,19 +479,10 @@ describe('the game and the site, deployed in binding order (#332 AC7)', () => {
     );
     expect(builds.map(({ run }) => run)).toEqual([
       'npm run build --workspace @yawelo-idle/web',
-      // The holding page, whose dev copy is deployed from it (#621 AC8)
-      // before the site Worker that binds it (#673).
-      'npm run build:holding --workspace @yawelo-idle/site',
       'npm run build --workspace @yawelo-idle/site',
     ]);
     expect(builds[0]?.index).toBeLessThan(deployIn('apps/web'));
-    expect(builds[1]?.index).toBeLessThan(holdingDeploy());
-    expect(builds[2]?.index).toBeLessThan(deployIn('apps/site'));
-  });
-
-  it('deploys the holding page’s dev copy before the site Worker that binds it (#673)', () => {
-    expect(holdingDeploy()).toBeGreaterThanOrEqual(0);
-    expect(holdingDeploy()).toBeLessThan(deployIn('apps/site'));
+    expect(builds[1]?.index).toBeLessThan(deployIn('apps/site'));
   });
 });
 
@@ -551,11 +528,10 @@ describe('the roadmap, judged once the deployed code has checked the board (#708
     expect(job?.['timeout-minutes']).toBe(15);
   });
 
-  it('hands the check the deploy time, the site Worker’s own address, the door secret and the password (#1078)', () => {
+  it('hands the check the deploy time, the site Worker’s own address and the door secret, no password (#1078)', () => {
     const site = byName('yawelo-idle-site-dev').name;
     expect(roadmapStep()?.env).toStrictEqual({
       DEV_WEB_URL: `https://${site}.${DEV_WORKERS_SUBDOMAIN}.workers.dev/`,
-      DEV_BASIC_AUTH_PASSWORD: '${{ secrets.DEV_BASIC_AUTH_PASSWORD }}',
       DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
       DEPLOYED_AT: '${{ needs.deploy.outputs.deployed-at }}',
     });

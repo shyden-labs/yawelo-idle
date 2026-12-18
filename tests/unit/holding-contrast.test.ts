@@ -83,6 +83,14 @@ const PAIRS: readonly [string, string, string, Size][] = [
   ['the focus ring', '--focus', '--bg', 'large'],
   ['the pill’s text at its mint end', '--pill-text', '--pill-from', 'text'],
   ['the pill’s text at its teal end', '--pill-text', '--pill-to', 'text'],
+  ['the roadmap button’s text (#1190)', '--text', '--cta-bg', 'text'],
+  ['the roadmap button’s edge on the page (#1190)', '--mint', '--bg', 'large'],
+  [
+    'the roadmap button’s edge on the sky’s glow (#1190)',
+    '--mint',
+    '--bg-glow',
+    'large',
+  ],
 ];
 
 describe.each(['screen', 'print'] as const)(

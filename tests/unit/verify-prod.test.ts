@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { standInFor } from '../../scripts/door-stand-in';
 import type { Probe } from '../../scripts/verify-dev';
 import {
   DEV_MEDIA,
@@ -12,7 +11,6 @@ import {
   type MediaHost,
 } from '../../apps/site/src/media';
 import {
-  holdingStandIn,
   mediaJudgement,
   mediaProblems,
   notFoundJudgement,
@@ -551,26 +549,14 @@ describe('printVerdict (#715): from the --dev-copy flag, prints the lines and gi
   });
 });
 
-describe('the holding page’s dev copy, reached at its own address standing in for its door (#1078)', () => {
+describe('verifyProd, against a stand-in origin and media host (#1078, #1178)', () => {
   const ORIGIN = 'https://holding-origin.example';
-  const SECRET = 'door-secret';
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('stands in for the holding page’s dev door when DEV_DOOR_SECRET is set', () => {
-    expect(holdingStandIn({ DEV_DOOR_SECRET: SECRET })).toEqual(
-      standInFor('yawelo-idle-holding-dev', SECRET),
-    );
-  });
-
-  it('sends nothing for TEST’s copy, which has no door secret', () => {
-    expect(holdingStandIn({})).toEqual({});
-    expect(holdingStandIn({ DEV_DOOR_SECRET: '' })).toEqual({});
-  });
-
-  it('sends the stand-in on every look at the origin and never to the media host', async () => {
-    const dist = mkdtempSync(join(tmpdir(), 'verify-prod-door-'));
+  it('looks at every page of the origin and at each promo file on the media host, with no extra headers', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'verify-prod-look-'));
     mkdirSync(join(dist, 'id'));
     for (const file of [
       'index.html',
@@ -592,7 +578,6 @@ describe('the holding page’s dev copy, reached at its own address standing in 
       });
       return Promise.resolve(new Response(BUILT, { status: 200 }));
     });
-    const door = standInFor('yawelo-idle-holding-dev', SECRET);
     await verifyProd(
       ORIGIN,
       SHA,
@@ -600,7 +585,6 @@ describe('the holding page’s dev copy, reached at its own address standing in 
       { polls: 1, pollMs: 0 },
       false,
       DEV_MEDIA,
-      door,
     );
     const atOrigin = seen.filter(({ url }) => url.startsWith(ORIGIN));
     expect(atOrigin.map(({ url }) => url.slice(ORIGIN.length))).toEqual([
@@ -612,12 +596,9 @@ describe('the holding page’s dev copy, reached at its own address standing in 
       '/robots.txt',
     ]);
     expect(atOrigin.map(({ headers }) => headers)).toEqual(
-      atOrigin.map(() => door),
+      atOrigin.map(() => ({})),
     );
     const atMedia = seen.filter(({ url }) => url.startsWith(DEV_MEDIA.origin));
     expect(atMedia).toHaveLength(PROMO.length * 3);
-    expect(
-      atMedia.filter(({ headers }) => Object.values(headers).includes(SECRET)),
-    ).toEqual([]);
   });
 });

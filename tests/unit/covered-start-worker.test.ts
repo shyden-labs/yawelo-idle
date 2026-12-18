@@ -120,10 +120,13 @@ describe('coveredStartWorker', () => {
   it('refuses a Worker named by no config, which has no build to serve', () => {
     const { start } = fakeStart('{}');
     expect(() =>
-      coveredStartWorker({ ...INPUT, config: undefined } as Input, {
-        start,
-        dir: coverageDir(),
-      }),
+      coveredStartWorker(
+        { ...INPUT, config: undefined },
+        {
+          start,
+          dir: coverageDir(),
+        },
+      ),
     ).toThrow('a counted Worker is started from its config');
   });
 
