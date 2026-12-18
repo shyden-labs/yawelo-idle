@@ -6,11 +6,11 @@ import { parse } from 'yaml';
  * Node's download kept between runs in the container jobs (#1118; global
  * rule "CI caches every download", copied from shyden-labs/repo-template#224).
  * Playwright's image has no Node tool cache, so setup-node downloaded the
- * exact version every run (~4.5 s, "Attempting to download 26.13.1", run
+ * exact version every run (~4.5 s, "Attempting to download" the pinned version, run
  * 45721481690). The key names that exact version, read from
  * docker/node/Dockerfile, which Dependabot bumps, so a newer Node misses the
  * cache and downloads. Inside a container the tool cache is /__t (setup-node
- * installed under /__t/node/26.13.1 in that run). Only jobs holding no
+ * installed under /__t/node/<version> in that run). Only jobs holding no
  * secret, environment or write permission cache (#1120 judges the rest).
  */
 
