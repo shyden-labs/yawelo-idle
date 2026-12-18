@@ -550,6 +550,7 @@ describe('Dependabot bumps the Node pin (#793)', () => {
       'package-ecosystem': 'docker',
       directory: '/docker/node',
       schedule: { interval: 'weekly' },
+      cooldown: { 'default-days': 7 },
       ignore: [
         {
           'dependency-name': 'node',

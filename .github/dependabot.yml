@@ -10,6 +10,10 @@ updates:
     # cannot merge or bypasses the dev gate entirely.
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # typescript-eslint and svelte-check both declare typescript <6.1.
@@ -39,6 +43,10 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       # CONFIGURED, not described. Dependabot treats actions/cache,
@@ -75,6 +83,10 @@ updates:
     directory: '/docker/node'
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: 'node'
         update-types:

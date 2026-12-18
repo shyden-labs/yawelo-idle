@@ -51,8 +51,6 @@ const SCRIPTS = [
   'scripts/one-suite-check.ts',
   'scripts/prod-bundle-check.ts',
   'scripts/prod-version.ts',
-  'scripts/release-cut.ts',
-  'scripts/sonar-verdict.ts',
   'scripts/sync-secrets.ts',
   'scripts/third-party-notices.ts',
   'scripts/token-reach.ts',

@@ -40,7 +40,6 @@ describe.each([
   ['ci.yml', 'build-and-test'],
   ['browsers.yml', 'browsers'],
   ['ci.yml', 'coverage'],
-  ['sonarcloud.yml', 'sonar-coverage'],
 ])('Node in %s job %s (#1118)', (file, id) => {
   const job = jobOf(file, id);
   const steps = job.steps ?? [];
