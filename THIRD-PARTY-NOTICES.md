@@ -9,7 +9,7 @@ text they ship follows the list, printed once with the packages it covers.
 
 ## Packages
 
-- `@noble/hashes` 2.4.0 (MIT)
+- `@noble/hashes` 2.5.0 (MIT)
 - `@open-spaced-repetition/srs-kit` 1.0.1 (BSD-3-Clause)
 - `@scarf/scarf` 1.4.0 (Apache-2.0)
 - `@stdlib/array-float32` 0.2.3 (Apache-2.0)
@@ -167,7 +167,7 @@ text they ship follows the list, printed once with the packages it covers.
 - `break_infinity.js` 2.2.0 (MIT)
 - `debug` 2.6.9 (MIT)
 - `es-errors` 1.3.0 (MIT)
-- `fflate` 0.8.3 (MIT)
+- `fflate` 0.8.4 (MIT)
 - `function-bind` 1.1.2 (MIT)
 - `hasown` 2.0.4 (MIT)
 - `is-core-module` 2.17.0 (MIT)
