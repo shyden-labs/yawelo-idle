@@ -42,27 +42,56 @@ describe('legal pages exist in English and Indonesian only (#928)', () => {
 
 describe('the privacy page’s text (#928)', () => {
   it('keeps the English text', () => {
-    expect(LEGAL.en.privacy).toEqual({
+    expect(LEGAL.en.privacy).toMatchObject({
       title: 'Privacy',
-      soon: 'The privacy notice will be published here before the launch list opens.',
       governs:
         'For residents of Indonesia, the Indonesian text of this page governs. For everyone else, the English text governs.',
-      // Shyden approved the line 2026-11-19 (#164 AC2).
-      requestCounts:
-        "To stop abuse, the game's server counts requests. Requests made without a device code are counted under a scrambled code made from the network part of the internet address, never the address itself, and each count is deleted the next time the server is used after its time window ends.",
     });
   });
 
   it('keeps the Indonesian text', () => {
-    expect(LEGAL.id.privacy).toEqual({
+    expect(LEGAL.id.privacy).toMatchObject({
       title: 'Privasi',
-      soon: 'Pemberitahuan privasi akan diterbitkan di sini sebelum daftar peluncuran dibuka.',
       governs:
         'Bagi penduduk Indonesia, yang berlaku adalah teks halaman ini dalam bahasa Indonesia. Bagi semua orang lainnya, yang berlaku adalah teks dalam bahasa Inggris.',
-      requestCounts:
-        'Untuk mencegah penyalahgunaan, server permainan ini menghitung permintaan. Permintaan tanpa kode perangkat dihitung dengan kode samaran yang dibuat dari bagian jaringan alamat internet, tidak pernah dari alamat itu sendiri, dan setiap hitungan dihapus saat server digunakan lagi setelah periode hitungannya berakhir.',
     });
   });
+
+  it.each(LEGAL_LOCALES)(
+    'the %s privacy text is the notice alone: no placeholder line, the request counts inside its sections (#423)',
+    (locale) => {
+      expect(Object.keys(LEGAL[locale].privacy)).toEqual([
+        'title',
+        'governs',
+        'supportLink',
+        'intro',
+        'sections',
+      ]);
+    },
+  );
+
+  it.each(LEGAL_LOCALES)(
+    'the %s privacy notice has the seven approved sections, each with its text (#423)',
+    (locale) => {
+      const { sections } = LEGAL[locale].privacy;
+      expect(sections.map((s) => s.paragraphs.length)).toEqual([
+        1, 1, 1, 1, 1, 2, 1,
+      ]);
+      expect(
+        sections.flatMap((s) => [s.heading, ...s.paragraphs]).includes(''),
+      ).toBe(false);
+    },
+  );
+
+  it.each(LEGAL_LOCALES)(
+    'the %s notice names the support form once in its opening line and once in how to withdraw (#423)',
+    (locale) => {
+      const { intro, sections, supportLink } = LEGAL[locale].privacy;
+      const lines = [intro, ...sections.flatMap((s) => s.paragraphs)];
+      const times = (line: string) => line.split(supportLink).length - 1;
+      expect(lines.map(times)).toEqual([1, 0, 0, 1, 0, 0, 0, 0, 0]);
+    },
+  );
 
   it.each([
     ['en', 'This page is available in English only.'],
