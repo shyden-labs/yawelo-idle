@@ -40,6 +40,12 @@ interface Job {
 const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
   jobs: Record<string, Job>;
 };
+/** The browsers job moved to its own reusable workflow (#1219). */
+const browsersWorkflow = parse(
+  readFileSync('.github/workflows/browsers.yml', 'utf8'),
+) as {
+  jobs: Record<string, Job>;
+};
 const deployDev = parse(
   readFileSync('.github/workflows/deploy-dev.yml', 'utf8'),
 ) as { jobs: Record<string, Job> };
@@ -121,7 +127,7 @@ describe('the web end-to-end suite (#123 AC3)', () => {
   });
 
   it('runs in CI’s browsers job, once, after the cross-engine check', () => {
-    const steps = ci.jobs['browsers']?.steps ?? [];
+    const steps = browsersWorkflow.jobs['browsers']?.steps ?? [];
     const runs = steps.map((s) => runOf(s));
     expect(runs.filter((run) => run === 'npm run test:web')).toHaveLength(1);
     expect(runs.indexOf('npm run test:web')).toBe(

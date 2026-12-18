@@ -268,19 +268,12 @@ describe('Dependabot keeps the pins from rotting', () => {
     );
   });
 
-  it('opens every PR against develop, never straight at main', () => {
+  it('opens every PR against the default branch, main, naming no target (repo-template v0.4.3, #1219)', () => {
     const config = configBody();
     const ecosystems = (config.match(/package-ecosystem:/g) ?? []).length;
-    const onDevelop = config.match(/target-branch:\s*["']?develop["']?/g) ?? [];
-
-    // Measured 2 at b2a6f3f (#82): npm and github-actions.
+    // Measured 3 at 6e885f0c: npm, github-actions and docker.
     expect(ecosystems, 'ecosystems declared').toBeGreaterThan(1);
-    expect(
-      onDevelop.length,
-      'an ecosystem defaults to the default branch, bypassing the develop gate',
-    ).toBe(ecosystems);
-    const onMain = config.match(/target-branch:\s*["']?main["']?/g) ?? [];
-    expect(onMain).toEqual([]);
+    expect(config.match(/target-branch:/g) ?? []).toEqual([]);
   });
 
   /**
@@ -552,11 +545,10 @@ describe('every catch-all group excludes every pattern group (#705)', () => {
 });
 
 describe('Dependabot bumps the Node pin (#793)', () => {
-  it('watches the Dockerfile for develop and never offers a new Node major', () => {
+  it('watches the Dockerfile for main and never offers a new Node major', () => {
     expect(updateFor('docker')).toEqual({
       'package-ecosystem': 'docker',
       directory: '/docker/node',
-      'target-branch': 'develop',
       schedule: { interval: 'weekly' },
       ignore: [
         {

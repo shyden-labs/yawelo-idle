@@ -25,7 +25,7 @@ interface Step {
   with?: Record<string, string>;
 }
 
-const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+const ci = parse(readFileSync('.github/workflows/browsers.yml', 'utf8')) as {
   jobs: Record<string, { steps: Step[] }>;
 };
 const steps = ci.jobs['browsers']?.steps ?? [];
@@ -133,7 +133,7 @@ describe('the Edge install in the browsers job (#1092)', () => {
   );
 
   it('carries the version comment on both cache pins in the file', () => {
-    const text = readFileSync('.github/workflows/ci.yml', 'utf8');
+    const text = readFileSync('.github/workflows/browsers.yml', 'utf8');
     expect(text).toContain(`actions/cache/restore@${CACHE_SHA}`);
     expect(text).toContain(`actions/cache/save@${CACHE_SHA}`);
   });
