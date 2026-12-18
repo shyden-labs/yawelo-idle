@@ -568,7 +568,9 @@ describe('Dependabot bumps the Node pin (#793)', () => {
   });
 });
 
-const lockedVersionsOf = (name: string): { path: string; version: string }[] => {
+const lockedVersionsOf = (
+  name: string,
+): { path: string; version: string }[] => {
   const lock: unknown = JSON.parse(readFileSync('package-lock.json', 'utf8'));
   const packages =
     isRecord(lock) && isRecord(lock.packages) ? lock.packages : {};
