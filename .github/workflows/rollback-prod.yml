@@ -32,6 +32,8 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -79,6 +81,7 @@ jobs:
       # (prod-version.ts) before this job could start.
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.commit }}
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)

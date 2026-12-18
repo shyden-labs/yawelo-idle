@@ -29,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)

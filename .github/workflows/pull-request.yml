@@ -55,4 +55,4 @@ jobs:
   browsers:
     permissions:
       contents: read
-    uses: ./.github/workflows/browsers.yml
+    uses: $/.github/workflows/browsers.yml

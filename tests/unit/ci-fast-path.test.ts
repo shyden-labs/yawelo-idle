@@ -267,7 +267,10 @@ describe('the classifier step (#360 AC1)', () => {
 
   it('has the commit’s first parent to diff against: checkout fetches two levels', () => {
     const checkout = steps().find((s) => idOf(s) === 'actions/checkout');
-    expect(checkout?.with).toEqual({ 'fetch-depth': 2 });
+    expect(checkout?.with).toEqual({
+      'fetch-depth': 2,
+      'persist-credentials': false,
+    });
   });
 
   it('takes no input, so every caller tests its event’s own commit (#679)', () => {
@@ -296,7 +299,7 @@ describe('deploy-dev always tests in full (#360 AC3)', () => {
 
   it('calls build-and-test with no input', () => {
     const test = read('deploy-dev.yml').jobs['test'];
-    expect(test?.uses).toBe('./.github/workflows/ci.yml');
+    expect(test?.uses).toBe('$/.github/workflows/ci.yml');
     expect(test?.with).toBeUndefined();
   });
 });

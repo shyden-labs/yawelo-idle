@@ -54,6 +54,7 @@ jobs:
           fi
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           # The commit and its parents: classify diffs HEAD^1..HEAD.
           fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -201,7 +202,7 @@ jobs:
 
   # The browsers job lives in browsers.yml (#1219), called here for deploy-dev.
   browsers:
-    uses: ./.github/workflows/browsers.yml
+    uses: $/.github/workflows/browsers.yml
 
   # Every suite pull-request CI runs, under coverage, one after another, in a
   # job of its own so the unit step above keeps coverage off (#728). It fails
@@ -217,6 +218,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)

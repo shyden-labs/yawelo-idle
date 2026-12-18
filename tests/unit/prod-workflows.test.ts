@@ -100,7 +100,7 @@ describe('the production release (#621 AC4)', () => {
 
   it('runs the whole build-and-test suite on the released commit first', () => {
     expect(job('deploy-prod.yml', 'test').uses).toBe(
-      './.github/workflows/ci.yml',
+      '$/.github/workflows/ci.yml',
     );
     expect(job('deploy-prod.yml', 'deploy').needs).toBe('test');
   });

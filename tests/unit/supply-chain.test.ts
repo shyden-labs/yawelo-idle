@@ -54,7 +54,7 @@ const externalUses = () =>
         where: `${file}:${String(i + 1)}`,
         text: text.trim(),
       }))
-      .filter(({ text }) => /^(-\s*)?uses:\s*[^.\s]/.test(text)),
+      .filter(({ text }) => /^(-\s*)?uses:\s*[^.$\s]/.test(text)),
   );
 
 const dependabot = () =>
@@ -90,7 +90,7 @@ const parsedUses = (): string[] =>
         ...steps.map((step) => (isRecord(step) ? step.uses : undefined)),
       ]
         .filter((uses): uses is string => typeof uses === 'string')
-        .filter((uses) => !uses.startsWith('./'));
+        .filter((uses) => !uses.startsWith('./') && !uses.startsWith('$/'));
     });
   });
 

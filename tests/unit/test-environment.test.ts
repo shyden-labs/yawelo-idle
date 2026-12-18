@@ -108,7 +108,7 @@ describe('the TEST deploy (#784 AC5)', () => {
   });
 
   it('runs the whole build-and-test suite on the cut first', () => {
-    expect(job('test').uses).toBe('./.github/workflows/ci.yml');
+    expect(job('test').uses).toBe('$/.github/workflows/ci.yml');
     expect(job('deploy').needs).toBe('test');
   });
 
