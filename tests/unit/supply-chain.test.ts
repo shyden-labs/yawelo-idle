@@ -567,3 +567,40 @@ describe('Dependabot bumps the Node pin (#793)', () => {
     });
   });
 });
+
+const lockedVersionsOf = (
+  name: string,
+): { path: string; version: string }[] => {
+  const lock: unknown = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  const packages =
+    isRecord(lock) && isRecord(lock.packages) ? lock.packages : {};
+  return Object.entries(packages).flatMap(([path, entry]) =>
+    path.endsWith(`node_modules/${name}`) &&
+    isRecord(entry) &&
+    typeof entry.version === 'string'
+      ? [{ path, version: entry.version }]
+      : [],
+  );
+};
+
+const atLeast = (version: string, floor: readonly number[]): boolean => {
+  const parts = version.split('.').map(Number);
+  const index = floor.findIndex((part, i) => (parts[i] ?? 0) !== part);
+  return index === -1 || (parts[index] ?? 0) > (floor[index] ?? 0);
+};
+
+describe('css-what carries the fixes for three advisories (#1233)', () => {
+  // GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff are
+  // fixed in css-what 8.1.0; svgo 4.1.0 still asks ^7, so package.json
+  // overrides it until svgo moves (follow-up ticket drops the override).
+  it('the lockfile installs css-what, so there is a version to check', () => {
+    expect(lockedVersionsOf('css-what').length).toBeGreaterThan(0);
+  });
+
+  it('every css-what in the lockfile is 8.1.0 or newer', () => {
+    const tooOld = lockedVersionsOf('css-what').filter(
+      ({ version }) => !atLeast(version, [8, 1, 0]),
+    );
+    expect(tooOld).toEqual([]);
+  });
+});
