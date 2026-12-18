@@ -1,5 +1,7 @@
 # Yawelo Idle
 
+[![Shyden's coding progress](https://progress.shyden.co.uk/card.svg)](https://progress.shyden.co.uk)
+
 An idle game for learning a real language. English speakers learn Indonesian (`en-id`) while journeying across the Indonesian archipelago; Indonesian speakers learn English (`id-en`) while journeying across the English-speaking world. Words you pick up power the game, and reviewing them with spaced repetition makes them stronger. Nobody is ever forced to study.
 
 It is built once for the web and shipped to browsers (PWA), Steam (Electron) and iOS/Android (Capacitor), by [Shyden Labs](https://shyden.co.uk).
