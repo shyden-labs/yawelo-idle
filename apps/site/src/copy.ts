@@ -291,11 +291,8 @@ export const COPY: Record<Locale, Copy> = {
 /** One legal page's text in one language. */
 export interface LegalText {
   title: string;
-  soon: string;
   /** Says, in this text's own language, which text governs for whom (#928 AC2). */
   governs: string;
-  /** How the sync server counts requests to stop abuse (#164 AC2). */
-  requestCounts: string;
   /** The opening line: who the controller is and where requests go (#423). */
   intro: string;
   /**
@@ -325,13 +322,10 @@ export const LEGAL: Record<LegalLocale, Record<LegalPage, LegalText>> = {
   en: {
     privacy: {
       title: COPY_EN.privacy.title.text,
-      soon: 'The privacy notice will be published here before the launch list opens.',
       governs:
         'For residents of Indonesia, the Indonesian text of this page governs. For everyone else, the English text governs.',
-      // Approved by Shyden 2026-11-19 (#164 AC2).
-      requestCounts:
-        "To stop abuse, the game's server counts requests. Requests made without a device code are counted under a scrambled code made from the network part of the internet address, never the address itself, and each count is deleted the next time the server is used after its time window ends.",
-      // The notice below: approved by Shyden 2026-12-06 (#423).
+      // The notice: approved by Shyden 2026-12-06 (#423); its request-count
+      // line on 2026-11-19 (#164 AC2).
       supportLink: 'support form',
       intro:
         'The controller is Shyden Labs, in Indonesia. Questions and requests go through the support form.',
@@ -387,14 +381,9 @@ export const LEGAL: Record<LegalLocale, Record<LegalPage, LegalText>> = {
     privacy: {
       // Google read-back 2026-11-08: "Privacy"
       title: 'Privasi',
-      // Google read-back 2026-11-08: "A privacy notice will be published here before the launch listing opens."
-      soon: 'Pemberitahuan privasi akan diterbitkan di sini sebelum daftar peluncuran dibuka.',
       // Google read-back 2026-11-08: "For Indonesian residents, the Indonesian text on this page applies. For everyone else, the English text applies."
       governs:
         'Bagi penduduk Indonesia, yang berlaku adalah teks halaman ini dalam bahasa Indonesia. Bagi semua orang lainnya, yang berlaku adalah teks dalam bahasa Inggris.',
-      // Google read-back 2026-11-19: "To prevent abuse, this game server counts requests. Requests without a device code are counted using a pseudonym generated from the network portion of the internet address, never the address itself, and each count is cleared when the server is used again after its count period has expired."
-      requestCounts:
-        'Untuk mencegah penyalahgunaan, server permainan ini menghitung permintaan. Permintaan tanpa kode perangkat dihitung dengan kode samaran yang dibuat dari bagian jaringan alamat internet, tidak pernah dari alamat itu sendiri, dan setiap hitungan dihapus saat server digunakan lagi setelah periode hitungannya berakhir.',
       // Google read-back 2026-12-06: "help form" (the support page's own word, COPY.id.support)
       supportLink: 'formulir bantuan',
       // Google read-back 2026-12-06: "The data controller is Shyden Labs, based in Indonesia. Questions and requests are submitted via the support form."

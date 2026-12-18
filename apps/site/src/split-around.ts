@@ -4,5 +4,8 @@
  * exactly once.
  */
 export function splitAround(text: string, phrase: string): [string, string] {
-  throw new Error(`splitAround is not written yet (${phrase}, ${text})`);
+  const at = text.indexOf(phrase);
+  if (at === -1 || text.includes(phrase, at + 1))
+    throw new Error(`"${phrase}" must stand exactly once in "${text}"`);
+  return [text.slice(0, at), text.slice(at + phrase.length)];
 }
