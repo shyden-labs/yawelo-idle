@@ -370,10 +370,31 @@ describe('legal pages are English and Indonesian (#928)', () => {
       expect(html).toContain(
         `<p data-governing-language>${LEGAL[locale][page].governs}</p>`,
       );
-      // The request counts line (#164 AC2), as the page escapes it.
-      expect(html).toContain(
-        `<p data-request-counts>${LEGAL[locale][page].requestCounts.replaceAll("'", '&#39;')}</p>`,
-      );
+      // The notice (#423): each heading, each line, and the words naming the
+      // support form linked to the support page, as the page escapes them.
+      const legal = LEGAL[locale][page];
+      const escaped = (text: string) => text.replaceAll("'", '&#39;');
+      const lines = [
+        legal.intro,
+        ...legal.sections.flatMap((s) => s.paragraphs),
+      ];
+      expect(html.split('<p data-legal-text>').length - 1).toBe(lines.length);
+      expect(
+        legal.sections.filter(
+          (s) => !html.includes(`<h2>${escaped(s.heading)}</h2>`),
+        ),
+      ).toEqual([]);
+      expect(
+        lines
+          .flatMap((line) => line.split(legal.supportLink))
+          .filter((piece) => !html.includes(escaped(piece))),
+      ).toEqual([]);
+      expect(
+        html.split(
+          `<a href="${pagePath(locale, 'support')}">${legal.supportLink}</a>`,
+        ).length - 1,
+      ).toBe(lines.filter((line) => line.includes(legal.supportLink)).length);
+      expect(html).not.toContain('data-request-counts');
       expect(html).not.toContain('data-english-only-note');
     },
   );

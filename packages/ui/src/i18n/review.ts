@@ -61,7 +61,7 @@ export const review: Readonly<Record<UiKey, Review>> = {
       'kbbi:bergabung',
       'kbbi:daftar',
       'kbbi:peluncuran',
-      'site-copy:privacy.soon',
+      'site-copy:LEGAL.id.privacy',
     ],
     'join the launch list',
     null,

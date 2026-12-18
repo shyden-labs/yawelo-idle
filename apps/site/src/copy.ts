@@ -11,6 +11,7 @@
  * (docs/translations/2026-10-16-holding-page-id.md).
  */
 import { COPY_EN } from './copy-en';
+import { sectionsOf } from './sections';
 import type { LegalLocale, LegalPage, Locale, LocalisedPage } from './i18n';
 
 /**
@@ -291,11 +292,23 @@ export const COPY: Record<Locale, Copy> = {
 /** One legal page's text in one language. */
 export interface LegalText {
   title: string;
-  soon: string;
   /** Says, in this text's own language, which text governs for whom (#928 AC2). */
   governs: string;
-  /** How the sync server counts requests to stop abuse (#164 AC2). */
-  requestCounts: string;
+  /** The opening line: who the controller is and where requests go (#423). */
+  intro: string;
+  /**
+   * The words naming the support form, the only route for requests (no page
+   * shows an email address, global rule 2026-11-23); the page links them
+   * wherever a line holds them.
+   */
+  supportLink: string;
+  sections: readonly LegalSection[];
+}
+
+/** One heading of a legal page and the paragraphs under it (#423). */
+export interface LegalSection {
+  heading: string;
+  paragraphs: readonly string[];
 }
 
 /**
@@ -310,26 +323,90 @@ export const LEGAL: Record<LegalLocale, Record<LegalPage, LegalText>> = {
   en: {
     privacy: {
       title: COPY_EN.privacy.title.text,
-      soon: 'The privacy notice will be published here before the launch list opens.',
       governs:
         'For residents of Indonesia, the Indonesian text of this page governs. For everyone else, the English text governs.',
-      // Approved by Shyden 2026-11-19 (#164 AC2).
-      requestCounts:
-        "To stop abuse, the game's server counts requests. Requests made without a device code are counted under a scrambled code made from the network part of the internet address, never the address itself, and each count is deleted the next time the server is used after its time window ends.",
+      // The notice: approved by Shyden 2026-12-06 (#423); its request-count
+      // line on 2026-11-19 (#164 AC2).
+      supportLink: 'support form',
+      intro:
+        'The controller is Shyden Labs, in Indonesia. Questions and requests go through the support form.',
+      sections: sectionsOf(`
+## What is collected
+
+When you join the launch list: your email address, the site language you used, the course you are interested in if you pick one, and your confirmations that you agree to the emails and are 18 or older.
+
+## Why it may be held
+
+Your consent. The list is used only to send one email when Yawelo Idle launches and at most one milestone update a month.
+
+## How to withdraw your consent
+
+Use the unsubscribe link in any email, or send a request through the support form. Your address is removed within 72 hours. You can also ask to see, correct or delete your details the same way.
+
+## How long it is kept
+
+Your address is kept until you unsubscribe, or until 30 days after Yawelo Idle launches, when the whole list is deleted.
+
+## Who holds the list
+
+The list is held by Buttondown, LLC, which processes it only on Shyden Labs' instructions. It is stored in the United States (Amazon Web Services, Oregon), under the European Commission's standard contractual clauses in Buttondown's data processing agreement. Email opens and clicks are not tracked.
+
+## What the servers log
+
+The site runs on Cloudflare. To deliver pages and protect the site from attack, Cloudflare processes each visitor's internet address and request details as a processor for Shyden Labs. The site keeps no logs of its own.
+
+To stop abuse, the game's server counts requests. Requests made without a device code are counted under a scrambled code made from the network part of the internet address, never the address itself, and each count is deleted the next time the server is used after its time window ends.
+
+## Cookies and analytics
+
+This site sets no cookies. The only thing it loads from another website is Cloudflare Web Analytics' counting script, which counts visits: the page, the referring site, the country, and the device, browser and operating system. It uses no cookies or local storage and does not fingerprint you.
+`),
     },
   },
   id: {
     privacy: {
       // Google read-back 2026-11-08: "Privacy"
       title: 'Privasi',
-      // Google read-back 2026-11-08: "A privacy notice will be published here before the launch listing opens."
-      soon: 'Pemberitahuan privasi akan diterbitkan di sini sebelum daftar peluncuran dibuka.',
       // Google read-back 2026-11-08: "For Indonesian residents, the Indonesian text on this page applies. For everyone else, the English text applies."
       governs:
         'Bagi penduduk Indonesia, yang berlaku adalah teks halaman ini dalam bahasa Indonesia. Bagi semua orang lainnya, yang berlaku adalah teks dalam bahasa Inggris.',
-      // Google read-back 2026-11-19: "To prevent abuse, this game server counts requests. Requests without a device code are counted using a pseudonym generated from the network portion of the internet address, never the address itself, and each count is cleared when the server is used again after its count period has expired."
-      requestCounts:
-        'Untuk mencegah penyalahgunaan, server permainan ini menghitung permintaan. Permintaan tanpa kode perangkat dihitung dengan kode samaran yang dibuat dari bagian jaringan alamat internet, tidak pernah dari alamat itu sendiri, dan setiap hitungan dihapus saat server digunakan lagi setelah periode hitungannya berakhir.',
+      // Google read-back 2026-12-06: "help form" (the support page's own word, COPY.id.support)
+      supportLink: 'formulir bantuan',
+      // Google read-back 2026-12-06: "The data controller is Shyden Labs, based in Indonesia. Questions and requests are submitted via the support form."
+      intro:
+        'Pengendali data adalah Shyden Labs, di Indonesia. Pertanyaan dan permintaan disampaikan melalui formulir bantuan.',
+      // Each line is read back by Google in docs/translations/2026-12-06-privacy-notice-id.md (#423).
+      sections: sectionsOf(`
+## Apa yang dikumpulkan
+
+Saat Anda bergabung dengan daftar peluncuran: alamat email Anda, bahasa situs yang Anda gunakan, kursus yang Anda minati jika Anda memilihnya, serta konfirmasi Anda bahwa Anda menyetujui email tersebut dan berusia 18 tahun atau lebih.
+
+## Mengapa data ini dapat disimpan
+
+Persetujuan Anda. Daftar ini hanya digunakan untuk mengirim satu email saat Yawelo Idle diluncurkan dan paling banyak satu kabar perkembangan setiap bulan.
+
+## Cara menarik persetujuan Anda
+
+Gunakan tautan berhenti berlangganan di email mana pun, atau kirim permintaan melalui formulir bantuan. Alamat Anda dihapus dalam 72 jam. Anda juga dapat meminta untuk melihat, memperbaiki, atau menghapus data Anda dengan cara yang sama.
+
+## Berapa lama data disimpan
+
+Alamat Anda disimpan sampai Anda berhenti berlangganan, atau sampai 30 hari setelah Yawelo Idle diluncurkan, saat seluruh daftar dihapus.
+
+## Siapa yang menyimpan daftar ini
+
+Daftar ini disimpan oleh Buttondown, LLC, yang memprosesnya hanya atas instruksi Shyden Labs. Daftar ini disimpan di Amerika Serikat (Amazon Web Services, Oregon), berdasarkan klausul kontrak standar Komisi Eropa dalam perjanjian pemrosesan data Buttondown. Email yang dibuka dan tautan yang diklik tidak dilacak.
+
+## Apa yang dicatat oleh server
+
+Situs ini berjalan di Cloudflare. Untuk menayangkan halaman dan melindungi situs dari serangan, Cloudflare memproses alamat internet dan rincian permintaan setiap pengunjung sebagai pemroses data untuk Shyden Labs. Situs ini tidak menyimpan catatan sendiri.
+
+Untuk mencegah penyalahgunaan, server permainan ini menghitung permintaan. Permintaan tanpa kode perangkat dihitung dengan kode samaran yang dibuat dari bagian jaringan alamat internet, tidak pernah dari alamat itu sendiri, dan setiap hitungan dihapus saat server digunakan lagi setelah periode hitungannya berakhir.
+
+## Cookie dan analitik
+
+Situs ini tidak memasang cookie. Satu-satunya yang dimuat dari situs web lain adalah skrip penghitung Cloudflare Web Analytics, yang menghitung kunjungan: halaman, situs perujuk, negara, serta perangkat, peramban, dan sistem operasi. Skrip ini tidak menggunakan cookie atau penyimpanan lokal dan tidak melakukan sidik jari (fingerprinting) terhadap Anda.
+`),
     },
   },
 };
