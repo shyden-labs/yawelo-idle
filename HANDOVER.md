@@ -1,33 +1,28 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-18 15:25 WIB by session yawelo-idle-5e (fully auto). Branch `handover/2026-10-17-d`. One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim; no local job running, so none is DEAD. Outside waits: none of ours in CI.
+**Written:** 2026-12-18 17:05 WIB by session yawelo-idle-5e (fully auto). Work branch `423-privacy-notice-2` (draft PR #1248). One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim. Outside wait: deploy-dev run 50270515487 on scratch branch `423-scratch-worker-red` (c97e27be: step 1 plus the Worker test only).
 
-Shyden's answers (2026-12-18): start #1237 after #1233, at Node 26.15.1 (done). He is adding the production `v*` Tag rule (not there at 14:21: only `branch main`). He chose to file the README card (#1242) and the commit-stamp ticket (#1241, filed, P5). The svgo follow-up goes in at P4 once he creates `~/.claude/allow-non-p0-defect-once` (not there at 14:21).
+Shyden's answers (2026-12-18, after /clear): the CI pause is **lifted**: work by board Priority on the current develop-based CI; #1219 (the move to the new CI) follows once shyden.co.uk#1419's pilot lands. Production's "Allow administrators to bypass" is **off** (read back `can_admins_bypass: false`). He removes `~/.claude/allow-non-p0-defect-once` himself. repo-template-6e will message when #390, #382 and v0.3.2 are done: implement it at once.
 
-## Done this session
+## #423: restarted after a TDD slip
 
-- **#1233 css-what**: merged 54141d89 (PR #1243), closed. Its follow-up is #1247 (P4, 1 pt), filed with Shyden's consent.
-- **#1237 Node 26.15.1**: merged 39bb79c0 (PR #1245), closed with evidence (CI run 50240699264 printed v26.15.1). Dependabot #1239 closed as superseded.
-- Filed #1241 (P5), #1242 (P2), and **#1244 (P0, 3 pts)**: rate-memo "the words held" timed out at 1024 ms in one full unit run, a repeat of #930. Measurements are in the ticket.
-- Clean-up: deleted 3 Dependabot branches whose PRs were closed; memory checked (119 files, no backups, no dead links); no worktrees. Recorded with `cleanup-done.sh` (2026-12-18).
-- #956: commented that the red dailies since 12-15 are the css-what security update; they should clear after #1233.
-- Told the other projects about Node 26.15.1. Each has its own ticket: repo-template#381/#382 (will report with its release tag), hands-on#266, playwright-devices#150 (ETA 12-19), ShyTalk#653, steadyhand#646/#647, shyden.co.uk#1442 (PR #1443), shydesk#397 (PR #398).
-- repo-template#361: projects will call the template's workflows at a tag. Yawelo's switch (#1219) hasn't started; repo-template-6e sends the steps.
+PR #1221 was closed: its browser test (`tests/site/privacy.spec.ts`) runs only in deploy-dev's site-smoke and was never seen red before the page code. Fresh branch `423-privacy-notice-2`:
+
+1. 0692a0b4: browser test + approved text as data. READ RED: deploy-dev run 50266410830, site-smoke failed both privacy tests on chromium, firefox, webkit, msedge (8 of 48) at `locator('h2')`; commented on #1248.
+2. 0091f5e4 (pushed): unit tests. READ RED on #1248's CI run 50269282491: 8 by name (splitAround 6, legal shape 2). The Worker test in `apps/site/test/site.test.ts` never ran there (build-and-test stops at the unit step), so scratch branch `423-scratch-worker-red` holds step 1 + that test alone; deploy-dev run 50270515487 must show "the en/id privacy page says which text governs" failing in the Worker step. Then delete the scratch branch.
+3. Then the code, written new: `splitAround` (indexOf + second-occurrence check), `Privacy.astro` renders intro + h2 sections as `<p data-legal-text>`, linking `supportLink` to `pagePath(locale, 'support')`; drop `soon` and `requestCounts` from `LegalText` and LEGAL; drop the unused `COPY_EN.privacy` headings (collected…noCookies); `packages/ui/src/i18n/review.ts` source `site-copy:privacy.soon` → `site-copy:LEGAL.id.privacy`. Mutate once, put back.
+4. AC5 (the form links to the notice) is circular with #344 (which waits on #423 and already requires the link in its AC1): ask Shyden whether to move AC5 to #344.
 
 ## Resume steps
 
-1. `ListAgents`; read peer messages. Re-check the Tag rule (`gh api repos/shyden-labs/yawelo-idle/environments/production/deployment-branch-policies`) and the consent file.
-2. **#1224**: PR #1232 merged (905819c3). AC4 met 15:05 WIB: Shyden said "you do it" and the `v*` Tag rule was added in Chrome; the read-back lists `branch main` and `tag v*`. Only AC5 is left (after the next merge to main). Note: production has "Allow administrators to bypass configured protection rules" ticked; raise it with Shyden.
-3. **#1242**: closed, merged 62694bd4 (PR #1246); hands-on-a7 told.
-4. The defects hook's one-time consent Shyden created was used for #1247 and is still on disk; removing it is his call.
-5. This Mac's Node moved to 26.15.1 at Shyden's word (15:00 WIB): official darwin-arm64 build, SHA-256 checked against SHASUMS256.txt (no GPG on the Mac), `current` -> v26.15.1, globals appium 3.4.2 and cf 1.1.0 reinstalled. v26.15.0 is kept as the fallback.
-6. Dependabot PRs (#1225, #1227, #1229, #1230, #1231, #1240) rebased onto develop. #1231 (noble/hashes) fails only on THIRD-PARTY-NOTICES.md, which needs `npm run notices`. They are parked under the CI pause unless Shyden says otherwise.
-7. #1219 (develop-to-main move): `release-cut`, a required check on main, runs on pull_request_target, which GitHub now blocks. Steps are in the #1219 comment (repo-template#384).
-8. Otherwise, while the CI pause holds, only answer messages. Next by board: #423, then #1244 (P0).
+1. `ListAgents`; read peer messages (repo-template-6e's release message wins over everything).
+2. Read run 50266410830's site-smoke log for the two privacy tests failing by name; then `git push` 0091f5e4 and read PR #1248's reds; then the code.
+3. Dependabot PRs: merge each when green, one at a time (each develop merge deploys DEV). #1240: I pushed b6eb1dcd (`npm dedupe vite`: one copy, 8.4.4; the two copies' types broke apps/web/vite.config.ts) and bb53b963 (notices). #1231: MERGED 18711209. #1225, #1227, #1229, #1230: updated with GitHub's Update branch 16:55 WIB (Dependabot ignored the App's rebase comments). A stash from #1231's branch (`stash@{0}`, the same notices change, now merged) is left.
+4. Next by board after #423: #1244 (P0). Lead posted on the ticket: the AC5 group's first case takes 47 ms alone against 15–20 ms for the rest (warm-up). AC1's sampled runs still to do: the first attempt (a looping script) was stopped at 17:00 WIB before any run, because the hook locked the whole script and held up repo-template's release push. Rerun as one Bash call per run, sampling around each.
 
 ## Parked (unchanged)
 
-#423 privacy notice (P0, draft PR #1221, open splitAround section at `apps/site/src/split-around.ts`), #1219 release process (blocked by shyden.co.uk#1419), #1220, #1222, #1186, #1223 (Workers Free rework), #1190 and the ACs parked for Shyden, #992/#993 (playwright-devices#7, #16).
+#1219 (blocked by shyden.co.uk#1419), #1220, #1222, #1186, #1223, #1190, #992/#993, #1224 AC5 (after the next merge to main).
 
 ## Progress page
 
