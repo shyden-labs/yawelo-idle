@@ -50,7 +50,7 @@ const runtimeConsumers = (lock: PackageLock): string[] =>
     .map(([path]) => path);
 
 /**
- * Cloudflare's own tools (cf's Vite plugin and type generator, and the test
+ * Cloudflare's own tools (cf, its Vite plugin and type generator, and the test
  * server that runs what it built, #1238), and the door, whose suite starts
  * miniflare itself (tests/support/built-worker.ts) in a range that takes the
  * version those tools name.
@@ -60,6 +60,7 @@ const CLOUDFLARE_TOOLS = [
   'node_modules/@cloudflare/runtime-types',
   'node_modules/@cloudflare/test-server',
   'node_modules/@cloudflare/vite-plugin',
+  'node_modules/cf',
 ];
 
 const versionsOf = (name: string) => {

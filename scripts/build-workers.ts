@@ -1,6 +1,8 @@
 /**
- * Builds the Workers the Worker suites serve (#1238), each with the Vite
- * build `cf build` runs (which would build only Astro's pages in apps/site), in its mode, and keeps each build in its own folder (tests/support/worker-builds.ts).
+ * Builds the Workers the Worker suites serve (#1238), each in its mode with
+ * the Vite build `cf build` runs (`cf build` itself would build only Astro's
+ * pages in apps/site), and keeps each build in its own folder
+ * (tests/support/worker-builds.ts).
  * With WORKER_COVERAGE_DIR set, each bundle is counted as it runs (#1093).
  *
  *   node scripts/build-workers.ts

@@ -134,6 +134,7 @@ describe('buildWorkers', () => {
 
   it('builds every Worker the suites start through cf', () => {
     expect(CF_WORKERS).toEqual([
+      'apps/door@prod',
       'apps/site@dev',
       'apps/site@roadmap-test',
       'apps/sync-worker@dev',

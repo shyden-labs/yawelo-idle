@@ -1,9 +1,6 @@
-import { join } from 'node:path';
 import type { webcrypto } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import siteConfig from '../../apps/site/cloudflare.config';
-
-const ROOT = new URL('../../', import.meta.url).pathname;
 import {
   DOOR_CLIENT_HEADER,
   DOOR_HOST_HEADER,
