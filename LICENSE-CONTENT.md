@@ -11,6 +11,10 @@ Yawelo Idle's **code** is licensed under Apache-2.0 (`LICENSE`). Its **course co
 
 Attribute content to **"Yawelo Idle, Shyden Labs"**, together with the upstream source named in the item's `source` field. The game's attribution screen lists every source.
 
+## Candidate word pools
+
+The word lists in `tools/word-pools/pools` are where drafting starts; they are not part of the game. They are adapted from [Wiktionary](https://en.wiktionary.org/) (through [Kaikki](https://kaikki.org/)) and [FrequencyWords](https://github.com/hermitdave/FrequencyWords), and licensed CC BY-SA 4.0. English levels come from the CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies, retrieved through [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj). Each file's address, date and checksum are in `tools/word-pools/pools/report.md`.
+
 ## Not licensed
 
 The Yawelo Idle name and logo are not covered by either licence. See [`TRADEMARKS.md`](TRADEMARKS.md).

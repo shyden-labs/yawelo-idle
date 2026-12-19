@@ -1,0 +1,258 @@
+{
+  "id": [
+    {
+      "lemma": "seks",
+      "why": "sexual"
+    },
+    {
+      "lemma": "seksual",
+      "why": "sexual"
+    },
+    {
+      "lemma": "bercinta",
+      "why": "sexual"
+    },
+    {
+      "lemma": "meniduri",
+      "why": "sexual"
+    },
+    {
+      "lemma": "masturbasi",
+      "why": "sexual"
+    },
+    {
+      "lemma": "orgasme",
+      "why": "sexual"
+    },
+    {
+      "lemma": "sperma",
+      "why": "sexual"
+    },
+    {
+      "lemma": "semen",
+      "why": "sexual"
+    },
+    {
+      "lemma": "kondom",
+      "why": "sexual"
+    },
+    {
+      "lemma": "porno",
+      "why": "sexual"
+    },
+    {
+      "lemma": "cabul",
+      "why": "sexual"
+    },
+    {
+      "lemma": "perawan",
+      "why": "sexual"
+    },
+    {
+      "lemma": "telanjang",
+      "why": "sexual"
+    },
+    {
+      "lemma": "nafsu",
+      "why": "sexual"
+    },
+    {
+      "lemma": "penis",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "vagina",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "kemaluan",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "kelamin",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "payudara",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "pantat",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "bokong",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "pemerkosaan",
+      "why": "sexual violence or harassment"
+    },
+    {
+      "lemma": "pemerkosa",
+      "why": "sexual violence or harassment"
+    },
+    {
+      "lemma": "pelecehan",
+      "why": "sexual violence or harassment"
+    },
+    {
+      "lemma": "bajingan",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "jalang",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "banci",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "sial",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "dungu",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "kampret",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "kafir",
+      "why": "an insult or a swear word"
+    },
+    {
+      "lemma": "pelacur",
+      "why": "prostitution"
+    },
+    {
+      "lemma": "selingkuh",
+      "why": "marital affairs"
+    },
+    {
+      "lemma": "berselingkuh",
+      "why": "marital affairs"
+    },
+    {
+      "lemma": "perselingkuhan",
+      "why": "marital affairs"
+    },
+    {
+      "lemma": "narkoba",
+      "why": "illegal drugs"
+    },
+    {
+      "lemma": "narkotika",
+      "why": "illegal drugs"
+    },
+    {
+      "lemma": "ganja",
+      "why": "illegal drugs"
+    },
+    {
+      "lemma": "heroin",
+      "why": "illegal drugs"
+    },
+    {
+      "lemma": "pembantaian",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "penyiksaan",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "memenggal",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "pembunuh",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "pembunuhan",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "teroris",
+      "why": "terrorism"
+    },
+    {
+      "lemma": "terorisme",
+      "why": "terrorism"
+    },
+    {
+      "lemma": "budak",
+      "why": "slavery"
+    },
+    {
+      "lemma": "tahi",
+      "why": "a crude bodily function"
+    },
+    {
+      "lemma": "kentut",
+      "why": "a crude bodily function"
+    },
+    {
+      "lemma": "kencing",
+      "why": "a crude bodily function"
+    }
+  ],
+  "en": [
+    {
+      "lemma": "sex",
+      "why": "sexual"
+    },
+    {
+      "lemma": "naked",
+      "why": "sexual"
+    },
+    {
+      "lemma": "underage",
+      "why": "sexual"
+    },
+    {
+      "lemma": "breast",
+      "why": "a private part of the body"
+    },
+    {
+      "lemma": "suicide",
+      "why": "suicide"
+    },
+    {
+      "lemma": "murder",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "murderer",
+      "why": "graphic violence"
+    },
+    {
+      "lemma": "terror",
+      "why": "terrorism"
+    },
+    {
+      "lemma": "terrorist",
+      "why": "terrorism"
+    },
+    {
+      "lemma": "terrorism",
+      "why": "terrorism"
+    },
+    {
+      "lemma": "slave",
+      "why": "slavery"
+    },
+    {
+      "lemma": "slavery",
+      "why": "slavery"
+    },
+    {
+      "lemma": "handicapped",
+      "why": "an outdated word for disabled people that many find offensive"
+    }
+  ]
+}
