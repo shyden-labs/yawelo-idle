@@ -51,6 +51,11 @@ const uniquePath = (): string => {
   return `${FIXTURES}bundle-${String(paths)}.js`;
 };
 
+// The instrumenter's first use loads its parser, about ten times a later use
+// (126 ms against 5 to 14, measured 2026-12-19). Paid here, where no test is
+// timed: under load it took the first test past its second (#971).
+await load(instrumentWorker(code, map, uniquePath()));
+
 describe('instrumentWorker', () => {
   it('serves the bundle default export through an entrypoint that counts each statement it runs', async () => {
     const path = uniquePath();
