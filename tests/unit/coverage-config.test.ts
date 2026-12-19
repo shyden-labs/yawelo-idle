@@ -13,6 +13,7 @@ import {
   BUDGET_TESTS,
   COVERAGE_EXCLUDE,
   COVERAGE_SUITES,
+  UNIT_BUCKET,
   coverageConfigFile,
 } from '../../scripts/coverage-config.ts';
 
@@ -45,6 +46,10 @@ describe('the suites coverage measures are the ones PR CI runs (#728)', () => {
       'properties',
       'pacing',
     ]);
+  });
+
+  it('holds the threshold to the in-process suites, as the template does (#1219)', () => {
+    expect(UNIT_BUCKET).toEqual(['unit', 'guards', 'properties', 'pacing']);
   });
 
   it('names one config file per suite', () => {
