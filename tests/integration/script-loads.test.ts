@@ -56,6 +56,7 @@ const SCRIPTS = [
   'scripts/sync-secrets.ts',
   'scripts/third-party-notices.ts',
   'scripts/token-reach.ts',
+  'scripts/try-download.ts',
   'scripts/verify-api.ts',
   'scripts/verify-dev-hosts.ts',
   'scripts/verify-dev.ts',
