@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import config from '../../apps/site/cloudflare.config';
+
+/** The dev site Worker's `cf` config (#1238), read as `cf build --mode <mode>` reads it. */
+const resolve = (mode: string) => config({ mode, isPreview: false });
+
+const text = (value: string) => ({ type: 'text', value });
+
+/** Everything the dev site is deployed with; a new setting fails here. */
+const DEV = {
+  name: 'yawelo-idle-site-dev',
+  compatibilityDate: '2026-10-20',
+  entrypoint: 'worker/index.ts',
+  // Reached through the dev door alone, with no route of its own (#784).
+  workersDev: true,
+  previewUrls: false,
+  // Kept, so an uncaught exception can be read (#1188), without the address's
+  // query, which can hold a support ticket's key.
+  observability: {
+    enabled: true,
+    redactQueryString: true,
+    logs: { enabled: true, invocationLogs: true },
+  },
+  // The Worker runs before any file, so private pages stay private (#589).
+  assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
+  exports: { Roadmap: { type: 'durable-object', storage: 'sqlite' } },
+  env: {
+    ASSETS: { type: 'assets' },
+    GAME: { type: 'worker', worker: 'yawelo-idle-web-dev' },
+    ROADMAP: {
+      type: 'durable-object',
+      worker: 'yawelo-idle-site-dev',
+      exportName: 'Roadmap',
+    },
+    CF_VERSION_METADATA: { type: 'version-metadata' },
+    SHYDESK_HOST: text('https://shydesk.shydesk-non-prod.workers.dev'),
+    // The read-only App yawelo-idle-roadmap, read on its settings page
+    // (2026-10-13), and the one board it reads (#341).
+    ROADMAP_APP_ID: text('5294556'),
+    ROADMAP_BOARD_ID: text('PVT_kwDOEOcG584BlRWb'),
+    ROADMAP_BOARD_TITLE: text('Yawelo Idle Stories'),
+    ROADMAP_REPO: text('shyden-labs/yawelo-idle'),
+    DOOR_REQUIRED: text('true'),
+    DOOR_SECRET: { type: 'secret' },
+    ROADMAP_WEBHOOK_SECRET: { type: 'secret' },
+    ROADMAP_APP_KEY: { type: 'secret' },
+  },
+};
+
+describe('the site Worker’s cf config (#1238)', () => {
+  it('deploys dev with exactly these settings, and nothing on a schedule (#1074)', () => {
+    expect(resolve('dev')).toEqual({ worker: DEV });
+  });
+
+  it('builds the roadmap’s test Worker as dev but for its name, its entry point and the fake GitHub’s address', () => {
+    const name = 'yawelo-idle-site-roadmap-test';
+    expect(resolve('roadmap-test')).toEqual({
+      worker: {
+        ...DEV,
+        name,
+        entrypoint: 'test/roadmap-worker/test-worker.ts',
+        env: {
+          ...DEV.env,
+          ROADMAP: { ...DEV.env.ROADMAP, worker: name },
+          TEST_FAKE_GITHUB: text(''),
+        },
+      },
+    });
+  });
+
+  it('refuses a mode it does not know', () => {
+    expect(() => resolve('production')).toThrow(
+      'the site Worker has no mode "production": build it with --mode dev',
+    );
+  });
+});
