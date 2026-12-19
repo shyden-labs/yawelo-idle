@@ -8,11 +8,11 @@ import { readFileSync } from 'node:fs';
  * `default-src 'self'` admits it and no browser falls back to /favicon.ico.
  */
 
-const GAME_ICON = 'apps/web/public/favicon.svg';
+const GAME_ICON = 'apps/web/public/play/favicon.svg';
 const SITE_ICON = 'apps/site/public/favicon.svg';
 
 const PAGES: [string, string, string][] = [
-  ['the game', 'apps/web/index.html', '/play/favicon.svg'],
+  ['the game', 'apps/web/play/index.html', '/play/favicon.svg'],
   ['the site', 'apps/site/src/layouts/Base.astro', '/favicon.svg'],
   ['the holding page', 'apps/site/src/layouts/Holding.astro', '/favicon.svg'],
 ];

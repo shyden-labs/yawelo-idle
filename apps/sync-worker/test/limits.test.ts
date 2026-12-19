@@ -1,33 +1,21 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
-import { SECRETS, throughDoor } from './door';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
+import { throughDoor } from './door';
+import { migrated, SYNC } from './server';
 
 /**
  * Request limits counted in D1 (#164 AC2, AC5; spec §12.9): exact at the
  * boundary, shared by every isolate because the count lives in D1, keyed by
  * a keyed hash of the caller's network, and a finished window's count is
- * deleted by the next request (Shyden, 2026-11-19). Served by wrangler's
- * harness from the real wrangler.jsonc, on a real local D1 (#506).
+ * deleted by the next request (Shyden, 2026-11-19). Served by Cloudflare's
+ * test server from the real `cf` build, on a real local D1 (#506).
  */
-const ROOT = new URL('..', import.meta.url).pathname;
-
-const server = createTestHarness({
-  root: ROOT,
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: SECRETS,
-    },
-  ],
-});
+const server = createWorkerServer(SYNC);
 
 let db: D1Database;
 
 beforeAll(async () => {
-  await server.listen();
-  const worker = server.getWorker<Env>();
-  await worker.applyD1Migrations('DB');
-  db = (await worker.getEnv()).DB;
+  db = await migrated(server);
 });
 
 afterAll(async () => {

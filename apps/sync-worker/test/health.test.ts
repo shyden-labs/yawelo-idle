@@ -1,50 +1,31 @@
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { parse } from 'jsonc-parser';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
-import { SECRETS, throughDoor } from './door';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
+import { throughDoor } from './door';
+import { INJECTED, SYNC } from './server';
 
 /**
- * The dev sync Worker, served by wrangler's test harness from the real
- * wrangler.jsonc, on the workerd that wrangler itself deploys with and a real
- * local D1 (spec §12.4). Every case runs inside workerd (#506).
+ * The dev sync Worker, as `cf build` built it, served by Cloudflare's test
+ * server on workerd and a real local D1 (spec §12.4, #1238). Every case runs
+ * inside workerd (#506).
  *
  * Cases that need an environment no deploy has (another commit) go to a
- * second Worker in the same harness: test/injected-worker.ts,
- * which wraps the real one and makes the change the `x-inject` header names.
- * Its config, wrangler.injected.jsonc, differs from wrangler.jsonc only in
- * `name` and `main`, which the first test holds.
+ * second Worker in the same server: test/injected-worker.ts, which wraps the
+ * real one and makes the change the `x-inject` header names. Its config is
+ * dev's but for its name and entry point, which
+ * tests/unit/sync-worker-config.test.ts holds.
  */
-const ROOT = new URL('..', import.meta.url).pathname;
-const INJECTED = 'yawelo-idle-sync-injected';
-
-const server = createTestHarness({
-  root: ROOT,
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: SECRETS,
-    },
-    {
-      configPath: './wrangler.injected.jsonc',
-      secrets: SECRETS,
-    },
-  ],
-});
+const server = createWorkerServer(SYNC, INJECTED);
 
 const call = (path: string, init?: { readonly method: string }) =>
   server.fetch(`https://sync.test${path}`, throughDoor(init));
 
 const inject = (change: string, path = '/health') =>
   server
-    .getWorker(INJECTED)
+    .getWorker('yawelo-idle-sync-injected')
     .fetch(
       `https://sync.test${path}`,
       throughDoor({ headers: { 'x-inject': change } }),
     );
-
-const config = (file: string): Record<string, unknown> =>
-  parse(readFileSync(`${ROOT}${file}`, 'utf8')) as Record<string, unknown>;
 
 beforeAll(async () => {
   await server.listen();
@@ -55,20 +36,6 @@ afterAll(async () => {
 });
 
 describe('the injected Worker (test only)', () => {
-  it('is the deployed config but for its name and entry point', () => {
-    const deployed = config('wrangler.jsonc');
-    const injected = config('wrangler.injected.jsonc');
-    expect(injected).toMatchObject({
-      name: INJECTED,
-      main: 'test/injected-worker.ts',
-    });
-    expect({
-      ...injected,
-      name: deployed.name,
-      main: deployed.main,
-    }).toEqual(deployed);
-  });
-
   it('refuses a change it does not know, so a typo cannot pass unchanged', async () => {
     const response = await inject('comit=abc');
     expect(response.status).toBe(400);

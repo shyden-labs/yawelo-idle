@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "test": "vitest run -c vitest.harness.config.ts",
-    "types": "wrangler types --strict-vars=false",
+    "types": "cf workers types --mode dev",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@yawelo-idle/lockdown": "*",
     "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "cf": "^1.2.0",
+    "vite": "^8.4.4"
   }
 }

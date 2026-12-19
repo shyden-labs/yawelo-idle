@@ -1,8 +1,9 @@
 /**
  * Names the production Worker version tagged with a commit, for a rollback
  * (#621 AC6). deploy-prod.yml tags every deploy with its commit
- * (`wrangler deploy --tag <sha>`); `wrangler versions list --json` reports
- * that tag as `annotations["workers/tag"]` (wrangler 4.148's own source).
+ * (`cf deploy --tag <sha>`); `cf workers versions list` reports that tag as
+ * `annotations["workers/tag"]` (Cloudflare's API reference, Workers >
+ * Versions).
  *
  *     node scripts/prod-version.ts versions.json <sha>
  *

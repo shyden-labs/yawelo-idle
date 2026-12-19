@@ -4,7 +4,7 @@
  * forwards `/play/*` through a service binding after its dev gate, so this
  * one needs no gate.
  *
- * It runs before the asset router (`run_worker_first`, #123), because a
+ * It runs before the asset router (`runWorkerFirst`, #123), because a
  * Content Security Policy must reach the files too, and Cloudflare serves a
  * matching file without running the script otherwise. That costs CPU only:
  * a call over a service binding carries no request fee of its own.

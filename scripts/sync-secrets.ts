@@ -1,7 +1,7 @@
 /**
  * The dev sync Worker's secrets file (#164 AC2): the deploy uploads each
  * secret from its `dev` environment secret with the Worker itself
- * (`wrangler deploy --secrets-file`), so no person types one into Cloudflare.
+ * (`cf deploy --secrets-file`), so no person types one into Cloudflare.
  * DOOR_SECRET lets the Worker believe the caller's address the door names;
  * RATE_KEY is the key request counts are hashed under. Prints the file's path.
  *

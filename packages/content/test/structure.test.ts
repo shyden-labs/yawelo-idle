@@ -50,7 +50,7 @@ const IDS = 'unique lexicon ids';
 const STRINGS = 'no empty strings';
 
 /** The fixture's string leaves, counted by `jq '[..|strings]|length'`. */
-const FIXTURE_LEAVES = 30;
+const FIXTURE_LEAVES = 69;
 
 describe('structureChecks: the fixtures pass, and say what they judged', () => {
   it('en-id judges its one id', () => {
@@ -176,7 +176,7 @@ describe('structureChecks: no empty string anywhere in a pack (AC2)', () => {
   it('refuses an empty string in a nested object', () => {
     const course = withExtras({
       id: 'kosong',
-      example: { target: 'Rumah.', translation: ' ' },
+      example: { target: 'Rumah.', translation: ' ', register: 'neutral' },
     });
     expect(check(course, STRINGS).errors.map((e) => e.field)).toEqual([
       'example.translation',
@@ -208,7 +208,7 @@ describe('structureChecks: no empty string anywhere in a pack (AC2)', () => {
   });
 
   it('refuses an empty id on a kind other than lexicon', () => {
-    const course = { ...load(enId), regions: [{ id: ' ' }] };
+    const course = { ...load(enId), regions: [{ id: ' ', motifs: [] }] };
     expect(check(course, STRINGS).errors).toEqual([
       {
         kind: 'regions',

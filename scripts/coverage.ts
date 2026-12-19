@@ -13,9 +13,8 @@ import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import libCoverage from 'istanbul-lib-coverage';
 import type { CoverageMapData, FileCoverageData } from 'istanbul-lib-coverage';
-import { buildKey } from '../tests/support/covered-harness.ts';
+import { CF_WORKERS, workerKey } from '../tests/support/worker-builds.ts';
 import { COVERAGE_SUITES, coverageConfigFile } from './coverage-config.ts';
-import { WORKER_CONFIGS } from './worker-coverage-build.ts';
 
 /**
  * The overall thresholds, in percent: the figures measured in CI by #1103
@@ -146,23 +145,23 @@ export function judgedMaps(
 }
 
 /**
- * Each Worker config's map, as `scripts/worker-coverage-report.ts` wrote it
- * under `out` (`worker-<key>/coverage-final.json`). A config with none is
+ * Each Worker's map, as `scripts/worker-coverage-report.ts` wrote it
+ * under `out` (`worker-<key>/coverage-final.json`). A Worker with none is
  * refused, naming it: its code would otherwise count as never run.
  */
 export function workerMaps(
   out: string,
-  configs: readonly string[],
+  workers: readonly string[],
 ): CoverageMapData[] {
-  return configs.map((config) => {
+  return workers.map((worker) => {
     const file = join(
       out,
-      `worker-${buildKey(join('/', config), '/')}`,
+      `worker-${workerKey(worker)}`,
       'coverage-final.json',
     );
     if (!existsSync(file))
       throw new Error(
-        `no Worker coverage for ${config}: did \`npm run test:worker:coverage\` run?`,
+        `no Worker coverage for ${worker}: did \`npm run test:worker:coverage\` run?`,
       );
     return JSON.parse(readFileSync(file, 'utf8')) as CoverageMapData;
   });
@@ -279,7 +278,7 @@ function measure(): void {
   );
   const repoRoot = fileURLToPath(new URL('..', import.meta.url));
   const totals = totalsOf([
-    judgedMaps(maps, workerMaps('coverage', WORKER_CONFIGS), repoRoot),
+    judgedMaps(maps, workerMaps('coverage', CF_WORKERS), repoRoot),
   ]);
   console.log(
     `coverage: every suite joined, Worker code judged by its Worker suites\n` +

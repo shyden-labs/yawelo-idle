@@ -19,7 +19,7 @@ import { noWakeLockBlock } from './eslint.no-wake-lock.ts';
  * linted against its own compiler options.
  *
  * Ignores come from `.gitignore` rather than a list kept here, so anything git
- * does not track (build output, wrangler state, local agent scratch) is never
+ * does not track (build output, cf's local data, local agent scratch) is never
  * linted.
  *
  * `defineConfig` and `includeIgnoreFile` are ESLint core's own (#624): the

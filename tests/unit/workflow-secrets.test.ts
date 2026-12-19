@@ -14,7 +14,7 @@ const workflow = (jobs: string, top = '') =>
   `name: x\non:\n  push:\n${top}jobs:\n${jobs}`;
 
 const job = (body: string) =>
-  `  deploy:\n    runs-on: ubuntu-latest\n${body}    steps:\n      - run: wrangler deploy\n        env:\n          TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}\n`;
+  `  deploy:\n    runs-on: ubuntu-latest\n${body}    steps:\n      - run: cf deploy\n        env:\n          TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}\n`;
 
 const problems = (source: string) =>
   scanWorkflow('w.yml', source).findings.map((f) => f.problem);

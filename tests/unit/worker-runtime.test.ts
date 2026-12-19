@@ -4,14 +4,13 @@ import { readFileSync } from 'node:fs';
 /**
  * The Worker tests run on the same runtime that deploys.
  *
- * Every Worker suite drives wrangler's own test harness, which starts the
- * workerd that wrangler itself depends on, so a passing test means the
+ * Every Worker suite drives Cloudflare's own test tools, which start the
+ * workerd that its deploy tools depend on, so a passing test means the
  * deployed Worker behaves the same. That holds while the lock has one
- * wrangler, one miniflare and one workerd, and while nothing but wrangler
- * brings the runtime in. A test tool that pins its own (as
- * @cloudflare/vitest-pool-workers did, until #506) adds a second runtime the
- * tests run on while `wrangler deploy` ships for another, and its pin holds
- * every wrangler bump red until someone edits it by hand.
+ * miniflare and one workerd, and while nothing but Cloudflare's tools, and the
+ * door suite that starts miniflare itself, brings the runtime in. A test tool
+ * that pins its own (as @cloudflare/vitest-pool-workers did, until #506) adds
+ * a second runtime the tests run on while `cf deploy` ships for another.
  */
 
 type Dependencies = Record<string, string>;
@@ -31,11 +30,11 @@ interface PackageLock {
 const readLock = (): PackageLock =>
   JSON.parse(readFileSync('package-lock.json', 'utf8')) as PackageLock;
 
-/** The packages that are the Workers runtime, or start it. */
-const RUNTIME = ['wrangler', 'miniflare'];
+/** The package that starts the Workers runtime. */
+const RUNTIME = 'miniflare';
 
 /**
- * Every lock path whose entry names wrangler or miniflare in any kind of
+ * Every lock path whose entry names miniflare in any kind of
  * dependency, in lock order.
  */
 const runtimeConsumers = (lock: PackageLock): string[] =>
@@ -46,12 +45,23 @@ const runtimeConsumers = (lock: PackageLock): string[] =>
         entry.devDependencies,
         entry.peerDependencies,
         entry.optionalDependencies,
-      ].some((declared) => RUNTIME.some((name) => name in (declared ?? {}))),
+      ].some((declared) => RUNTIME in (declared ?? {})),
     )
     .map(([path]) => path);
 
-/** Our own root, which declares wrangler, and wrangler, which starts miniflare. */
-const THROUGH_WRANGLER = ['', 'node_modules/wrangler'];
+/**
+ * Cloudflare's own tools (cf, its Vite plugin and type generator, and the test
+ * server that runs what it built, #1238), and the door, whose suite starts
+ * miniflare itself (tests/support/built-worker.ts) in a range that takes the
+ * version those tools name.
+ */
+const CLOUDFLARE_TOOLS = [
+  'apps/door',
+  'node_modules/@cloudflare/runtime-types',
+  'node_modules/@cloudflare/test-server',
+  'node_modules/@cloudflare/vite-plugin',
+  'node_modules/cf',
+];
 
 const versionsOf = (name: string) => {
   const lock = readLock();
@@ -66,17 +76,14 @@ const versionsOf = (name: string) => {
 };
 
 describe('one Workers runtime in the lock', () => {
-  it.each(['wrangler', 'miniflare', 'workerd'])(
-    'exactly one version of %s',
-    (name) => {
-      expect(versionsOf(name)).toHaveLength(1);
-    },
-  );
+  it.each(['miniflare', 'workerd'])('exactly one version of %s', (name) => {
+    expect(versionsOf(name)).toHaveLength(1);
+  });
 
-  it('the runtime enters the lock only through wrangler (#506)', () => {
+  it('the runtime enters the lock only through Cloudflare’s own tools (#506, #1238)', () => {
     const consumers = runtimeConsumers(readLock());
     expect(
-      consumers.filter((path) => !THROUGH_WRANGLER.includes(path)),
+      consumers.filter((path) => !CLOUDFLARE_TOOLS.includes(path)),
       'a package bringing its own Workers runtime: Worker tests on it would ' +
         'not run on the workerd that deploys',
     ).toEqual([]);
@@ -85,8 +92,8 @@ describe('one Workers runtime in the lock', () => {
 
 describe('runtimeConsumers reads every kind of dependency (#506)', () => {
   it.each([
-    ['dependencies', 'wrangler'],
-    ['devDependencies', 'wrangler'],
+    ['dependencies', 'miniflare'],
+    ['devDependencies', 'miniflare'],
     ['peerDependencies', 'miniflare'],
     ['optionalDependencies', 'miniflare'],
   ])('finds an entry naming the runtime in %s (%s)', (kind, name) => {

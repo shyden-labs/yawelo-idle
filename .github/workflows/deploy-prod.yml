@@ -87,7 +87,7 @@ jobs:
     # The token is given only to the steps that call Cloudflare, so npm ci's
     # install scripts and the build never hold it.
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -112,24 +112,25 @@ jobs:
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
         run: npm run build:holding --workspace @yawelo-idle/site
-      # Named from the repository root: from a subfolder of a workspace, npx
-      # runs wrangler at the workspace's root, which reads the dev site's
-      # apps/site/wrangler.jsonc instead (deploy-dev run 38889757344).
+      # cf reads the config of the folder it runs in, in the mode named, and
+      # uploads the build above (#1238).
       - name: Deploy the holding page, tagged with this commit
+        working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/site/holding/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+        run: npx --no cf deploy --prebuilt --mode holding --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
       # The production API address, reserved until the production sync Worker
       # exists (#1013 AC1, #252). Its files are static, so the commit stamp the
       # verify waits for is written here and never committed.
       - name: Stamp the API reserve with this commit
         run: printf '%s\n' "$GITHUB_SHA" > apps/sync-worker/reserve/public/commit.txt
       - name: Deploy the API reserve, tagged with this commit
+        working-directory: apps/sync-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/sync-worker/reserve/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+        run: npx --no cf deploy --mode reserve --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
       # The checks compare production with the holding page built above,
       # from this commit, and hold no secret.
       - name: Verify production serves this commit, its headers, 404 pages and the video
@@ -158,10 +159,11 @@ jobs:
           path="$(node scripts/door-secrets.ts)"
           echo "path=$path" >> "$GITHUB_OUTPUT"
       - name: Deploy the front door
+        working-directory: apps/door
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.door-secrets.outputs.path }}
-        run: npx --no wrangler deploy --config apps/door/wrangler.jsonc --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
+        run: npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
       - name: Verify the front door refuses no pass and forwards TEST
         run: node scripts/verify-door.ts
