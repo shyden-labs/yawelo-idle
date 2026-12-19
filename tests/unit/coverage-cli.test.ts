@@ -141,13 +141,13 @@ describe('Worker code is judged by what its workerd suites ran (#1103)', () => {
 describe("the Worker suites' maps are read one per config (#1103)", () => {
   it("reads each config's map from its report folder", () => {
     const out = mkdtempSync(join(tmpdir(), 'coverage-workers-'));
-    mkdirSync(join(out, 'worker-apps__a__wrangler'));
+    mkdirSync(join(out, 'worker-apps__a@dev'));
     writeFileSync(
-      join(out, 'worker-apps__a__wrangler', 'coverage-final.json'),
+      join(out, 'worker-apps__a@dev', 'coverage-final.json'),
       JSON.stringify(fileMap('w.ts', [1, 0], [0, 0])),
     );
 
-    expect(workerMaps(out, ['apps/a/wrangler.jsonc'])).toEqual([
+    expect(workerMaps(out, ['apps/a@dev'])).toEqual([
       fileMap('w.ts', [1, 0], [0, 0]),
     ]);
   });
@@ -155,8 +155,8 @@ describe("the Worker suites' maps are read one per config (#1103)", () => {
   it('refuses a config with no map, naming it', () => {
     const out = mkdtempSync(join(tmpdir(), 'coverage-workers-'));
 
-    expect(() => workerMaps(out, ['apps/b/wrangler.jsonc'])).toThrow(
-      'no Worker coverage for apps/b/wrangler.jsonc: did `npm run test:worker:coverage` run?',
+    expect(() => workerMaps(out, ['apps/b@dev'])).toThrow(
+      'no Worker coverage for apps/b@dev: did `npm run test:worker:coverage` run?',
     );
   });
 });

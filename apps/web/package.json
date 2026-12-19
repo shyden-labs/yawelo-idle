@@ -7,17 +7,19 @@
     "./commit-stamp": "./commit-stamp.ts"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "cf build --mode dev",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --noEmit -p worker",
-    "test": "vite build && vitest run -c vitest.harness.config.ts",
-    "types": "wrangler types worker/worker-configuration.d.ts --strict-vars=false"
+    "test": "vitest run -c vitest.harness.config.ts",
+    "types": "cf workers types --mode dev"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tsconfig/svelte": "^5.0.9",
     "svelte": "^5.61.0",
     "svelte-check": "^4.7.9",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "cf": "^1.2.0"
   },
   "dependencies": {
     "@yawelo-idle/lockdown": "*",

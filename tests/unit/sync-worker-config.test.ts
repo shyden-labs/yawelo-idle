@@ -63,4 +63,17 @@ describe('the sync Worker’s cf config (#1238)', () => {
       'the sync Worker has no mode "production": build it with --mode dev',
     );
   });
+
+  it('holds production’s API address with one file, no code and nothing bound (#1013)', () => {
+    expect(resolve('reserve')).toEqual({
+      worker: {
+        name: 'yawelo-idle-sync',
+        compatibilityDate: '2026-10-20',
+        domains: ['api.yaweloidle.com'],
+        workersDev: false,
+        previewUrls: false,
+        assets: { notFoundHandling: '404-page' },
+      },
+    });
+  });
 });

@@ -5,7 +5,7 @@ import { commitStamp } from './commit-stamp.ts';
 /**
  * The production holding page (#621): four prerendered pages (home and 404,
  * in English at `/…` and Indonesian at `/id/…`) built from holding/ into
- * dist-holding/, which holding/wrangler.jsonc serves as assets only.
+ * dist-holding/, which the Worker's holding mode serves as assets only.
  *
  * `inlineStylesheets: 'never'` and `assetsInlineLimit: 0` keep every style and
  * file external, so the Content-Security-Policy in holding/public/_headers

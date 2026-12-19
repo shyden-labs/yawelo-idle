@@ -23,7 +23,7 @@ import { runGh } from './npm-audit.ts';
 /** The one title every door outage's issue carries. */
 export const ISSUE_TITLE = 'A front door is failing';
 
-/** PROD's zone, which holds every door (apps/door/wrangler.jsonc). */
+/** PROD's zone, which holds every door (apps/door/cloudflare.config.ts). */
 export const PROD_ZONE = 'yaweloidle.com';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

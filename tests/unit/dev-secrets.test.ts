@@ -7,7 +7,7 @@ import { writeSecretsFile } from '../../scripts/dev-secrets';
 /**
  * The dev site Worker's secrets file (#357, #341): the deploy uploads each
  * secret from its `dev` environment secret with the Worker itself
- * (`wrangler deploy --secrets-file`), so no person types one into
+ * (`cf deploy --secrets-file`), so no person types one into
  * Cloudflare. A missing one stops the deploy, naming the GitHub secret to set.
  */
 

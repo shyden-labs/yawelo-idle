@@ -168,7 +168,7 @@
     "version": "1.63.0",
     "workers": 1,
     "webServer": {
-      "command": "npx wrangler dev --config apps/web/wrangler.jsonc --ip 127.0.0.1 --port 8791",
+      "command": "npx --no vite preview --mode dev --host 127.0.0.1 --port 8791",
       "url": "http://127.0.0.1:8791/play/",
       "reuseExistingServer": false
     }
