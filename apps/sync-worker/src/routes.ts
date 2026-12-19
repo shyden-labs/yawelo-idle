@@ -207,18 +207,12 @@ async function contentReportsHealth(
   return json({ ok: true }, 200);
 }
 
-const staffReports = (_request: Request, _env: SyncEnv): Promise<Response> => {
-  throw new Error('not written yet (#52 AC5)');
-};
+// Both do nothing until their real-D1 tests are seen red (#52 AC5).
+const staffReports = (): Promise<Response> => Promise.resolve(json({}, 200));
 
-const resolveReport = async (
-  request: Request,
-  _env: SyncEnv,
-  _id: string,
-): Promise<Response> => {
+const resolveReport = async (request: Request): Promise<Response> => {
   const body = await readBody(request, resolution, RESOLUTION_MAX_BYTES);
-  if (!body.ok) return body.response;
-  throw new Error('not written yet (#52 AC5)');
+  return body.ok ? json({ error: 'not_found' }, 404) : body.response;
 };
 
 export const ROUTES: Readonly<
