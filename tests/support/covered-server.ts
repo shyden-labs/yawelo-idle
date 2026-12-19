@@ -37,6 +37,47 @@ function deployedName(project: string, worker: string): string {
   return (JSON.parse(readFileSync(config, 'utf8')) as { name: string }).name;
 }
 
+type Fetch = TestServer['fetch'];
+type Answer = Awaited<ReturnType<Fetch>>;
+
+/**
+ * The same `fetch`, each answer's body already read (#1273). miniflare returns
+ * `new Response(response.body, response)` and drops the response it copied;
+ * undici cancels a dropped response's body when it is garbage collected, so a
+ * test that awaits anything before it reads could find the body gone. An
+ * answer with no body, a WebSocket's included, is passed on as it came.
+ */
+function held(fetch: Fetch): Fetch {
+  return async (input, init) => {
+    const answer = await fetch(input, init);
+    if (answer.body === null) return answer;
+    const { status, statusText } = answer;
+    // The class it came as: miniflare's own, not the global one.
+    const Held = answer.constructor as new (
+      body: ArrayBuffer,
+      init: { status: number; statusText: string; headers: string[][] },
+    ) => Answer;
+    const headers = [...answer.headers];
+    return new Held(await answer.arrayBuffer(), {
+      status,
+      statusText,
+      headers,
+    });
+  };
+}
+
+/** The server, every way to fetch from it holding the answers' bodies. */
+function holdingBodies(server: TestServer): TestServer {
+  return {
+    ...server,
+    fetch: held(server.fetch),
+    getWorker: (name) => {
+      const worker = server.getWorker(name);
+      return { ...worker, fetch: held(worker.fetch) };
+    },
+  };
+}
+
 export function coveredServer(
   workers: readonly ServedWorker[],
   deps: { create: ServerFactory; dir: string; raw: string | undefined },
@@ -50,7 +91,9 @@ export function coveredServer(
       input: { projectDir, ...input },
     };
   });
-  const inner = create({ workers: served.map(({ input }) => input) });
+  const inner = holdingBodies(
+    create({ workers: served.map(({ input }) => input) }),
+  );
   if (raw === undefined) return inner;
 
   /** Every Worker's counts, one new file each. */
