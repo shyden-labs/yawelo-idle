@@ -8,8 +8,290 @@
       "motifs": ["kawung", "parang", "mega-mendung", "truntum", "songket"]
     }
   ],
-  "destinations": [],
-  "encounters": [],
+  "destinations": [
+    {
+      "id": "jakarta",
+      "name": "Jakarta",
+      "beat": "Jakarta never stops moving, except in traffic.",
+      "region": "jawa",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Jakarta",
+          "https://en.wikivoyage.org/wiki/Jakarta"
+        ],
+        "backTranslation": "Jakarta tidak pernah berhenti bergerak, kecuali saat macet.",
+        "labelAudit": "The city's own name, the same in English and Indonesian. The back-translation is the beat put into Indonesian by Google.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bandung",
+      "name": "Bandung",
+      "beat": "Up in Bandung the air is cooler, and every angkot wears the colours of its route.",
+      "region": "jawa",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Bandung",
+          "https://en.wikivoyage.org/wiki/Bandung"
+        ],
+        "backTranslation": "Di Bandung udaranya lebih sejuk, dan setiap angkot mengenakan warna sesuai rutenya.",
+        "labelAudit": "The city's own name, the same in English and Indonesian. The back-translation is the beat put into Indonesian by Google.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "yogyakarta",
+      "name": "Yogyakarta",
+      "beat": "In Yogyakarta a sultan is still the governor, and a becak still waits at the kerb.",
+      "region": "jawa",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Yogyakarta",
+          "https://en.wikivoyage.org/wiki/Yogyakarta"
+        ],
+        "backTranslation": "Di Yogyakarta, seorang sultan masih menjabat sebagai gubernur, dan becak masih menunggu di pinggir jalan.",
+        "labelAudit": "The city's own name, the same in English and Indonesian. The back-translation is the beat put into Indonesian by Google.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "surabaya",
+      "name": "Surabaya",
+      "beat": "Surabaya, the City of Heroes: a busy port, and the last stop before the sea.",
+      "region": "jawa",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Surabaya",
+          "https://en.wikivoyage.org/wiki/Surabaya"
+        ],
+        "backTranslation": "Surabaya, Kota Para Pahlawan: pelabuhan yang sibuk, dan pemberhentian terakhir sebelum laut.",
+        "labelAudit": "The city's own name, the same in English and Indonesian. The back-translation is the beat put into Indonesian by Google.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "warung-chat",
+      "name": "Warung chat",
+      "region": "jawa",
+      "tags": ["food", "greetings"],
+      "tier": 1,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/warung",
+          "https://id.wikipedia.org/wiki/Warung"
+        ],
+        "backTranslation": "roadside stall",
+        "labelAudit": "A warung is a small family-run stall or shop. \"Chat\" is friendly talk here, not messaging.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "angkot-ride",
+      "name": "Angkot ride",
+      "region": "jawa",
+      "tags": ["transport"],
+      "tier": 2,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/angkot",
+          "https://id.wikipedia.org/wiki/Angkutan_kota"
+        ],
+        "backTranslation": "public transportation",
+        "labelAudit": "An angkot is a shared minibus on a set route (angkutan kota). The read-back is broader than the word.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pasar-haggling",
+      "name": "Pasar haggling",
+      "region": "jawa",
+      "tags": ["market", "numbers"],
+      "tier": 3,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pasar",
+          "https://id.wikipedia.org/wiki/Pasar"
+        ],
+        "backTranslation": "bargaining at the market",
+        "labelAudit": "A pasar is a market; here the place to shop, not the economic sense. Haggling is the usual custom there.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kondangan",
+      "name": "Kondangan",
+      "region": "jawa",
+      "tags": ["family", "ceremony"],
+      "tier": 4,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kondangan",
+          "https://nu.or.id/syariah/uang-amplop-dari-tamu-resepsi-pernikahan-milik-siapa-Q1Mui"
+        ],
+        "backTranslation": "invitation",
+        "labelAudit": "Going as a guest to a celebration, mostly a wedding. The read-back \"invitation\" is its root, undang; the sense here is attending.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ojek-ride",
+      "name": "Ojek ride",
+      "region": "jawa",
+      "tags": ["transport", "numbers"],
+      "tier": 5,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ojek",
+          "https://id.wikipedia.org/wiki/Ojek"
+        ],
+        "backTranslation": "take a motorbike taxi",
+        "labelAudit": "One sense in Indonesian: a motorcycle taxi.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "becak-ride",
+      "name": "Becak ride",
+      "region": "jawa",
+      "tags": ["transport", "greetings"],
+      "tier": 6,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/becak",
+          "https://id.wikipedia.org/wiki/Becak"
+        ],
+        "backTranslation": "ride a rickshaw",
+        "labelAudit": "One sense: a three-wheeled pedal rickshaw.",
+        "history": [
+          {
+            "at": "2026-12-19T08:31:25Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#111)."
+          }
+        ]
+      }
+    }
+  ],
   "lexicon": [],
   "grammarNodes": [],
   "cardSets": [],

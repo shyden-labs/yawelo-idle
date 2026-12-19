@@ -170,16 +170,23 @@ const bonus = z.number().positive();
  */
 const destination = z.strictObject({
   id: z.string(),
+  name: visible,
+  // The line the player reads on arriving (#111 AC4).
+  beat: visible.regex(/^[^\r\n]*$/, { error: 'is more than one line' }),
   region: z.string(),
   // Picked up in this order.
   lexicon: z.array(z.string()),
+  ...provenance,
 });
 
 const encounter = z.strictObject({
   id: z.string(),
+  name: visible,
   region: z.string(),
   tags,
+  // Its rung on the balance table's price and output ladder (#35).
   tier: z.literal([1, 2, 3, 4, 5, 6]),
+  ...provenance,
 });
 
 const cardSet = z.strictObject({ id: z.string(), region: z.string(), bonus });
@@ -214,7 +221,7 @@ const grammarNode = z.strictObject({
 
 /**
  * The text an item shows a player, which the label audit judges: a word's
- * target or a motif's name; null for a kind whose text a later story adds.
+ * target, or the name of a destination, an Encounter or a motif; null for a kind whose text a later story adds.
  */
 const labelOf = (item: {
   readonly id: string;
@@ -278,6 +285,8 @@ const SHIPPED: ReadonlySet<Review['status']> = new Set([
 
 /** The kinds holding content: each item has a source, a licence and a review. */
 export const CONTENT_KINDS = [
+  'destinations',
+  'encounters',
   'lexicon',
   'grammarNodes',
   'cultureCards',
