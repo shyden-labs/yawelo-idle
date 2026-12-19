@@ -164,6 +164,7 @@ function eventOf(
       seq,
       wallMs: wall,
       itemId: ids(words),
+      correct: fc.boolean(),
     }),
     buyUpgrade: fc.record({
       type: fc.constant('buyUpgrade'),

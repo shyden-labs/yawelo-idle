@@ -12,6 +12,7 @@ import { simMs, type SimMs, type WallMs } from './clock.ts';
 import type { WordMemory } from './memory.ts';
 import { Num, type NumTuple } from './num.ts';
 import { createStreams, type RngStreams } from './rng.ts';
+import { initialStats, type Stats } from './stats.ts';
 
 /** The state's own random streams, one per purpose (design §3). */
 export const RNG_STREAMS = ['cards'] as const;
@@ -98,11 +99,13 @@ export interface GameState {
   readonly automation: Automation;
   /** The last accepted event's `seq`, 0 before any (#34): the next must be above it. */
   readonly seq: number;
+  /** The lifetime counters (parent §4.8, #300): no sail resets them. */
+  readonly stats: Stats;
 }
 
 /**
  * A new game at wall time `wall` whose draws come from `seed`: nothing owned,
- * no currency, no words, no upgrades or grammar, every Journey slot empty, Pemandu
+ * no currency, no words, no upgrades or grammar, nothing counted, every Journey slot empty, Pemandu
  * off at its starting interval, at the first destination, able to sail through the first `playableRegions` regions.
  */
 export function initialState(
@@ -143,6 +146,7 @@ export function initialState(
       intervalMs: BALANCE.automation.intervalsMs[0],
     },
     seq: 0,
+    stats: initialStats(),
   };
 }
 

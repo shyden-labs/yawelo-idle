@@ -99,7 +99,7 @@ export function played(): GameState {
     latencyMs: 2500,
     promptType: 'choice',
   });
-  next(1, { type: 'answerPractice', itemId: word });
+  next(1, { type: 'answerPractice', itemId: word, correct: true });
   next(1, { type: 'buyUpgrade', id: 'offlineCap' });
   next(1, { type: 'startJourney', slot: 0, durationId: '2h' });
   next(121, { type: 'collectJourney', slot: 0 });

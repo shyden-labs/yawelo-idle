@@ -45,6 +45,7 @@ import {
   reanchor,
 } from './sim.ts';
 import { ownedCount, type GameState } from './state.ts';
+import { statsView, type Stat } from './stats-view.ts';
 import { unfold, type Unfold } from './unfold.ts';
 import {
   encounterPrice,
@@ -136,6 +137,8 @@ export interface View {
   readonly unfold: Unfold;
   /** Every offer a UI shows (#35 AC3). */
   readonly shop: Shop;
+  /** Every lifetime stat, locked or not (parent §4.8, #300). */
+  readonly stats: readonly Stat[];
 }
 
 function encounterOffers(
@@ -265,5 +268,6 @@ export function view(course: Course, state: GameState, now: WallMs): View {
     // Anchored once at `now`, so each action the shop asks banks nothing
     // further: the same acceptance as on `at`, without a walk per offer.
     shop: shop(course, reanchor(course, at)),
+    stats: statsView(course, at),
   };
 }

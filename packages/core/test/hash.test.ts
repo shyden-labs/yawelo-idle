@@ -281,11 +281,11 @@ describe('stateHash (AC4)', () => {
 
 /**
  * `initialState(START, 1)`'s hash, measured when #34 fixed the canonical
- * form. A change to the form or to a new game's state moves it: stored
+ * form and again when #300 gave the state its counters. A change to the form or to a new game's state moves it: stored
  * checkpoints (M5) depend on the form, so that is a deliberate edit.
  */
 const NEW_GAME_HASH =
-  'bb53f45ea0d321816ce63613f26fb7c9e2f74be5db685ea7922acbd1e3aecc3b';
+  '63bbe2c4d00bde27acde97a3e112460112bc99d6400c660ae4335079a03e0b04';
 /** The lived state holds 60 numbers (measured in #34); the floor is 59. */
 const NUMERIC_FLOOR = 59;
 

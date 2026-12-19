@@ -6,6 +6,7 @@ import { encounterRate, understandingNow } from '../src/production';
 import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { createStreams } from '../src/rng';
 import { initialState, type GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 
 /**
  * The time model's course and states (#27), and what integrate and the
@@ -137,6 +138,7 @@ export function stateOf(r: StateRecord): GameState {
     grammar: [],
     automation: { enabled: false, intervalMs: 10_000 },
     seq: 0,
+    stats: initialStats(),
   };
 }
 

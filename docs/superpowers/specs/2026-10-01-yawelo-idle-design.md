@@ -157,6 +157,9 @@ Each region brings its own motif and palette (§7), its own Encounters, words, c
 Operator decisions, 2026-10-04 (#300–#304):
 
 - The Stats screen has an **account** section and one section **per course** (#302). Lifetime counters live in the core, per course (#300).
+- **The counters** (#300) are part of the state, in `GameState.stats`, so a replay rebuilds them and the state hash covers them; no sail resets them. What time brings (Understanding earned, Pemandu's time on) is held at the anchor and banked where the anchor moves, so how the time between two events is cut changes nothing. What the state already keeps for good (words and their lapses, cards, stamps earned, upgrade levels, grammar nodes, replays) is read from there, never counted twice.
+- **What they mean:** _earned_ is Understanding produced, tapped or brought back by a Journey, and not a sail's starting grant; _earned while away_ is what came in between an event and the open after it, within the offline cap; _highest rate_ is judged before and after every event; _weeks played_ are ISO weeks in UTC with an open, never a streak (H18); a _Mastery review_ is the Scholar score (§10.1). A save from before the counters (save version 1) starts counting from its next event.
+- `view.stats` lists every stat as a row from the start, locked and without a value until the player meets what it is about, by the same unfold flags as the tabs and by the regions and destinations reached.
 - Anything not yet unlocked shows as `??????`, so the screen never spoils content (#302, and the region 2–3 rows of #304).
 - **Playtime** is the time the game is open and visible. Time earned while away is counted separately, never as playtime (#301). Across paired devices playtime is summed and the first start is the earliest of them (#303).
 - No Steam stats in v1; they are on the post-launch list (§4.6).

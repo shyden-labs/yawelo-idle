@@ -14,6 +14,7 @@
 import type { Course } from './course.ts';
 import type { GameEvent } from './events.ts';
 import { collectJourney, startJourney } from './journeys.ts';
+import { recorded } from './record.ts';
 import { setSail } from './sail.ts';
 import {
   advance,
@@ -75,7 +76,7 @@ function dispatch(course: Course, at: GameState, event: GameEvent): Result {
 /**
  * Apply one event: refused as `staleSeq` unless its `seq` is above the
  * state's, then advanced to and dispatched. An accepted event's `seq`
- * becomes the state's.
+ * becomes the state's, and the lifetime counters take it in (#300).
  */
 export function apply(
   course: Course,
@@ -88,14 +89,11 @@ export function apply(
       rejection: { kind: 'staleSeq', seq: event.seq, last: state.seq },
     };
   }
-  const result = dispatch(
-    course,
-    advance(course, state, event.wallMs).state,
-    event,
-  );
-  return result.ok
-    ? { ok: true, state: { ...result.state, seq: event.seq } }
-    : result;
+  const at = advance(course, state, event.wallMs).state;
+  const result = dispatch(course, at, event);
+  if (!result.ok) return result;
+  const stats = recorded(course, at, result.state, event);
+  return { ok: true, state: { ...result.state, seq: event.seq, stats } };
 }
 
 /** Apply a log in order from `state`, keeping each refusal with its `seq`. */

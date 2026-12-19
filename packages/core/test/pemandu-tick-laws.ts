@@ -14,6 +14,7 @@ import { Num } from '../src/num';
 import { rateAt, segments, understandingNow } from '../src/production';
 import { createStreams } from '../src/rng';
 import type { GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 import { encounterPrice } from '../src/upgrades';
 
 /**
@@ -210,6 +211,7 @@ export function caseOf(r: CaseRecord): Case {
     grammar: [],
     automation: { enabled: true, intervalMs: r.interval },
     seq: 0,
+    stats: initialStats(),
   };
   // Hold the cheapest price less what `lead` of the horizon earns at the
   // anchor's rate, so most purchases land inside the horizon, some at its

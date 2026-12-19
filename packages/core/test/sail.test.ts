@@ -429,6 +429,8 @@ describe('a sail resets only Encounters and Understanding (AC3, DN3)', () => {
     'stampsEarned',
     'destination',
     'reached',
+    // The lifetime counters, which stats.test.ts judges one by one (#300).
+    'stats',
   ];
 
   it('changes nothing else: every other key is deep-equal', () => {

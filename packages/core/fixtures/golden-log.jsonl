@@ -1,6 +1,6 @@
-{"format":1,"courseSeed":1,"stateSeed":34,"policySeed":3434,"days":35,"startWallMs":1799020800000,"events":6205,"liveHash":"f91182c952e83078814956fcaabda0f6cb19b0bec72f39fcb13d2b9b9507e60f"}
+{"format":1,"courseSeed":1,"stateSeed":34,"policySeed":3434,"days":35,"startWallMs":1799020800000,"events":6205,"liveHash":"8154b1fa82dea3e094d7c046cf9e7e231f68af5fec9782306051da009754f58f"}
 {"type":"resume","seq":1,"wallMs":1799049600000}
-{"seq":2,"wallMs":1799049600500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":2,"wallMs":1799049600500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":3,"wallMs":1799049601000,"type":"answerReview","itemId":"noSuchWord","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":4,"wallMs":1799049601500,"slot":0,"durationId":"tutorial"}
 {"type":"listen","seq":5,"wallMs":1799049602000}
@@ -43,7 +43,7 @@
 {"type":"listen","seq":41,"wallMs":1799063328500}
 {"type":"resume","seq":42,"wallMs":1799070266000}
 {"type":"collectJourney","seq":43,"wallMs":1799070266500,"slot":0}
-{"seq":44,"wallMs":1799070267000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":44,"wallMs":1799070267000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":45,"wallMs":1799070267500,"type":"answerReview","itemId":"noSuchWord","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":46,"wallMs":1799070268000,"slot":0,"durationId":"4h"}
 {"type":"listen","seq":47,"wallMs":1799070268500}
@@ -76,7 +76,7 @@
 {"type":"buyEncounter","seq":73,"wallMs":1799090358500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":74,"wallMs":1799090359000,"id":"r0-e1","count":1}
 {"type":"pickUpWord","seq":75,"wallMs":1799090359500}
-{"type":"answerPractice","seq":76,"wallMs":1799090360000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":76,"wallMs":1799090360000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":77,"wallMs":1799090480500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":78,"wallMs":1799090481000,"id":"r0-e2","count":1}
 {"type":"pickUpWord","seq":79,"wallMs":1799090481500}
@@ -164,7 +164,7 @@
 {"type":"pickUpWord","seq":161,"wallMs":1799150167500}
 {"type":"buyEncounter","seq":162,"wallMs":1799150168000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":163,"wallMs":1799150168500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":164,"wallMs":1799150169000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":164,"wallMs":1799150169000,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":165,"wallMs":1799150289500}
 {"type":"buyEncounter","seq":166,"wallMs":1799150290000,"id":"r0-e3","count":1}
 {"type":"pickUpWord","seq":167,"wallMs":1799150290500}
@@ -175,7 +175,7 @@
 {"type":"buyEncounter","seq":172,"wallMs":1799150413000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":173,"wallMs":1799150413500,"id":"r0-e3","count":1}
 {"type":"pickUpWord","seq":174,"wallMs":1799150414000}
-{"type":"answerPractice","seq":175,"wallMs":1799150414500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":175,"wallMs":1799150414500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":176,"wallMs":1799150535000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":177,"wallMs":1799150535500,"id":"r0-e2","count":1}
 {"type":"pickUpWord","seq":178,"wallMs":1799150536000}
@@ -254,7 +254,7 @@
 {"type":"listen","seq":251,"wallMs":1799180907000}
 {"type":"listen","seq":252,"wallMs":1799181027500}
 {"type":"listen","seq":253,"wallMs":1799181148000}
-{"type":"answerPractice","seq":254,"wallMs":1799181148500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":254,"wallMs":1799181148500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":255,"wallMs":1799238553000}
 {"type":"collectJourney","seq":256,"wallMs":1799238553500,"slot":0}
 {"type":"collectJourney","seq":257,"wallMs":1799238554000,"slot":1}
@@ -295,7 +295,7 @@
 {"type":"answerReview","seq":292,"wallMs":1799256506000,"itemId":"r0-d0-w10","correct":true,"latencyMs":2933,"promptType":"tiles"}
 {"type":"answerReview","seq":293,"wallMs":1799256506500,"itemId":"r0-d0-w3","correct":true,"latencyMs":2887,"promptType":"typed"}
 {"type":"answerReview","seq":294,"wallMs":1799256507000,"itemId":"r0-d0-w4","correct":true,"latencyMs":2730,"promptType":"tiles"}
-{"seq":295,"wallMs":1799256507500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":295,"wallMs":1799256507500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":296,"wallMs":1799256508000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":297,"wallMs":1799256508500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":298,"wallMs":1799256509000,"slot":1,"durationId":"2h"}
@@ -312,7 +312,7 @@
 {"type":"answerReview","seq":309,"wallMs":1799262101500,"itemId":"r0-d0-w0","correct":true,"latencyMs":1196,"promptType":"tiles"}
 {"type":"answerReview","seq":310,"wallMs":1799262102000,"itemId":"r0-d0-w1","correct":true,"latencyMs":2176,"promptType":"tiles"}
 {"type":"answerReview","seq":311,"wallMs":1799262102500,"itemId":"r0-card-0-0-w0","correct":true,"latencyMs":3423,"promptType":"typed"}
-{"seq":312,"wallMs":1799262103000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":312,"wallMs":1799262103000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":313,"wallMs":1799262103500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"listen","seq":314,"wallMs":1799262104000}
 {"type":"listen","seq":315,"wallMs":1799261924500}
@@ -353,7 +353,7 @@
 {"type":"listen","seq":349,"wallMs":1799313415000}
 {"type":"listen","seq":350,"wallMs":1799313535500}
 {"type":"listen","seq":351,"wallMs":1799313656000}
-{"type":"answerPractice","seq":352,"wallMs":1799313656500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":352,"wallMs":1799313656500,"itemId":"r0-d0-w0","correct":false}
 {"type":"listen","seq":353,"wallMs":1799313777000}
 {"type":"resume","seq":354,"wallMs":1799315009000}
 {"seq":355,"wallMs":1799315009500,"type":"buyUpgrade","id":"noSuchUpgrade"}
@@ -361,7 +361,7 @@
 {"type":"listen","seq":357,"wallMs":1799315130500}
 {"type":"listen","seq":358,"wallMs":1799315251000}
 {"type":"buyEncounter","seq":359,"wallMs":1799315371500,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":360,"wallMs":1799315372000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":360,"wallMs":1799315372000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":361,"wallMs":1799328791000}
 {"type":"collectJourney","seq":362,"wallMs":1799328791500,"slot":0}
 {"type":"collectJourney","seq":363,"wallMs":1799328792000,"slot":1}
@@ -371,7 +371,7 @@
 {"type":"answerReview","seq":367,"wallMs":1799328794000,"itemId":"r0-d0-w16","correct":true,"latencyMs":3323,"promptType":"typed"}
 {"type":"answerReview","seq":368,"wallMs":1799328794500,"itemId":"r0-d0-w17","correct":true,"latencyMs":3098,"promptType":"typed"}
 {"type":"answerReview","seq":369,"wallMs":1799328795000,"itemId":"r0-d0-w11","correct":true,"latencyMs":1419,"promptType":"tiles"}
-{"seq":370,"wallMs":1799328795500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":370,"wallMs":1799328795500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":371,"wallMs":1799328796000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":372,"wallMs":1799328796500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":373,"wallMs":1799328797000,"slot":1,"durationId":"2h"}
@@ -477,7 +477,7 @@
 {"type":"buyEncounter","seq":472,"wallMs":1799356300000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":473,"wallMs":1799356300500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":474,"wallMs":1799356301000,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":475,"wallMs":1799356301500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":475,"wallMs":1799356301500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":476,"wallMs":1799418601000}
 {"type":"collectJourney","seq":477,"wallMs":1799418601500,"slot":0}
 {"type":"collectJourney","seq":478,"wallMs":1799418602000,"slot":1}
@@ -514,7 +514,7 @@
 {"type":"pickUpWord","seq":509,"wallMs":1799418737500}
 {"type":"buyEncounter","seq":510,"wallMs":1799418738000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":511,"wallMs":1799418738500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":512,"wallMs":1799418739000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":512,"wallMs":1799418739000,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":513,"wallMs":1799418859500}
 {"type":"buyEncounter","seq":514,"wallMs":1799418860000,"id":"r0-e5","count":1}
 {"type":"pickUpWord","seq":515,"wallMs":1799418860500}
@@ -555,7 +555,7 @@
 {"type":"buyEncounter","seq":550,"wallMs":1799423336500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":551,"wallMs":1799423337000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":552,"wallMs":1799423337500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":553,"wallMs":1799423338000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":553,"wallMs":1799423338000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":554,"wallMs":1799423458500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":555,"wallMs":1799423459000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":556,"wallMs":1799423459500,"id":"r0-e2","count":1}
@@ -597,7 +597,7 @@
 {"type":"answerReview","seq":592,"wallMs":1799427296500,"itemId":"r0-d1-w16","correct":true,"latencyMs":3831,"promptType":"tiles"}
 {"type":"answerReview","seq":593,"wallMs":1799427297000,"itemId":"r0-card-0-1-w0","correct":true,"latencyMs":2911,"promptType":"typed"}
 {"type":"answerReview","seq":594,"wallMs":1799427297500,"itemId":"r0-card-0-2-w0","correct":true,"latencyMs":1751,"promptType":"typed"}
-{"seq":595,"wallMs":1799427298000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":595,"wallMs":1799427298000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":596,"wallMs":1799427298500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":597,"wallMs":1799427299000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":598,"wallMs":1799427299500,"slot":1,"durationId":"2h"}
@@ -613,7 +613,7 @@
 {"type":"pickUpWord","seq":608,"wallMs":1799427424500}
 {"type":"buyEncounter","seq":609,"wallMs":1799427425000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":610,"wallMs":1799427425500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":611,"wallMs":1799427426000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":611,"wallMs":1799427426000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":612,"wallMs":1799427546500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":613,"wallMs":1799427547000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":614,"wallMs":1799427547500,"id":"r0-e0","count":1}
@@ -720,7 +720,7 @@
 {"type":"buyEncounter","seq":714,"wallMs":1799445477000,"id":"r0-e5","count":1}
 {"type":"pickUpWord","seq":715,"wallMs":1799445477500}
 {"type":"buyEncounter","seq":716,"wallMs":1799445478000,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":717,"wallMs":1799445478500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":717,"wallMs":1799445478500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":718,"wallMs":1799445599000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":719,"wallMs":1799445599500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":720,"wallMs":1799445600000,"id":"r0-e4","count":1}
@@ -777,7 +777,7 @@
 {"type":"buyEncounter","seq":770,"wallMs":1799486110500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":771,"wallMs":1799486111000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":772,"wallMs":1799486111500,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":773,"wallMs":1799486112000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":773,"wallMs":1799486112000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":774,"wallMs":1799486232500,"id":"r0-e2","count":1}
 {"type":"pickUpWord","seq":775,"wallMs":1799486233000}
 {"type":"buyEncounter","seq":776,"wallMs":1799486233500,"id":"r0-e4","count":1}
@@ -877,7 +877,7 @@
 {"type":"pickUpWord","seq":870,"wallMs":1799507708000}
 {"type":"pickUpWord","seq":871,"wallMs":1799507708500}
 {"type":"buyEncounter","seq":872,"wallMs":1799507709000,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":873,"wallMs":1799507709500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":873,"wallMs":1799507709500,"itemId":"r0-d0-w0","correct":true}
 {"type":"listen","seq":874,"wallMs":1799507530000}
 {"type":"pickUpWord","seq":875,"wallMs":1799507830500}
 {"type":"buyEncounter","seq":876,"wallMs":1799507831000,"id":"r0-e2","count":1}
@@ -894,7 +894,7 @@
 {"type":"pickUpWord","seq":887,"wallMs":1799508076500}
 {"type":"buyEncounter","seq":888,"wallMs":1799508077000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":889,"wallMs":1799508077500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":890,"wallMs":1799508078000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":890,"wallMs":1799508078000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":891,"wallMs":1799514659000}
 {"type":"collectJourney","seq":892,"wallMs":1799514659500,"slot":0}
 {"type":"collectJourney","seq":893,"wallMs":1799514660000,"slot":1}
@@ -1128,7 +1128,7 @@
 {"type":"answerReview","seq":1119,"wallMs":1799601157000,"itemId":"r0-card-1-1-w1","correct":true,"latencyMs":1129,"promptType":"choice"}
 {"type":"answerReview","seq":1120,"wallMs":1799601157500,"itemId":"r0-card-2-2-w0","correct":true,"latencyMs":2661,"promptType":"typed"}
 {"type":"answerReview","seq":1121,"wallMs":1799601158000,"itemId":"r0-card-0-0-w1","correct":true,"latencyMs":3488,"promptType":"typed"}
-{"seq":1122,"wallMs":1799601158500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":1122,"wallMs":1799601158500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":1123,"wallMs":1799601159000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":1124,"wallMs":1799601159500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":1125,"wallMs":1799601160000,"slot":1,"durationId":"2h"}
@@ -1224,7 +1224,7 @@
 {"type":"buyEncounter","seq":1215,"wallMs":1799607059500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1216,"wallMs":1799607060000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1217,"wallMs":1799607060500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":1218,"wallMs":1799607061000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1218,"wallMs":1799607061000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1219,"wallMs":1799607181500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":1220,"wallMs":1799607182000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":1221,"wallMs":1799607182500,"id":"r0-e2","count":1}
@@ -1281,7 +1281,7 @@
 {"type":"buyEncounter","seq":1272,"wallMs":1799616880500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1273,"wallMs":1799616881000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":1274,"wallMs":1799616881500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":1275,"wallMs":1799616882000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1275,"wallMs":1799616882000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":1276,"wallMs":1799660757000}
 {"type":"collectJourney","seq":1277,"wallMs":1799660757500,"slot":0}
 {"type":"collectJourney","seq":1278,"wallMs":1799660758000,"slot":1}
@@ -1307,7 +1307,7 @@
 {"type":"buyEncounter","seq":1298,"wallMs":1799660768000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1299,"wallMs":1799660768500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1300,"wallMs":1799660769000,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":1301,"wallMs":1799660769500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1301,"wallMs":1799660769500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1302,"wallMs":1799660890000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":1303,"wallMs":1799660890500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":1304,"wallMs":1799660891000,"id":"r0-e2","count":1}
@@ -1331,7 +1331,7 @@
 {"type":"answerReview","seq":1322,"wallMs":1799662761500,"itemId":"r0-d1-w33","correct":false,"latencyMs":3837,"promptType":"typed"}
 {"type":"answerReview","seq":1323,"wallMs":1799662762000,"itemId":"r0-d1-w29","correct":true,"latencyMs":4584,"promptType":"tiles"}
 {"type":"answerReview","seq":1324,"wallMs":1799662762500,"itemId":"r0-card-1-3-w1","correct":true,"latencyMs":4060,"promptType":"typed"}
-{"seq":1325,"wallMs":1799662763000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":1325,"wallMs":1799662763000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":1326,"wallMs":1799662763500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"buyEncounter","seq":1327,"wallMs":1799662764000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1328,"wallMs":1799662764500,"id":"r0-e4","count":1}
@@ -1373,7 +1373,7 @@
 {"type":"buyEncounter","seq":1364,"wallMs":1799663383000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":1365,"wallMs":1799663383500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1366,"wallMs":1799663384000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":1367,"wallMs":1799663384500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1367,"wallMs":1799663384500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1368,"wallMs":1799663505000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":1369,"wallMs":1799663505500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":1370,"wallMs":1799663506000,"id":"r0-e5","count":1}
@@ -1426,7 +1426,7 @@
 {"type":"buyEncounter","seq":1417,"wallMs":1799670463000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1418,"wallMs":1799670463500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1419,"wallMs":1799670464000,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":1420,"wallMs":1799670464500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1420,"wallMs":1799670464500,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":1421,"wallMs":1799670585000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":1422,"wallMs":1799670585500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":1423,"wallMs":1799670586000,"id":"r0-e5","count":1}
@@ -1493,7 +1493,7 @@
 {"type":"answerReview","seq":1484,"wallMs":1799750671000,"itemId":"r0-card-0-1-w0","correct":true,"latencyMs":3718,"promptType":"typed"}
 {"type":"answerReview","seq":1485,"wallMs":1799750671500,"itemId":"r0-d0-w16","correct":true,"latencyMs":4457,"promptType":"typed"}
 {"type":"answerReview","seq":1486,"wallMs":1799750672000,"itemId":"r0-d0-w17","correct":true,"latencyMs":3278,"promptType":"choice"}
-{"seq":1487,"wallMs":1799750672500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":1487,"wallMs":1799750672500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":1488,"wallMs":1799750673000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":1489,"wallMs":1799750673500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":1490,"wallMs":1799750674000,"slot":1,"durationId":"2h"}
@@ -1549,7 +1549,7 @@
 {"type":"buyEncounter","seq":1540,"wallMs":1799753016000,"id":"r0-e2","count":1}
 {"type":"pickUpWord","seq":1541,"wallMs":1799753016500}
 {"type":"buyEncounter","seq":1542,"wallMs":1799753017000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":1543,"wallMs":1799753017500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1543,"wallMs":1799753017500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":1544,"wallMs":1799764252000}
 {"type":"collectJourney","seq":1545,"wallMs":1799764252500,"slot":0}
 {"type":"collectJourney","seq":1546,"wallMs":1799764253000,"slot":1}
@@ -1589,7 +1589,7 @@
 {"type":"buyEncounter","seq":1580,"wallMs":1799764390000,"id":"r0-e0","count":1}
 {"type":"pickUpWord","seq":1581,"wallMs":1799764390500}
 {"type":"buyEncounter","seq":1582,"wallMs":1799764391000,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":1583,"wallMs":1799764391500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1583,"wallMs":1799764391500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1584,"wallMs":1799764512000,"id":"r0-e1","count":1}
 {"type":"pickUpWord","seq":1585,"wallMs":1799764512500}
 {"type":"buyEncounter","seq":1586,"wallMs":1799764513000,"id":"r0-e0","count":1}
@@ -1600,7 +1600,7 @@
 {"type":"buyEncounter","seq":1591,"wallMs":1799764635500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1592,"wallMs":1799764636000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1593,"wallMs":1799764636500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":1594,"wallMs":1799764637000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1594,"wallMs":1799764637000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":1595,"wallMs":1799766741000}
 {"type":"answerReview","seq":1596,"wallMs":1799766741500,"itemId":"r0-d2-w13","correct":false,"latencyMs":3218,"promptType":"tiles"}
 {"type":"answerReview","seq":1597,"wallMs":1799766742000,"itemId":"r0-d2-w14","correct":false,"latencyMs":2288,"promptType":"choice"}
@@ -1643,7 +1643,7 @@
 {"type":"buyEncounter","seq":1634,"wallMs":1799767120500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":1635,"wallMs":1799767121000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1636,"wallMs":1799767121500,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":1637,"wallMs":1799767122000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1637,"wallMs":1799767122000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":1638,"wallMs":1799771180000}
 {"type":"answerReview","seq":1639,"wallMs":1799771180500,"itemId":"r0-d2-w17","correct":false,"latencyMs":4325,"promptType":"typed"}
 {"type":"answerReview","seq":1640,"wallMs":1799771181000,"itemId":"r0-d2-w18","correct":false,"latencyMs":2296,"promptType":"tiles"}
@@ -1773,13 +1773,13 @@
 {"type":"buyEncounter","seq":1764,"wallMs":1799833699500,"id":"r0-e0","count":1}
 {"type":"pickUpWord","seq":1765,"wallMs":1799833700000}
 {"type":"buyEncounter","seq":1766,"wallMs":1799833700500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":1767,"wallMs":1799833701000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1767,"wallMs":1799833701000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1768,"wallMs":1799833821500,"id":"r0-e5","count":1}
 {"type":"pickUpWord","seq":1769,"wallMs":1799833822000}
 {"type":"buyEncounter","seq":1770,"wallMs":1799833822500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1771,"wallMs":1799833823000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":1772,"wallMs":1799833823500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":1773,"wallMs":1799833824000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1773,"wallMs":1799833824000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1774,"wallMs":1799833944500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":1775,"wallMs":1799833945000,"id":"r0-e3","count":1}
 {"type":"pickUpWord","seq":1776,"wallMs":1799833945500}
@@ -1828,13 +1828,13 @@
 {"type":"buyEncounter","seq":1819,"wallMs":1799843388000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":1820,"wallMs":1799843388500,"id":"r0-e1","count":1}
 {"type":"pickUpWord","seq":1821,"wallMs":1799843389000}
-{"type":"answerPractice","seq":1822,"wallMs":1799843389500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1822,"wallMs":1799843389500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":1823,"wallMs":1799843510000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1824,"wallMs":1799843510500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1825,"wallMs":1799843511000,"id":"r0-e1","count":1}
 {"type":"pickUpWord","seq":1826,"wallMs":1799843511500}
 {"type":"buyEncounter","seq":1827,"wallMs":1799843512000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":1828,"wallMs":1799843512500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":1828,"wallMs":1799843512500,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":1829,"wallMs":1799843633000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":1830,"wallMs":1799843633500,"id":"r0-e4","count":1}
 {"type":"pickUpWord","seq":1831,"wallMs":1799843634000}
@@ -2021,7 +2021,7 @@
 {"type":"buyEncounter","seq":2012,"wallMs":1799920784500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2013,"wallMs":1799920785000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":2014,"wallMs":1799920785500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":2015,"wallMs":1799920786000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2015,"wallMs":1799920786000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2016,"wallMs":1799920906500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2017,"wallMs":1799920907000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":2018,"wallMs":1799920907500,"id":"r0-e0","count":1}
@@ -2056,7 +2056,7 @@
 {"type":"buyEncounter","seq":2047,"wallMs":1799921522500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2048,"wallMs":1799921523000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2049,"wallMs":1799921523500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":2050,"wallMs":1799921524000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2050,"wallMs":1799921524000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":2051,"wallMs":1799922900000}
 {"type":"answerReview","seq":2052,"wallMs":1799922900500,"itemId":"r0-d1-w35","correct":false,"latencyMs":3532,"promptType":"typed"}
 {"type":"answerReview","seq":2053,"wallMs":1799922901000,"itemId":"r0-d2-w15","correct":true,"latencyMs":4651,"promptType":"typed"}
@@ -2115,7 +2115,7 @@
 {"type":"answerReview","seq":2106,"wallMs":1799926809500,"itemId":"r0-card-1-1-w1","correct":true,"latencyMs":1286,"promptType":"choice"}
 {"type":"answerReview","seq":2107,"wallMs":1799926810000,"itemId":"r0-card-2-2-w0","correct":true,"latencyMs":4417,"promptType":"choice"}
 {"type":"answerReview","seq":2108,"wallMs":1799926810500,"itemId":"r0-card-0-0-w1","correct":true,"latencyMs":3151,"promptType":"typed"}
-{"seq":2109,"wallMs":1799926811000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":2109,"wallMs":1799926811000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":2110,"wallMs":1799926811500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":2111,"wallMs":1799926812000,"slot":0,"durationId":"8h"}
 {"type":"startJourney","seq":2112,"wallMs":1799926812500,"slot":1,"durationId":"8h"}
@@ -2135,7 +2135,7 @@
 {"type":"buyEncounter","seq":2126,"wallMs":1799927059500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2127,"wallMs":1799927060000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2128,"wallMs":1799927060500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":2129,"wallMs":1799927061000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2129,"wallMs":1799927061000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2130,"wallMs":1799927181500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":2131,"wallMs":1799927182000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":2132,"wallMs":1799927182500,"id":"r0-e5","count":1}
@@ -2338,7 +2338,7 @@
 {"type":"answerReview","seq":2328,"wallMs":1800049542000,"itemId":"r0-card-2-3-w0","correct":false,"latencyMs":4373,"promptType":"typed"}
 {"type":"answerReview","seq":2329,"wallMs":1800049542500,"itemId":"r0-d0-w7","correct":true,"latencyMs":1178,"promptType":"choice"}
 {"type":"answerReview","seq":2330,"wallMs":1800049543000,"itemId":"r0-card-0-2-w1","correct":true,"latencyMs":2258,"promptType":"tiles"}
-{"seq":2331,"wallMs":1800049543500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":2331,"wallMs":1800049543500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":2332,"wallMs":1800049544000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":2333,"wallMs":1800049544500,"slot":0,"durationId":"8h"}
 {"type":"startJourney","seq":2334,"wallMs":1800049545000,"slot":1,"durationId":"8h"}
@@ -2363,7 +2363,7 @@
 {"type":"buyEncounter","seq":2353,"wallMs":1800049914500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2354,"wallMs":1800049915000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2355,"wallMs":1800049915500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":2356,"wallMs":1800049916000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2356,"wallMs":1800049916000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":2357,"wallMs":1800089704000}
 {"type":"collectJourney","seq":2358,"wallMs":1800089704500,"slot":0}
 {"type":"collectJourney","seq":2359,"wallMs":1800089705000,"slot":1}
@@ -2393,7 +2393,7 @@
 {"type":"buyEncounter","seq":2383,"wallMs":1800089957000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2384,"wallMs":1800089957500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":2385,"wallMs":1800089958000,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":2386,"wallMs":1800089958500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2386,"wallMs":1800089958500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2387,"wallMs":1800090079000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2388,"wallMs":1800090079500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":2389,"wallMs":1800090080000,"id":"r0-e5","count":1}
@@ -2469,13 +2469,13 @@
 {"type":"buyEncounter","seq":2459,"wallMs":1800104701500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2460,"wallMs":1800104702000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":2461,"wallMs":1800104702500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":2462,"wallMs":1800104703000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2462,"wallMs":1800104703000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2463,"wallMs":1800104823500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":2464,"wallMs":1800104824000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2465,"wallMs":1800104824500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":2466,"wallMs":1800104825000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2467,"wallMs":1800104825500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":2468,"wallMs":1800104826000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2468,"wallMs":1800104826000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":2469,"wallMs":1800104946500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2470,"wallMs":1800104947000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":2471,"wallMs":1800104947500,"id":"r0-e2","count":1}
@@ -2554,7 +2554,7 @@
 {"type":"buyEncounter","seq":2544,"wallMs":1800126691500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":2545,"wallMs":1800126692000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2546,"wallMs":1800126692500,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":2547,"wallMs":1800126693000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2547,"wallMs":1800126693000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2548,"wallMs":1800126813500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2549,"wallMs":1800126814000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2550,"wallMs":1800126814500,"id":"r0-e3","count":1}
@@ -2589,13 +2589,13 @@
 {"type":"buyEncounter","seq":2578,"wallMs":1800177272000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2579,"wallMs":1800177272500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":2580,"wallMs":1800177273000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":2581,"wallMs":1800177273500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2581,"wallMs":1800177273500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2582,"wallMs":1800177394000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2583,"wallMs":1800177394500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":2584,"wallMs":1800177395000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":2585,"wallMs":1800177395500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2586,"wallMs":1800177396000,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":2587,"wallMs":1800177396500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2587,"wallMs":1800177396500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2588,"wallMs":1800177517000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2589,"wallMs":1800177517500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2590,"wallMs":1800177518000,"id":"r0-e0","count":1}
@@ -2671,7 +2671,7 @@
 {"type":"buyEncounter","seq":2659,"wallMs":1800188750000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2660,"wallMs":1800188750500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2661,"wallMs":1800188751000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":2662,"wallMs":1800188751500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2662,"wallMs":1800188751500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":2663,"wallMs":1800212140000}
 {"type":"collectJourney","seq":2664,"wallMs":1800212140500,"slot":0}
 {"type":"collectJourney","seq":2665,"wallMs":1800212141000,"slot":1}
@@ -2728,7 +2728,7 @@
 {"type":"buyEncounter","seq":2716,"wallMs":1800217311500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":2717,"wallMs":1800217312000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":2718,"wallMs":1800217312500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":2719,"wallMs":1800217313000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2719,"wallMs":1800217313000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":2720,"wallMs":1800217433500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":2721,"wallMs":1800217434000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":2722,"wallMs":1800217434500,"id":"r0-e3","count":1}
@@ -2743,7 +2743,7 @@
 {"type":"answerReview","seq":2731,"wallMs":1800267891000,"itemId":"r0-d1-w23","correct":false,"latencyMs":3943,"promptType":"tiles"}
 {"type":"answerReview","seq":2732,"wallMs":1800267891500,"itemId":"r0-card-2-1-w0","correct":true,"latencyMs":3952,"promptType":"typed"}
 {"type":"answerReview","seq":2733,"wallMs":1800267892000,"itemId":"r0-d0-w13","correct":true,"latencyMs":4636,"promptType":"tiles"}
-{"seq":2734,"wallMs":1800267892500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":2734,"wallMs":1800267892500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":2735,"wallMs":1800267893000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":2736,"wallMs":1800267893500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":2737,"wallMs":1800267894000,"slot":1,"durationId":"2h"}
@@ -2977,7 +2977,7 @@
 {"type":"pickUpWord","seq":2964,"wallMs":1800307863500}
 {"type":"pickUpWord","seq":2965,"wallMs":1800307864000}
 {"type":"buyEncounter","seq":2966,"wallMs":1800307864500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":2967,"wallMs":1800307865000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":2967,"wallMs":1800307865000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":2968,"wallMs":1800349038000}
 {"type":"collectJourney","seq":2969,"wallMs":1800349038500,"slot":0}
 {"type":"collectJourney","seq":2970,"wallMs":1800349039000,"slot":1}
@@ -3038,7 +3038,7 @@
 {"type":"buyEncounter","seq":3024,"wallMs":1800349426500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3025,"wallMs":1800349427000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3026,"wallMs":1800349427500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":3027,"wallMs":1800349428000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3027,"wallMs":1800349428000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":3028,"wallMs":1800350989000}
 {"type":"answerReview","seq":3029,"wallMs":1800350989500,"itemId":"r0-d3-w32","correct":false,"latencyMs":3570,"promptType":"choice"}
 {"type":"answerReview","seq":3030,"wallMs":1800350990000,"itemId":"r0-d3-w33","correct":false,"latencyMs":4364,"promptType":"typed"}
@@ -3069,7 +3069,7 @@
 {"type":"answerReview","seq":3055,"wallMs":1800351002500,"itemId":"r0-d3-w20","correct":true,"latencyMs":1380,"promptType":"tiles"}
 {"type":"answerReview","seq":3056,"wallMs":1800351003000,"itemId":"r0-d3-w21","correct":false,"latencyMs":2542,"promptType":"typed"}
 {"type":"answerReview","seq":3057,"wallMs":1800351003500,"itemId":"r0-d3-w24","correct":true,"latencyMs":2772,"promptType":"choice"}
-{"seq":3058,"wallMs":1800351004000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":3058,"wallMs":1800351004000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":3059,"wallMs":1800351004500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"buyEncounter","seq":3060,"wallMs":1800351005000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3061,"wallMs":1800351005500,"id":"r0-e1","count":1}
@@ -3141,7 +3141,7 @@
 {"type":"buyEncounter","seq":3127,"wallMs":1800358483500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3128,"wallMs":1800358484000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3129,"wallMs":1800358484500,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":3130,"wallMs":1800358485000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3130,"wallMs":1800358485000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3131,"wallMs":1800358605500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3132,"wallMs":1800358606000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3133,"wallMs":1800358606500,"id":"r0-e1","count":1}
@@ -3231,7 +3231,7 @@
 {"type":"buyEncounter","seq":3217,"wallMs":1800378011500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3218,"wallMs":1800378012000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3219,"wallMs":1800378012500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":3220,"wallMs":1800378013000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3220,"wallMs":1800378013000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":3221,"wallMs":1800378133500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3222,"wallMs":1800378134000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3223,"wallMs":1800378134500,"id":"r0-e3","count":1}
@@ -3354,7 +3354,7 @@
 {"type":"buyEncounter","seq":3339,"wallMs":1800452764000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3340,"wallMs":1800452764500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3341,"wallMs":1800452765000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":3342,"wallMs":1800452765500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3342,"wallMs":1800452765500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3343,"wallMs":1800452886000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3344,"wallMs":1800452886500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3345,"wallMs":1800452887000,"id":"r0-e0","count":1}
@@ -3387,7 +3387,7 @@
 {"type":"buyEncounter","seq":3372,"wallMs":1800461253500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3373,"wallMs":1800461254000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3374,"wallMs":1800461254500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":3375,"wallMs":1800461255000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3375,"wallMs":1800461255000,"itemId":"r0-d0-w0","correct":true}
 {"type":"listen","seq":3376,"wallMs":1800461075500}
 {"type":"buyEncounter","seq":3377,"wallMs":1800461376000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3378,"wallMs":1800461376500,"id":"r0-e5","count":1}
@@ -3436,7 +3436,7 @@
 {"type":"buyEncounter","seq":3421,"wallMs":1800468831500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3422,"wallMs":1800468832000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3423,"wallMs":1800468832500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3424,"wallMs":1800468833000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3424,"wallMs":1800468833000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":3425,"wallMs":1800468953500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3426,"wallMs":1800468954000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3427,"wallMs":1800468954500,"id":"r0-e3","count":1}
@@ -3477,13 +3477,13 @@
 {"type":"buyEncounter","seq":3461,"wallMs":1800477511000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3462,"wallMs":1800477511500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3463,"wallMs":1800477512000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":3464,"wallMs":1800477512500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3464,"wallMs":1800477512500,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":3465,"wallMs":1800477633000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3466,"wallMs":1800477633500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3467,"wallMs":1800477634000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3468,"wallMs":1800477634500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3469,"wallMs":1800477635000,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":3470,"wallMs":1800477635500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3470,"wallMs":1800477635500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3471,"wallMs":1800477756000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3472,"wallMs":1800477756500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3473,"wallMs":1800477757000,"id":"r0-e4","count":1}
@@ -3524,7 +3524,7 @@
 {"type":"buyEncounter","seq":3508,"wallMs":1800520359000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3509,"wallMs":1800520359500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3510,"wallMs":1800520360000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":3511,"wallMs":1800520360500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3511,"wallMs":1800520360500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3512,"wallMs":1800520481000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3513,"wallMs":1800520481500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3514,"wallMs":1800520482000,"id":"r0-e0","count":1}
@@ -3535,7 +3535,7 @@
 {"type":"buyEncounter","seq":3519,"wallMs":1800520604500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3520,"wallMs":1800520605000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3521,"wallMs":1800520605500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3522,"wallMs":1800520606000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3522,"wallMs":1800520606000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3523,"wallMs":1800520726500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3524,"wallMs":1800520727000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3525,"wallMs":1800520727500,"id":"r0-e2","count":1}
@@ -3551,7 +3551,7 @@
 {"type":"buyEncounter","seq":3535,"wallMs":1800520853000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3536,"wallMs":1800520853500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3537,"wallMs":1800520854000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":3538,"wallMs":1800520854500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3538,"wallMs":1800520854500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3539,"wallMs":1800520975000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3540,"wallMs":1800520975500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3541,"wallMs":1800520976000,"id":"r0-e5","count":1}
@@ -3598,7 +3598,7 @@
 {"type":"buyEncounter","seq":3582,"wallMs":1800527778000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3583,"wallMs":1800527778500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3584,"wallMs":1800527779000,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":3585,"wallMs":1800527779500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3585,"wallMs":1800527779500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3586,"wallMs":1800527900000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3587,"wallMs":1800527900500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3588,"wallMs":1800527901000,"id":"r0-e2","count":1}
@@ -3652,7 +3652,7 @@
 {"type":"buyEncounter","seq":3636,"wallMs":1800553246000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3637,"wallMs":1800553246500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3638,"wallMs":1800553247000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":3639,"wallMs":1800553247500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3639,"wallMs":1800553247500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3640,"wallMs":1800553368000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3641,"wallMs":1800553368500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3642,"wallMs":1800553369000,"id":"r0-e4","count":1}
@@ -3701,7 +3701,7 @@
 {"type":"buyEncounter","seq":3685,"wallMs":1800564611000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3686,"wallMs":1800564611500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3687,"wallMs":1800564612000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":3688,"wallMs":1800564612500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3688,"wallMs":1800564612500,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":3689,"wallMs":1800607805000}
 {"type":"collectJourney","seq":3690,"wallMs":1800607805500,"slot":0}
 {"type":"collectJourney","seq":3691,"wallMs":1800607806000,"slot":1}
@@ -3741,7 +3741,7 @@
 {"type":"buyEncounter","seq":3725,"wallMs":1800608183000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3726,"wallMs":1800608183500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3727,"wallMs":1800608184000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3728,"wallMs":1800608184500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3728,"wallMs":1800608184500,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":3729,"wallMs":1800617322000}
 {"type":"collectJourney","seq":3730,"wallMs":1800617322500,"slot":0}
 {"type":"collectJourney","seq":3731,"wallMs":1800617323000,"slot":1}
@@ -3762,7 +3762,7 @@
 {"type":"answerReview","seq":3746,"wallMs":1800617330500,"itemId":"r0-card-0-1-w1","correct":true,"latencyMs":4595,"promptType":"tiles"}
 {"type":"answerReview","seq":3747,"wallMs":1800617331000,"itemId":"r0-card-0-0-w0","correct":true,"latencyMs":1936,"promptType":"typed"}
 {"type":"answerReview","seq":3748,"wallMs":1800617331500,"itemId":"r0-card-2-3-w1","correct":true,"latencyMs":4159,"promptType":"choice"}
-{"seq":3749,"wallMs":1800617332000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":3749,"wallMs":1800617332000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":3750,"wallMs":1800617332500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":3751,"wallMs":1800617333000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":3752,"wallMs":1800617333500,"slot":1,"durationId":"2h"}
@@ -3805,7 +3805,7 @@
 {"type":"buyEncounter","seq":3789,"wallMs":1800619566500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3790,"wallMs":1800619567000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3791,"wallMs":1800619567500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3792,"wallMs":1800619568000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3792,"wallMs":1800619568000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":3793,"wallMs":1800619688500,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3794,"wallMs":1800619689000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3795,"wallMs":1800619689500,"id":"r0-e4","count":1}
@@ -3827,7 +3827,7 @@
 {"type":"answerReview","seq":3811,"wallMs":1800629760000,"itemId":"r0-d3-w25","correct":true,"latencyMs":2513,"promptType":"typed"}
 {"type":"answerReview","seq":3812,"wallMs":1800629760500,"itemId":"r0-d1-w2","correct":true,"latencyMs":1494,"promptType":"choice"}
 {"type":"answerReview","seq":3813,"wallMs":1800629761000,"itemId":"r0-d3-w2","correct":true,"latencyMs":2298,"promptType":"choice"}
-{"seq":3814,"wallMs":1800629761500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":3814,"wallMs":1800629761500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":3815,"wallMs":1800629762000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":3816,"wallMs":1800629762500,"slot":0,"durationId":"4h"}
 {"type":"startJourney","seq":3817,"wallMs":1800629763000,"slot":1,"durationId":"4h"}
@@ -3932,7 +3932,7 @@
 {"type":"answerReview","seq":3916,"wallMs":1800706643000,"itemId":"r0-d1-w36","correct":true,"latencyMs":2241,"promptType":"choice"}
 {"type":"answerReview","seq":3917,"wallMs":1800706643500,"itemId":"r0-card-2-3-w2","correct":true,"latencyMs":3047,"promptType":"tiles"}
 {"type":"answerReview","seq":3918,"wallMs":1800706644000,"itemId":"r0-card-2-0-w2","correct":true,"latencyMs":4657,"promptType":"choice"}
-{"seq":3919,"wallMs":1800706644500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":3919,"wallMs":1800706644500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":3920,"wallMs":1800706645000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":3921,"wallMs":1800706645500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":3922,"wallMs":1800706646000,"slot":1,"durationId":"2h"}
@@ -3942,13 +3942,13 @@
 {"type":"buyEncounter","seq":3926,"wallMs":1800706648000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3927,"wallMs":1800706648500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3928,"wallMs":1800706649000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":3929,"wallMs":1800706649500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3929,"wallMs":1800706649500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3930,"wallMs":1800706770000,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3931,"wallMs":1800706770500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3932,"wallMs":1800706771000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3933,"wallMs":1800706771500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3934,"wallMs":1800706772000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3935,"wallMs":1800706772500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3935,"wallMs":1800706772500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3936,"wallMs":1800706893000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3937,"wallMs":1800706893500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3938,"wallMs":1800706894000,"id":"r0-e0","count":1}
@@ -3959,7 +3959,7 @@
 {"type":"buyEncounter","seq":3943,"wallMs":1800707016500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":3944,"wallMs":1800707017000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3945,"wallMs":1800707017500,"id":"r0-e3","count":1}
-{"type":"answerPractice","seq":3946,"wallMs":1800707018000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3946,"wallMs":1800707018000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":3947,"wallMs":1800711720000}
 {"type":"answerReview","seq":3948,"wallMs":1800711720500,"itemId":"r0-d3-w0","correct":false,"latencyMs":4948,"promptType":"choice"}
 {"type":"answerReview","seq":3949,"wallMs":1800711721000,"itemId":"r0-d3-w9","correct":true,"latencyMs":2384,"promptType":"tiles"}
@@ -3982,7 +3982,7 @@
 {"type":"buyEncounter","seq":3966,"wallMs":1800711849500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3967,"wallMs":1800711850000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":3968,"wallMs":1800711850500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":3969,"wallMs":1800711851000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3969,"wallMs":1800711851000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":3970,"wallMs":1800711971500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3971,"wallMs":1800711972000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3972,"wallMs":1800711972500,"id":"r0-e4","count":1}
@@ -3993,7 +3993,7 @@
 {"type":"buyEncounter","seq":3977,"wallMs":1800712095000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3978,"wallMs":1800712095500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":3979,"wallMs":1800712096000,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":3980,"wallMs":1800712096500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3980,"wallMs":1800712096500,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":3981,"wallMs":1800712762000}
 {"type":"answerReview","seq":3982,"wallMs":1800712762500,"itemId":"r0-d3-w0","correct":false,"latencyMs":3622,"promptType":"choice"}
 {"type":"answerReview","seq":3983,"wallMs":1800712763000,"itemId":"r0-d3-w4","correct":false,"latencyMs":1718,"promptType":"typed"}
@@ -4005,7 +4005,7 @@
 {"type":"buyEncounter","seq":3989,"wallMs":1800712766000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":3990,"wallMs":1800712766500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":3991,"wallMs":1800712767000,"id":"r0-e4","count":1}
-{"type":"answerPractice","seq":3992,"wallMs":1800712767500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":3992,"wallMs":1800712767500,"itemId":"r0-d0-w0","correct":false}
 {"type":"listen","seq":3993,"wallMs":1800712588000}
 {"type":"buyEncounter","seq":3994,"wallMs":1800712888500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":3995,"wallMs":1800712889000,"id":"r0-e5","count":1}
@@ -4042,7 +4042,7 @@
 {"type":"buyEncounter","seq":4025,"wallMs":1800719180500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4026,"wallMs":1800719181000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4027,"wallMs":1800719181500,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":4028,"wallMs":1800719182000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4028,"wallMs":1800719182000,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":4029,"wallMs":1800719302500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":4030,"wallMs":1800719303000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":4031,"wallMs":1800719303500,"id":"r0-e3","count":1}
@@ -4090,13 +4090,13 @@
 {"type":"buyEncounter","seq":4072,"wallMs":1800740494500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":4073,"wallMs":1800740495000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":4074,"wallMs":1800740495500,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":4075,"wallMs":1800740496000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4075,"wallMs":1800740496000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":4076,"wallMs":1800740616500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4077,"wallMs":1800740617000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":4078,"wallMs":1800740617500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4079,"wallMs":1800740618000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":4080,"wallMs":1800740618500,"id":"r0-e2","count":1}
-{"type":"answerPractice","seq":4081,"wallMs":1800740619000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4081,"wallMs":1800740619000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":4082,"wallMs":1800740739500,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":4083,"wallMs":1800740740000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4084,"wallMs":1800740740500,"id":"r0-e3","count":1}
@@ -4140,7 +4140,7 @@
 {"type":"buyEncounter","seq":4122,"wallMs":1800778320500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4123,"wallMs":1800778321000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4124,"wallMs":1800778321500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":4125,"wallMs":1800778322000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4125,"wallMs":1800778322000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":4126,"wallMs":1800778442500,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4127,"wallMs":1800778443000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":4128,"wallMs":1800778443500,"id":"r0-e2","count":1}
@@ -4174,7 +4174,7 @@
 {"type":"buyEncounter","seq":4156,"wallMs":1800786578500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":4157,"wallMs":1800786579000,"id":"r0-e5","count":1}
 {"type":"buyEncounter","seq":4158,"wallMs":1800786579500,"id":"r0-e1","count":1}
-{"type":"answerPractice","seq":4159,"wallMs":1800786580000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4159,"wallMs":1800786580000,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":4160,"wallMs":1800786700500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":4161,"wallMs":1800786701000,"id":"r0-e0","count":1}
 {"type":"buyEncounter","seq":4162,"wallMs":1800786701500,"id":"r0-e4","count":1}
@@ -4247,7 +4247,7 @@
 {"type":"buyEncounter","seq":4229,"wallMs":1800818168000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4230,"wallMs":1800818168500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":4231,"wallMs":1800818169000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":4232,"wallMs":1800818169500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4232,"wallMs":1800818169500,"itemId":"r0-d0-w0","correct":false}
 {"type":"buyEncounter","seq":4233,"wallMs":1800818290000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4234,"wallMs":1800818290500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":4235,"wallMs":1800818291000,"id":"r0-e5","count":1}
@@ -4263,7 +4263,7 @@
 {"type":"buyEncounter","seq":4245,"wallMs":1800818536000,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4246,"wallMs":1800818536500,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":4247,"wallMs":1800818537000,"id":"r0-e5","count":1}
-{"type":"answerPractice","seq":4248,"wallMs":1800818537500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4248,"wallMs":1800818537500,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":4249,"wallMs":1800818944000}
 {"type":"answerReview","seq":4250,"wallMs":1800818944500,"itemId":"r0-d3-w0","correct":true,"latencyMs":4389,"promptType":"typed"}
 {"type":"answerReview","seq":4251,"wallMs":1800818945000,"itemId":"r0-d3-w9","correct":true,"latencyMs":1649,"promptType":"choice"}
@@ -4333,7 +4333,7 @@
 {"type":"buyEncounter","seq":4315,"wallMs":1800870984000,"id":"r0-e1","count":1}
 {"type":"buyEncounter","seq":4316,"wallMs":1800870984500,"id":"r0-e2","count":1}
 {"type":"buyEncounter","seq":4317,"wallMs":1800870985000,"id":"r0-e0","count":1}
-{"type":"answerPractice","seq":4318,"wallMs":1800870985500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4318,"wallMs":1800870985500,"itemId":"r0-d0-w0","correct":true}
 {"type":"buyEncounter","seq":4319,"wallMs":1800871106000,"id":"r0-e3","count":1}
 {"type":"buyEncounter","seq":4320,"wallMs":1800871106500,"id":"r0-e4","count":1}
 {"type":"buyEncounter","seq":4321,"wallMs":1800871107000,"id":"r0-e5","count":1}
@@ -4387,7 +4387,7 @@
 {"type":"buyEncounter","seq":4369,"wallMs":1800882979500,"id":"r1-e1","count":1}
 {"type":"pickUpWord","seq":4370,"wallMs":1800882980000}
 {"type":"pickUpWord","seq":4371,"wallMs":1800882980500}
-{"type":"answerPractice","seq":4372,"wallMs":1800882981000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4372,"wallMs":1800882981000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":4373,"wallMs":1800895236000}
 {"type":"collectJourney","seq":4374,"wallMs":1800895236500,"slot":0}
 {"type":"collectJourney","seq":4375,"wallMs":1800895237000,"slot":1}
@@ -4438,7 +4438,7 @@
 {"type":"startJourney","seq":4420,"wallMs":1800906802500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":4421,"wallMs":1800906803000,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":4422,"wallMs":1800907043500}
-{"type":"answerPractice","seq":4423,"wallMs":1800907044000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4423,"wallMs":1800907044000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4424,"wallMs":1800907285000}
 {"type":"answerReview","seq":4425,"wallMs":1800907285500,"itemId":"r1-d0-w5","correct":false,"latencyMs":2853,"promptType":"tiles"}
 {"type":"answerReview","seq":4426,"wallMs":1800907286000,"itemId":"r1-d0-w0","correct":true,"latencyMs":3706,"promptType":"tiles"}
@@ -4506,7 +4506,7 @@
 {"type":"answerReview","seq":4488,"wallMs":1800976032000,"itemId":"r0-card-1-2-w2","correct":true,"latencyMs":3432,"promptType":"typed"}
 {"type":"answerReview","seq":4489,"wallMs":1800976032500,"itemId":"r1-d0-w5","correct":true,"latencyMs":1082,"promptType":"tiles"}
 {"seq":4490,"wallMs":1800976033000,"type":"buyEncounter","id":"noSuchEncounter","count":1}
-{"type":"answerPractice","seq":4491,"wallMs":1800976033500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4491,"wallMs":1800976033500,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":4492,"wallMs":1800976274000}
 {"type":"pickUpWord","seq":4493,"wallMs":1800976394500}
 {"type":"resume","seq":4494,"wallMs":1800985545000}
@@ -4530,14 +4530,14 @@
 {"type":"pickUpWord","seq":4512,"wallMs":1800985554000}
 {"type":"listen","seq":4513,"wallMs":1800985374500}
 {"type":"pickUpWord","seq":4514,"wallMs":1800985915000}
-{"type":"answerPractice","seq":4515,"wallMs":1800985915500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4515,"wallMs":1800985915500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4516,"wallMs":1800986036500}
 {"type":"answerReview","seq":4517,"wallMs":1800986037000,"itemId":"r1-card-0-0-w0","correct":false,"latencyMs":3249,"promptType":"tiles"}
 {"type":"answerReview","seq":4518,"wallMs":1800986037500,"itemId":"r1-d0-w12","correct":false,"latencyMs":3377,"promptType":"tiles"}
 {"type":"answerReview","seq":4519,"wallMs":1800986038000,"itemId":"r1-d0-w10","correct":false,"latencyMs":3167,"promptType":"tiles"}
 {"type":"answerReview","seq":4520,"wallMs":1800986038500,"itemId":"r1-d0-w11","correct":false,"latencyMs":3981,"promptType":"choice"}
 {"type":"answerReview","seq":4521,"wallMs":1800986039000,"itemId":"r1-d0-w9","correct":true,"latencyMs":2438,"promptType":"tiles"}
-{"seq":4522,"wallMs":1800986039500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":4522,"wallMs":1800986039500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":4523,"wallMs":1800986040000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"pickUpWord","seq":4524,"wallMs":1800986040500}
 {"type":"pickUpWord","seq":4525,"wallMs":1800986041000}
@@ -4632,7 +4632,7 @@
 {"type":"startJourney","seq":4614,"wallMs":1801062788000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":4615,"wallMs":1801062788500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":4616,"wallMs":1801062789000,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":4617,"wallMs":1801063029500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4617,"wallMs":1801063029500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4618,"wallMs":1801068116000}
 {"type":"answerReview","seq":4619,"wallMs":1801068116500,"itemId":"r1-card-0-0-w0","correct":false,"latencyMs":2087,"promptType":"choice"}
 {"type":"answerReview","seq":4620,"wallMs":1801068117000,"itemId":"r1-card-1-1-w0","correct":true,"latencyMs":2526,"promptType":"choice"}
@@ -4653,7 +4653,7 @@
 {"type":"answerReview","seq":4635,"wallMs":1801068124500,"itemId":"r1-card-2-0-w0","correct":true,"latencyMs":2431,"promptType":"tiles"}
 {"seq":4636,"wallMs":1801068125000,"type":"collectJourney","slot":99}
 {"type":"pickUpWord","seq":4637,"wallMs":1801068245500}
-{"type":"answerPractice","seq":4638,"wallMs":1801068246000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4638,"wallMs":1801068246000,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":4639,"wallMs":1801068366500}
 {"type":"setSail","seq":4640,"wallMs":1801068487000}
 {"type":"resume","seq":4641,"wallMs":1801070443000}
@@ -4702,7 +4702,7 @@
 {"type":"startJourney","seq":4684,"wallMs":1801081229500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":4685,"wallMs":1801081230000,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":4686,"wallMs":1801081350500}
-{"type":"answerPractice","seq":4687,"wallMs":1801081471000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4687,"wallMs":1801081471000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4688,"wallMs":1801081844000}
 {"type":"answerReview","seq":4689,"wallMs":1801081844500,"itemId":"r1-d1-w1","correct":false,"latencyMs":4363,"promptType":"tiles"}
 {"type":"answerReview","seq":4690,"wallMs":1801081845000,"itemId":"r1-card-0-0-w0","correct":false,"latencyMs":2321,"promptType":"tiles"}
@@ -4747,7 +4747,7 @@
 {"type":"startJourney","seq":4729,"wallMs":1801127676500,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":4730,"wallMs":1801127797000}
 {"type":"pickUpWord","seq":4731,"wallMs":1801127797500}
-{"type":"answerPractice","seq":4732,"wallMs":1801127918000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4732,"wallMs":1801127918000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":4733,"wallMs":1801139239000}
 {"type":"collectJourney","seq":4734,"wallMs":1801139239500,"slot":0}
 {"type":"collectJourney","seq":4735,"wallMs":1801139240000,"slot":1}
@@ -4825,7 +4825,7 @@
 {"type":"startJourney","seq":4806,"wallMs":1801156367500,"slot":0,"durationId":"4h"}
 {"type":"startJourney","seq":4807,"wallMs":1801156368000,"slot":1,"durationId":"4h"}
 {"type":"startJourney","seq":4808,"wallMs":1801156368500,"slot":2,"durationId":"4h"}
-{"type":"answerPractice","seq":4809,"wallMs":1801156729000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4809,"wallMs":1801156729000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4810,"wallMs":1801173332000}
 {"type":"collectJourney","seq":4811,"wallMs":1801173332500,"slot":0}
 {"type":"collectJourney","seq":4812,"wallMs":1801173333000,"slot":1}
@@ -4860,8 +4860,8 @@
 {"type":"pickUpWord","seq":4841,"wallMs":1801173347500}
 {"type":"pickUpWord","seq":4842,"wallMs":1801173348000}
 {"type":"pickUpWord","seq":4843,"wallMs":1801173348500}
-{"type":"answerPractice","seq":4844,"wallMs":1801173349000,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":4845,"wallMs":1801173469500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4844,"wallMs":1801173349000,"itemId":"r0-d0-w0","correct":false}
+{"type":"answerPractice","seq":4845,"wallMs":1801173469500,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":4846,"wallMs":1801173710000}
 {"type":"resume","seq":4847,"wallMs":1801217636000}
 {"type":"collectJourney","seq":4848,"wallMs":1801217636500,"slot":0}
@@ -4889,7 +4889,7 @@
 {"type":"startJourney","seq":4870,"wallMs":1801217647500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":4871,"wallMs":1801217648000,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":4872,"wallMs":1801217768500}
-{"type":"answerPractice","seq":4873,"wallMs":1801217769000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4873,"wallMs":1801217769000,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":4874,"wallMs":1801218009500}
 {"type":"resume","seq":4875,"wallMs":1801227477000}
 {"type":"collectJourney","seq":4876,"wallMs":1801227477500,"slot":0}
@@ -4912,7 +4912,7 @@
 {"type":"startJourney","seq":4893,"wallMs":1801227486000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":4894,"wallMs":1801227486500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":4895,"wallMs":1801227487000,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":4896,"wallMs":1801227847500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4896,"wallMs":1801227847500,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":4897,"wallMs":1801228919000}
 {"type":"answerReview","seq":4898,"wallMs":1801228919500,"itemId":"r1-d1-w1","correct":true,"latencyMs":2296,"promptType":"typed"}
 {"type":"answerReview","seq":4899,"wallMs":1801228920000,"itemId":"r1-d1-w9","correct":true,"latencyMs":3439,"promptType":"tiles"}
@@ -4925,7 +4925,7 @@
 {"seq":4906,"wallMs":1801228923500,"type":"setSail"}
 {"type":"pickUpWord","seq":4907,"wallMs":1801228924000}
 {"type":"listen","seq":4908,"wallMs":1801228744500}
-{"type":"answerPractice","seq":4909,"wallMs":1801229285000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":4909,"wallMs":1801229285000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":4910,"wallMs":1801240468000}
 {"type":"collectJourney","seq":4911,"wallMs":1801240468500,"slot":0}
 {"type":"collectJourney","seq":4912,"wallMs":1801240469000,"slot":1}
@@ -5069,7 +5069,7 @@
 {"type":"pickUpWord","seq":5050,"wallMs":1801322631500}
 {"type":"pickUpWord","seq":5051,"wallMs":1801322632000}
 {"type":"pickUpWord","seq":5052,"wallMs":1801322632500}
-{"type":"answerPractice","seq":5053,"wallMs":1801322633000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5053,"wallMs":1801322633000,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":5054,"wallMs":1801322753500}
 {"type":"resume","seq":5055,"wallMs":1801326224000}
 {"type":"answerReview","seq":5056,"wallMs":1801326224500,"itemId":"r1-d2-w3","correct":false,"latencyMs":4836,"promptType":"choice"}
@@ -5083,7 +5083,7 @@
 {"type":"answerReview","seq":5064,"wallMs":1801326228500,"itemId":"r1-d1-w16","correct":true,"latencyMs":2296,"promptType":"choice"}
 {"type":"answerReview","seq":5065,"wallMs":1801326229000,"itemId":"r1-d1-w17","correct":true,"latencyMs":3071,"promptType":"choice"}
 {"seq":5066,"wallMs":1801326229500,"type":"buyEncounter","id":"noSuchEncounter","count":1}
-{"type":"answerPractice","seq":5067,"wallMs":1801326590000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5067,"wallMs":1801326590000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5068,"wallMs":1801332888000}
 {"type":"collectJourney","seq":5069,"wallMs":1801332888500,"slot":0}
 {"type":"collectJourney","seq":5070,"wallMs":1801332889000,"slot":1}
@@ -5113,7 +5113,7 @@
 {"type":"startJourney","seq":5094,"wallMs":1801332901000,"slot":1,"durationId":"8h"}
 {"type":"startJourney","seq":5095,"wallMs":1801332901500,"slot":2,"durationId":"8h"}
 {"type":"pickUpWord","seq":5096,"wallMs":1801333142000}
-{"type":"answerPractice","seq":5097,"wallMs":1801333142500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5097,"wallMs":1801333142500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5098,"wallMs":1801384974000}
 {"type":"collectJourney","seq":5099,"wallMs":1801384974500,"slot":0}
 {"type":"collectJourney","seq":5100,"wallMs":1801384975000,"slot":1}
@@ -5162,7 +5162,7 @@
 {"type":"startJourney","seq":5142,"wallMs":1801384996500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5143,"wallMs":1801384997000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5144,"wallMs":1801384997500,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":5145,"wallMs":1801385238000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5145,"wallMs":1801385238000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5146,"wallMs":1801385725000}
 {"type":"answerReview","seq":5147,"wallMs":1801385725500,"itemId":"r1-d1-w13","correct":false,"latencyMs":4897,"promptType":"tiles"}
 {"type":"answerReview","seq":5148,"wallMs":1801385726000,"itemId":"r1-d2-w0","correct":true,"latencyMs":4872,"promptType":"typed"}
@@ -5173,7 +5173,7 @@
 {"type":"answerReview","seq":5153,"wallMs":1801385728500,"itemId":"r0-d1-w25","correct":true,"latencyMs":2541,"promptType":"typed"}
 {"type":"answerReview","seq":5154,"wallMs":1801385729000,"itemId":"r1-card-2-1-w0","correct":false,"latencyMs":1432,"promptType":"typed"}
 {"type":"answerReview","seq":5155,"wallMs":1801385729500,"itemId":"r0-d1-w13","correct":true,"latencyMs":1378,"promptType":"choice"}
-{"seq":5156,"wallMs":1801385730000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5156,"wallMs":1801385730000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5157,"wallMs":1801385730500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"pickUpWord","seq":5158,"wallMs":1801385971000}
 {"type":"resume","seq":5159,"wallMs":1801392942000}
@@ -5222,7 +5222,7 @@
 {"type":"startJourney","seq":5201,"wallMs":1801415524500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5202,"wallMs":1801415525000,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":5203,"wallMs":1801415525500}
-{"type":"answerPractice","seq":5204,"wallMs":1801415526000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5204,"wallMs":1801415526000,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":5205,"wallMs":1801415646500}
 {"type":"resume","seq":5206,"wallMs":1801428117000}
 {"type":"collectJourney","seq":5207,"wallMs":1801428117500,"slot":0}
@@ -5319,7 +5319,7 @@
 {"type":"startJourney","seq":5296,"wallMs":1801487991000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5297,"wallMs":1801487991500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5298,"wallMs":1801487992000,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":5299,"wallMs":1801488112500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5299,"wallMs":1801488112500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5300,"wallMs":1801495683000}
 {"type":"collectJourney","seq":5301,"wallMs":1801495683500,"slot":0}
 {"type":"collectJourney","seq":5302,"wallMs":1801495684000,"slot":1}
@@ -5339,14 +5339,14 @@
 {"type":"answerReview","seq":5316,"wallMs":1801495691000,"itemId":"r0-d2-w28","correct":true,"latencyMs":2031,"promptType":"choice"}
 {"type":"answerReview","seq":5317,"wallMs":1801495691500,"itemId":"r0-d3-w18","correct":true,"latencyMs":4719,"promptType":"typed"}
 {"type":"answerReview","seq":5318,"wallMs":1801495692000,"itemId":"r1-d1-w3","correct":true,"latencyMs":2137,"promptType":"tiles"}
-{"seq":5319,"wallMs":1801495692500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5319,"wallMs":1801495692500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5320,"wallMs":1801495693000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":5321,"wallMs":1801495693500,"slot":0,"durationId":"4h"}
 {"type":"startJourney","seq":5322,"wallMs":1801495694000,"slot":1,"durationId":"4h"}
 {"type":"startJourney","seq":5323,"wallMs":1801495694500,"slot":2,"durationId":"4h"}
 {"type":"listen","seq":5324,"wallMs":1801495515000}
 {"type":"pickUpWord","seq":5325,"wallMs":1801495815500}
-{"type":"answerPractice","seq":5326,"wallMs":1801495816000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5326,"wallMs":1801495816000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5327,"wallMs":1801518784000}
 {"type":"collectJourney","seq":5328,"wallMs":1801518784500,"slot":0}
 {"type":"collectJourney","seq":5329,"wallMs":1801518785000,"slot":1}
@@ -5382,8 +5382,8 @@
 {"type":"startJourney","seq":5359,"wallMs":1801518800000,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5360,"wallMs":1801518800500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5361,"wallMs":1801518801000,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":5362,"wallMs":1801519041500,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5363,"wallMs":1801519162000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5362,"wallMs":1801519041500,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5363,"wallMs":1801519162000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5364,"wallMs":1801519283000}
 {"type":"answerReview","seq":5365,"wallMs":1801519283500,"itemId":"r1-d2-w6","correct":true,"latencyMs":2476,"promptType":"tiles"}
 {"type":"answerReview","seq":5366,"wallMs":1801519284000,"itemId":"r1-d2-w7","correct":false,"latencyMs":1556,"promptType":"choice"}
@@ -5409,12 +5409,12 @@
 {"type":"answerReview","seq":5386,"wallMs":1801558729000,"itemId":"r0-d1-w3","correct":true,"latencyMs":1954,"promptType":"choice"}
 {"type":"answerReview","seq":5387,"wallMs":1801558729500,"itemId":"r0-d2-w27","correct":true,"latencyMs":3318,"promptType":"typed"}
 {"type":"answerReview","seq":5388,"wallMs":1801558730000,"itemId":"r0-d1-w21","correct":false,"latencyMs":4603,"promptType":"choice"}
-{"seq":5389,"wallMs":1801558730500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5389,"wallMs":1801558730500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5390,"wallMs":1801558731000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":5391,"wallMs":1801558731500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5392,"wallMs":1801558732000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5393,"wallMs":1801558732500,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":5394,"wallMs":1801558733000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5394,"wallMs":1801558733000,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":5395,"wallMs":1801558853500}
 {"type":"resume","seq":5396,"wallMs":1801560712000}
 {"type":"answerReview","seq":5397,"wallMs":1801560712500,"itemId":"r1-d2-w14","correct":false,"latencyMs":4992,"promptType":"typed"}
@@ -5430,7 +5430,7 @@
 {"type":"pickUpWord","seq":5407,"wallMs":1801560717500}
 {"type":"pickUpWord","seq":5408,"wallMs":1801560838000}
 {"type":"pickUpWord","seq":5409,"wallMs":1801561078500}
-{"type":"answerPractice","seq":5410,"wallMs":1801561079000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5410,"wallMs":1801561079000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5411,"wallMs":1801563229000}
 {"type":"answerReview","seq":5412,"wallMs":1801563229500,"itemId":"r1-d2-w15","correct":false,"latencyMs":4382,"promptType":"typed"}
 {"type":"answerReview","seq":5413,"wallMs":1801563230000,"itemId":"r1-d2-w16","correct":false,"latencyMs":3906,"promptType":"choice"}
@@ -5440,13 +5440,13 @@
 {"type":"answerReview","seq":5417,"wallMs":1801563232000,"itemId":"r1-d2-w14","correct":true,"latencyMs":2918,"promptType":"choice"}
 {"type":"answerReview","seq":5418,"wallMs":1801563232500,"itemId":"r1-card-1-0-w0","correct":true,"latencyMs":4717,"promptType":"choice"}
 {"type":"answerReview","seq":5419,"wallMs":1801563233000,"itemId":"r1-d0-w7","correct":true,"latencyMs":1455,"promptType":"tiles"}
-{"seq":5420,"wallMs":1801563233500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5420,"wallMs":1801563233500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5421,"wallMs":1801563234000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"listen","seq":5422,"wallMs":1801563054500}
 {"type":"pickUpWord","seq":5423,"wallMs":1801563355000}
-{"type":"answerPractice","seq":5424,"wallMs":1801563355500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5424,"wallMs":1801563355500,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":5425,"wallMs":1801563596000}
-{"type":"answerPractice","seq":5426,"wallMs":1801563596500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5426,"wallMs":1801563596500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5427,"wallMs":1801596773000}
 {"type":"collectJourney","seq":5428,"wallMs":1801596773500,"slot":0}
 {"type":"collectJourney","seq":5429,"wallMs":1801596774000,"slot":1}
@@ -5481,7 +5481,7 @@
 {"type":"setSail","seq":5458,"wallMs":1801596788500}
 {"type":"pickUpWord","seq":5459,"wallMs":1801596909000}
 {"type":"pickUpWord","seq":5460,"wallMs":1801596909500}
-{"type":"answerPractice","seq":5461,"wallMs":1801597030000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5461,"wallMs":1801597030000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5462,"wallMs":1801601238000}
 {"type":"answerReview","seq":5463,"wallMs":1801601238500,"itemId":"r1-d3-w0","correct":false,"latencyMs":4654,"promptType":"typed"}
 {"type":"answerReview","seq":5464,"wallMs":1801601239000,"itemId":"r1-d3-w1","correct":false,"latencyMs":1138,"promptType":"tiles"}
@@ -5500,8 +5500,8 @@
 {"seq":5477,"wallMs":1801601245500,"type":"collectJourney","slot":99}
 {"type":"buyUpgrade","seq":5478,"wallMs":1801601246000,"id":"encounterDiscount"}
 {"type":"pickUpWord","seq":5479,"wallMs":1801601246500}
-{"type":"answerPractice","seq":5480,"wallMs":1801601247000,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5481,"wallMs":1801601607500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5480,"wallMs":1801601247000,"itemId":"r0-d0-w0","correct":false}
+{"type":"answerPractice","seq":5481,"wallMs":1801601607500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5482,"wallMs":1801642198000}
 {"type":"collectJourney","seq":5483,"wallMs":1801642198500,"slot":0}
 {"type":"collectJourney","seq":5484,"wallMs":1801642199000,"slot":1}
@@ -5527,7 +5527,7 @@
 {"type":"answerReview","seq":5504,"wallMs":1801642209000,"itemId":"r0-d2-w17","correct":true,"latencyMs":1532,"promptType":"typed"}
 {"type":"answerReview","seq":5505,"wallMs":1801642209500,"itemId":"r0-d1-w0","correct":true,"latencyMs":4559,"promptType":"tiles"}
 {"type":"answerReview","seq":5506,"wallMs":1801642210000,"itemId":"r1-d1-w16","correct":true,"latencyMs":3995,"promptType":"choice"}
-{"seq":5507,"wallMs":1801642210500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5507,"wallMs":1801642210500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5508,"wallMs":1801642211000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":5509,"wallMs":1801642211500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5510,"wallMs":1801642212000,"slot":1,"durationId":"2h"}
@@ -5702,7 +5702,7 @@
 {"type":"answerReview","seq":5678,"wallMs":1801744229000,"itemId":"r1-d3-w10","correct":true,"latencyMs":4442,"promptType":"tiles"}
 {"type":"answerReview","seq":5679,"wallMs":1801744229500,"itemId":"r0-d2-w24","correct":true,"latencyMs":4891,"promptType":"choice"}
 {"seq":5680,"wallMs":1801744230000,"type":"buyEncounter","id":"noSuchEncounter","count":1}
-{"type":"answerPractice","seq":5681,"wallMs":1801744590500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5681,"wallMs":1801744590500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5682,"wallMs":1801745298000}
 {"type":"answerReview","seq":5683,"wallMs":1801745298500,"itemId":"r1-d3-w11","correct":true,"latencyMs":4282,"promptType":"typed"}
 {"type":"answerReview","seq":5684,"wallMs":1801745299000,"itemId":"r1-d3-w12","correct":true,"latencyMs":1700,"promptType":"typed"}
@@ -5714,7 +5714,7 @@
 {"type":"pickUpWord","seq":5690,"wallMs":1801745542000}
 {"type":"pickUpWord","seq":5691,"wallMs":1801745542500}
 {"type":"pickUpWord","seq":5692,"wallMs":1801745543000}
-{"type":"answerPractice","seq":5693,"wallMs":1801745663500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5693,"wallMs":1801745663500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5694,"wallMs":1801768829000}
 {"type":"collectJourney","seq":5695,"wallMs":1801768829500,"slot":0}
 {"type":"collectJourney","seq":5696,"wallMs":1801768830000,"slot":1}
@@ -5739,9 +5739,9 @@
 {"type":"startJourney","seq":5715,"wallMs":1801768839500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5716,"wallMs":1801768840000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5717,"wallMs":1801768840500,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":5718,"wallMs":1801768961000,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5719,"wallMs":1801769081500,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5720,"wallMs":1801769202000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5718,"wallMs":1801768961000,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5719,"wallMs":1801769081500,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5720,"wallMs":1801769202000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":5721,"wallMs":1801772759000}
 {"type":"answerReview","seq":5722,"wallMs":1801772759500,"itemId":"r1-d3-w14","correct":true,"latencyMs":4439,"promptType":"typed"}
 {"type":"answerReview","seq":5723,"wallMs":1801772760000,"itemId":"r1-d3-w15","correct":true,"latencyMs":2435,"promptType":"choice"}
@@ -5798,7 +5798,7 @@
 {"type":"startJourney","seq":5774,"wallMs":1801815284500,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5775,"wallMs":1801815285000,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":5776,"wallMs":1801815285500}
-{"type":"answerPractice","seq":5777,"wallMs":1801815286000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5777,"wallMs":1801815286000,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":5778,"wallMs":1801815526500}
 {"type":"pickUpWord","seq":5779,"wallMs":1801815527000}
 {"type":"pickUpWord","seq":5780,"wallMs":1801815527500}
@@ -5817,8 +5817,8 @@
 {"type":"answerReview","seq":5793,"wallMs":1801817387000,"itemId":"r0-d1-w36","correct":true,"latencyMs":3340,"promptType":"typed"}
 {"type":"listen","seq":5793,"wallMs":1801817387500}
 {"type":"pickUpWord","seq":5794,"wallMs":1801817388000}
-{"type":"answerPractice","seq":5795,"wallMs":1801817388500,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5796,"wallMs":1801817509000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5795,"wallMs":1801817388500,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5796,"wallMs":1801817509000,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":5797,"wallMs":1801817629500}
 {"type":"resume","seq":5798,"wallMs":1801818706000}
 {"type":"answerReview","seq":5799,"wallMs":1801818706500,"itemId":"r1-card-0-0-w1","correct":false,"latencyMs":2546,"promptType":"tiles"}
@@ -5834,7 +5834,7 @@
 {"type":"answerReview","seq":5809,"wallMs":1801818711500,"itemId":"r1-d3-w23","correct":true,"latencyMs":3312,"promptType":"choice"}
 {"type":"answerReview","seq":5810,"wallMs":1801818712000,"itemId":"r0-card-0-2-w0","correct":true,"latencyMs":4037,"promptType":"tiles"}
 {"type":"answerReview","seq":5811,"wallMs":1801818712500,"itemId":"r1-d3-w18","correct":true,"latencyMs":1483,"promptType":"tiles"}
-{"seq":5812,"wallMs":1801818713000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5812,"wallMs":1801818713000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5813,"wallMs":1801818713500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"listen","seq":5814,"wallMs":1801818534000}
 {"type":"pickUpWord","seq":5815,"wallMs":1801819074500}
@@ -5890,10 +5890,10 @@
 {"type":"startJourney","seq":5865,"wallMs":1801847827000,"slot":2,"durationId":"2h"}
 {"type":"setSail","seq":5866,"wallMs":1801847827500}
 {"type":"listen","seq":5867,"wallMs":1801847948000}
-{"type":"answerPractice","seq":5868,"wallMs":1801847948500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5868,"wallMs":1801847948500,"itemId":"r0-d0-w0","correct":false}
 {"type":"pickUpWord","seq":5869,"wallMs":1801848189000}
 {"type":"pickUpWord","seq":5870,"wallMs":1801848189500}
-{"type":"answerPractice","seq":5871,"wallMs":1801848190000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5871,"wallMs":1801848190000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5872,"wallMs":1801860760000}
 {"type":"collectJourney","seq":5873,"wallMs":1801860760500,"slot":0}
 {"type":"collectJourney","seq":5874,"wallMs":1801860761000,"slot":1}
@@ -5973,16 +5973,16 @@
 {"type":"answerReview","seq":5948,"wallMs":1801926580000,"itemId":"r0-d3-w17","correct":true,"latencyMs":2747,"promptType":"tiles"}
 {"type":"answerReview","seq":5949,"wallMs":1801926580500,"itemId":"r0-d3-w13","correct":true,"latencyMs":1983,"promptType":"tiles"}
 {"type":"answerReview","seq":5950,"wallMs":1801926581000,"itemId":"r0-d3-w14","correct":true,"latencyMs":3143,"promptType":"typed"}
-{"seq":5951,"wallMs":1801926581500,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":5951,"wallMs":1801926581500,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":5952,"wallMs":1801926582000,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":5953,"wallMs":1801926582500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":5954,"wallMs":1801926583000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":5955,"wallMs":1801926583500,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":5956,"wallMs":1801926584000}
-{"type":"answerPractice","seq":5957,"wallMs":1801926584500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5957,"wallMs":1801926584500,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":5958,"wallMs":1801926705000}
-{"type":"answerPractice","seq":5959,"wallMs":1801926825500,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5960,"wallMs":1801926946000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5959,"wallMs":1801926825500,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5960,"wallMs":1801926946000,"itemId":"r0-d0-w0","correct":false}
 {"type":"resume","seq":5961,"wallMs":1801932492000}
 {"type":"answerReview","seq":5962,"wallMs":1801932492500,"itemId":"r2-d0-w2","correct":false,"latencyMs":1054,"promptType":"choice"}
 {"type":"answerReview","seq":5963,"wallMs":1801932493000,"itemId":"r2-d0-w3","correct":false,"latencyMs":1019,"promptType":"choice"}
@@ -6003,8 +6003,8 @@
 {"type":"answerReview","seq":5978,"wallMs":1801932500500,"itemId":"r0-d3-w18","correct":false,"latencyMs":2353,"promptType":"typed"}
 {"type":"answerReview","seq":5979,"wallMs":1801932501000,"itemId":"r0-d2-w20","correct":false,"latencyMs":4363,"promptType":"choice"}
 {"seq":5980,"wallMs":1801932501500,"type":"buyUpgrade","id":"noSuchUpgrade"}
-{"type":"answerPractice","seq":5981,"wallMs":1801932502000,"itemId":"r0-d0-w0"}
-{"type":"answerPractice","seq":5982,"wallMs":1801932862500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":5981,"wallMs":1801932502000,"itemId":"r0-d0-w0","correct":true}
+{"type":"answerPractice","seq":5982,"wallMs":1801932862500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":5983,"wallMs":1801941657000}
 {"type":"collectJourney","seq":5984,"wallMs":1801941657500,"slot":0}
 {"type":"collectJourney","seq":5985,"wallMs":1801941658000,"slot":1}
@@ -6033,9 +6033,9 @@
 {"type":"startJourney","seq":6008,"wallMs":1801941669500,"slot":0,"durationId":"2h"}
 {"type":"startJourney","seq":6009,"wallMs":1801941670000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":6010,"wallMs":1801941670500,"slot":2,"durationId":"2h"}
-{"type":"answerPractice","seq":6011,"wallMs":1801941671000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":6011,"wallMs":1801941671000,"itemId":"r0-d0-w0","correct":true}
 {"type":"listen","seq":6012,"wallMs":1801941491500}
-{"type":"answerPractice","seq":6013,"wallMs":1801942032000,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":6013,"wallMs":1801942032000,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":6014,"wallMs":1801946288000}
 {"type":"answerReview","seq":6015,"wallMs":1801946288500,"itemId":"r1-d3-w19","correct":false,"latencyMs":1219,"promptType":"typed"}
 {"type":"answerReview","seq":6016,"wallMs":1801946289000,"itemId":"r1-d0-w0","correct":true,"latencyMs":4970,"promptType":"choice"}
@@ -6072,7 +6072,7 @@
 {"type":"answerReview","seq":6047,"wallMs":1801948578500,"itemId":"r2-d0-w2","correct":true,"latencyMs":2461,"promptType":"tiles"}
 {"type":"answerReview","seq":6048,"wallMs":1801948579000,"itemId":"r0-card-1-1-w0","correct":true,"latencyMs":1124,"promptType":"typed"}
 {"type":"answerReview","seq":6049,"wallMs":1801948579500,"itemId":"r1-d3-w24","correct":true,"latencyMs":1133,"promptType":"choice"}
-{"seq":6050,"wallMs":1801948580000,"type":"answerPractice","itemId":"noSuchWord"}
+{"seq":6050,"wallMs":1801948580000,"type":"answerPractice","itemId":"noSuchWord","correct":true}
 {"seq":6051,"wallMs":1801948580500,"type":"answerReview","itemId":"r0-d0-w0","correct":true,"latencyMs":1500,"promptType":"choice"}
 {"type":"startJourney","seq":6052,"wallMs":1801948581000,"slot":0,"durationId":"8h"}
 {"type":"startJourney","seq":6053,"wallMs":1801948581500,"slot":1,"durationId":"8h"}
@@ -6135,7 +6135,7 @@
 {"type":"startJourney","seq":6110,"wallMs":1802012766000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":6111,"wallMs":1802012766500,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":6112,"wallMs":1802012887000}
-{"type":"answerPractice","seq":6113,"wallMs":1802013007500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":6113,"wallMs":1802013007500,"itemId":"r0-d0-w0","correct":true}
 {"type":"resume","seq":6114,"wallMs":1802017735000}
 {"type":"answerReview","seq":6115,"wallMs":1802017735500,"itemId":"r2-d0-w9","correct":false,"latencyMs":3228,"promptType":"choice"}
 {"type":"answerReview","seq":6116,"wallMs":1802017736000,"itemId":"r1-d3-w19","correct":false,"latencyMs":3870,"promptType":"choice"}
@@ -6188,7 +6188,7 @@
 {"type":"startJourney","seq":6162,"wallMs":1802022646000,"slot":1,"durationId":"2h"}
 {"type":"startJourney","seq":6163,"wallMs":1802022646500,"slot":2,"durationId":"2h"}
 {"type":"pickUpWord","seq":6164,"wallMs":1802022647000}
-{"type":"answerPractice","seq":6165,"wallMs":1802022767500,"itemId":"r0-d0-w0"}
+{"type":"answerPractice","seq":6165,"wallMs":1802022767500,"itemId":"r0-d0-w0","correct":true}
 {"type":"pickUpWord","seq":6166,"wallMs":1802023008000}
 {"type":"resume","seq":6167,"wallMs":1802024106000}
 {"type":"answerReview","seq":6168,"wallMs":1802024106500,"itemId":"r2-d0-w11","correct":false,"latencyMs":4479,"promptType":"choice"}

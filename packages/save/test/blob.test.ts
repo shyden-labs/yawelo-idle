@@ -8,6 +8,7 @@ import {
   toBlob,
   type LoadResult,
   type Save,
+  SAVE_VERSION,
 } from '../src/index.ts';
 import { CONTENT_VERSION, newGame, played } from './states.ts';
 
@@ -98,7 +99,7 @@ describe('loadBlob reads back what toBlob wrote (#159 AC1)', () => {
     expect(loadBlob(toBlob(saved))).toEqual({
       ok: true,
       save: saved,
-      migratedFrom: 1,
+      migratedFrom: SAVE_VERSION,
     });
   });
 
@@ -107,7 +108,7 @@ describe('loadBlob reads back what toBlob wrote (#159 AC1)', () => {
     expect(loadBlob(toBlob(saved))).toEqual({
       ok: true,
       save: saved,
-      migratedFrom: 1,
+      migratedFrom: SAVE_VERSION,
     });
   });
 
@@ -116,7 +117,7 @@ describe('loadBlob reads back what toBlob wrote (#159 AC1)', () => {
     expect(refusalOf(loadBlob(blobAround(newer)))).toEqual({
       kind: 'updateTheApp',
       saveVersion: 99,
-      appSaveVersion: 1,
+      appSaveVersion: SAVE_VERSION,
     });
   });
 });
