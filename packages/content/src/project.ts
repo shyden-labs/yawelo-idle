@@ -4,6 +4,7 @@
  */
 import {
   byCodeUnit,
+  type CardSet,
   type CourseData,
   type LexiconItem,
 } from '@yawelo-idle/core';
@@ -38,15 +39,17 @@ function resolver(course: CoursePack) {
   const regions = new Set(course.regions.map(({ id }) => id));
   const roots = new Set(course.lexicon.map(({ root }) => root));
   const taught = new Set<string>();
+  let judged = 0;
 
   return {
     errors,
-    refuse,
+    judged: () => judged,
     /** Each item's region is one of the course's. */
     placed(
       kind: string,
       items: readonly { readonly id: string; readonly region: string }[],
     ): void {
+      judged += items.length;
       for (const { id, region } of items)
         if (!regions.has(region))
           refuse(kind, id, 'region', `region names no region: ${region}`);
@@ -58,6 +61,7 @@ function resolver(course: CoursePack) {
       field: string,
       ids: readonly string[],
     ): LexiconItem[] {
+      judged += ids.length;
       return ids.flatMap((id) => {
         const word = words.get(id);
         if (word === undefined) {
@@ -70,6 +74,7 @@ function resolver(course: CoursePack) {
     },
     /** Each root a grammar node multiplies is the root of some word. */
     roots(item: string, ids: readonly string[]): void {
+      judged += ids.length;
       for (const id of ids)
         if (!roots.has(id))
           refuse(
@@ -79,8 +84,24 @@ function resolver(course: CoursePack) {
             `roots names the root of no word: ${id}`,
           );
     },
-    /** A word nothing teaches would vanish from the course. */
+    /** A card's set is in the card's own region, where core looks it up. */
+    set(item: string, region: string, sets: readonly CardSet[], id: string) {
+      judged += 1;
+      if (!sets.some((set) => set.id === id))
+        refuse(
+          'cultureCards',
+          item,
+          'setId',
+          `setId names no card set in ${region}: ${id}`,
+        );
+    },
+    /**
+     * A word nothing teaches would vanish from the course. An id refused above
+     * can leave a word untaught, so this waits until everything else resolves.
+     */
     everyWordTaught(): void {
+      judged += course.lexicon.length;
+      if (errors.length > 0) return;
       for (const { id } of course.lexicon)
         if (!taught.has(id))
           refuse(
@@ -93,13 +114,20 @@ function resolver(course: CoursePack) {
   };
 }
 
+/** A pack resolved: the course, how many ids were judged, and each refusal. */
+interface Resolved {
+  readonly data: CourseData;
+  readonly judged: number;
+  readonly errors: readonly LoadError[];
+}
+
 /**
- * The course core plays. Regions, and the items in each, keep the pack's
- * order; a destination's words keep the order it lists them in, which is the
- * order they are picked up. An id that resolves to nothing is never skipped:
- * every one is named in the `ProjectionError` thrown.
+ * The pack's regions with their items inside, and every id that resolves to
+ * nothing. `data` is whole only when `errors` is empty. Regions, and the
+ * items in each, keep the pack's order; a destination's words keep the order
+ * it lists them in, which is the order they are picked up.
  */
-export function projectCourse(course: CoursePack): CourseData {
+export function resolveReferences(course: CoursePack): Resolved {
   const find = resolver(course);
   find.placed('destinations', course.destinations);
   find.placed('encounters', course.encounters);
@@ -128,14 +156,7 @@ export function projectCourse(course: CoursePack): CourseData {
       cardSets,
       cultureCards: here(course.cultureCards).map(
         ({ id, setId, tags, bonus, phrasePack, festival }) => {
-          // Core looks a card's set up inside the card's own region.
-          if (!cardSets.some((set) => set.id === setId))
-            find.refuse(
-              'cultureCards',
-              id,
-              'setId',
-              `setId names no card set in ${regionId}: ${setId}`,
-            );
+          find.set(id, regionId, cardSets, setId);
           return {
             id,
             setId,
@@ -162,15 +183,26 @@ export function projectCourse(course: CoursePack): CourseData {
     };
   });
 
-  // Words of an item in no region are untaught only because of that mistake,
-  // which is already named, so the check waits until the rest resolves.
-  if (find.errors.length === 0) find.everyWordTaught();
-  if (find.errors.length > 0) throw new ProjectionError(find.errors);
+  find.everyWordTaught();
 
   const tags = new Set(
     [...course.lexicon, ...course.encounters, ...course.cultureCards].flatMap(
       (item) => item.tags,
     ),
   );
-  return { id: course.id, tags: [...tags].sort(byCodeUnit), regions };
+  return {
+    data: { id: course.id, tags: [...tags].sort(byCodeUnit), regions },
+    judged: find.judged(),
+    errors: find.errors,
+  };
+}
+
+/**
+ * The course core plays. An id that resolves to nothing is never skipped:
+ * every one is named in the `ProjectionError` thrown.
+ */
+export function projectCourse(course: CoursePack): CourseData {
+  const { data, errors } = resolveReferences(course);
+  if (errors.length > 0) throw new ProjectionError(errors);
+  return data;
 }
