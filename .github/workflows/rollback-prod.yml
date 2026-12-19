@@ -60,7 +60,8 @@ jobs:
           npx --no cf workers versions list --worker yawelo-idle-site --per-page 100 > "$RUNNER_TEMP/versions.json"
           echo "id=$(node scripts/prod-version.ts "$RUNNER_TEMP/versions.json" "$COMMIT")" >> "$GITHUB_OUTPUT"
       # All traffic to that version. A secret changed since it was deployed
-      # does not stop the rollback.
+      # does not stop the rollback. Cloudflare's answer names the author's
+      # email and this log is public, so only the fields named are printed.
       - name: Roll production back to it
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -69,7 +70,8 @@ jobs:
           COMMIT: ${{ inputs.commit }}
         run: |
           body="$(jq -nc --arg version "$VERSION" --arg message "rollback to $COMMIT" '{strategy: "percentage", versions: [{version_id: $version, percentage: 100}], annotations: {"workers/message": $message}}')"
-          npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body"
+          npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body" > "$RUNNER_TEMP/deployment.json"
+          jq '{id, strategy, versions}' "$RUNNER_TEMP/deployment.json"
 
   verify:
     needs: rollback

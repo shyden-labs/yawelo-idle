@@ -246,7 +246,9 @@ describe('the production rollback (#621 AC6)', () => {
     expect(roll.run).toBe(
       [
         'body="$(jq -nc --arg version "$VERSION" --arg message "rollback to $COMMIT" \'{strategy: "percentage", versions: [{version_id: $version, percentage: 100}], annotations: {"workers/message": $message}}\')"',
-        'npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body"',
+        'npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body" > "$RUNNER_TEMP/deployment.json"',
+        // The answer names the author's email, and the log is public.
+        `jq '{id, strategy, versions}' "$RUNNER_TEMP/deployment.json"`,
         '',
       ].join('\n'),
     );
