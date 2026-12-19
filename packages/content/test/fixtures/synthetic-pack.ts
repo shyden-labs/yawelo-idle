@@ -39,9 +39,19 @@ export function packOf(course: CourseData): Record<string, unknown> {
     targetLang: 'id',
     regions: regions.map(({ id }) => ({ id, motifs: [] })),
     destinations: inRegions((region) => region.destinations).map(
-      (destination) => ({ ...destination, lexicon: ids(destination.lexicon) }),
+      (destination) => ({
+        ...destination,
+        ...provenance,
+        name: destination.id,
+        beat: destination.id,
+        lexicon: ids(destination.lexicon),
+      }),
     ),
-    encounters: inRegions((region) => region.encounters),
+    encounters: inRegions((region) => region.encounters).map((encounter) => ({
+      ...encounter,
+      ...provenance,
+      name: encounter.id,
+    })),
     lexicon: words.map((word) => ({
       ...word,
       ...provenance,

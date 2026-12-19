@@ -34,10 +34,21 @@ const refused = (json: unknown) => {
 
 const DAY = 86_400_000;
 
+describe('a destination’s arrival beat is one line (#111 AC4)', () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses %j', (beat) => {
+    expect(refused(withItem('destinations', { beat }))).toEqual([
+      ['destinations', 'yogyakarta', 'beat', 'bad value'],
+    ]);
+  });
+});
+
 describe('each field core reads is required (#462 AC1)', () => {
   it.each([
+    ['destinations', 'yogyakarta', 'name'],
+    ['destinations', 'yogyakarta', 'beat'],
     ['destinations', 'yogyakarta', 'region'],
     ['destinations', 'yogyakarta', 'lexicon'],
+    ['encounters', 'market', 'name'],
     ['encounters', 'market', 'region'],
     ['encounters', 'market', 'tags'],
     ['encounters', 'market', 'tier'],

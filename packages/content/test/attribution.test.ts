@@ -24,13 +24,13 @@ const load = (json: unknown): CoursePack => {
 };
 
 const MEASURED = {
-  items: 5,
+  items: 7,
   sources: [
     {
       id: 'original',
       licence: 'CC-BY-NC-SA-4.0',
       url: SOURCES['original']?.url,
-      items: 4,
+      items: 6,
     },
     {
       id: 'wiktionary',
@@ -41,7 +41,7 @@ const MEASURED = {
   ],
   licences: [
     { licence: 'CC-BY-SA-4.0', items: 1 },
-    { licence: 'CC-BY-NC-SA-4.0', items: 4 },
+    { licence: 'CC-BY-NC-SA-4.0', items: 6 },
   ],
   unused: [],
 };
