@@ -39,7 +39,9 @@ export function webE2eConfig(
       ...shared,
       use: { baseURL: local },
       webServer: {
-        command: `npx wrangler dev --config apps/web/wrangler.jsonc --ip 127.0.0.1 --port ${String(PORT)}`,
+        // What `cf build` built, in workerd (Cloudflare's Vite plugin, #1238).
+        command: `npx --no vite preview --mode dev --host 127.0.0.1 --port ${String(PORT)} --strictPort`,
+        cwd: 'apps/web',
         url: `${local}/play/`,
         reuseExistingServer: false,
       },

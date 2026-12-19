@@ -136,6 +136,7 @@ describe('buildWorkers', () => {
     expect(CF_WORKERS).toEqual([
       'apps/sync-worker@dev',
       'apps/sync-worker@injected',
+      'apps/web@dev',
     ]);
   });
 });

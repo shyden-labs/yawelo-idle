@@ -98,8 +98,9 @@ describe('the web end-to-end suite (#123 AC3)', () => {
     const { webServer } = local();
     const server = Array.isArray(webServer) ? undefined : webServer;
     expect(server?.command).toMatch(
-      /^npx wrangler dev --config apps\/web\/wrangler\.jsonc --ip 127\.0\.0\.1 --port \d+$/,
+      /^npx --no vite preview --mode dev --host 127\.0\.0\.1 --port \d+ --strictPort$/,
     );
+    expect(server?.cwd).toBe('apps/web');
     expect(server?.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/play\/$/);
     expect(server?.reuseExistingServer).toBe(false);
     expect(local().use?.baseURL).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);

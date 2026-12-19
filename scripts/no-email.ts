@@ -42,7 +42,7 @@ export const BUILDS: Readonly<Record<string, readonly string[]>> = {
   ],
   'apps/site/dist-holding': HOLDING_PAGES,
   'apps/site/dist-holding-dev': HOLDING_PAGES,
-  'apps/web/dist': ['play/index.html'],
+  'apps/web/.cloudflare/output/v1/workers/default/assets': ['play/index.html'],
 };
 
 /**

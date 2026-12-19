@@ -27,7 +27,6 @@ export const WORKER_CONFIGS: readonly string[] = [
   'apps/door/wrangler.jsonc',
   'apps/site/wrangler.jsonc',
   'apps/site/wrangler.roadmap-test.jsonc',
-  'apps/web/wrangler.jsonc',
 ];
 
 export type BuildDeps = {

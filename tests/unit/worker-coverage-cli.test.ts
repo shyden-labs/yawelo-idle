@@ -131,7 +131,6 @@ describe('worker-coverage-build', () => {
       'apps/door/wrangler.jsonc',
       'apps/site/wrangler.jsonc',
       'apps/site/wrangler.roadmap-test.jsonc',
-      'apps/web/wrangler.jsonc',
     ]);
   });
 });

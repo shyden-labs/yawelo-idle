@@ -11,6 +11,7 @@ import { join } from 'node:path';
 export const CF_WORKERS: readonly string[] = [
   'apps/sync-worker@dev',
   'apps/sync-worker@injected',
+  'apps/web@dev',
 ];
 
 /** A Worker's name as one folder name, its slashes as `__`. */

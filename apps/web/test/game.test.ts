@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { inlineTags, startTags } from '../../../tests/inline-tags';
 
 /**
- * The dev game Worker, served by wrangler's test harness from the real
- * wrangler.jsonc and the built ./dist. Requests go through the server, so
+ * The dev game Worker, as `cf build` built it, served by Cloudflare's
+ * test server (#1238). Requests go through the server, so
  * Cloudflare's asset router decides whether the Worker's script runs at all:
  * it runs only for a path with no file.
  *
@@ -16,10 +16,7 @@ import { inlineTags, startTags } from '../../../tests/inline-tags';
  */
 const HOST = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 
-const server = createTestHarness({
-  root: new URL('..', import.meta.url).pathname,
-  workers: [{ configPath: './wrangler.jsonc' }],
-});
+const server = createWorkerServer({ worker: 'apps/web@dev' });
 
 const get = (path: string) =>
   server.fetch(`${HOST}${path}`, { redirect: 'manual' });
