@@ -34,13 +34,12 @@ const jobOf = (file: string, id: string): Job =>
     }
   ).jobs[id] ?? {};
 
-const CACHE = 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
+const CACHE = 'actions/cache@v6.1.0';
 
 describe.each([
   ['ci.yml', 'build-and-test'],
-  ['ci.yml', 'browsers'],
+  ['browsers.yml', 'browsers'],
   ['ci.yml', 'coverage'],
-  ['sonarcloud.yml', 'sonar-coverage'],
 ])('Node in %s job %s (#1118)', (file, id) => {
   const job = jobOf(file, id);
   const steps = job.steps ?? [];

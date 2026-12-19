@@ -9,8 +9,8 @@ import { runOf } from './workflow-steps';
  * there at the step's 3-minute limit while the other 35 took 19–54 s. Shyden:
  * "we should cache these installs so we don't download every single time".
  * apt keeps its downloads in a folder that actions/cache holds between runs,
- * so a run downloads only what a newer Edge brings. A stall that still
- * happens names the download it was on. The workflow is read as parsed YAML,
+ * so a run downloads only what a newer Edge brings. A download that still
+ * stalls is named and tried again (#1250, tests/unit/try-download.test.ts). The workflow is read as parsed YAML,
  * so a comment naming a command cannot stand in for a step.
  */
 
@@ -25,7 +25,7 @@ interface Step {
   with?: Record<string, string>;
 }
 
-const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+const ci = parse(readFileSync('.github/workflows/browsers.yml', 'utf8')) as {
   jobs: Record<string, { steps: Step[] }>;
 };
 const steps = ci.jobs['browsers']?.steps ?? [];
@@ -38,8 +38,8 @@ const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
 const NOT_DOCS = "steps.classify.outputs.scope != 'docs-only'";
-const SHA = '55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
-const CACHE_SHA = `${SHA} # v6.1.0`;
+const SHA = 'v6.1.0';
+const CACHE_SHA = SHA;
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.
@@ -80,26 +80,15 @@ describe('the Edge install in the browsers job (#1092)', () => {
   });
 
   // 23 installs in ci.yml's last 30 successful runs to 2026-11-27 took
-  // 16–42 s warm and 146 s cold (run 45778515231, a new cache prefix), so 3
-  // times the slowest is 438 s (#476, #1139).
-  it('pins the install command and its limits: 440 s inside, 8 minutes for the step', () => {
+  // 16–42 s warm and 146 s cold (run 45778515231, a new cache prefix), so a
+  // try has 250 s; apt carries on a part-fetched package, so two tries cover
+  // a slow mirror as well as a stalled one (#1139, #1250).
+  it('tries the download twice, 250 s each and 15 s apart, inside 9 minutes', () => {
     const s = step(INSTALL);
-    expect(s['timeout-minutes']).toBe(8);
-    expect(s.shell).toBe('bash');
-    const run = runOf(s);
-    expect(run).toContain('set -o pipefail');
-    expect(run).toContain(
-      'timeout --kill-after=5 440 npx --no playwright install msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log"',
+    expect(s['timeout-minutes']).toBe(9);
+    expect(runOf(s).trim()).toBe(
+      'node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge',
     );
-  });
-
-  it('names the download and its host when the install stalls', () => {
-    const run = runOf(step(INSTALL));
-    expect(run).toContain('if [ "$status" = 124 ]; then');
-    expect(run).toContain(
-      'echo "::error::Edge install stalled at 440 s; its last download was: $(grep -E \'^Get:\' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"',
-    );
-    expect(run).toContain('exit "$status"');
   });
 
   it('keys the save on the installed version and drops older Edge downloads first', () => {
@@ -133,7 +122,7 @@ describe('the Edge install in the browsers job (#1092)', () => {
   );
 
   it('carries the version comment on both cache pins in the file', () => {
-    const text = readFileSync('.github/workflows/ci.yml', 'utf8');
+    const text = readFileSync('.github/workflows/browsers.yml', 'utf8');
     expect(text).toContain(`actions/cache/restore@${CACHE_SHA}`);
     expect(text).toContain(`actions/cache/save@${CACHE_SHA}`);
   });

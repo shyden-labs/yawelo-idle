@@ -16,6 +16,7 @@ import {
 } from '../../scripts/worker-coverage-build.ts';
 import { main as report } from '../../scripts/worker-coverage-report.ts';
 import { buildKey } from '../support/covered-harness.ts';
+import { REPORT_PARTS } from '../../scripts/coverage.ts';
 
 /**
  * #1093: the two steps round the Worker suites. The build makes each
@@ -205,21 +206,11 @@ describe('worker-coverage-report', () => {
     );
   });
 
-  it('is read by Sonar, one report per config', () => {
-    const properties = readFileSync(
-      join(REPO, 'sonar-project.properties'),
-      'utf8',
-    );
-    const paths =
-      /^sonar\.javascript\.lcov\.reportPaths=(.*)$/m
-        .exec(properties)?.[1]
-        ?.split(',') ?? [];
-
-    expect(paths).toEqual(
+  it('is in the one report Sonar and Codecov read, one part per config (#1219)', () => {
+    expect(REPORT_PARTS).toEqual(
       expect.arrayContaining(
         WORKER_CONFIGS.map(
-          (config) =>
-            `coverage/worker-${buildKey(join(REPO, config), REPO)}/lcov.info`,
+          (config) => `worker-${buildKey(join(REPO, config), REPO)}`,
         ),
       ),
     );

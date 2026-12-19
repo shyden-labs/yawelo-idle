@@ -1,32 +1,35 @@
 /**
  * Coverage (#728, #795): `npm run test:coverage` measures every suite
- * pull-request CI runs, joins them, and fails below one overall threshold
+ * pull-request CI runs, joins the in-process ones, and fails below one threshold
  * for statements and one for branches, or when any statement, branch arm or
  * function of a Svelte screen goes untested (#802, #804).
  *
  *   node scripts/coverage.ts
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import libCoverage from 'istanbul-lib-coverage';
-import type { CoverageMapData, FileCoverageData } from 'istanbul-lib-coverage';
-import { buildKey } from '../tests/support/covered-harness.ts';
-import { COVERAGE_SUITES, coverageConfigFile } from './coverage-config.ts';
+import type { CoverageMapData } from 'istanbul-lib-coverage';
+import {
+  COVERAGE_SUITES,
+  coverageConfigFile,
+  UNIT_BUCKET,
+} from './coverage-config.ts';
 import { WORKER_CONFIGS } from './worker-coverage-build.ts';
+import { buildKey } from '../tests/support/covered-harness.ts';
 
 /**
- * The overall thresholds, in percent: the figures measured in CI by #1103
- * (run 45509404083 on 767f9439, the first to judge Worker code by its
- * workerd suites: statements 1,486 of 29,067 untested, 94.8%; branches
- * 1,314 of 7,934, 83.4%), rounded down. Before that join they were 94 and
- * 82 (#1093, Vitest suites only), and 85 and 76 before that (#798).
- * Raise them as coverage grows; lower one only in the change that removes
- * tested code, saying so.
+ * The thresholds over the in-process suites, in percent: the figures CI
+ * measured (#1219, run 50456239056 on 71d260f0: statements 2,558 of 29,979
+ * untested, 91.4%; branches 1,561 of 8,112, 80.7%), rounded down. They were
+ * 94 and 83 while every suite was joined (#1103); Shyden reset them to the
+ * new measure on 2026-12-19, to rise as coverage grows. Lower one only in the
+ * change that removes tested code, saying so.
  */
-export const THRESHOLDS = { statements: 94, branches: 83 } as const;
+export const THRESHOLDS = { statements: 91, branches: 80 } as const;
 
 export interface Count {
   untested: number;
@@ -87,85 +90,6 @@ export function totalsOf(maps: readonly CoverageMapData[]): Totals {
       total: summary.branches.total,
     },
   };
-}
-
-/** A path named from the repo root, as the Worker reports name theirs. */
-function fromRoot(path: string, repoRoot: string): string {
-  return isAbsolute(path)
-    ? relative(repoRoot, path).split(sep).join('/')
-    : path;
-}
-
-/**
- * The one map the gate judges (#1103): the Vitest suites' maps joined, as
- * they always were, and each Worker bundle's map beside them. A file more
- * than one loader saw (the Vitest suites, which count a Worker's source as
- * never run, and each bundle that serves it) is judged by the one that ran
- * most of its statements, then of its branch arms, the first seen (the
- * Vitest suites) on a full tie. Two loaders' counts
- * of one file are never added together (#733): their statement maps differ.
- */
-export function judgedMaps(
-  vitest: readonly CoverageMapData[],
-  workers: readonly CoverageMapData[],
-  repoRoot: string,
-): CoverageMapData {
-  // Each file as plain data named from the root (an entry may be a
-  // FileCoverage instance, whose spread would lose its methods).
-  const named = (map: CoverageMapData): FileCoverageData[] =>
-    Object.values(map).map((entry) => {
-      const data = libCoverage.createFileCoverage(entry).data;
-      return { ...data, path: fromRoot(data.path, repoRoot) };
-    });
-  const joined = libCoverage.createCoverageMap({});
-  for (const map of vitest)
-    for (const data of named(map)) joined.addFileCoverage(data);
-  const judged = joined.toJSON();
-  const count = (hits: readonly number[]): number =>
-    hits.filter((n) => n > 0).length;
-  const ran = (data: FileCoverageData): [number, number] => [
-    count(Object.values(data.s)),
-    count(Object.values(data.b).flat()),
-  ];
-  const more = (
-    [statements, arms]: [number, number],
-    [heldStatements, heldArms]: [number, number],
-  ): boolean =>
-    statements > heldStatements ||
-    (statements === heldStatements && arms > heldArms);
-  for (const map of workers)
-    for (const data of named(map)) {
-      const held = judged[data.path];
-      if (
-        held === undefined ||
-        more(ran(data), ran(libCoverage.createFileCoverage(held).data))
-      )
-        judged[data.path] = data;
-    }
-  return judged;
-}
-
-/**
- * Each Worker config's map, as `scripts/worker-coverage-report.ts` wrote it
- * under `out` (`worker-<key>/coverage-final.json`). A config with none is
- * refused, naming it: its code would otherwise count as never run.
- */
-export function workerMaps(
-  out: string,
-  configs: readonly string[],
-): CoverageMapData[] {
-  return configs.map((config) => {
-    const file = join(
-      out,
-      `worker-${buildKey(join('/', config), '/')}`,
-      'coverage-final.json',
-    );
-    if (!existsSync(file))
-      throw new Error(
-        `no Worker coverage for ${config}: did \`npm run test:worker:coverage\` run?`,
-      );
-    return JSON.parse(readFileSync(file, 'utf8')) as CoverageMapData;
-  });
 }
 
 /**
@@ -242,6 +166,30 @@ export function untestedScreens(
     });
 }
 
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+
+/** Each folder under `coverage/` holding a suite's own report. */
+export const REPORT_PARTS: readonly string[] = [
+  ...COVERAGE_SUITES.map(({ name }) => name),
+  ...WORKER_CONFIGS.map(
+    (config) => `worker-${buildKey(join(REPO, config), REPO)}`,
+  ),
+];
+
+/**
+ * Every part's lcov report in one file, the one the template's jobs hand to
+ * SonarCloud and Codecov (#1219). A file two suites ran keeps a record from
+ * each, side by side and never joined (#733): the readers add them up.
+ */
+export const oneReport = (
+  parts: readonly string[],
+  read: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): string =>
+  parts
+    .map((part) => read(`coverage/${part}/lcov.info`))
+    .map((text) => (text === '' || text.endsWith('\n') ? text : `${text}\n`))
+    .join('');
+
 const die = (message: string): never => {
   console.error(`coverage: ${message}`);
   process.exit(1);
@@ -259,8 +207,8 @@ function measure(): void {
     if (failure !== undefined) die(failure);
   }
   // The Worker suites run in workerd, which Vitest's coverage cannot see:
-  // their counts come from each Worker's instrumented bundle (#1093), and
-  // the gate judges Worker code by them (#1103).
+  // their counts come from each Worker's instrumented bundle (#1093), for
+  // SonarCloud's report; the threshold does not judge them (#1219).
   console.log('coverage: the Worker suites');
   const workerRun = spawnSync('npm', ['run', 'test:worker:coverage'], {
     stdio: 'inherit',
@@ -271,24 +219,22 @@ function measure(): void {
   });
   const workerFailure = suiteFailure('Worker', workerRun);
   if (workerFailure !== undefined) die(workerFailure);
-  const maps = COVERAGE_SUITES.map(
-    ({ name }) =>
-      JSON.parse(
-        readFileSync(join('coverage', name, 'coverage-final.json'), 'utf8'),
-      ) as CoverageMapData,
-  );
-  const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-  const totals = totalsOf([
-    judgedMaps(maps, workerMaps('coverage', WORKER_CONFIGS), repoRoot),
-  ]);
+  writeFileSync('coverage/lcov.info', oneReport(REPORT_PARTS));
+  const mapOf = (name: string) =>
+    JSON.parse(
+      readFileSync(join('coverage', name, 'coverage-final.json'), 'utf8'),
+    ) as CoverageMapData;
+  const totals = totalsOf(UNIT_BUCKET.map(mapOf));
   console.log(
-    `coverage: every suite joined, Worker code judged by its Worker suites\n` +
+    `coverage: ${UNIT_BUCKET.join(', ')} joined\n` +
       `  statements: ${percent(totals.statements)}\n` +
       `  branches: ${percent(totals.branches)}`,
   );
   const below = shortfalls(totals);
   if (below.length > 0) die(`below threshold:\n  ${below.join('\n  ')}`);
-  const untested = untestedScreens(maps);
+  const untested = untestedScreens(
+    COVERAGE_SUITES.map(({ name }) => mapOf(name)),
+  );
   if (untested.length > 0)
     die(
       `every screen's behaviour is tested in full (#804); untested:\n  ${untested.join('\n  ')}`,

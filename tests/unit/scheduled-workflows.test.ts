@@ -318,7 +318,7 @@ describe('this repo’s scheduled workflows stay off production (#460 AC3)', () 
       .map((name) => `.github/workflows/${name}`)
       .sort();
   const readLocal = (path: string): string =>
-    readFileSync(path.replace(/^\.\//, ''), 'utf8');
+    readFileSync(path.replace(/^[.$]\//, ''), 'utf8');
   const scanAll = () =>
     tracked().map((path) => ({
       path,

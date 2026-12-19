@@ -91,7 +91,7 @@ interface Step {
 }
 const browsers = (): Step[] =>
   (
-    parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+    parse(readFileSync('.github/workflows/browsers.yml', 'utf8')) as {
       jobs: Record<string, { steps?: Step[] }>;
     }
   ).jobs['browsers']?.steps ?? [];

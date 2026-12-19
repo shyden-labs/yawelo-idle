@@ -3,27 +3,16 @@ import { onlyJob, workflow } from './workflow-file';
 
 /**
  * The daily audit of develop (#720 AC3), pinned as parsed YAML. Its logic is
- * tested in npm-audit-daily.test.ts. A dispatch may plant a real vulnerable
- * package in the run's own lockfile: the planted failure that proves an
- * issue opens on GitHub itself.
+ * tested in npm-audit-daily.test.ts.
  */
 
 const FILE = 'npm-audit-daily.yml';
 
 describe('the daily audit of develop (#720 AC3)', () => {
-  it('runs daily and on a dispatch that may plant a package', () => {
+  it('runs daily and on a dispatch that takes no input', () => {
     expect(workflow(FILE).on).toEqual({
       schedule: [{ cron: '41 1 * * *' }],
-      workflow_dispatch: {
-        inputs: {
-          plant_package: {
-            description:
-              'Planted failure (#720 AC3): add this package@version to the lockfile before the audit',
-            required: false,
-            default: '',
-          },
-        },
-      },
+      workflow_dispatch: null,
     });
   });
 
@@ -40,13 +29,11 @@ describe('the daily audit of develop (#720 AC3)', () => {
     });
   });
 
-  it('plants only when asked, without running install scripts', () => {
-    const plant = onlyJob(FILE, 'audit').steps?.at(-2);
-    expect(plant?.if).toBe("inputs.plant_package != ''");
-    expect(plant?.env).toEqual({ PLANT: '${{ inputs.plant_package }}' });
-    expect(plant?.run).toBe(
-      'npm install --package-lock-only --ignore-scripts -- "$PLANT"',
-    );
+  it('installs nothing: every package it judges is in the lockfile (#1219)', () => {
+    const runs = onlyJob(FILE, 'audit').steps?.map(({ run }) => run);
+    expect(
+      runs?.filter((run) => typeof run === 'string' && /\bnpm\b/.test(run)),
+    ).toEqual(['node scripts/npm-audit.ts --daily']);
   });
 
   it('runs the tested script with the run’s own token', () => {

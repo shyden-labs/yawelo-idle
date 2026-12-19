@@ -54,7 +54,7 @@ const externalUses = () =>
         where: `${file}:${String(i + 1)}`,
         text: text.trim(),
       }))
-      .filter(({ text }) => /^(-\s*)?uses:\s*[^.\s]/.test(text)),
+      .filter(({ text }) => /^(-\s*)?uses:\s*[^.$\s]/.test(text)),
   );
 
 const dependabot = () =>
@@ -90,7 +90,7 @@ const parsedUses = (): string[] =>
         ...steps.map((step) => (isRecord(step) ? step.uses : undefined)),
       ]
         .filter((uses): uses is string => typeof uses === 'string')
-        .filter((uses) => !uses.startsWith('./'));
+        .filter((uses) => !uses.startsWith('./') && !uses.startsWith('$/'));
     });
   });
 
@@ -129,22 +129,38 @@ describe('the CI supply chain is pinned', () => {
     expect(read.sort()).toEqual(parsedUses().sort());
   });
 
-  it('every third-party action is pinned to a full commit SHA', () => {
-    const uses = externalUses();
-    const unpinned = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}(?=\s|$)/.test(text))
-      .map(({ where, text }) => `${where} ${text}`);
+  // GitHub's workflow lockfile (global rule 2026-12-07, Shyden's choice over
+  // SHA pins): each action names its exact version tag and
+  // .github/workflows/actions.lock holds the commit (`gh actions-lock`).
+  // A reusable workflow call is not in a lockfile (GitHub's lockfile docs),
+  // so repo-template's calls stay full SHAs with their version comment.
+  const isReusableCall = (text: string) => text.includes('/.github/workflows/');
+  const lockfile = () => readFileSync(join(WORKFLOWS, 'actions.lock'), 'utf8');
 
-    expect(unpinned, 'a mutable tag can be repointed under us').toEqual([]);
+  it('every action names an exact version tag that actions.lock pins for its workflow (#1219)', () => {
+    const lock = lockfile();
+    const loose = externalUses()
+      .filter(({ text }) => !isReusableCall(text))
+      .filter(({ where, text }) => {
+        const m = /uses:\s*([^@\s]+)@(v\d+\.\d+\.\d+)(?=\s|$)/.exec(text);
+        if (m === null) return true;
+        const [owner = '', repo = ''] = (m[1] ?? '').split('/');
+        const file = where.split(':')[0] ?? '';
+        const section =
+          lock.split(`'.github/workflows/${file}':`)[1]?.split(/\n {4}'/)[0] ??
+          '';
+        return !section.includes(`'${owner}/${repo}@${m[2] ?? ''}'`);
+      })
+      .map(({ where, text }) => `${where} ${text}`);
+    expect(loose, 'an action not locked can be repointed under us').toEqual([]);
   });
 
-  it('every pinned action names the version its SHA resolves to', () => {
-    const uses = externalUses();
-    const opaque = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}\s+#\s*v\d/.test(text))
+  it('every reusable workflow call is a full commit SHA with its version comment (#1219)', () => {
+    const opaque = externalUses()
+      .filter(({ text }) => isReusableCall(text))
+      .filter(({ text }) => !/@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+/.test(text))
       .map(({ where, text }) => `${where} ${text}`);
-
-    expect(opaque, 'a bare SHA bump is unreviewable by a human').toEqual([]);
+    expect(opaque, 'a lockfile does not cover a reusable call').toEqual([]);
   });
 });
 
@@ -268,19 +284,12 @@ describe('Dependabot keeps the pins from rotting', () => {
     );
   });
 
-  it('opens every PR against develop, never straight at main', () => {
+  it('opens every PR against the default branch, main, naming no target (repo-template v0.4.3, #1219)', () => {
     const config = configBody();
     const ecosystems = (config.match(/package-ecosystem:/g) ?? []).length;
-    const onDevelop = config.match(/target-branch:\s*["']?develop["']?/g) ?? [];
-
-    // Measured 2 at b2a6f3f (#82): npm and github-actions.
+    // Measured 3 at 6e885f0c: npm, github-actions and docker.
     expect(ecosystems, 'ecosystems declared').toBeGreaterThan(1);
-    expect(
-      onDevelop.length,
-      'an ecosystem defaults to the default branch, bypassing the develop gate',
-    ).toBe(ecosystems);
-    const onMain = config.match(/target-branch:\s*["']?main["']?/g) ?? [];
-    expect(onMain).toEqual([]);
+    expect(config.match(/target-branch:/g) ?? []).toEqual([]);
   });
 
   /**
@@ -552,12 +561,12 @@ describe('every catch-all group excludes every pattern group (#705)', () => {
 });
 
 describe('Dependabot bumps the Node pin (#793)', () => {
-  it('watches the Dockerfile for develop and never offers a new Node major', () => {
+  it('watches the Dockerfile for main and never offers a new Node major', () => {
     expect(updateFor('docker')).toEqual({
       'package-ecosystem': 'docker',
       directory: '/docker/node',
-      'target-branch': 'develop',
       schedule: { interval: 'weekly' },
+      cooldown: { 'default-days': 7 },
       ignore: [
         {
           'dependency-name': 'node',

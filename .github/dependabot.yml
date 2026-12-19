@@ -8,9 +8,12 @@ updates:
     directory: '/'
     # Never `main`. A PR opened against a protected default branch either
     # cannot merge or bypasses the dev gate entirely.
-    target-branch: 'develop'
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # typescript-eslint and svelte-check both declare typescript <6.1.
@@ -38,9 +41,12 @@ updates:
 
   - package-ecosystem: 'github-actions'
     directory: '/'
-    target-branch: 'develop'
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       # CONFIGURED, not described. Dependabot treats actions/cache,
@@ -56,14 +62,18 @@ updates:
       # yet, because the failure is silent on the day someone adds one. The
       # guard in tests/unit/supply-chain.test.ts is dormant until then and
       # fires the moment it matters.
+      # repo-template's reusable workflows are called at four sub-paths, all at
+      # one release (#1219): one pull request moves every call together.
       actions-subpaths:
         patterns:
           - 'actions/cache*'
+          - 'shyden-labs/repo-template*'
       patch-updates:
         update-types:
           - 'patch'
         exclude-patterns:
           - 'actions/cache*'
+          - 'shyden-labs/repo-template*'
 
   # CI's exact Node (#793, shyden-labs/repo-template#143): no ecosystem bumps
   # .nvmrc, so the version lives in a one-line Dockerfile this entry watches.
@@ -71,9 +81,12 @@ updates:
   # deliberate move across every project, so it is never offered.
   - package-ecosystem: 'docker'
     directory: '/docker/node'
-    target-branch: 'develop'
     schedule:
       interval: 'weekly'
+    # Newly published versions wait 7 days (the template's setting, zizmor's
+    # dependabot-cooldown audit); security updates are not delayed.
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: 'node'
         update-types:

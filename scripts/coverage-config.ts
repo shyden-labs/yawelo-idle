@@ -23,6 +23,18 @@ export const COVERAGE_SUITES: readonly {
   { name: 'pacing', config: pacing },
 ];
 
+/**
+ * The suites the threshold judges (#1219; Shyden, 2026-12-19): the ones that
+ * run in this process, as repo-template's `test:coverage` does. Integration
+ * and the Worker suites are measured too, for SonarCloud's report alone.
+ */
+export const UNIT_BUCKET: readonly string[] = [
+  'unit',
+  'guards',
+  'properties',
+  'pacing',
+];
+
 /** The config file that runs a suite under coverage. */
 export const coverageConfigFile = (name: string): string =>
   `vitest.coverage.${name}.config.ts`;

@@ -165,7 +165,8 @@ describe('build-and-test’s steps (#360 AC2)', () => {
 });
 
 describe('the browsers job’s steps (#1003)', () => {
-  const browsers = (): Step[] => read('ci.yml').jobs['browsers']?.steps ?? [];
+  const browsers = (): Step[] =>
+    read('browsers.yml').jobs['browsers']?.steps ?? [];
 
   it('classifies after Node and before install, and the checkout fetches two levels', () => {
     const ids = browsers().map(idOf);
@@ -215,7 +216,7 @@ describe('the ICU and CLDR print (#942 AC4)', () => {
       (s) => idOf(s) === "Print Node's ICU and CLDR versions (#942)",
     );
     expect(print?.run).toBe(
-      "node -p '`icu ${process.versions.icu} cldr ${process.versions.cldr}`'",
+      `node -p "'icu ' + process.versions.icu + ' cldr ' + process.versions.cldr"`,
     );
   });
 });
@@ -266,14 +267,18 @@ describe('the classifier step (#360 AC1)', () => {
 
   it('has the commit’s first parent to diff against: checkout fetches two levels', () => {
     const checkout = steps().find((s) => idOf(s) === 'actions/checkout');
-    expect(checkout?.with).toEqual({ 'fetch-depth': 2 });
+    expect(checkout?.with).toEqual({
+      'fetch-depth': 2,
+      'persist-credentials': false,
+    });
   });
 
   it('takes no input, so every caller tests its event’s own commit (#679)', () => {
-    expect(read('ci.yml').on).toEqual({
-      pull_request: null,
-      workflow_call: null,
-    });
+    expect(read('ci.yml').on).toEqual({ workflow_call: null });
+  });
+
+  it('runs for deploy-dev alone: pull requests take the template’s checks (repo-template v0.4.3, #1219)', () => {
+    expect(Object.keys(read('ci.yml').on)).not.toContain('pull_request');
   });
 });
 
@@ -294,7 +299,7 @@ describe('deploy-dev always tests in full (#360 AC3)', () => {
 
   it('calls build-and-test with no input', () => {
     const test = read('deploy-dev.yml').jobs['test'];
-    expect(test?.uses).toBe('./.github/workflows/ci.yml');
+    expect(test?.uses).toBe('$/.github/workflows/ci.yml');
     expect(test?.with).toBeUndefined();
   });
 });

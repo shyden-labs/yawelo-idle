@@ -84,12 +84,16 @@ describe('board-orphans.yml (#580)', () => {
       'board-token',
       // Any full SHA: supply-chain.test.ts checks the pin and its version
       // comment, and an exact SHA here turned every Dependabot bump red (#919).
-      expect.stringMatching(/^actions\/create-github-app-token@[0-9a-f]{40}$/),
+      expect.stringMatching(
+        /^actions\/create-github-app-token@v\d+\.\d+\.\d+$/,
+      ),
     ]);
     expect(s.with).toEqual({
       'client-id': 'Iv23liVLjRN8twjcTmN0',
       'private-key': '${{ secrets.ROADMAP_APP_KEY }}',
       owner: 'shyden-labs',
+      // This repository alone (zizmor's github-app audit, #1219).
+      repositories: 'yawelo-idle',
       'permission-issues': 'read',
       'permission-organization-projects': 'read',
     });
