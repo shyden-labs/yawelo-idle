@@ -8,8 +8,290 @@
       "motifs": ["tartan", "knotwork", "quilt-block"]
     }
   ],
-  "destinations": [],
-  "encounters": [],
+  "destinations": [
+    {
+      "id": "london",
+      "name": "London",
+      "beat": "London: bus merah, jam besar, dan antrean di mana-mana.",
+      "region": "england",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/London",
+          "https://en.wikivoyage.org/wiki/London"
+        ],
+        "backTranslation": "London: red buses, big clocks, and queues everywhere.",
+        "labelAudit": "The city's own name, the same in Indonesian and English. The back-translation is the beat's.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "york",
+      "name": "York",
+      "beat": "Di York, banyak jalan bernama \"gate\", kata peninggalan bangsa Viking.",
+      "region": "england",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/York",
+          "https://en.wikivoyage.org/wiki/York"
+        ],
+        "backTranslation": "In York, many streets are named \"gate\", a legacy of the Vikings.",
+        "labelAudit": "The city's own name, the same in Indonesian and English. The back-translation is the beat's.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bath",
+      "name": "Bath",
+      "beat": "Bath dinamai dari pemandian Romawinya, dan air panasnya masih mengalir.",
+      "region": "england",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Bath,_Somerset",
+          "https://en.wikivoyage.org/wiki/Bath"
+        ],
+        "backTranslation": "Bath is named after its Roman baths, and its hot waters still flow.",
+        "labelAudit": "The city's own name, the same in Indonesian and English. \"Bath\" is also a tub in English; here it is always the city. The back-translation is the beat's.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "manchester",
+      "name": "Manchester",
+      "beat": "Manchester, kota industri yang bangga akan musik dan sepak bolanya.",
+      "region": "england",
+      "lexicon": [],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Manchester",
+          "https://en.wikivoyage.org/wiki/Manchester"
+        ],
+        "backTranslation": "Manchester, an industrial city that prides itself on its music and football.",
+        "labelAudit": "The city's own name, the same in Indonesian and English. The back-translation is the beat's.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "cafe-small-talk",
+      "name": "Basa-basi di kafe",
+      "region": "england",
+      "tags": ["food", "greetings"],
+      "tier": 1,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Small_talk",
+          "https://en.wiktionary.org/wiki/small_talk"
+        ],
+        "backTranslation": "Small talk at the cafe",
+        "labelAudit": "\"Basa-basi\" is polite talk about nothing much, the sense of \"small talk\".",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bus-journey",
+      "name": "Naik bus",
+      "region": "england",
+      "tags": ["transport"],
+      "tier": 2,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Buses_in_the_United_Kingdom",
+          "https://en.wikivoyage.org/wiki/London"
+        ],
+        "backTranslation": "Ride the bus",
+        "labelAudit": "One sense: to travel by bus.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "market-stall",
+      "name": "Lapak di pasar",
+      "region": "england",
+      "tags": ["market", "numbers"],
+      "tier": 3,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Street_market",
+          "https://en.wiktionary.org/wiki/stall"
+        ],
+        "backTranslation": "Stalls in the market",
+        "labelAudit": "\"Lapak\" is a trader's spot or stall. The read-back is plural; Indonesian does not mark number.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pub-quiz",
+      "name": "Kuis di pub",
+      "region": "england",
+      "tags": ["numbers", "food"],
+      "tier": 4,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Pub_quiz",
+          "https://en.wiktionary.org/wiki/pub_quiz"
+        ],
+        "backTranslation": "Quiz at the pub",
+        "labelAudit": "One sense: a trivia quiz held in a pub. A pub serves alcohol; the Encounter is about the quiz and the food.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "train-journey",
+      "name": "Naik kereta",
+      "region": "england",
+      "tags": ["transport", "numbers"],
+      "tier": 5,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Rail_transport_in_Great_Britain",
+          "https://en.wikivoyage.org/wiki/Rail_travel_in_Great_Britain"
+        ],
+        "backTranslation": "Riding train",
+        "labelAudit": "\"Kereta\" is a train in Indonesian (a car in Malay). The read-back is right, if clumsy.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wedding-party",
+      "name": "Pesta pernikahan",
+      "region": "england",
+      "tags": ["family", "ceremony"],
+      "tier": 6,
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Wedding_reception",
+          "https://en.wiktionary.org/wiki/wedding_reception"
+        ],
+        "backTranslation": "Wedding party",
+        "labelAudit": "The party after a wedding. In English \"wedding party\" can also mean the couple's attendants; the Indonesian means only the celebration.",
+        "history": [
+          {
+            "at": "2026-12-19T09:13:12Z",
+            "by": "claude",
+            "change": "Written from its sources; read back by Google Cloud Translation (#116)."
+          }
+        ]
+      }
+    }
+  ],
   "lexicon": [],
   "grammarNodes": [],
   "cardSets": [],
