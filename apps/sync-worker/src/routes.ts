@@ -2,12 +2,14 @@
  * Every route the sync Worker serves, in one table (#164 AC3; spec §12.9):
  * its method, the query it takes (strictly, so an unknown parameter is
  * refused with 422 naming it), and its request limit. The router serves
- * nothing the table does not list. A route that takes a body reads it through
+ * nothing the table does not list. A staff route (#52 AC5) also needs the
+ * token Cloudflare Access gives staff (staff.ts), checked before its input. A route that takes a body reads it through
  * `readBody` with its own size limit (validate.ts).
  *
  * The limits are enforced before a route's input is checked (#164 AC2), and
  * their counts are kept in D1 (#164 AC5, Shyden 2026-11-18; d1-counts.ts).
  */
+import type { JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 import { submitReport, type StoreReport } from './content-reports';
 import { registerDevice, type SaveDevice } from './devices';
@@ -24,12 +26,16 @@ import {
   type Counts,
   type Limit,
 } from './limit';
-import { readQuery } from './validate';
+import { isStaff } from './staff';
+import { resolution, RESOLUTION_MAX_BYTES } from './staff-reports';
+import { readBody, readQuery } from './validate';
 
 /** A prepared D1 statement, as far as the routes use one. */
 interface Statement {
   bind(...values: unknown[]): Statement;
   run(): Promise<unknown>;
+  all(): Promise<{ readonly results: unknown[] }>;
+  first(): Promise<unknown>;
 }
 
 /**
@@ -44,6 +50,10 @@ export interface SyncEnv {
   readonly RATE_KEY?: string;
   /** This environment's door secret, so the door's address is believed. */
   readonly DOOR_SECRET?: string;
+  /** The Access team's address, `https://<team>.cloudflareaccess.com`. */
+  readonly ACCESS_TEAM?: string;
+  /** The audience tag of the Access application on the staff routes. */
+  readonly ACCESS_AUD?: string;
   readonly DB: {
     prepare(query: string): Statement;
     batch(statements: Statement[]): Promise<unknown>;
@@ -60,7 +70,14 @@ export interface Route {
    * `refuse` (503) for every other, so no route that writes runs unlimited.
    */
   readonly whenUncounted: 'serve' | 'refuse';
-  readonly handle: (request: Request, env: SyncEnv) => Promise<Response>;
+  /** Only for staff: refused with 401 without a valid Access token. */
+  readonly staff?: true;
+  /** `id` is what the path has at `:id`, or empty for a path without one. */
+  readonly handle: (
+    request: Request,
+    env: SyncEnv,
+    id: string,
+  ) => Promise<Response>;
 }
 
 const json = (
@@ -190,12 +207,28 @@ async function contentReportsHealth(
   return json({ ok: true }, 200);
 }
 
+const staffReports = (_request: Request, _env: SyncEnv): Promise<Response> => {
+  throw new Error('not written yet (#52 AC5)');
+};
+
+const resolveReport = async (
+  request: Request,
+  _env: SyncEnv,
+  _id: string,
+): Promise<Response> => {
+  const body = await readBody(request, resolution, RESOLUTION_MAX_BYTES);
+  if (!body.ok) return body.response;
+  throw new Error('not written yet (#52 AC5)');
+};
+
 export const ROUTES: Readonly<
   Record<
     | '/health'
     | '/v1/content-reports'
     | '/v1/content-reports/health'
-    | '/v1/devices',
+    | '/v1/devices'
+    | '/v1/staff/content-reports'
+    | '/v1/staff/content-reports/:id/resolve',
     Route
   >
 > = {
@@ -231,16 +264,49 @@ export const ROUTES: Readonly<
     whenUncounted: 'refuse',
     handle: devices,
   },
+  '/v1/staff/content-reports': {
+    method: 'GET',
+    query: NO_QUERY,
+    limit: { requests: 60, perSeconds: 60 },
+    whenUncounted: 'refuse',
+    staff: true,
+    handle: staffReports,
+  },
+  '/v1/staff/content-reports/:id/resolve': {
+    method: 'POST',
+    query: NO_QUERY,
+    limit: { requests: 60, perSeconds: 60 },
+    whenUncounted: 'refuse',
+    staff: true,
+    handle: resolveReport,
+  },
 };
 
-const isListed = (path: string): path is keyof typeof ROUTES =>
-  Object.hasOwn(ROUTES, path);
+/** Each listed path with what it matches: `:id` is one path segment. */
+const MATCHERS = Object.entries(ROUTES).map(([path, listed]) => ({
+  path,
+  listed,
+  pattern: new RegExp(`^${path.replace(':id', '([^/]+)')}$`),
+}));
+
+/** The listed route a path is for, and its id, or undefined. */
+function listedFor(
+  pathname: string,
+): { path: string; listed: Route; id: string } | undefined {
+  for (const { path, listed, pattern } of MATCHERS) {
+    const match = pattern.exec(pathname);
+    if (match !== null) return { path, listed, id: match[1] ?? '' };
+  }
+  return undefined;
+}
 
 /** What the router counts with: D1, the clock and the runtime's comparison by default. */
 export interface RouteOptions {
   readonly counts?: Counts;
   readonly now?: () => number;
   readonly equal?: Equal;
+  /** The Access team's keys; fetched from the team by default. */
+  readonly staffKeys?: JWTVerifyGetKey;
 }
 
 /**
@@ -258,9 +324,28 @@ async function requestKey(
   return networkKey(network, secret);
 }
 
+/** The refusal a staff route gives this request, or undefined to go on. */
+async function staffRefusal(
+  request: Request,
+  { ACCESS_TEAM: team = '', ACCESS_AUD: audience = '' }: SyncEnv,
+  keys: JWTVerifyGetKey | undefined,
+): Promise<Response | undefined> {
+  if (team === '' || audience === '')
+    return json(
+      {
+        error: 'not_configured',
+        missing: team === '' ? 'ACCESS_TEAM' : 'ACCESS_AUD',
+      },
+      500,
+    );
+  return (await isStaff(request, { team, audience }, keys))
+    ? undefined
+    : json({ error: 'unauthorised' }, 401);
+}
+
 /**
  * Serves a request through the table: 404, 405, then the route's limit (429
- * with Retry-After), 422, or the route's answer. A request is counted before
+ * with Retry-After), 401 on a staff route, 422, or the route's answer. A request is counted before
  * its input is checked, so refused input still counts.
  */
 export async function route(
@@ -269,8 +354,9 @@ export async function route(
   options: RouteOptions = {},
 ): Promise<Response> {
   const url = new URL(request.url);
-  if (!isListed(url.pathname)) return json({ error: 'not_found' }, 404);
-  const listed = ROUTES[url.pathname];
+  const found = listedFor(url.pathname);
+  if (found === undefined) return json({ error: 'not_found' }, 404);
+  const { path, listed, id } = found;
   if (request.method !== listed.method)
     return json({ error: 'method_not_allowed' }, 405, {
       allow: listed.method,
@@ -281,11 +367,12 @@ export async function route(
     counts = d1Counts(env.DB),
     now = Date.now,
     equal = workerEqual,
+    staffKeys,
   } = options;
   const key = await requestKey(request, env.RATE_KEY, env.DOOR_SECRET, equal);
   let wait: number | undefined;
   try {
-    wait = await checkLimit(counts, url.pathname, key, listed.limit, now());
+    wait = await checkLimit(counts, path, key, listed.limit, now());
   } catch (error) {
     // The cause goes to the Worker logs; the answer says only `unavailable`.
     console.error('limit: the request count failed', error);
@@ -296,7 +383,11 @@ export async function route(
     return json({ error: 'too_many_requests' }, 429, {
       'retry-after': String(wait),
     });
+  if (listed.staff === true) {
+    const refusal = await staffRefusal(request, env, staffKeys);
+    if (refusal !== undefined) return refusal;
+  }
   const query = readQuery(url, listed.query);
   if (!query.ok) return query.response;
-  return listed.handle(request, env);
+  return listed.handle(request, env, id);
 }

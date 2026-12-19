@@ -47,6 +47,10 @@ export default defineConfig(({ mode }) => {
         SIGNUPS: bindings.text('open'),
         // Only the dev door reaches the routes (#784).
         DOOR_REQUIRED: bindings.text('true'),
+        // The Access application on the staff routes (#52 AC5). Empty until
+        // Shyden makes it: the routes then answer nobody.
+        ACCESS_TEAM: bindings.text(''),
+        ACCESS_AUD: bindings.text(''),
         // Bound by name, so no id is copied in by hand (#357); the deploy
         // adds the id it looked up, since a recreated database keeps its
         // name and not its id (#391).
