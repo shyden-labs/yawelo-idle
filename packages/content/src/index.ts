@@ -4,8 +4,8 @@
  *
  * The pack is the spec's flat shape. Lexicon items carry exactly #101 AC2's
  * fields, and the kinds core plays carry what its `CourseData` reads (#462).
- * Motifs and story lines carry their id and provenance until the story that
- * reads more adds it (#110, #115). Every object is strict (AC4), so a typo
+ * Story lines carry their id and provenance until the story that reads more
+ * adds it (#115). Every object is strict (AC4), so a typo
  * such as `translation` is refused rather than ignored.
  */
 import { z } from 'zod';
@@ -134,10 +134,30 @@ const lexiconItem = z.strictObject({
   ...provenance,
 });
 
-/** A kind no story reads yet: an id and nothing else. */
-const idOnly = z.strictObject({ id: z.string() });
+/** A region: the ids of the motifs its art draws (#110 AC4). */
+const region = z.strictObject({ id: z.string(), motifs: z.array(z.string()) });
 
-/** A content kind whose own fields a later story adds (#110, #115). */
+/** A design token's name, such as `gold`: the CSS property without its dashes. */
+const tokenName = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, { error: 'is not a token name' });
+
+/** A pattern the game draws, and why it may (#110; spec §7). */
+const motif = z.strictObject({
+  id: z.string(),
+  name: visible,
+  tradition: visible,
+  region: z.string(),
+  // Colours are named, never written, so the theme decides them (#125).
+  palette: z.array(tokenName).min(1),
+  // Which drawing function makes it (#126).
+  generator: visible,
+  // Why it is a publicly shared decorative tradition.
+  sourceNote: visible,
+  ...provenance,
+});
+
+/** A content kind whose own fields a later story adds (#115). */
 const contentItem = z.strictObject({ id: z.string(), ...provenance });
 
 /** A permanent production bonus, as a share of output: 0.05 is 5%. */
@@ -192,19 +212,29 @@ const grammarNode = z.strictObject({
   ...provenance,
 });
 
+/**
+ * The text an item shows a player, which the label audit judges: a word's
+ * target or a motif's name; null for a kind whose text a later story adds.
+ */
+const labelOf = (item: {
+  readonly id: string;
+  readonly target?: string;
+  readonly name?: string;
+}): string | null => item.target ?? item.name ?? null;
+
 export const courseSchema = z
   .strictObject({
     id: z.string(),
     sourceLang: z.enum(LANGUAGES),
     targetLang: z.enum(LANGUAGES),
-    regions: z.array(idOnly),
+    regions: z.array(region),
     destinations: z.array(destination),
     encounters: z.array(encounter),
     lexicon: z.array(lexiconItem),
     grammarNodes: z.array(grammarNode),
     cardSets: z.array(cardSet),
     cultureCards: z.array(cultureCard),
-    motifs: z.array(contentItem),
+    motifs: z.array(motif),
     story: z.array(contentItem),
   })
   .superRefine((course, context) => {
@@ -216,11 +246,10 @@ export const courseSchema = z
       });
     for (const kind of CONTENT_KINDS)
       course[kind].forEach((item, index) => {
-        const text =
-          'target' in item && typeof item.target === 'string'
-            ? item.target
-            : null;
-        for (const [field, message] of missingEvidence(item.review, text))
+        for (const [field, message] of missingEvidence(
+          item.review,
+          labelOf(item),
+        ))
           context.addIssue({
             code: 'custom',
             path: [kind, index, 'review', field],
@@ -440,6 +469,61 @@ function encounterTags(course: CoursePack): StructureCheck {
   return verdict('Encounter tags', used.length, errors);
 }
 
+/**
+ * Designs held sacred, secret or restricted by the people they belong to,
+ * which the game never draws (#110 AC2; spec §7). Each is matched from the
+ * start of a word, so `dot paint` refuses dot painting and dot-painted. The
+ * general words refuse a design described as restricted, whatever its name.
+ */
+const RESTRICTED_DESIGNS = [
+  // Aboriginal Australia: dot painting, and sacred figures and objects.
+  'aboriginal',
+  'dot paint',
+  'dreaming',
+  'wandjina',
+  'tjurunga',
+  'churinga',
+  // Māori tattoo, which records a person's own ancestry.
+  'ta moko',
+  // Navajo healing images, under both spellings.
+  'sand paint',
+  'sandpaint',
+  // A songket motif the Minangkabau hold sacred.
+  'pucuk rebung',
+  'sacred',
+  'ceremonial',
+] as const;
+
+/** Lower case, no accents, and one space for anything but letters and digits. */
+const plainWords = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ');
+
+/** No motif's name or tradition is a restricted design (#110 AC2). */
+function restrictedDesigns(course: CoursePack): StructureCheck {
+  const errors = course.motifs.flatMap((item) =>
+    (['name', 'tradition'] as const).flatMap((field) => {
+      const words = ` ${plainWords(item[field])}`;
+      const term = RESTRICTED_DESIGNS.find((each) =>
+        words.includes(` ${each}`),
+      );
+      if (term === undefined) return [];
+      return [
+        {
+          kind: 'motifs',
+          item: item.id,
+          field,
+          message: `motifs ${item.id}: ${field} is a restricted design (${term}): ${item[field]}`,
+        },
+      ];
+    }),
+  );
+  return verdict('restricted designs', course.motifs.length, errors);
+}
+
 /** Every id one item uses for another resolves (#922 AC3). */
 function references(course: CoursePack): StructureCheck {
   const { judged, errors } = resolveReferences(course);
@@ -447,7 +531,7 @@ function references(course: CoursePack): StructureCheck {
 }
 
 /**
- * The structural mistakes that must never ship (#103, #922; spec §5.5). Each check
+ * The structural mistakes that must never ship (#103, #110, #922; spec §5.5). Each check
  * says how many units it judged, so one that read nothing cannot pass for a
  * clean result. Separate from `loadCourse`, which the review tool uses on
  * drafts, and for the build to run alongside `shipErrors` (#106).
@@ -458,6 +542,7 @@ export function structureChecks(course: CoursePack): readonly StructureCheck[] {
     noEmptyStrings(course),
     encounterTags(course),
     references(course),
+    restrictedDesigns(course),
   ];
 }
 

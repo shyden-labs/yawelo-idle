@@ -134,9 +134,13 @@ describe('loadCourse: strict, so a typo fails (AC4)', () => {
     ]);
   });
 
-  it('refuses an unknown key on a kind that carries only an id', () => {
+  it('refuses an unknown key on a region', () => {
     const pack = copy(enId);
-    (pack.regions as Json[])[0] = { id: 'jawa', name: 'Jawa' };
+    (pack.regions as Json[])[0] = {
+      id: 'jawa',
+      motifs: ['kawung'],
+      name: 'Jawa',
+    };
     expect(refusal(pack)).toEqual([
       {
         kind: 'regions',

@@ -37,7 +37,7 @@ export function packOf(course: CourseData): Record<string, unknown> {
     id: course.id,
     sourceLang: 'en',
     targetLang: 'id',
-    regions: regions.map(({ id }) => ({ id })),
+    regions: regions.map(({ id }) => ({ id, motifs: [] })),
     destinations: inRegions((region) => region.destinations).map(
       (destination) => ({ ...destination, lexicon: ids(destination.lexicon) }),
     ),

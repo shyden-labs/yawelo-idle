@@ -57,6 +57,7 @@ const checkedReview = {
   ...review('claude-checked'),
   sources: ['kbbi:rumah', 'wiktionary:rumah'],
   backTranslation: 'house',
+  labelAudit: 'One sense.',
 };
 
 const TAGS = 'Encounter tags';
@@ -127,6 +128,8 @@ describe('every content kind carries a review block (#922 AC2)', () => {
       ).toEqual([
         [kind, item, 'review.sources'],
         [kind, item, 'review.backTranslation'],
+        // A motif's name is a label of three words or fewer (#110).
+        ...(kind === 'motifs' ? [[kind, item, 'review.labelAudit']] : []),
       ]);
     },
   );
@@ -145,7 +148,7 @@ describe('every reference resolves (#922 AC3)', () => {
     ['id-en', idEn],
   ])('passes %s, saying how many it judged', (_id, json) => {
     expect(check(json, REFERENCES).message).toBe(
-      'references: 9 judged, 0 refused',
+      'references: 12 judged, 0 refused',
     );
   });
 

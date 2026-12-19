@@ -95,6 +95,30 @@ function resolver(course: CoursePack) {
           `setId names no card set in ${region}: ${id}`,
         );
     },
+    /** A region draws its own motifs, and every motif is drawn (#110 AC4). */
+    motifs(): void {
+      judged += course.motifs.length;
+      const drawn = new Set<CoursePack['motifs'][number]>();
+      for (const { id: region, motifs } of course.regions) {
+        judged += motifs.length;
+        for (const id of motifs) {
+          const motif = course.motifs.find(
+            (each) => each.id === id && each.region === region,
+          );
+          if (motif === undefined)
+            refuse(
+              'regions',
+              region,
+              'motifs',
+              `motifs names no motif in ${region}: ${id}`,
+            );
+          else drawn.add(motif);
+        }
+      }
+      for (const motif of course.motifs)
+        if (!drawn.has(motif))
+          refuse('motifs', motif.id, 'id', 'its region does not use it');
+    },
     /**
      * A word nothing teaches would vanish from the course. An id refused above
      * can leave a word untaught, so this waits until everything else resolves.
@@ -134,6 +158,8 @@ export function resolveReferences(course: CoursePack): Resolved {
   find.placed('cardSets', course.cardSets);
   find.placed('cultureCards', course.cultureCards);
   find.placed('grammarNodes', course.grammarNodes);
+  find.placed('motifs', course.motifs);
+  find.motifs();
 
   const regions = course.regions.map(({ id: regionId }) => {
     const here = <T extends { readonly region: string }>(items: readonly T[]) =>

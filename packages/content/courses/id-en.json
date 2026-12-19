@@ -1,0 +1,110 @@
+{
+  "id": "id-en",
+  "sourceLang": "id",
+  "targetLang": "en",
+  "regions": [
+    {
+      "id": "england",
+      "motifs": ["tartan", "knotwork", "quilt-block"]
+    }
+  ],
+  "destinations": [],
+  "encounters": [],
+  "lexicon": [],
+  "grammarNodes": [],
+  "cardSets": [],
+  "cultureCards": [],
+  "motifs": [
+    {
+      "id": "tartan",
+      "name": "Tartan",
+      "tradition": "Scottish woven cloth",
+      "region": "england",
+      "palette": ["bg", "gold", "england-accent"],
+      "generator": "tartan",
+      "sourceNote": "Crossed bands of colour in a repeating check, used worldwide in clothing and design. A registered tartan can carry its designer's limits, so the game draws its own check and copies no registered one.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.tartanregister.gov.uk/restrictions",
+          "https://en.wikipedia.org/wiki/Tartan"
+        ],
+        "backTranslation": "Tartan",
+        "labelAudit": "One sense: the checked cloth. Read back unchanged.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "knotwork",
+      "name": "Knotwork",
+      "tradition": "Interlaced ornament of early medieval Britain and Ireland",
+      "region": "england",
+      "palette": ["bg", "gold", "england-accent"],
+      "generator": "knotwork",
+      "sourceNote": "Bands woven over and under in endless loops, carved and painted as decoration. J. Romilly Allen's Celtic Art in Pagan and Christian Times calls interlaced ornament a form of decoration found throughout the whole of the West of Europe.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.gutenberg.org/ebooks/76733",
+          "https://en.wikipedia.org/wiki/Celtic_knot"
+        ],
+        "backTranslation": "Simpul",
+        "labelAudit": "One sense here: interlaced ornament. The read-back is Indonesian for \"knot\".",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quilt-block",
+      "name": "Quilt block",
+      "tradition": "Patchwork",
+      "region": "england",
+      "palette": ["bg", "gold", "england-accent"],
+      "generator": "quilt-block",
+      "sourceNote": "Simple shapes pieced into a repeating square, a household craft. The Quilters' Guild collection holds British quilts with block patterns and with a single repeated geometric shape.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.quiltmuseum.org.uk/collections/heritage/",
+          "https://en.wikipedia.org/wiki/Quilt"
+        ],
+        "backTranslation": "Blok selimut",
+        "labelAudit": "One sense here: a square of patchwork. The read-back is Indonesian for \"blanket block\"; \"block\" is not a building block.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    }
+  ],
+  "story": []
+}
