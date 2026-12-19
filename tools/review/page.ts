@@ -3,6 +3,7 @@
  * time as a player reads it. Pages are plain HTML with links and one form, so
  * they run no script. Whatever the course files hold is written as text.
  */
+import { readFileSync } from 'node:fs';
 import {
   CONTENT_KINDS,
   loadCourse,
@@ -10,6 +11,7 @@ import {
   type LexiconEntry,
   type LoadError,
 } from '@yawelo-idle/content';
+import { motifSvg } from '@yawelo-idle/motifs';
 
 /** A page the review tool answers with. */
 export interface Reply {
@@ -51,6 +53,31 @@ const ENTITIES: Readonly<Record<string, string>> = {
 
 const esc = (text: string): string =>
   text.replace(/[&<>"']/g, (character) => ENTITIES[character] ?? character);
+
+const THEME = readFileSync(
+  new URL('../../packages/ui/src/theme.css', import.meta.url),
+  'utf8',
+);
+
+/** The game's colours (#125) in one rule of its sheet, as declarations. */
+const coloursOf = (rule: string): string => {
+  const from = THEME.indexOf(`\n${rule} {`);
+  if (from < 0) throw new Error(`theme.css has no ${rule}`);
+  return (
+    THEME.slice(from, THEME.indexOf('}', from)).match(/--[\w-]+: #\w+;/g) ?? []
+  ).join(' ');
+};
+
+/** A motif in the colours its course is played in (#126; spec §5.4). */
+const picture = (
+  course: CoursePack,
+  { generator, palette, name }: ItemOf<'motifs'>,
+): string => {
+  const own =
+    course.id === 'id-en' ? coloursOf(":root[data-course='id-en']") : '';
+  return `<style>.motif { width: 12rem; height: 12rem; ${coloursOf(':root')} ${own} }</style>
+<div class="motif" role="img" aria-label="${esc(name)}">${motifSvg(generator, palette, 96)}</div>`;
+};
 
 const STYLE = `
 :root { color-scheme: light dark; }
@@ -146,6 +173,7 @@ const shown = (course: CoursePack, { kind, item }: Item): string => {
     case 'motifs':
       return (
         heading(item.name) +
+        picture(course, item) +
         line(item.tradition) +
         named('Colours', item.palette.join(', ')) +
         line(item.sourceNote)
