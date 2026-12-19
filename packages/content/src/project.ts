@@ -2,7 +2,12 @@
  * A loaded course pack as the nested `CourseData` core plays (#462). The pack
  * is flat and joins its items by id; core wants each region holding its own.
  */
-import type { CardSet, CourseData, LexiconItem } from '@yawelo-idle/core';
+import {
+  byCodeUnit,
+  type CardSet,
+  type CourseData,
+  type LexiconItem,
+} from '@yawelo-idle/core';
 import type { CoursePack, LexiconEntry, LoadError } from './index.ts';
 
 /** Why a pack would not project: every unresolved id, naming item and field. */
@@ -186,7 +191,7 @@ export function resolveReferences(course: CoursePack): Resolved {
     ),
   );
   return {
-    data: { id: course.id, tags: [...tags].sort(), regions },
+    data: { id: course.id, tags: [...tags].sort(byCodeUnit), regions },
     judged: find.judged(),
     errors: find.errors,
   };
