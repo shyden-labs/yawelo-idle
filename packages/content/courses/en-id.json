@@ -1,0 +1,170 @@
+{
+  "id": "en-id",
+  "sourceLang": "en",
+  "targetLang": "id",
+  "regions": [
+    {
+      "id": "jawa",
+      "motifs": ["kawung", "parang", "mega-mendung", "truntum", "songket"]
+    }
+  ],
+  "destinations": [],
+  "encounters": [],
+  "lexicon": [],
+  "grammarNodes": [],
+  "cardSets": [],
+  "cultureCards": [],
+  "motifs": [
+    {
+      "id": "kawung",
+      "name": "Kawung",
+      "tradition": "Javanese batik",
+      "region": "jawa",
+      "palette": ["bg", "gold", "jawa-accent"],
+      "generator": "kawung",
+      "sourceNote": "Rows of ovals like the cut fruit of the sugar palm, one of the best-known geometric batik patterns. The Yogyakarta palace lists it among its restricted patterns. The palace's own page says the rule is still in force, but only inside the palace, not to the public outside it. The game may use it because that page leaves the public free to.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.kratonjogja.id/kagungan-dalem/12-motif-batik-larangan-keraton-yogyakarta/",
+          "https://id.wikipedia.org/wiki/Batik_Kawung"
+        ],
+        "backTranslation": "Kawung",
+        "labelAudit": "One sense here: the batik pattern, named after the sugar palm fruit. Read back unchanged.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "parang",
+      "name": "Parang",
+      "tradition": "Javanese batik",
+      "region": "jawa",
+      "palette": ["bg", "gold", "jawa-accent"],
+      "generator": "parang",
+      "sourceNote": "Diagonal bands of linked S shapes, among the oldest batik patterns in Indonesia. The Yogyakarta palace lists it among its restricted patterns. The palace's own page says the rule is still in force, but only inside the palace, not to the public outside it. The game may use it because that page leaves the public free to.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.kratonjogja.id/kagungan-dalem/12-motif-batik-larangan-keraton-yogyakarta/",
+          "https://id.wikipedia.org/wiki/Batik_Parang"
+        ],
+        "backTranslation": "machete",
+        "labelAudit": "Two senses. Alone, the word reads back as the tool (a machete); the batik pattern's name comes from \"pereng\", a slope. Never show it without the pattern beside it or the word \"batik\".",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mega-mendung",
+      "name": "Mega mendung",
+      "tradition": "Cirebon batik",
+      "region": "jawa",
+      "palette": ["bg", "gold", "jawa-accent"],
+      "generator": "mega-mendung",
+      "sourceNote": "Layered rain clouds, the signature batik of Cirebon, showing Chinese influence. A 2023 study in Jurnal Harmoni says only the court once wore it and that people of all kinds have worn it since about the 1980s.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://journal.unismuh.ac.id/index.php/harmoni/article/download/12698/pdf",
+          "https://artsandculture.google.com/asset/mega-mendung-cloth-unknown/vQHeg_FuSm4sww"
+        ],
+        "backTranslation": "Cloudy sky",
+        "labelAudit": "One sense: rain clouds. Read back as \"Cloudy sky\", the same picture.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "truntum",
+      "name": "Truntum",
+      "tradition": "Surakarta batik",
+      "region": "jawa",
+      "palette": ["bg", "gold", "jawa-accent"],
+      "generator": "truntum",
+      "sourceNote": "Small scattered stars or flowers, made by a queen of Surakarta and worn by the parents of the couple at weddings. It is a court pattern by origin; neither page states a limit on who may wear it, and the Yogyakarta palace's list of restricted patterns does not name it.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://id.wikipedia.org/wiki/Batik_Truntum",
+          "https://artsandculture.google.com/asset/batik-truntum-sari/1wGzIAV0woperA"
+        ],
+        "backTranslation": "Truntum",
+        "labelAudit": "One sense here: the batik pattern. Read back unchanged.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "songket",
+      "name": "Songket",
+      "tradition": "Songket weaving of Sumatra and the Malay world",
+      "region": "jawa",
+      "palette": ["bg", "gold", "jawa-accent"],
+      "generator": "songket",
+      "sourceNote": "Cloth woven with gold thread in geometric and plant shapes. It was once royal dress and is now worn widely. Some of its motifs were kept for a rank or are held sacred, so the game draws only plain geometric and floral shapes and copies no named motif.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://ich.unesco.org/en/RL/songket-01505",
+          "https://en.wikipedia.org/wiki/Songket"
+        ],
+        "backTranslation": "Songket",
+        "labelAudit": "One sense: the gold-thread cloth. English uses the same word.",
+        "history": [
+          {
+            "at": "2026-12-19T08:15:53Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#110)."
+          }
+        ]
+      }
+    }
+  ],
+  "story": []
+}
