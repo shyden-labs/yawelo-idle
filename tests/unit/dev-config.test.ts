@@ -148,7 +148,7 @@ describe('the dev D1 database and the sync Worker, deployed by cf (#357 AC1, #39
     const find = steps.findIndex((step) => step.id === 'd1');
     expect(steps.slice(find, find + 2).map(runOf)).toEqual([
       'id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
-      'npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations',
+      'npx --no cf d1 migrations apply "$DEV_D1_ID" --mode dev --dir migrations',
     ]);
     const deploy = steps.findIndex((step) => runOf(step) === SYNC_DEPLOY);
     expect(deploy).toBeGreaterThan(find + 1);
@@ -202,7 +202,9 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
       holds(
         'id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
       ),
-      holds('npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations'),
+      holds(
+        'npx --no cf d1 migrations apply "$DEV_D1_ID" --mode dev --dir migrations',
+      ),
       holds(SYNC_DEPLOY),
       holds(GAME_DEPLOY),
       holds(SITE_DEPLOY),

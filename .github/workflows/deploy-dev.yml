@@ -97,7 +97,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
           DEV_D1_ID: ${{ steps.d1.outputs.id }}
-        run: npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations
+        run: npx --no cf d1 migrations apply "$DEV_D1_ID" --mode dev --dir migrations
       # The sync Worker's secrets reach it from the dev environment's secrets,
       # uploaded with the version itself (#164 AC2): the door secret, so it
       # believes the caller's address the door names, and the key request
