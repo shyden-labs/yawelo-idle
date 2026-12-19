@@ -30,7 +30,7 @@ export interface Deps {
 }
 
 /** What `timeout` exits with when it stops a command, or has to kill it. */
-const STOPPED: readonly number[] = [124, 137];
+const STOPPED: ReadonlySet<number> = new Set([124, 137]);
 
 /** apt's and curl's own words for a download that did not come. */
 const NETWORK_ERROR =
@@ -41,7 +41,7 @@ const NETWORK_ERROR =
  * stop before apt said the last thing it was fetching had come ("Fetched").
  */
 export function downloadFailed({ status, output }: Outcome): boolean {
-  if (!STOPPED.includes(status)) return NETWORK_ERROR.test(output);
+  if (!STOPPED.has(status)) return NETWORK_ERROR.test(output);
   const fetching = output.lastIndexOf('\nGet:');
   return output.lastIndexOf('\nFetched ') <= fetching;
 }
@@ -52,7 +52,7 @@ function failure(
   { status, output }: Outcome,
   count: string,
 ): string {
-  if (!STOPPED.includes(status)) {
+  if (!STOPPED.has(status)) {
     const error = NETWORK_ERROR.exec(output)?.[0] ?? '';
     return `${label} download failed with exit ${String(status)} (${count}): ${error}`;
   }
@@ -80,8 +80,9 @@ export async function tryDownload(plan: Plan, deps: Deps): Promise<number> {
       return status;
     }
     const last = n >= tries;
+    const count = `try ${String(n)} of ${String(tries)}`;
     deps.say(
-      `::${last ? 'error' : 'warning'}::${failure(plan, outcome, `try ${String(n)} of ${String(tries)}`)}`,
+      `::${last ? 'error' : 'warning'}::${failure(plan, outcome, count)}`,
     );
     if (last) return status;
     await deps.pause(pauseSeconds);
