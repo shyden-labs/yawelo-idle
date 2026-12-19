@@ -25,7 +25,7 @@ const COURSES = [
     json: enId,
     region: 'jawa',
     motifs: ['kawung', 'parang', 'mega-mendung', 'truntum', 'songket'],
-    // Encounters land before the words that carry their tags (#112, #113).
+    // Encounters land before the words that carry their tags (#112, #113, #117, #118).
     wordless: [
       'food',
       'greetings',
@@ -41,7 +41,15 @@ const COURSES = [
     json: idEn,
     region: 'england',
     motifs: ['tartan', 'knotwork', 'quilt-block'],
-    wordless: [],
+    wordless: [
+      'food',
+      'greetings',
+      'transport',
+      'market',
+      'numbers',
+      'family',
+      'ceremony',
+    ],
   },
 ] as const;
 
@@ -112,39 +120,61 @@ describe.each(COURSES)(
   },
 );
 
-describe('Jawa’s destinations and Encounters (#111)', () => {
-  const jawa = loaded(enId);
-
-  it('sails Jakarta, Bandung, Yogyakarta, Surabaya, in that order (AC1)', () => {
-    expect(jawa.destinations.map(({ name }) => name)).toEqual([
-      'Jakarta',
-      'Bandung',
-      'Yogyakarta',
-      'Surabaya',
-    ]);
-  });
-
-  it('holds one Encounter per tier, with its tags (AC2)', () => {
-    expect(
-      jawa.encounters.map(({ name, tier, tags }) => [name, tier, tags]),
-    ).toEqual([
+/** What each course's first region holds, in the order it is played. */
+const REGION_ONE = [
+  {
+    id: 'en-id',
+    json: enId,
+    region: 'jawa',
+    destinations: ['Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya'],
+    encounters: [
       ['Warung chat', 1, ['food', 'greetings']],
       ['Angkot ride', 2, ['transport']],
       ['Pasar haggling', 3, ['market', 'numbers']],
       ['Kondangan', 4, ['family', 'ceremony']],
       ['Ojek ride', 5, ['transport', 'numbers']],
       ['Becak ride', 6, ['transport', 'greetings']],
-    ]);
-  });
+    ],
+  },
+  {
+    id: 'id-en',
+    json: idEn,
+    region: 'england',
+    destinations: ['London', 'York', 'Bath', 'Manchester'],
+    encounters: [
+      ['Basa-basi di kafe', 1, ['food', 'greetings']],
+      ['Naik bus', 2, ['transport']],
+      ['Lapak di pasar', 3, ['market', 'numbers']],
+      ['Kuis di pub', 4, ['numbers', 'food']],
+      ['Naik kereta', 5, ['transport', 'numbers']],
+      ['Pesta pernikahan', 6, ['family', 'ceremony']],
+    ],
+  },
+] as const;
 
-  it('puts every one of them in Jawa', () => {
-    expect(
-      new Set(
-        [...jawa.destinations, ...jawa.encounters].map(({ region }) => region),
-      ),
-    ).toEqual(new Set(['jawa']));
-  });
-});
+describe.each(REGION_ONE)(
+  'region 1 of $id (#111, #116)',
+  ({ json, region, destinations, encounters }) => {
+    const course = loaded(json);
+
+    it('sails its four destinations in order (AC1)', () => {
+      expect(course.destinations.map(({ name }) => name)).toEqual(destinations);
+    });
+
+    it('holds one Encounter per tier, with its tags (AC2)', () => {
+      expect(
+        course.encounters.map(({ name, tier, tags }) => [name, tier, tags]),
+      ).toEqual(encounters);
+    });
+
+    it('puts every one of them in the region', () => {
+      const placed = [...course.destinations, ...course.encounters];
+      expect(new Set(placed.map((item) => item.region))).toEqual(
+        new Set([region]),
+      );
+    });
+  },
+);
 
 /** Every content item of both courses, one test each. */
 const RECORDS = COURSES.flatMap(({ id, json }) => {
