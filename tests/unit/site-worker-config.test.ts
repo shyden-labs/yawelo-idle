@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import config from '../../apps/site/cloudflare.config';
 
-/** The dev site Worker's `cf` config (#1238), read as `cf build --mode <mode>` reads it. */
+/** The site's Workers' `cf` config (#1238), read as `cf build --mode <mode>` reads it. */
 const resolve = (mode: string) => config({ mode, isPreview: false });
 
 const text = (value: string) => ({ type: 'text', value });
@@ -72,5 +72,69 @@ describe('the site Worker’s cf config (#1238)', () => {
     expect(() => resolve('production')).toThrow(
       'the site Worker has no mode "production": build it with --mode dev',
     );
+  });
+
+  it('deploys the production holding page as files alone, at yaweloidle.com and nowhere else (#621, #1013)', () => {
+    expect(resolve('holding')).toEqual({
+      worker: {
+        name: 'yawelo-idle-site',
+        compatibilityDate: '2026-10-20',
+        domains: ['yaweloidle.com'],
+        workersDev: false,
+        previewUrls: false,
+        assets: { notFoundHandling: '404-page' },
+      },
+    });
+  });
+
+  it('deploys TEST’s copy of it behind its script, at its own address, admitting every request until its door goes live (#784)', () => {
+    expect(resolve('holding-test')).toEqual({
+      worker: {
+        name: 'yawelo-idle-holding-test',
+        compatibilityDate: '2026-10-20',
+        entrypoint: 'worker/holding.ts',
+        workersDev: true,
+        previewUrls: false,
+        assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
+        env: { ASSETS: { type: 'assets' }, DOOR_REQUIRED: text('false') },
+      },
+    });
+  });
+
+  it('deploys production at yaweloidle.com with the roadmap alone run first, dev’s board, and no game, door or schedule (#425)', () => {
+    const { ASSETS, CF_VERSION_METADATA, ROADMAP_APP_KEY } = DEV.env;
+    const { ROADMAP_APP_ID, ROADMAP_BOARD_ID, ROADMAP_BOARD_TITLE } = DEV.env;
+    const { ROADMAP_REPO, ROADMAP_WEBHOOK_SECRET } = DEV.env;
+    expect(resolve('prod')).toEqual({
+      worker: {
+        name: 'yawelo-idle-site',
+        compatibilityDate: '2026-10-20',
+        entrypoint: 'worker/prod.ts',
+        domains: ['yaweloidle.com'],
+        workersDev: false,
+        previewUrls: false,
+        assets: {
+          runWorkerFirst: [
+            '/roadmap',
+            '/id/roadmap',
+            '/api/*',
+            '/hooks/github',
+          ],
+          notFoundHandling: '404-page',
+        },
+        exports: DEV.exports,
+        env: {
+          ASSETS,
+          ROADMAP: { ...DEV.env.ROADMAP, worker: 'yawelo-idle-site' },
+          CF_VERSION_METADATA,
+          ROADMAP_APP_ID,
+          ROADMAP_BOARD_ID,
+          ROADMAP_BOARD_TITLE,
+          ROADMAP_REPO,
+          ROADMAP_WEBHOOK_SECRET,
+          ROADMAP_APP_KEY,
+        },
+      },
+    });
   });
 });

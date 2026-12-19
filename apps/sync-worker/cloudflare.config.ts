@@ -5,8 +5,9 @@ import { bindings, defineConfig } from 'cf/config';
  *
  * Build it with a mode: `dev` is the deployed dev Worker, `injected` the
  * test-only one that wraps it (test/injected-worker.ts, #506), the same but
- * for its name and entry point. Any other mode is refused, `cf build`'s
- * default included.
+ * for its name and entry point. `reserve` holds production's API address
+ * with the files in reserve/public until the real one ships (#1013, #252).
+ * Any other mode is refused, `cf build`'s default included.
  *
  * Reached at its workers.dev address, behind the dev door, which names the
  * door secret (#784). It states no cron: it has no timer.
@@ -28,7 +29,23 @@ const NAMES = {
 const isMode = (mode: string | undefined): mode is keyof typeof NAMES =>
   mode !== undefined && Object.hasOwn(NAMES, mode);
 
+const compatibilityDate = '2026-10-20';
+
+const RESERVE = {
+  worker: {
+    // The name the production sync Worker will take.
+    name: 'yawelo-idle-sync',
+    compatibilityDate,
+    domains: ['api.yaweloidle.com'],
+    workersDev: false,
+    previewUrls: false,
+    assets: { notFoundHandling: '404-page' as const },
+  },
+};
+
 export default defineConfig(({ mode }) => {
+  // `never`, so the types `cf` generates from this config stay the Worker's.
+  if (mode === 'reserve') return RESERVE as never;
   if (!isMode(mode))
     throw new Error(
       `the sync Worker has no mode "${String(mode)}": build it with --mode dev`,
@@ -37,7 +54,7 @@ export default defineConfig(({ mode }) => {
   return {
     worker: {
       ...NAMES[mode],
-      compatibilityDate: '2026-10-20',
+      compatibilityDate,
       workersDev: true,
       previewUrls: false,
       env: {
