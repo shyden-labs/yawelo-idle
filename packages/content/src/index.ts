@@ -3,9 +3,9 @@
  * refuses a malformed pack here, so the engine never meets bad data.
  *
  * The pack is the spec's flat shape. Lexicon items carry exactly #101 AC2's
- * fields; grammar nodes, culture cards, motifs and story lines carry their
- * id, source and licence (#102), and the rest a strict `{ id }`, until the
- * story that reads more adds it (#110, #462). Every object is strict (AC4), so a typo
+ * fields, and the kinds core plays carry what its `CourseData` reads (#462).
+ * Motifs and story lines carry their id, source and licence (#102) until the
+ * story that reads more adds it (#110). Every object is strict (AC4), so a typo
  * such as `translation` is refused rather than ignored.
  */
 import { z } from 'zod';
@@ -94,17 +94,22 @@ export function missingEvidence(
   return missing;
 }
 
+/** The tags an item pays on: at least one, none twice. */
+const tags = z
+  .array(z.string())
+  .min(1)
+  .refine((each) => new Set(each).size === each.length, {
+    error: 'a tag appears twice',
+  });
+
 const lexiconItem = z.strictObject({
   id: z.string(),
   target: z.string(),
   translations: z.array(z.string()).min(1),
   pos: z.string(),
-  tags: z
-    .array(z.string())
-    .min(1)
-    .refine((tags) => new Set(tags).size === tags.length, {
-      error: 'a tag appears twice',
-    }),
+  tags,
+  // The grammar root it derives from, when a grammar node can attach to it.
+  root: z.string().exactOptional(),
   example: z.strictObject({ target: z.string(), translation: z.string() }),
   cefr: z.enum(CEFR_LEVELS),
   // Required for an `en` target; checked on the course, which knows it.
@@ -122,14 +127,62 @@ const lexiconItem = z.strictObject({
 /** A kind no story reads yet: an id and nothing else. */
 const idOnly = z.strictObject({ id: z.string() });
 
+/** The source and licence every content item records (#102 AC3). */
+const licensed = { source: z.string(), licence: z.string() };
+
+/** A licensed kind whose own fields a later story adds (#110). */
+const licensedItem = z.strictObject({ id: z.string(), ...licensed });
+
+/** A permanent production bonus, as a share of output: 0.05 is 5%. */
+const bonus = z.number().positive();
+
 /**
- * A content kind whose fields later stories add (#110, #462): its id, and
- * the source and licence every content item records (#102 AC3).
+ * The kinds core plays (#462). Each names the region it belongs to; `lexicon`,
+ * `phrasePack` and `derived` list lexicon ids, and `setId` a card set's.
+ * Other names follow core's `CourseData`.
  */
-const licensedItem = z.strictObject({
+const destination = z.strictObject({
   id: z.string(),
-  source: z.string(),
-  licence: z.string(),
+  region: z.string(),
+  // Picked up in this order.
+  lexicon: z.array(z.string()),
+});
+
+const encounter = z.strictObject({
+  id: z.string(),
+  region: z.string(),
+  tags,
+  tier: z.literal([1, 2, 3, 4, 5, 6]),
+});
+
+const cardSet = z.strictObject({ id: z.string(), region: z.string(), bonus });
+
+const festivalWindow = z
+  .strictObject({ startWallMs: z.int(), endWallMs: z.int() })
+  .refine(({ startWallMs, endWallMs }) => endWallMs > startWallMs, {
+    path: ['endWallMs'],
+    error: 'is not after startWallMs',
+  });
+
+const cultureCard = z.strictObject({
+  id: z.string(),
+  region: z.string(),
+  setId: z.string(),
+  tags,
+  bonus,
+  phrasePack: z.array(z.string()),
+  festival: z
+    .strictObject({ windows: z.array(festivalWindow).min(1) })
+    .exactOptional(),
+  ...licensed,
+});
+
+const grammarNode = z.strictObject({
+  id: z.string(),
+  region: z.string(),
+  roots: z.array(z.string()).min(1),
+  derived: z.array(z.string()),
+  ...licensed,
 });
 
 export const courseSchema = z
@@ -138,11 +191,12 @@ export const courseSchema = z
     sourceLang: z.enum(LANGUAGES),
     targetLang: z.enum(LANGUAGES),
     regions: z.array(idOnly),
-    destinations: z.array(idOnly),
-    encounters: z.array(idOnly),
+    destinations: z.array(destination),
+    encounters: z.array(encounter),
     lexicon: z.array(lexiconItem),
-    grammarNodes: z.array(licensedItem),
-    cultureCards: z.array(licensedItem),
+    grammarNodes: z.array(grammarNode),
+    cardSets: z.array(cardSet),
+    cultureCards: z.array(cultureCard),
     motifs: z.array(licensedItem),
     story: z.array(licensedItem),
   })
@@ -471,5 +525,6 @@ export function licenceChecks(course: CoursePack): readonly StructureCheck[] {
 }
 
 export * from './evidence.ts';
+export * from './project.ts';
 export * from './build.ts';
 export * from './attribution.ts';

@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from 'vitest';
-import type { Cefr, LexiconItem } from '@yawelo-idle/core';
-import type { LexiconEntry } from '../src/index';
+import type { Cefr, EncounterData, LexiconItem } from '@yawelo-idle/core';
+import type { CoursePack, LexiconEntry } from '../src/index';
 
 /**
  * The schema and core cannot drift (#101 AC5). Core holds the one list of
@@ -19,5 +19,9 @@ describe('the content schema and core agree (#101 AC5)', () => {
 
   it('loads a lexicon entry that core can play as a LexiconItem', () => {
     expectTypeOf<LexiconEntry>().toExtend<LexiconItem>();
+  });
+
+  it('loads an Encounter that core can play as EncounterData (#462)', () => {
+    expectTypeOf<CoursePack['encounters'][number]>().toExtend<EncounterData>();
   });
 });
