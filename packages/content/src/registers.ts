@@ -21,93 +21,44 @@ export interface EverydayPair {
   readonly sources: readonly string[];
 }
 
+const pair = (
+  standard: string,
+  informal: string,
+  ...sources: readonly string[]
+): EverydayPair => ({ standard, informal, sources });
+
+const WIKTIONARY = 'https://en.wiktionary.org/wiki';
+/** Indonesia's official dictionary. */
+const KBBI = 'https://kbbi.kemendikdasmen.go.id/entri';
+const CAMBRIDGE = 'https://dictionary.cambridge.org/dictionary/english';
+
 /** The pairs a course shows side by side from region 1, by target language. */
 export const EVERYDAY_PAIRS: Readonly<
   Record<Language, readonly EverydayPair[]>
 > = {
   id: [
-    {
-      standard: 'tidak',
-      informal: 'nggak',
-      sources: [
-        'https://en.wiktionary.org/wiki/nggak',
-        'https://kbbi.kemendikdasmen.go.id/entri/enggak',
-      ],
-    },
-    {
-      standard: 'sudah',
-      informal: 'udah',
-      sources: [
-        'https://en.wiktionary.org/wiki/udah',
-        'https://kbbi.kemendikdasmen.go.id/entri/udah',
-      ],
-    },
-    {
-      standard: 'saya',
-      informal: 'aku',
-      sources: [
-        'https://en.wiktionary.org/wiki/aku',
-        'https://kbbi.kemendikdasmen.go.id/entri/aku',
-      ],
-    },
-    {
-      standard: 'belum',
-      informal: 'belom',
-      sources: [
-        'https://en.wiktionary.org/wiki/belom',
-        'https://en.wikipedia.org/wiki/Indonesian_slang',
-      ],
-    },
-    {
-      standard: 'bagaimana',
-      informal: 'gimana',
-      sources: [
-        'https://en.wiktionary.org/wiki/gimana',
-        'https://id.wiktionary.org/wiki/gimana',
-      ],
-    },
-    {
-      standard: 'mengapa',
-      informal: 'kenapa',
-      sources: [
-        'https://en.wiktionary.org/wiki/kenapa',
-        'https://kbbi.kemendikdasmen.go.id/entri/kenapa',
-      ],
-    },
+    pair('tidak', 'nggak', `${WIKTIONARY}/nggak`, `${KBBI}/enggak`),
+    pair('sudah', 'udah', `${WIKTIONARY}/udah`, `${KBBI}/udah`),
+    pair('saya', 'aku', `${WIKTIONARY}/aku`, `${KBBI}/aku`),
+    pair(
+      'belum',
+      'belom',
+      `${WIKTIONARY}/belom`,
+      'https://en.wikipedia.org/wiki/Indonesian_slang',
+    ),
+    pair(
+      'bagaimana',
+      'gimana',
+      `${WIKTIONARY}/gimana`,
+      'https://id.wiktionary.org/wiki/gimana',
+    ),
+    pair('mengapa', 'kenapa', `${WIKTIONARY}/kenapa`, `${KBBI}/kenapa`),
   ],
   en: [
-    {
-      standard: 'going to',
-      informal: 'gonna',
-      sources: [
-        'https://en.wiktionary.org/wiki/gonna',
-        'https://dictionary.cambridge.org/dictionary/english/gonna',
-      ],
-    },
-    {
-      standard: 'want to',
-      informal: 'wanna',
-      sources: [
-        'https://en.wiktionary.org/wiki/wanna',
-        'https://dictionary.cambridge.org/dictionary/english/wanna',
-      ],
-    },
-    {
-      standard: 'yes',
-      informal: 'yeah',
-      sources: [
-        'https://en.wiktionary.org/wiki/yeah',
-        'https://dictionary.cambridge.org/dictionary/english/yeah',
-      ],
-    },
-    {
-      standard: 'hello',
-      informal: 'hi',
-      sources: [
-        'https://en.wiktionary.org/wiki/hi',
-        'https://dictionary.cambridge.org/dictionary/english/hi',
-      ],
-    },
+    pair('going to', 'gonna', `${WIKTIONARY}/gonna`, `${CAMBRIDGE}/gonna`),
+    pair('want to', 'wanna', `${WIKTIONARY}/wanna`, `${CAMBRIDGE}/wanna`),
+    pair('yes', 'yeah', `${WIKTIONARY}/yeah`, `${CAMBRIDGE}/yeah`),
+    pair('hello', 'hi', `${WIKTIONARY}/hi`, `${CAMBRIDGE}/hi`),
   ],
 };
 
