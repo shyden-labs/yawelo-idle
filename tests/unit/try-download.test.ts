@@ -1,6 +1,10 @@
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import {
   downloadFailed,
+  planFrom,
+  runShown,
   tryDownload,
   type Outcome,
   type Plan,
@@ -140,5 +144,76 @@ describe('what counts as a failed download (#1250)', () => {
     ],
   ])('%s', (_label, outcome, expected) => {
     expect(downloadFailed(outcome)).toBe(expected);
+  });
+});
+
+describe('running the command (#1250)', () => {
+  /** A stood-in process, and what `runShown` started and showed. */
+  function standIn(): {
+    child: EventEmitter & { stdout: PassThrough; stderr: PassThrough };
+    started: unknown[];
+    shown: string[];
+    outcome: Promise<Outcome>;
+  } {
+    const child = Object.assign(new EventEmitter(), {
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+    });
+    const started: unknown[] = [];
+    const shown: string[] = [];
+    const outcome = runShown(
+      ['timeout', '9', 'apt'],
+      (file, args) => {
+        started.push(file, args);
+        return child;
+      },
+      (text) => shown.push(text),
+    );
+    return { child, started, shown, outcome };
+  }
+
+  it('shows both streams as they come, and keeps them with the exit code', async () => {
+    const { child, started, shown, outcome } = standIn();
+    child.stdout.emit('data', 'Get:1 edge\n');
+    child.stderr.emit('data', 'slow\n');
+    expect(shown).toEqual(['Get:1 edge\n', 'slow\n']);
+    child.emit('close', 124);
+    expect(await outcome).toEqual({
+      status: 124,
+      output: 'Get:1 edge\nslow\n',
+    });
+    expect(started).toEqual(['timeout', ['9', 'apt']]);
+  });
+
+  it('reads an end by signal as a killed command', async () => {
+    const { child, outcome } = standIn();
+    child.emit('close', null);
+    expect((await outcome).status).toBe(137);
+  });
+
+  it('fails when the command cannot start', async () => {
+    const { child, outcome } = standIn();
+    child.emit('error', new Error('no timeout here'));
+    await expect(outcome).rejects.toThrow('no timeout here');
+  });
+});
+
+describe('reading the step’s own words (#1250)', () => {
+  it('takes the label, tries, limit and pause, then the command', () => {
+    expect(planFrom(['Edge', '2', '250', '15', ...PLAN.command])).toEqual(PLAN);
+  });
+
+  it.each<[string, readonly string[]]>([
+    ['nothing', []],
+    ['no command', ['Edge', '2', '250', '15']],
+    ['no tries', ['Edge', '0', '250', '15', 'npx']],
+    ['a limit that is no number', ['Edge', '2', 'npx', '15', 'npx']],
+    [
+      'a limit of 0, which timeout reads as none',
+      ['Edge', '2', '0', '15', 'npx'],
+    ],
+    ['a pause below 0', ['Edge', '2', '250', '-1', 'npx']],
+  ])('refuses %s', (_label, args) => {
+    expect(planFrom(args)).toBeUndefined();
   });
 });

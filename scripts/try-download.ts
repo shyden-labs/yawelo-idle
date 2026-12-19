@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { setTimeout } from 'node:timers/promises';
 
 /**
  * Runs one command that downloads something, and tries it again only when the
@@ -89,15 +90,27 @@ export async function tryDownload(plan: Plan, deps: Deps): Promise<number> {
   }
 }
 
-/** Runs `command`, passing its output on as it comes and keeping a copy. */
-function run([file = '', ...args]: readonly string[]): Promise<Outcome> {
+/** The parts of a started process this script reads. */
+interface Child {
+  readonly stdout: NodeJS.ReadableStream;
+  readonly stderr: NodeJS.ReadableStream;
+  on(event: 'error', listener: (error: Error) => void): unknown;
+  on(event: 'close', listener: (code: number | null) => void): unknown;
+}
+
+/** Runs `command`, showing its output as it comes and keeping a copy. */
+export function runShown(
+  [file = '', ...args]: readonly string[],
+  start: (file: string, args: readonly string[]) => Child,
+  show: (text: string) => void,
+): Promise<Outcome> {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = start(file, args);
     let output = '';
     for (const stream of [child.stdout, child.stderr]) {
       stream.setEncoding('utf8').on('data', (text: string) => {
         output += text;
-        process.stdout.write(text);
+        show(text);
       });
     }
     child.on('error', reject);
@@ -108,26 +121,41 @@ function run([file = '', ...args]: readonly string[]): Promise<Outcome> {
   });
 }
 
+/** The step's own words as a plan, or undefined when they make none. */
+export function planFrom(args: readonly string[]): Plan | undefined {
+  const [label = '', tries, limit, pause, ...command] = args;
+  const plan: Plan = {
+    label,
+    tries: Number(tries),
+    limitSeconds: Number(limit),
+    pauseSeconds: Number(pause),
+    command,
+  };
+  const valid =
+    plan.tries >= 1 &&
+    plan.limitSeconds > 0 &&
+    plan.pauseSeconds >= 0 &&
+    command.length > 0;
+  return valid ? plan : undefined;
+}
+
 if (import.meta.main) {
-  const [label = '', tries, limit, pause, ...command] = process.argv.slice(2);
-  const [triesN, limitSeconds, pauseSeconds] = [tries, limit, pause].map(
-    Number,
-  ) as [number, number, number];
-  if (!(triesN >= 1 && limitSeconds > 0 && pauseSeconds >= 0 && command[0])) {
+  const plan = planFrom(process.argv.slice(2));
+  if (plan === undefined) {
     console.error(
       'usage: try-download.ts <label> <tries> <limit s> <pause s> <command...>',
     );
     process.exit(2);
   }
-  process.exitCode = await tryDownload(
-    { label, tries: triesN, limitSeconds, pauseSeconds, command },
-    {
-      run,
-      pause: (seconds) =>
-        new Promise((resolve) => setTimeout(resolve, seconds * 1000)),
-      say: (line) => {
-        console.log(line);
-      },
-    },
-  );
+  process.exitCode = await tryDownload(plan, {
+    run: (command) =>
+      runShown(
+        command,
+        (file, args) =>
+          spawn(file, args, { stdio: ['ignore', 'pipe', 'pipe'] }),
+        (text) => process.stdout.write(text),
+      ),
+    pause: (seconds) => setTimeout(seconds * 1000),
+    say: console.log,
+  });
 }
