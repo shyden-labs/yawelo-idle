@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -8,15 +8,21 @@ import { describe, expect, it } from 'vitest';
  */
 describe('cf replaced Wrangler (#1238)', () => {
   it('no tracked file outside Markdown names it', () => {
-    const naming = execFileSync(
+    const search = spawnSync(
       'git',
-      ['grep', '--ignore-case', '--files-with-matches', 'wrangler', '--'].concat(
+      [
+        'grep',
+        '--ignore-case',
+        '--files-with-matches',
+        'wrangler',
+        '--',
         ':!*.md',
         ':!tests/guards/cf-only.test.ts',
-        // Allowed to match nothing: git grep then exits 1.
-      ),
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
+      ],
+      { encoding: 'utf8' },
     );
-    expect(naming.split('\n').filter(Boolean)).toEqual([]);
+    expect(search.stdout.split('\n').filter(Boolean)).toEqual([]);
+    // git grep exits 1 for a search that ran and matched nothing.
+    expect(search.status).toBe(1);
   });
 });

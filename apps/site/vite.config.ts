@@ -17,6 +17,10 @@ const PAGES: Readonly<Record<string, string>> = {
 export default defineConfig(({ mode }) => ({
   publicDir: PAGES[mode] ?? 'dist',
   plugins: [cloudflare()],
-  // The Worker suites' coverage is read back through the map (#1093).
-  build: { sourcemap: true },
+  build: {
+    // The Worker suites' coverage is read back through the map (#1093).
+    sourcemap: true,
+    // Our own notes stay out of what is deployed; licence notices stay in.
+    rolldownOptions: { output: { comments: { jsdoc: false } } },
+  },
 }));
