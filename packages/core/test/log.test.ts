@@ -16,6 +16,7 @@ import {
   firstWord,
   scenario,
   direct,
+  taken,
   before,
   TYPE_INDEXES,
   TYPES,
@@ -47,7 +48,7 @@ describe('apply dispatches each event to its action (design §4)', () => {
       if (!expected.ok) return;
       expect(apply(c, state, event)).toEqual({
         ok: true,
-        state: { ...expected.state, seq: event.seq },
+        state: taken(c, state, event, expected.state),
       });
     },
   );
@@ -139,16 +140,17 @@ describe('the wall clock (AC3, DN21)', () => {
       ...lived,
       anchor: { sim: lived.sim, understanding: Num.toTuple(Num.from(5)) },
     };
-    const result = apply(c, state, {
+    const event: GameEvent = {
       type: 'listen',
       seq: 4,
       wallMs: wallMs(state.wall - HOUR_MS),
-    });
+    };
+    const result = apply(c, state, event);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.wall).toBe(state.wall);
     expect(result.state.sim).toBe(state.sim);
-    expect(result.state).toEqual({ ...listen(c, state), seq: 4 });
+    expect(result.state).toEqual(taken(c, state, event, listen(c, state)));
     expect(result.state.anchor.understanding).toEqual(
       Num.toTuple(Num.from(5.25)),
     );
@@ -165,7 +167,7 @@ describe('the wall clock (AC3, DN21)', () => {
     const result = apply(c, state, event);
     expect(result).toEqual({
       ok: true,
-      state: { ...advance(c, state, event.wallMs).state, seq: 4 },
+      state: taken(c, state, event, advance(c, state, event.wallMs).state),
     });
     expect(result.ok && result.state.sim - state.sim).toBe(3 * HOUR_MS);
   });

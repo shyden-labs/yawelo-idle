@@ -27,6 +27,7 @@ import type { GameEvent } from '../../packages/core/src/events';
 import { stateHash } from '../../packages/core/src/hash';
 import { apply, replay } from '../../packages/core/src/log';
 import type { WordMemory } from '../../packages/core/src/memory';
+import { Num, type NumTuple } from '../../packages/core/src/num';
 import { initialState, type GameState } from '../../packages/core/src/state';
 import {
   allEvents,
@@ -389,6 +390,65 @@ describe('each unit slice, from its start (AC5, #542)', () => {
       );
     },
   );
+});
+
+describe('the lifetime counters after the whole log (#300 AC6)', () => {
+  const last = (): GameState =>
+    walk(startOf(LAST_SLICE).state, eventsOf(LAST_SLICE).events).state;
+  const amount = (tuple: NumTuple): number =>
+    Num.toNumber(Num.fromTuple(tuple));
+
+  it('count what the log accepted, event for event', () => {
+    const { stats, cards } = last();
+    const sum = (counts: readonly number[]): number =>
+      counts.reduce((total, each) => total + each, 0);
+    const accepted = totals('accepted');
+    expect({
+      resume: stats.opens,
+      listen: stats.listens,
+      answerReview: sum(Object.values(stats.reviews).map((r) => r.answered)),
+      answerPractice: stats.practice.answered,
+      startJourney: sum(Object.values(stats.journeysStarted)),
+      collectJourney: cards.length + stats.repeatCards,
+      setSail: Object.keys(stats.reachedAt).length - 1,
+    }).toEqual({
+      resume: accepted.resume,
+      listen: accepted.listen,
+      answerReview: accepted.answerReview,
+      answerPractice: accepted.answerPractice,
+      startJourney: accepted.startJourney,
+      collectJourney: accepted.collectJourney,
+      setSail: accepted.setSail,
+    });
+  });
+
+  it('balance: Insight earned less spent is what is held', () => {
+    const { stats, insight } = last();
+    expect(
+      amount(stats.insightEarned) - amount(stats.insightSpent),
+    ).toBeCloseTo(amount(insight), 6);
+  });
+
+  it('balance: what was spent was earned, and part of it while away', () => {
+    const { stats } = last();
+    expect(amount(stats.earned)).toBeGreaterThan(
+      amount(stats.spentOnEncounters) + amount(stats.spentOnWords),
+    );
+    expect(amount(stats.earned)).toBeGreaterThan(amount(stats.earnedAway));
+    expect(amount(stats.earnedAway)).toBeGreaterThan(0);
+  });
+
+  it('are all finite and none is below zero', () => {
+    const numbers = (value: unknown): readonly number[] => {
+      if (typeof value === 'number') return [value];
+      return typeof value === 'object' && value !== null
+        ? Object.values(value).flatMap(numbers)
+        : [];
+    };
+    const all = numbers(last().stats);
+    expect(all.length).toBeGreaterThan(60);
+    expect(all.filter((n) => !Number.isFinite(n) || n < 0)).toEqual([]);
+  });
 });
 
 describe('the whole log’s counts (AC5)', () => {

@@ -91,6 +91,42 @@ const card = z.strictObject({
 
 const u32 = z.int().min(0).max(0xffffffff);
 
+const tally = z.strictObject({ answered: count, correct: count });
+
+/** The lifetime counters (#300). */
+const stats = z.strictObject({
+  startedAt: wall.nullable(),
+  opens: count,
+  weeksPlayed: count,
+  lastWeek: count.nullable(),
+  earned: num,
+  earnedAtEvent: num,
+  earnedAway: num,
+  listens: count,
+  peakRate: num,
+  spentOnEncounters: num,
+  spentOnWords: num,
+  insightEarned: num,
+  insightSpent: num,
+  boughtByPlayer: z.record(z.string(), count),
+  boughtByPemandu: z.record(z.string(), count),
+  reviews: z.strictObject({ choice: tally, typed: tally, tiles: tally }),
+  responseMs: num,
+  masteryReviews: count,
+  practice: tally,
+  rankAt: z.strictObject({
+    recognised: wall.nullable(),
+    recalled: wall.nullable(),
+    fluent: wall.nullable(),
+    mastered: wall.nullable(),
+  }),
+  journeysStarted: z.record(z.enum(JOURNEY_DURATION_IDS), count),
+  repeatCards: count,
+  pemanduOnMs: count,
+  reachedAt: z.record(z.string(), wall),
+  finaleAt: wall.nullable(),
+});
+
 const state = z.strictObject({
   sim,
   wall,
@@ -132,6 +168,7 @@ const state = z.strictObject({
     intervalMs: z.int().positive(),
   }),
   seq: count,
+  stats,
 });
 
 export const saveSchema = z.strictObject({

@@ -7,6 +7,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { TestServer } from '@cloudflare/test-server';
 import { describe, expect, it } from 'vitest';
 import { coveredServer, type ServerFactory } from '../support/covered-server';
 import { builtProject, workerOutput } from '../support/worker-builds';
@@ -18,7 +19,10 @@ import { builtProject, workerOutput } from '../support/worker-builds';
  */
 type Call = { method: string; options?: unknown };
 
-function fakeServer(coverage: Record<string, string> = {}) {
+function fakeServer(
+  coverage: Record<string, string> = {},
+  answer: Response = new Response('fetched'),
+) {
   const calls: Call[] = [];
   const create = ((options: unknown) => {
     calls.push({ method: 'create', options });
@@ -27,8 +31,9 @@ function fakeServer(coverage: Record<string, string> = {}) {
       return Promise.resolve();
     };
     return {
-      fetch: () => Promise.resolve('fetched'),
+      fetch: () => Promise.resolve(answer),
       getWorker: (name: string) => ({
+        fetch: () => Promise.resolve(answer),
         getExport: () =>
           Promise.resolve({
             coverage: () => {
@@ -134,6 +139,77 @@ describe('coveredServer', () => {
       expect(
         readFileSync(join(raw, 'apps__a@dev', String(saved[0])), 'utf8'),
       ).toBe('{"a":1}');
+    },
+  );
+});
+
+/**
+ * Each answer is held whole (#1273): miniflare hands back a copy that shares
+ * its body with a response nothing holds, and undici cancels that body when
+ * the first response is garbage collected.
+ */
+describe('coveredServer’s answers', () => {
+  const routes = [
+    ['server.fetch', 'without coverage'],
+    ['server.fetch', 'under coverage'],
+    ['getWorker().fetch', 'without coverage'],
+    ['getWorker().fetch', 'under coverage'],
+  ] as const;
+
+  /** What one request gets back from a server whose Worker sends `answer`. */
+  const fetched = (
+    answer: Response,
+    [route, coverage]: (typeof routes)[number],
+  ): ReturnType<TestServer['fetch']> => {
+    const { create } = fakeServer({}, answer);
+    const server = coveredServer([{ worker: 'apps/a@dev' }], {
+      create,
+      dir: builds({ 'apps/a@dev': 'a-dev' }),
+      raw: coverage === 'under coverage' ? 'never-written' : undefined,
+    });
+    const from = route === 'server.fetch' ? server : server.getWorker('a-dev');
+    return from.fetch('https://a.test/');
+  };
+
+  it.each(routes)(
+    'keep their body when the first response is collected: %s, %s',
+    async (...how) => {
+      const answer = Response.json(
+        { error: 'too_many_requests' },
+        {
+          status: 429,
+          statusText: 'Slow down',
+          headers: { 'retry-after': '60' },
+        },
+      );
+
+      const held = await fetched(answer, how);
+      // What undici does to the first response's body on collection.
+      if (!answer.bodyUsed) await answer.body?.cancel();
+
+      expect({
+        status: held.status,
+        statusText: held.statusText,
+        headers: [...held.headers],
+        body: await held.json(),
+      }).toEqual({
+        status: 429,
+        statusText: 'Slow down',
+        headers: [
+          ['content-type', 'application/json'],
+          ['retry-after', '60'],
+        ],
+        body: { error: 'too_many_requests' },
+      });
+    },
+  );
+
+  it.each(routes)(
+    'pass through untouched with no body, as a WebSocket’s has none: %s, %s',
+    async (...how) => {
+      const answer = new Response(null, { status: 204 });
+
+      expect(await fetched(answer, how)).toBe(answer);
     },
   );
 });

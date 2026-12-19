@@ -6,6 +6,7 @@ import { Num } from '../src/num';
 import { producedBetween } from '../src/production';
 import { createStreams } from '../src/rng';
 import type { GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 import { encounterPrice } from '../src/upgrades';
 import {
   START,
@@ -169,6 +170,7 @@ describe('nextPurchaseTick (AC3)', () => {
       grammar: [],
       automation: { enabled: true, intervalMs },
       seq: 0,
+      stats: initialStats(),
     };
   }
 
@@ -431,6 +433,7 @@ describe('nextPurchaseTick (AC3)', () => {
       grammar: [],
       automation: { enabled: true, intervalMs: 1000 },
       seq: 0,
+      stats: initialStats(),
     };
     expect(
       checkNextPurchase({

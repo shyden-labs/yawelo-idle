@@ -7,6 +7,7 @@ import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { view } from '../src/view';
 import { createStreams } from '../src/rng';
 import { initialState, ownedCount, type GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 import {
   DAY_MS,
   CAP_MS,
@@ -66,6 +67,7 @@ describe('initialState', () => {
       grammar: [],
       automation: { enabled: false, intervalMs: 10_000 },
       seq: 0,
+      stats: initialStats(),
     });
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });

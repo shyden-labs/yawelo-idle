@@ -68,9 +68,9 @@ describe('the union (AC1)', () => {
     expect([...used].sort()).toEqual(Object.keys(FIELDS).sort());
   });
 
-  // Liveness of the generated cases below: 12 types, 39 fields between them, 29 of them integers.
+  // Liveness of the generated cases below: 12 types, 40 fields between them, 29 of them integers.
   it('generates a case for every field of every type', () => {
-    expect(FIELD_CASES).toHaveLength(39);
+    expect(FIELD_CASES).toHaveLength(40);
     expect(INTEGER_CASES).toHaveLength(29);
   });
 });

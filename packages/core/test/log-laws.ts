@@ -7,6 +7,7 @@ import { collectJourney, startJourney } from '../src/journeys';
 import { apply } from '../src/log';
 import { newWordMemory } from '../src/memory';
 import { Num } from '../src/num';
+import { recorded } from '../src/record';
 import { setSail } from '../src/sail';
 import {
   advance,
@@ -95,7 +96,13 @@ export function scenario(c: Course): readonly GameEvent[] {
       latencyMs: 2500,
       promptType: 'choice',
     },
-    { type: 'answerPractice', seq: 6, wallMs: at(6), itemId: firstWord(c) },
+    {
+      type: 'answerPractice',
+      seq: 6,
+      wallMs: at(6),
+      itemId: firstWord(c),
+      correct: true,
+    },
     { type: 'buyUpgrade', seq: 7, wallMs: at(7), id: 'offlineCap' },
     { type: 'startJourney', seq: 8, wallMs: at(8), slot: 0, durationId: '2h' },
     { type: 'collectJourney', seq: 9, wallMs: at(8 + 121), slot: 0 },
@@ -172,6 +179,24 @@ export function before(c: Course, index: number): GameState {
   return state;
 }
 
+/**
+ * What `apply` makes of an accepted action's state: the event's seq, and the
+ * counters only the event can move (#300).
+ */
+export function taken(
+  c: Course,
+  state: GameState,
+  event: GameEvent,
+  after: GameState,
+): GameState {
+  const at = advance(c, state, event.wallMs).state;
+  return {
+    ...after,
+    seq: event.seq,
+    stats: recorded(c, at, after, event),
+  };
+}
+
 /** A deep copy of plain data, kept apart from the value it copies. */
 export function deepCopy<T>(value: T): T {
   if (Array.isArray(value)) return value.map(deepCopy) as T;
@@ -242,7 +267,7 @@ export function checkApply(
   const reference = direct(c, state, event);
   expect(result).toEqual(
     reference.ok
-      ? { ok: true, state: { ...reference.state, seq: event.seq } }
+      ? { ok: true, state: taken(c, state, event, reference.state) }
       : reference,
   );
   return result.ok ? undefined : result.rejection.kind;

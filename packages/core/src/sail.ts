@@ -19,6 +19,7 @@ import { BALANCE } from './balance.ts';
 import type { Course } from './course.ts';
 import { Num } from './num.ts';
 import { understandingNow } from './production.ts';
+import { statsNow } from './record.ts';
 import { currentDestination, route } from './route.ts';
 import type { Rejection, Result } from './sim.ts';
 import { pickedWord, type GameState } from './state.ts';
@@ -209,6 +210,8 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
     index <= state.reached
       ? { ...state.replays, [id]: replayCount(state, id) + 1 }
       : state.replays;
+  const finale = state.finale || choosing(course, state);
+  const stats = statsNow(course, state);
   return {
     ok: true,
     state: {
@@ -223,8 +226,16 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
       stampsEarned: state.stampsEarned + gain,
       destination: index,
       reached: Math.max(state.reached, index),
-      finale: state.finale || choosing(course, state),
+      finale,
       replays,
+      stats: {
+        ...stats,
+        reachedAt:
+          index > state.reached
+            ? { ...stats.reachedAt, [id]: state.wall }
+            : stats.reachedAt,
+        finaleAt: finale && !state.finale ? state.wall : stats.finaleAt,
+      },
     },
   };
 }
