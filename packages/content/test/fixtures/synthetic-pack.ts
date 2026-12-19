@@ -58,7 +58,12 @@ export function packOf(course: CourseData): Record<string, unknown> {
       target: word.id,
       translations: [word.id],
       pos: 'noun',
-      example: { target: word.id, translation: word.id },
+      register: 'neutral' as const,
+      example: {
+        target: word.id,
+        translation: word.id,
+        register: 'neutral' as const,
+      },
     })),
     cardSets: inRegions((region) => region.cardSets),
     cultureCards: inRegions((region) => region.cultureCards).map((card) => ({

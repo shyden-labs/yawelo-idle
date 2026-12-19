@@ -123,9 +123,9 @@ export function frequencyRanks(text: string): Map<string, number> {
 /** The word a line of the extract is about, read without parsing the line. */
 export function lemmaOfLine(line: string, language: string): string {
   const [, word] =
-    new RegExp(`"word": ("(?:[^"\\\\]|\\\\.)*"), "lang": "${language}"`).exec(
-      line,
-    ) ?? [];
+    new RegExp(
+      String.raw`"word": ("(?:[^"\\]|\\.)*"), "lang": "${language}"`,
+    ).exec(line) ?? [];
   if (word === undefined)
     throw new Error(`no ${language} word in: ${line.slice(0, 80)}`);
   return JSON.parse(word) as string;
