@@ -19,15 +19,14 @@ import {
 } from './coverage-config.ts';
 
 /**
- * The overall thresholds, in percent: the figures measured in CI by #1103
- * (run 45509404083 on 767f9439, the first to judge Worker code by its
- * workerd suites: statements 1,486 of 29,067 untested, 94.8%; branches
- * 1,314 of 7,934, 83.4%), rounded down. Before that join they were 94 and
- * 82 (#1093, Vitest suites only), and 85 and 76 before that (#798).
- * Raise them as coverage grows; lower one only in the change that removes
- * tested code, saying so.
+ * The thresholds over the in-process suites, in percent: the figures CI
+ * measured (#1219, run 50456239056 on 71d260f0: statements 2,558 of 29,979
+ * untested, 91.4%; branches 1,561 of 8,112, 80.7%), rounded down. They were
+ * 94 and 83 while every suite was joined (#1103); Shyden reset them to the
+ * new measure on 2026-12-19, to rise as coverage grows. Lower one only in the
+ * change that removes tested code, saying so.
  */
-export const THRESHOLDS = { statements: 94, branches: 83 } as const;
+export const THRESHOLDS = { statements: 91, branches: 80 } as const;
 
 export interface Count {
   untested: number;

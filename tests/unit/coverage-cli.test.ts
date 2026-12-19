@@ -243,8 +243,8 @@ describe('coverage fails below one overall threshold (#795)', () => {
     );
   });
 
-  it('holds the figures #1103 measured in CI, rounded down', () => {
-    expect(THRESHOLDS).toEqual({ statements: 94, branches: 83 });
+  it('holds the figures #1219 measured in CI, rounded down', () => {
+    expect(THRESHOLDS).toEqual({ statements: 91, branches: 80 });
   });
 });
 

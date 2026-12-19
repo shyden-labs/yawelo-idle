@@ -4,19 +4,13 @@
 # merge. Each problem scripts/npm-audit.ts finds opens its own issue for
 # ShydenMcM (or comments on the open one) and the run goes red.
 #
-# npm audit reads the lockfile alone, so nothing is installed. A dispatch may
-# plant a real vulnerable package@version in the run's own lockfile: the
-# planted failure that proves the issue path on GitHub itself.
+# npm audit reads the lockfile alone, so nothing is installed. That a problem
+# opens its issue is proven by tests/unit/npm-audit*.test.ts (#1219).
 name: npm-audit-daily
 on:
   schedule:
     - cron: '41 1 * * *'
   workflow_dispatch:
-    inputs:
-      plant_package:
-        description: 'Planted failure (#720 AC3): add this package@version to the lockfile before the audit'
-        required: false
-        default: ''
 
 permissions:
   contents: read
@@ -41,11 +35,6 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
-      - name: Plant a vulnerable package (dispatch only)
-        if: inputs.plant_package != ''
-        env:
-          PLANT: ${{ inputs.plant_package }}
-        run: npm install --package-lock-only --ignore-scripts -- "$PLANT"
       - name: Audit develop and report each problem to Shyden
         env:
           GH_TOKEN: ${{ github.token }}
