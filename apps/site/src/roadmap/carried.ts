@@ -9,5 +9,5 @@ export const CARRIED_ID = 'roadmap-snapshot';
  * (still the same JSON), so no title can end the script or open a comment.
  */
 export function carriedText(snapshot: unknown): string {
-  return JSON.stringify(snapshot).replaceAll('<', '\\u003c');
+  return JSON.stringify(snapshot).replaceAll('<', String.raw`\u003c`);
 }
