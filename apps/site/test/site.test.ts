@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
+import { bindings } from 'cf/config';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { BLOCKING_ROBOTS_TXT, NO_INDEX } from '@yawelo-idle/lockdown';
 import { COPY, LEGAL } from '../src/copy';
 import {
@@ -19,18 +20,17 @@ import { CONTENT_SECURITY_POLICY as GAME_POLICY } from '../../web/worker/policy'
 import { supportPolicy } from '../worker/support';
 
 /**
- * The dev site Worker, served by wrangler's test harness from the real
- * wrangler.jsonc and the built ./dist. Requests go through the server, so
+ * The dev site Worker, served by Cloudflare's test server from its
+ * own build (`cloudflare.config.ts`, dev mode) and the built ./dist. Requests go through the server, so
  * Cloudflare's asset router decides whether the Worker runs at all: this is
- * the layer `run_worker_first` configures, and the only one where its absence
+ * the layer `runWorkerFirst` configures, and the only one where its absence
  * shows. (vitest-pool-workers' `exports.default.fetch` and `SELF` call the
  * Worker directly, below the router; measured 2026-10-01, both stayed green
- * with `run_worker_first: false`.)
+ * with `runWorkerFirst: false`.)
  *
  * The GAME binding reaches the real game Worker, built from apps/web
- * (`build:harness` builds it). #332 measured every game asset answering 500
- * beside the site on wrangler 4.145.0; on 4.148.0 both serve (#815,
- * 2026-11-01), so the real game answers.
+ * (`build:harness` builds it). Both serve side by side here
+ * (#815), so the real game answers.
  *
  * Absolute URLs set the hostname the Worker sees.
  */
@@ -38,17 +38,14 @@ const DEV = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 const PROD = SITE;
 const DOOR_SECRET = 'test-only-door-secret';
 
-const server = createTestHarness({
-  root: new URL('..', import.meta.url).pathname,
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: { DOOR_SECRET },
-    },
-    // The real game Worker, the service wrangler.jsonc's GAME binding names.
-    { configPath: '../web/wrangler.jsonc' },
-  ],
-});
+const server = createWorkerServer(
+  {
+    worker: 'apps/site@dev',
+    envOverrides: { DOOR_SECRET: bindings.text(DOOR_SECRET) },
+  },
+  // The real game Worker, the service the GAME binding names.
+  { worker: 'apps/web@dev' },
+);
 
 /**
  * A request as the door sends it: the dev origin requires its door (#1078),
@@ -81,9 +78,12 @@ const fromGame = (response: {
   headers: { get(name: string): string | null };
 }): boolean => response.headers.get('Content-Security-Policy') === GAME_POLICY;
 
+/** The game's files, where its build puts them. */
+const GAME_FILES = '../../web/.cloudflare/output/v1/workers/default/assets';
+
 /** The game's built shell and the script it loads, as apps/web built them. */
 const GAME_SHELL = readFileSync(
-  new URL('../../web/dist/play/index.html', import.meta.url),
+  new URL(`${GAME_FILES}/play/index.html`, import.meta.url),
   'utf8',
 );
 const GAME_SCRIPT_PATH = /src="(\/play\/assets\/[^"]+\.js)"/.exec(
@@ -93,7 +93,7 @@ if (GAME_SCRIPT_PATH === undefined) {
   throw new Error('the built game shell names no /play/assets/*.js script');
 }
 const GAME_SCRIPT = readFileSync(
-  new URL(`../../web/dist${GAME_SCRIPT_PATH}`, import.meta.url),
+  new URL(`${GAME_FILES}${GAME_SCRIPT_PATH}`, import.meta.url),
   'utf8',
 );
 

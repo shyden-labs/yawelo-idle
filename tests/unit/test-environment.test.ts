@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { readDeployConfig } from './wrangler-configs';
+import siteConfig from '../../apps/site/cloudflare.config';
 
 /**
  * TEST (#784 AC2, AC5; Shyden, 2026-11-17): each frozen release/* cut is
@@ -13,8 +13,12 @@ import { readDeployConfig } from './wrangler-configs';
  */
 const ROOT = new URL('../../', import.meta.url).pathname;
 const WORKFLOW = join(ROOT, '.github/workflows/deploy-test.yml');
-const TEST_ORIGIN =
-  'https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev';
+/** Its settings are held by site-worker-config.test.ts (#1238). */
+const { name: TEST_WORKER } = siteConfig({
+  mode: 'holding-test',
+  isPreview: false,
+}).worker;
+const TEST_ORIGIN = `https://${TEST_WORKER}.yawelo-idle-non-prod.workers.dev`;
 
 interface Step {
   name?: string;
@@ -58,40 +62,6 @@ const secretsOf = (name: string): string[] =>
     ),
   ].sort();
 
-describe("TEST's holding page config (#784 AC2)", () => {
-  const holding = () =>
-    readDeployConfig(join(ROOT, 'apps/site/holding-test/wrangler.jsonc'));
-  it('is named for TEST', () => {
-    expect(holding().name).toBe('yawelo-idle-holding-test');
-  });
-
-  // The holding page's dev copy is gone (#1178), so TEST's settings are
-  // pinned here directly: the locked-down build (scripts/holding-dev.ts) at
-  // its own workers.dev address, the holding script before its files.
-  it('serves the locked-down holding build through the holding script, at its own address', () => {
-    const config = holding();
-    expect(config.main).toMatch(/apps\/site\/worker\/holding\.ts$/);
-    expect({
-      workers_dev: config.workers_dev,
-      preview_urls: config.preview_urls,
-      assets: config.assets,
-    }).toEqual({
-      workers_dev: true,
-      preview_urls: false,
-      assets: {
-        directory: '../dist-holding-dev',
-        binding: 'ASSETS',
-        run_worker_first: true,
-        not_found_handling: '404-page',
-      },
-    });
-  });
-
-  it('admits every request until its own door goes live (#784 AC4)', () => {
-    expect(holding().vars.DOOR_REQUIRED).toBe('false');
-  });
-});
-
 describe('the TEST deploy (#784 AC5)', () => {
   it('runs on a push to a release/* cut and by hand, and on nothing else', () => {
     expect(workflow().on).toEqual({
@@ -133,7 +103,8 @@ describe('the TEST deploy (#784 AC5)', () => {
       'node scripts/token-reach.ts',
       'npm run build:holding --workspace @yawelo-idle/site',
       'node scripts/holding-dev.ts',
-      'npx --no wrangler deploy --config apps/site/holding-test/wrangler.jsonc --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"',
+      'npx --no vite build --mode holding-test',
+      'npx --no cf deploy --prebuilt --mode holding-test --no-provision --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"',
     ]);
   });
 

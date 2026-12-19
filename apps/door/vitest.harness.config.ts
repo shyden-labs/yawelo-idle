@@ -2,8 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 /**
  * The door's harness tests (#784 AC4): the real door in front of the real
- * Workers, each started by wrangler from its real wrangler.jsonc in local
- * workerd. Run by CI's Worker tests step, never on the laptop.
+ * Workers, each from its `cf` build in local workerd. Run by CI's Worker tests step, never on the laptop.
  */
 export default defineConfig({
   test: {

@@ -2,9 +2,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Each Worker's generated types (`wrangler types`, git-ignored) are rebuilt
+ * Each Worker's generated types (`cf workers types`, git-ignored) are rebuilt
  * before lint and typecheck judge them (#591): a types file left from an
- * older wrangler.jsonc failed pre-push with 32 errors CI never saw
+ * older config failed pre-push with 32 errors CI never saw
  * (2026-10-15), and the opposite, a removed binding still declared, would
  * pass locally and fail only in CI.
  */
@@ -22,9 +22,7 @@ const workspaceName = (dir: string): string =>
 
 // runtime population: the apps on disk, each with its own Worker config.
 const WORKERS = readdirSync('apps').filter((dir) =>
-  ['cloudflare.config.ts', 'wrangler.jsonc'].some((file) =>
-    existsSync(`apps/${dir}/${file}`),
-  ),
+  existsSync(`apps/${dir}/cloudflare.config.ts`),
 );
 
 describe('fresh Worker types (#591)', () => {

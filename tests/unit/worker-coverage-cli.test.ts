@@ -1,163 +1,42 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import {
-  WORKER_CONFIGS,
-  main as build,
-} from '../../scripts/worker-coverage-build.ts';
-import {
-  COUNTED_WORKERS,
-  main as report,
-} from '../../scripts/worker-coverage-report.ts';
-import { buildKey } from '../support/covered-harness.ts';
-import { CF_WORKERS } from '../support/worker-builds.ts';
+import { main as report } from '../../scripts/worker-coverage-report.ts';
+import { CF_WORKERS, workerKey } from '../support/worker-builds.ts';
 
 /**
- * #1093: the two steps round the Worker suites. The build makes each
- * config's instrumented bundle (wrangler's dry run stood in); the report
- * turns the counts the suites saved into one lcov per config.
+ * #1093: the step after the Worker suites, which turns the counts they saved
+ * into one lcov per Worker. tests/unit/build-workers.test.ts holds the counted
+ * builds made before them.
  */
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURES = join(REPO, 'tests/unit/fixtures/worker-coverage');
 
-/** A repo-like folder holding one config, named `name`. */
-function world(name = 'fixture-worker') {
+/** A Worker, and the folder its counts are saved under. */
+function world() {
   const root = mkdtempSync(join(tmpdir(), 'worker-coverage-cli-'));
-  const config = 'apps/fixture/wrangler.jsonc';
-  mkdirSync(join(root, 'apps/fixture'), { recursive: true });
-  writeFileSync(
-    join(root, config),
-    `{\n  // the fixture\n  "name": "${name}",\n  "main": "w.ts",\n}\n`,
-  );
-  return { root, config, dir: join(root, 'coverage/.workers') };
+  return { root, worker: 'apps/fixture@dev', dir: join(root, '.workers') };
 }
-
-/** A stand-in for wrangler's dry run that writes `files` from the fixtures. */
-function dryRun(files: readonly string[]) {
-  const runs: string[][] = [];
-  const run = (args: readonly string[]): void => {
-    runs.push([...args]);
-    const out = args[args.indexOf('--outdir') + 1];
-    if (out === undefined) throw new Error('no --outdir');
-    mkdirSync(out, { recursive: true });
-    writeFileSync(join(out, 'README.md'), 'dry run');
-    for (const file of files) {
-      copyFileSync(
-        join(FIXTURES, file.endsWith('.map') ? 'bundle.js.map' : 'bundle.js'),
-        join(out, file),
-      );
-    }
-  };
-  return { runs, run };
-}
-
-describe('worker-coverage-build', () => {
-  it('dry-runs each config into its build folder', () => {
-    const { root, config, dir } = world();
-    const { runs, run } = dryRun(['index.js', 'index.js.map']);
-
-    build({ configs: [config], dir, repo: root, run });
-
-    const key = buildKey(join(root, config), root);
-    expect(runs).toEqual([
-      [
-        'npx',
-        '--no',
-        'wrangler',
-        'deploy',
-        '--dry-run',
-        '--outdir',
-        join(dir, 'build', key, 'raw'),
-        '--config',
-        join(root, config),
-      ],
-    ]);
-  });
-
-  it('leaves the instrumented bundle beside the dry run other files, and the Worker name', () => {
-    const { root, config, dir } = world('yawelo-idle-fixture');
-    const { run } = dryRun(['index.js', 'index.js.map']);
-
-    build({ configs: [config], dir, repo: root, run });
-
-    const built = join(dir, 'build', buildKey(join(root, config), root));
-    expect(
-      readFileSync(join(built, 'instrumented/index.js'), 'utf8'),
-    ).toContain('coverage() {');
-    expect(existsSync(join(built, 'instrumented/README.md'))).toBe(true);
-    expect(
-      JSON.parse(readFileSync(join(built, 'worker.json'), 'utf8')),
-    ).toEqual({
-      name: 'yawelo-idle-fixture',
-    });
-  });
-
-  it('instruments the bundle with a source map, leaving any other script as the dry run wrote it', () => {
-    const { root, config, dir } = world();
-    const { run } = dryRun(['index.js', 'index.js.map', 'chunk.js']);
-
-    build({ configs: [config], dir, repo: root, run });
-
-    const built = join(dir, 'build', buildKey(join(root, config), root));
-    expect(readFileSync(join(built, 'instrumented/chunk.js'), 'utf8')).toBe(
-      readFileSync(join(FIXTURES, 'bundle.js'), 'utf8'),
-    );
-  });
-
-  it.each([
-    ['no bundle', ['README.md']],
-    ['two bundles', ['index.js', 'index.js.map', 'other.js', 'other.js.map']],
-  ])('refuses a dry run with %s, naming the config', (_case, files) => {
-    const { root, config, dir } = world();
-    const { run } = dryRun(files.filter((file) => file !== 'README.md'));
-
-    expect(() => {
-      build({ configs: [config], dir, repo: root, run });
-    }).toThrow(`expected one bundle with a source map from ${config}`);
-  });
-
-  it('builds every config the Worker suites serve through the harness and the door suite starts (#1093 AC2)', () => {
-    expect([...WORKER_CONFIGS].sort()).toEqual([
-      'apps/door/wrangler.jsonc',
-      'apps/site/wrangler.jsonc',
-      'apps/site/wrangler.roadmap-test.jsonc',
-      'apps/web/wrangler.jsonc',
-    ]);
-  });
-});
 
 describe('worker-coverage-report', () => {
-  it('reports every Worker a suite counts, however it was built, and Sonar reads each (#1238)', () => {
-    expect([...COUNTED_WORKERS].sort()).toEqual(
-      [...WORKER_CONFIGS, ...CF_WORKERS].sort(),
-    );
+  it('has Sonar read the report of every Worker a suite counts (#1238)', () => {
     const read = /^sonar\.javascript\.lcov\.reportPaths=(.*)$/m
       .exec(readFileSync(join(REPO, 'sonar-project.properties'), 'utf8'))?.[1]
       ?.split(',')
       .filter((path) => path.startsWith('coverage/worker-'));
     expect(read?.sort()).toEqual(
-      COUNTED_WORKERS.map(
-        (worker) =>
-          `coverage/worker-${buildKey(join(REPO, worker), REPO)}/lcov.info`,
+      CF_WORKERS.map(
+        (worker) => `coverage/worker-${workerKey(worker)}/lcov.info`,
       ).sort(),
     );
   });
 
-  it('writes one lcov per config from the counts its suites saved', async () => {
-    const { root, config, dir } = world();
-    const { run } = dryRun(['index.js', 'index.js.map']);
-    build({ configs: [config], dir, repo: root, run });
-    const key = buildKey(join(root, config), root);
+  it('writes one lcov per Worker from the counts its suites saved', async () => {
+    const { root, worker, dir } = world();
+    const key = workerKey(worker);
     // Counts as the instrumented Worker reports them. The fixture's map names
     // its source beside the bundle, so the counts name the fixture's path.
     const counts = await countsFor(join(FIXTURES, 'bundle.js'));
@@ -165,7 +44,7 @@ describe('worker-coverage-report', () => {
     writeFileSync(join(dir, 'raw', key, 'one.json'), counts);
 
     await report({
-      configs: [config],
+      workers: [worker],
       dir,
       repo: REPO,
       out: join(root, 'coverage'),
@@ -180,17 +59,15 @@ describe('worker-coverage-report', () => {
     );
   });
 
-  it("writes each config's counts as a coverage map too, named from the repo root, for the overall gate (#1103)", async () => {
-    const { root, config, dir } = world();
-    const { run } = dryRun(['index.js', 'index.js.map']);
-    build({ configs: [config], dir, repo: root, run });
-    const key = buildKey(join(root, config), root);
+  it("writes each Worker's counts as a coverage map too, named from the repo root, for the overall gate (#1103)", async () => {
+    const { root, worker, dir } = world();
+    const key = workerKey(worker);
     const counts = await countsFor(join(FIXTURES, 'bundle.js'));
     mkdirSync(join(dir, 'raw', key), { recursive: true });
     writeFileSync(join(dir, 'raw', key, 'one.json'), counts);
 
     await report({
-      configs: [config],
+      workers: [worker],
       dir,
       repo: REPO,
       out: join(root, 'coverage'),
@@ -208,38 +85,38 @@ describe('worker-coverage-report', () => {
     expect(Object.values(map[file]?.s ?? {}).length).toBeGreaterThan(0);
   });
 
-  it('refuses a config whose suites saved no counts, naming it', async () => {
-    const { root, config, dir } = world();
+  it('refuses a Worker whose counts name no file of the repo, naming it', async () => {
+    const { root, worker, dir } = world();
+    const key = workerKey(worker);
+    mkdirSync(join(dir, 'raw', key), { recursive: true });
+    writeFileSync(
+      join(dir, 'raw', key, 'one.json'),
+      await countsFor(join(FIXTURES, 'bundle.js')),
+    );
 
     await expect(
       report({
-        configs: [config],
+        workers: [worker],
+        dir,
+        // The fixture's sources are outside this folder.
+        repo: root,
+        out: join(root, 'coverage'),
+      }),
+    ).rejects.toThrow(`the counts for ${worker} name no file of this repo`);
+  });
+
+  it('refuses a Worker whose suites saved no counts, naming it', async () => {
+    const { root, worker, dir } = world();
+
+    await expect(
+      report({
+        workers: [worker],
         dir,
         repo: root,
         out: join(root, 'coverage'),
       }),
     ).rejects.toThrow(
-      `no counts for ${config}: did its Worker suite run under coverage?`,
-    );
-  });
-
-  it('is read by Sonar, one report per config', () => {
-    const properties = readFileSync(
-      join(REPO, 'sonar-project.properties'),
-      'utf8',
-    );
-    const paths =
-      /^sonar\.javascript\.lcov\.reportPaths=(.*)$/m
-        .exec(properties)?.[1]
-        ?.split(',') ?? [];
-
-    expect(paths).toEqual(
-      expect.arrayContaining(
-        WORKER_CONFIGS.map(
-          (config) =>
-            `coverage/worker-${buildKey(join(REPO, config), REPO)}/lcov.info`,
-        ),
-      ),
+      `no counts for ${worker}: did its Worker suite run under coverage?`,
     );
   });
 });

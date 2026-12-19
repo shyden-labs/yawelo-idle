@@ -9,21 +9,23 @@ import {
 /**
  * #425 AC9: CI dry-runs the production site Worker against its own config
  * and refuses a bundle that did not build, does not bind the Roadmap Durable
- * Object, or names a dev resource. OUTPUT is wrangler 4.164.0's real
- * `deploy --dry-run --config apps/site/prod/wrangler.jsonc` output, captured
- * 2026-11-29 (blank lines and the telemetry notice dropped).
+ * Object, or names a dev resource. OUTPUT is cf 1.2.0's real
+ * `deploy --prebuilt --mode prod --dry-run` output in apps/site, captured
+ * 2026-12-19 (the assets line's folder shortened).
  */
 const OUTPUT = [
-  ' ⛅️ wrangler 4.164.0',
-  '✨ Read 18 files from the assets directory apps/site/dist-prod',
-  'Total Upload: 46.95 KiB / gzip: 13.96 KiB',
-  'Your Worker has access to the following bindings:',
-  'Binding                                                  Resource',
-  'env.ROADMAP (Roadmap)                                    Durable Object',
-  'env.ASSETS                                               Assets',
-  'env.CF_VERSION_METADATA                                  Worker Version Metadata',
-  'env.ROADMAP_APP_ID ("5294556")                           Environment Variable',
-  '--dry-run: exiting now.',
+  '●  Dry run: no traffic changes. A real deploy would replace any active traffic split with a 100% rollout to the new version.',
+  '├  Deploy',
+  '│  ✨ Read 18 files from the assets directory apps/site/.cloudflare/output/v1/workers/default/assets',
+  '│  Total Upload: 56.58 KiB / gzip: 19.02 KiB',
+  '│  Your Worker has access to the following bindings:',
+  '│  Binding                                                             Resource                     ',
+  '│  env.ROADMAP (Roadmap, defined in yawelo-idle-site)                  Durable Object               ',
+  '│  env.ASSETS                                                          Assets                       ',
+  '│  env.CF_VERSION_METADATA                                             Worker Version Metadata      ',
+  '│  env.ROADMAP_APP_ID ("5294556")                                      Environment Variable         ',
+  '│',
+  '│  --dry-run: exiting now.',
 ].join('\n');
 const BUNDLE = 'export default { fetch() { return new Response("ok"); } };';
 
@@ -40,7 +42,7 @@ describe('the production bundle check (#425 AC9)', () => {
   });
 
   it('refuses a bundle that does not bind the Roadmap Durable Object', () => {
-    const output = OUTPUT.replace(/^env\.ROADMAP \(Roadmap\).*$/m, '');
+    const output = OUTPUT.replace(/^│ {2}env\.ROADMAP \(Roadmap,.*$/m, '');
     expect(prodBundleProblems(output, BUNDLE)).toEqual([
       'no Durable Object binding env.ROADMAP (Roadmap)',
     ]);
@@ -96,7 +98,7 @@ const browsers = (): Step[] =>
     }
   ).jobs['browsers']?.steps ?? [];
 const STEP =
-  'Production bundle (wrangler deploy --dry-run against the production config)';
+  'Production bundle (cf deploy --dry-run against the production config)';
 
 describe('CI runs the production bundle check (#425 AC9)', () => {
   it('runs it in the browsers job, after the production site is built and tested', () => {

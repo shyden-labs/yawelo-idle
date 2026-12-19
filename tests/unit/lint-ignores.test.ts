@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * ESLint's ignores are derived from `.gitignore`, never listed by hand. A
- * hand-written list missed `.wrangler/` and a local agent's scratch files, so
+ * hand-written list missed Cloudflare's local data and a local agent's scratch files, so
  * an untracked TypeScript file on a contributor's machine failed `npm run lint`
  * while CI, which has no such file, stayed green.
  */
@@ -43,12 +43,7 @@ for (const entry of ignoredEntries) {
 describe('lint ignores follow .gitignore', () => {
   it('checks the .gitignore entries ESLint would otherwise lint', () => {
     expect(lintableEntries).toEqual(
-      expect.arrayContaining([
-        '.wrangler/',
-        '.superpowers/',
-        '.remember/',
-        '.cloudflare/',
-      ]),
+      expect.arrayContaining(['.superpowers/', '.remember/', '.cloudflare/']),
     );
   });
 

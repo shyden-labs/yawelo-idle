@@ -1,6 +1,6 @@
 /**
  * The production roadmap pages' headers (#425 AC7). Those two pages run the
- * Worker first (apps/site/prod/wrangler.jsonc), so the coming-soon page's
+ * Worker first (apps/site/cloudflare.config.ts), so the coming-soon page's
  * `_headers` file does not set them: the Worker does, with the same policy
  * plus `connect-src 'self'` for the board's data and its live socket.
  */

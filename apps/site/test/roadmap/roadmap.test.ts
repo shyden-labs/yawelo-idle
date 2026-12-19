@@ -14,7 +14,7 @@ import { roadmapWorld, type RoadmapWorld } from './harness';
 
 /**
  * The `Roadmap` Durable Object (#341, spec §5.2 items 3–6), driven over RPC
- * in wrangler's harness (#506) with its clock replaced, against the fake
+ * in Cloudflare's test server (#506) with its clock replaced, against the fake
  * GitHub serving the shared board fixture. Each test takes a Durable Object
  * of its own.
  */
@@ -100,8 +100,8 @@ const T0 = Date.now();
 let count = 0;
 const fresh = async (): Promise<RoadmapStub> => {
   const env = await world.server
-    .getWorker<{ ROADMAP: { getByName(name: string): RoadmapStub } }>()
-    .getEnv();
+    .getWorker()
+    .getEnv<{ ROADMAP: { getByName(name: string): RoadmapStub } }>();
   return env.ROADMAP.getByName(`roadmap-test-${String((count += 1))}`);
 };
 

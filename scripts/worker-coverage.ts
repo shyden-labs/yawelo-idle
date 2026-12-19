@@ -1,5 +1,5 @@
 /**
- * Coverage for the Workers wrangler's test harness runs (#1093).
+ * Coverage for the Workers Cloudflare's test server runs (#1093).
  *
  * workerd's inspector refuses V8 precise coverage ("Profiler is not
  * enabled", measured on #1093), so a Worker is counted by istanbul instead:

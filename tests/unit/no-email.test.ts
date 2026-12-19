@@ -19,6 +19,9 @@ import { runOf } from './workflow-steps';
 const html = (body: string): string =>
   `<!doctype html><html><body>${body}</body></html>`;
 
+/** The game's files, where `cf build` puts them (#1238). */
+const GAME = 'apps/web/.cloudflare/output/v1/workers/default/assets';
+
 describe('a built page showing an email address (#1090)', () => {
   it('passes pages with no address', () => {
     expect(
@@ -191,7 +194,7 @@ describe('the pages it expects (#1090 AC3)', () => {
       'apps/site/dist',
       'apps/site/dist-holding',
       'apps/site/dist-holding-dev',
-      'apps/web/dist',
+      GAME,
     ]);
   });
 
@@ -223,7 +226,7 @@ describe('the pages it expects (#1090 AC3)', () => {
   });
 
   it('expects the game shell', () => {
-    expect(BUILDS['apps/web/dist']).toEqual(['play/index.html']);
+    expect(BUILDS[GAME]).toEqual(['play/index.html']);
   });
 });
 
@@ -261,7 +264,7 @@ describe('the command (#1090)', () => {
       code: 0,
       log: [
         [
-          'no-email: no address or mailto: in apps/site/dist, apps/site/dist-holding, apps/site/dist-holding-dev, apps/web/dist',
+          `no-email: no address or mailto: in apps/site/dist, apps/site/dist-holding, apps/site/dist-holding-dev, ${GAME}`,
         ],
       ],
       error: [],
@@ -273,13 +276,13 @@ describe('the command (#1090)', () => {
   it('fails naming each page by its folder', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const read = (folder: string) =>
-      folder === 'apps/web/dist'
+      folder === GAME
         ? { 'play/index.html': html('<p>a@b.org</p>') }
         : builds('')(folder);
     const code = main(read);
     expect({ code, error: error.mock.calls }).toEqual({
       code: 1,
-      error: [['apps/web/dist/play/index.html: shows a@b.org']],
+      error: [[`${GAME}/play/index.html: shows a@b.org`]],
     });
     error.mockRestore();
   });

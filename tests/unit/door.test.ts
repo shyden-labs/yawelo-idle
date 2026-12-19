@@ -1,9 +1,6 @@
-import { join } from 'node:path';
 import type { webcrypto } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { readDeployConfig } from './wrangler-configs';
-
-const ROOT = new URL('../../', import.meta.url).pathname;
+import siteConfig from '../../apps/site/cloudflare.config';
 import {
   DOOR_CLIENT_HEADER,
   DOOR_HOST_HEADER,
@@ -117,8 +114,7 @@ describe('the doors (#784)', () => {
   it('send test.yaweloidle.com to the Worker TEST deploys (#1021)', () => {
     const test = [...DOORS].find(([host]) => host === 'test.yaweloidle.com');
     expect(test?.[1].worker).toBe(
-      readDeployConfig(join(ROOT, 'apps/site/holding-test/wrangler.jsonc'))
-        .name,
+      siteConfig({ mode: 'holding-test', isPreview: false }).worker.name,
     );
   });
 });

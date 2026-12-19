@@ -18,14 +18,14 @@ import {
 } from '../support/worker-builds';
 
 /**
- * The Workers `cf` builds for their suites (#1238), `cf build` stood in. Each
+ * The Workers `cf` builds for their suites (#1238), `vite build` stood in. Each
  * build is copied out of the project, since the next mode overwrites it.
  */
 const FIXTURES = fileURLToPath(
   new URL('fixtures/worker-coverage/', import.meta.url),
 );
 
-/** A repo-like folder, and a `cf build` that writes `files` as its bundle. */
+/** A repo-like folder, and a `vite build` that writes `files` as its bundle. */
 function world(files: readonly string[] = ['index.js', 'index.js.map']) {
   const repo = mkdtempSync(join(tmpdir(), 'build-workers-'));
   const runs: { cwd: string; args: readonly string[] }[] = [];
@@ -70,11 +70,11 @@ describe('buildWorkers', () => {
     expect(runs).toEqual([
       {
         cwd: join(repo, 'apps/a'),
-        args: ['npx', '--no', 'cf', 'build', '--mode', 'dev'],
+        args: ['npx', '--no', 'vite', 'build', '--mode', 'dev'],
       },
       {
         cwd: join(repo, 'apps/a'),
-        args: ['npx', '--no', 'cf', 'build', '--mode', 'other'],
+        args: ['npx', '--no', 'vite', 'build', '--mode', 'other'],
       },
     ]);
     expect(nameOf(builtProject(dir, 'apps/a@dev'))).toBe('built-dev');
@@ -99,6 +99,18 @@ describe('buildWorkers', () => {
     expect(bundleOf(builtProject(dir, 'apps/a@dev'))).toContain('coverage() {');
     expect(bundleOf(join(repo, 'apps/a'))).toBe(
       readFileSync(join(FIXTURES, 'bundle.js'), 'utf8'),
+    );
+  });
+
+  it('names the counted bundle’s sources where they are, not from the copy’s folder', () => {
+    const { repo, run, dir } = world();
+
+    buildWorkers({ workers: ['apps/a@dev'], dir, repo, run, covered: true });
+
+    expect(bundleOf(builtProject(dir, 'apps/a@dev'))).toContain(
+      JSON.stringify(
+        join(workerOutput(join(repo, 'apps/a')), 'bundle/fixture-worker.ts'),
+      ),
     );
   });
 
@@ -134,8 +146,12 @@ describe('buildWorkers', () => {
 
   it('builds every Worker the suites start through cf', () => {
     expect(CF_WORKERS).toEqual([
+      'apps/door@prod',
+      'apps/site@dev',
+      'apps/site@roadmap-test',
       'apps/sync-worker@dev',
       'apps/sync-worker@injected',
+      'apps/web@dev',
     ]);
   });
 });

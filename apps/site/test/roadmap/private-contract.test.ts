@@ -9,7 +9,7 @@ import { privateJudge, privateSpec } from '../../api/judge';
  * The private operations answer exactly as their hand-written spec,
  * `apps/site/api/private.openapi.json`, says (#589): the roadmap's health
  * report and GitHub's webhook, every status, documented header and field,
- * and nothing the spec does not list. Called through wrangler's harness
+ * and nothing the spec does not list. Called through the built Worker
  * against the fake GitHub, on the dev host (behind the password) and the
  * production host, where the health report is a bare 404 (#846).
  */

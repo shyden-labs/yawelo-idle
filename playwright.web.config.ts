@@ -7,9 +7,9 @@ import { devPassState } from './tests/dev-pass-cookie';
  * browser engine.
  *
  * `npm run test:web` builds first and serves the game through its own Worker
- * in local workerd (`wrangler dev`). Locally the game runs alone, without the
+ * in local workerd (`vite preview`). Locally the game runs alone, without the
  * site Worker in front: local workerd serves static assets for one Worker per
- * process (measured with wrangler 4.145.0, #332), so the forwarding is proved
+ * process (measured on #332), so the forwarding is proved
  * by the site harness and by verify-dev on dev.
  *
  * `npm run test:web:dev` runs the same tests against the address in
@@ -39,7 +39,9 @@ export function webE2eConfig(
       ...shared,
       use: { baseURL: local },
       webServer: {
-        command: `npx wrangler dev --config apps/web/wrangler.jsonc --ip 127.0.0.1 --port ${String(PORT)}`,
+        // What `cf build` built, in workerd (Cloudflare's Vite plugin, #1238).
+        command: `npx --no vite preview --mode dev --host 127.0.0.1 --port ${String(PORT)} --strictPort`,
+        cwd: 'apps/web',
         url: `${local}/play/`,
         reuseExistingServer: false,
       },

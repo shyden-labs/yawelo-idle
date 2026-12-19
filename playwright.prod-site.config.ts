@@ -4,7 +4,7 @@ import { desktopSuite } from './tests/desktop-targets';
 /**
  * The production site, built and served locally (#425 AC8): `npm run
  * test:prod-site` builds dist-prod, then serves it through the production
- * Worker's own config in local workerd (`wrangler dev`), since no environment
+ * Worker's own config in local workerd (`vite preview`), since no environment
  * serves the production build before the release pipeline deploys it (#426).
  * Every desktop browser opens the coming-soon pages and the two roadmap pages
  * in light and dark mode, with real clicks.
@@ -22,7 +22,8 @@ export default defineConfig({
   ...desktopSuite('prod-site'),
   use: { baseURL: LOCAL },
   webServer: {
-    command: `npx wrangler dev --config apps/site/prod/wrangler.jsonc --ip 127.0.0.1 --port ${String(PORT)}`,
+    command: `npx --no vite preview --mode prod --host 127.0.0.1 --port ${String(PORT)} --strictPort`,
+    cwd: 'apps/site',
     url: `${LOCAL}/`,
     reuseExistingServer: false,
   },
