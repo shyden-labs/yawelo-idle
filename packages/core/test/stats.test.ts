@@ -82,7 +82,8 @@ const MOVES: Readonly<Record<keyof Stats, readonly EventType[]>> = {
   earnedAtEvent: ['listen'],
   earnedAway: [],
   listens: ['listen'],
-  peakRate: ['buyEncounter', 'pickUpWord', 'answerReview', 'buyGrammarNode'],
+  // A new word is worth nothing until reviewed, and the node's roots are not.
+  peakRate: ['buyEncounter', 'answerReview'],
   spentOnEncounters: ['buyEncounter'],
   spentOnWords: ['pickUpWord'],
   insightEarned: ['answerReview'],

@@ -94,7 +94,12 @@ describe('the rows', () => {
 
   it('`view` carries them, at the time asked for', () => {
     const c = course();
-    const state = late();
+    // Little held, so what a minute produces is not lost beside it.
+    const { anchor, ...rest } = late();
+    const state: GameState = {
+      ...rest,
+      anchor: { ...anchor, understanding: Num.toTuple(Num.from(0)) },
+    };
     const later = wallMs(state.wall + MINUTE_MS);
     const { stats } = view(c, state, later);
     expect(stats.map(key)).toEqual(rows(state).map(key));

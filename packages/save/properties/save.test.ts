@@ -47,6 +47,7 @@ const body: fc.Arbitrary<Record<string, unknown>> = fc.oneof(
   fc.record({
     type: fc.constant('answerPractice'),
     itemId: fc.constantFrom(...lexicon.map((item) => item.id)),
+    correct: fc.boolean(),
   }),
   fc.record({ type: fc.constant('buyUpgrade'), id: fc.constant('offlineCap') }),
   fc.record({

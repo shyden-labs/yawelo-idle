@@ -172,7 +172,12 @@ export {
   type GameState,
   type Journey,
 } from './state.ts';
-export { type EarnedRank, type Stats, type Tally } from './stats.ts';
+export {
+  initialStats,
+  type EarnedRank,
+  type Stats,
+  type Tally,
+} from './stats.ts';
 export {
   cardsHeld,
   placesVisited,

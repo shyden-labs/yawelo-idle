@@ -212,10 +212,10 @@ describe('buyGrammarNode (#32 AC1)', () => {
     expect(Num.toNumber(understandingNow(course, s))).toBeGreaterThan(0);
   });
 
-  it('changes only the anchor, Insight and grammar', () => {
+  it('changes only the anchor, Insight, grammar and the counters', () => {
     const s = stateAt(4, 60);
     const out = ok(buyGrammarNode(course, s, 'ber-'));
-    const changed = ['anchor', 'insight', 'grammar'];
+    const changed = ['anchor', 'insight', 'grammar', 'stats'];
     const kept = Object.keys(s).filter((k) => !changed.includes(k));
     // Measured 18 of the state's 21 keys at #32.
     expect(kept.length).toBeGreaterThan(17);

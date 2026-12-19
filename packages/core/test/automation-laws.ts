@@ -144,7 +144,8 @@ export function tickByTick(
   ) {
     const here = { ...x, sim: t, wall: wallMs(x.wall + t - x.sim) };
     const id = bestPayback(c, here);
-    if (id !== undefined) x = ok(buyEncounter(c, here, id, 1));
+    if (id !== undefined)
+      x = ok(buyEncounter(c, here, id, 1, 'boughtByPemandu'));
   }
   return { ...x, sim: simMs(until), wall: wallMs(s.wall + elapsed) };
 }
