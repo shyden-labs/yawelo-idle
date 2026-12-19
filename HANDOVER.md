@@ -19,7 +19,8 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 7. **#1255** (P0, stalled Node download): waits for repo-template v0.5.0, which holds `fetch-node` (merged there); its tag waits for Shyden's word, and that session will message when it lands.
 8. **#52 merged** (PR #1272, 3b396b6b, DEV proof run 50500015727 green); it stays open (Todo), its comment of 2026-12-19 says for what.
    **In hand: #300**, PR **#1275**, branch `feat/300-lifetime-stats`: lifetime counters, `view.stats`, save version 2. When its checks are green on its head: merge, then tick its ACs with evidence (DEV needs nothing: no screen yet) and shut it.
-   **#1274** (P0 #1273) was brought up to date at 22:10; merge it first once green, then develop's deploy-dev must be green.
+   **#1274** (P0 #1273) was brought up to date at 22:10; merge it first once green, then develop's deploy-dev must be green. Then tick #1273's ACs (AC3 measured with `.superpowers/sdd/1273/gc.mjs` on the real test server: 40 of 40 reads failed before, 0 of 80 after) and shut it, and run `gh pr update-branch 1275` (strict). Write the repository's name in full in every `gh pr merge`: the hook refuses a shell variable.
+   The bug is miniflare's own (its `fetch` drops the response it copies); reporting it to Cloudflare is Parked 5.
    **Next:** #107 (review tool; its motif picture needs #126), #288. `node .superpowers/sdd/ready.ts` lists every open ticket nothing blocks, by Priority. `board-next.ts` names #425, which waits on Shyden. #956: the daily check is red for the failed css-what update of 2026-12-15 alone; it should turn green by itself about 2026-12-23. Do not shut it before a green run.
 9. Waiting on others: #425 (Shyden's dashboard steps), #1158 and #971 (a failing run to measure), #1149 (first device code).
 
@@ -39,6 +40,8 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 2. **#1219, blocks #1253:** add `SONAR_TOKEN` as a repository secret (today it is only in the `sonarcloud` environment and for Dependabot): `gh secret set SONAR_TOKEN --repo shyden-labs/yawelo-idle`, pasting the token. If the value was not kept, make a NEW token on sonarcloud.io and leave the others alone. Everything else on #1253 is green at dbcc635f.
 3. **#52, staff reports:** a Cloudflare Access application for the staff address (SSO with MFA, one service token) and a rate-limit rule on the dev zone for `/v1/content-reports`. Industry standard: Access in front and the token checked by the Worker, as Cloudflare documents. I need only the team address and the audience tag, neither secret.
 4. Steps only he can do: `repo-setup.ts` for Yawelo once #1253 is green (tell him the exact command then); one sign-in to dev.yaweloidle.com in each of Safari, Firefox and Edge (#1078); the billing page read and Web Analytics switch (#425).
+
+5. **Report #1273's cause to Cloudflare?** miniflare's `fetch` returns `new Response(response.body, response)`, so a garbage collection can empty the body. Options: an issue on cloudflare/workers-sdk from your account (industry standard for an open-source dependency's bug; recommended, about 2 minutes, I write the text), or nothing: our own helper already avoids it. It needs your account, so I have not posted anything.
 
 ## Parked (unchanged)
 
