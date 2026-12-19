@@ -25,7 +25,6 @@ const COURSES = [
     json: enId,
     region: 'jawa',
     motifs: ['kawung', 'parang', 'mega-mendung', 'truntum', 'songket'],
-    // Encounters land before the words that carry their tags (#117, #118).
     wordless: [],
   },
   {
@@ -33,15 +32,7 @@ const COURSES = [
     json: idEn,
     region: 'england',
     motifs: ['tartan', 'knotwork', 'quilt-block'],
-    wordless: [
-      'food',
-      'greetings',
-      'transport',
-      'market',
-      'numbers',
-      'family',
-      'ceremony',
-    ],
+    wordless: [],
   },
 ] as const;
 
@@ -205,10 +196,11 @@ describe('the two patterns the Yogyakarta palace lists (Shyden, 2026-12-19)', ()
 /** The words each destination teaches so far, and one it must hold. */
 const WORDS = [
   { id: 'en-id', json: enId, perDestination: [38, 37, 0, 0] },
+  { id: 'id-en', json: idEn, perDestination: [38, 37, 0, 0] },
 ] as const;
 
 describe.each(WORDS)(
-  'the words of $id region 1 (#112)',
+  'the words of $id region 1 (#112, #117)',
   ({ json, perDestination }) => {
     const { lexicon, destinations } = loaded(json);
 
