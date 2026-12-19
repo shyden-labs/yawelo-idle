@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import enId from './fixtures/en-id.min.json' with { type: 'json' };
+import { loadCourse } from '../src/index';
+
+/**
+ * The fields core's CourseData reads, as the pack carries them (#462 AC1).
+ * Each case replaces fields on the one item of a kind in the minimal pack.
+ */
+type Json = Record<string, unknown>;
+
+const withItem = (kind: string, change: Json): unknown => {
+  const pack = JSON.parse(JSON.stringify(enId)) as Record<string, Json[]>;
+  const items = (pack[kind] ?? []).map((item) => ({ ...item, ...change }));
+  // Through JSON, so a field changed to undefined is a field left out.
+  return JSON.parse(JSON.stringify({ ...pack, [kind]: items })) as unknown;
+};
+
+/**
+ * `[kind, item, field, why]` of each refusal, or `[]` when the pack loads. A
+ * schema lacking a field refuses it too, as an unknown key, so `why` tells the
+ * two apart.
+ */
+const refused = (json: unknown) => {
+  const result = loadCourse(json);
+  return result.ok
+    ? []
+    : result.errors.map(({ kind, item, field, message }) => [
+        kind,
+        item,
+        field,
+        message.includes('Unrecognized key') ? 'unknown key' : 'bad value',
+      ]);
+};
+
+const DAY = 86_400_000;
+
+describe('each field core reads is required (#462 AC1)', () => {
+  it.each([
+    ['destinations', 'yogyakarta', 'region'],
+    ['destinations', 'yogyakarta', 'lexicon'],
+    ['encounters', 'market', 'region'],
+    ['encounters', 'market', 'tags'],
+    ['encounters', 'market', 'tier'],
+    ['cardSets', 'crafts', 'region'],
+    ['cardSets', 'crafts', 'bonus'],
+    ['cultureCards', 'batik', 'region'],
+    ['cultureCards', 'batik', 'setId'],
+    ['cultureCards', 'batik', 'tags'],
+    ['cultureCards', 'batik', 'bonus'],
+    ['cultureCards', 'batik', 'phrasePack'],
+    ['grammarNodes', 'ber-', 'region'],
+    ['grammarNodes', 'ber-', 'roots'],
+    ['grammarNodes', 'ber-', 'derived'],
+  ])('%s %s: %s', (kind, item, field) => {
+    expect(refused(withItem(kind, { [field]: undefined }))).toEqual([
+      [kind, item, field, 'bad value'],
+    ]);
+  });
+});
+
+describe('values core cannot play are refused (#462 AC1)', () => {
+  it.each([
+    ['tier 0', 'encounters', 'market', 'tier', 0],
+    ['tier 7', 'encounters', 'market', 'tier', 7],
+    ['a tier between rungs', 'encounters', 'market', 'tier', 1.5],
+    ['an Encounter with no tags', 'encounters', 'market', 'tags', []],
+    ['a card with no tags', 'cultureCards', 'batik', 'tags', []],
+    ['a set bonus of 0', 'cardSets', 'crafts', 'bonus', 0],
+    ['a card bonus below 0', 'cultureCards', 'batik', 'bonus', -0.05],
+    ['a grammar node with no roots', 'grammarNodes', 'ber-', 'roots', []],
+  ])('%s', (_name, kind, item, field, value) => {
+    expect(refused(withItem(kind, { [field]: value }))).toEqual([
+      [kind, item, field, 'bad value'],
+    ]);
+  });
+
+  it('a festival window that ends when it starts', () => {
+    const windows = [{ startWallMs: DAY, endWallMs: DAY }];
+    expect(
+      refused(withItem('cultureCards', { festival: { windows } })),
+    ).toEqual([
+      ['cultureCards', 'batik', 'festival.windows.0.endWallMs', 'bad value'],
+    ]);
+  });
+
+  it('an unknown key on an Encounter', () => {
+    expect(refused(withItem('encounters', { price: 1 }))).toEqual([
+      ['encounters', 'market', 'price', 'unknown key'],
+    ]);
+  });
+});
+
+describe('optional fields (#462 AC1)', () => {
+  it('loads a tier at each end of the ladder', () => {
+    expect(
+      [1, 6].map((tier) => refused(withItem('encounters', { tier }))),
+    ).toEqual([[], []]);
+  });
+
+  it('loads a card with a festival', () => {
+    const windows = [{ startWallMs: 0, endWallMs: DAY }];
+    expect(
+      refused(withItem('cultureCards', { festival: { windows } })),
+    ).toEqual([]);
+  });
+});

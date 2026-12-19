@@ -1,0 +1,172 @@
+/**
+ * A loaded course pack as the nested `CourseData` core plays (#462). The pack
+ * is flat and joins its items by id; core wants each region holding its own.
+ */
+import type { CourseData, LexiconItem } from '@yawelo-idle/core';
+import type { CoursePack, LexiconEntry, LoadError } from './index.ts';
+
+/** Why a pack would not project: every unresolved id, naming item and field. */
+export class ProjectionError extends Error {
+  readonly errors: readonly LoadError[];
+
+  constructor(errors: readonly LoadError[]) {
+    super(errors.map(({ message }) => message).join('\n'));
+    this.name = 'ProjectionError';
+    this.errors = errors;
+  }
+}
+
+/** The part of a word core reads. */
+const wordOf = ({ id, tags, cefr, root }: LexiconEntry): LexiconItem => ({
+  id,
+  tags,
+  cefr,
+  ...(root === undefined ? {} : { root }),
+});
+
+/** Looks ids up for one projection, collecting each one that is not there. */
+function resolver(course: CoursePack) {
+  const errors: LoadError[] = [];
+  const refuse = (kind: string, item: string, field: string, why: string) => {
+    errors.push({ kind, item, field, message: `${kind} ${item}: ${why}` });
+  };
+  const words = new Map(course.lexicon.map((each) => [each.id, wordOf(each)]));
+  const regions = new Set(course.regions.map(({ id }) => id));
+  const roots = new Set(course.lexicon.map(({ root }) => root));
+  const taught = new Set<string>();
+
+  return {
+    errors,
+    refuse,
+    /** Each item's region is one of the course's. */
+    placed(
+      kind: string,
+      items: readonly { readonly id: string; readonly region: string }[],
+    ): void {
+      for (const { id, region } of items)
+        if (!regions.has(region))
+          refuse(kind, id, 'region', `region names no region: ${region}`);
+    },
+    /** The words a field lists, in the order it lists them. */
+    words(
+      kind: string,
+      item: string,
+      field: string,
+      ids: readonly string[],
+    ): LexiconItem[] {
+      return ids.flatMap((id) => {
+        const word = words.get(id);
+        if (word === undefined) {
+          refuse(kind, item, field, `${field} names no word: ${id}`);
+          return [];
+        }
+        taught.add(id);
+        return [word];
+      });
+    },
+    /** Each root a grammar node multiplies is the root of some word. */
+    roots(item: string, ids: readonly string[]): void {
+      for (const id of ids)
+        if (!roots.has(id))
+          refuse(
+            'grammarNodes',
+            item,
+            'roots',
+            `roots names the root of no word: ${id}`,
+          );
+    },
+    /** A word nothing teaches would vanish from the course. */
+    everyWordTaught(): void {
+      for (const { id } of course.lexicon)
+        if (!taught.has(id))
+          refuse(
+            'lexicon',
+            id,
+            'id',
+            'no destination, culture card or grammar node teaches it',
+          );
+    },
+  };
+}
+
+/**
+ * The course core plays. Regions, and the items in each, keep the pack's
+ * order; a destination's words keep the order it lists them in, which is the
+ * order they are picked up. An id that resolves to nothing is never skipped:
+ * every one is named in the `ProjectionError` thrown.
+ */
+export function projectCourse(course: CoursePack): CourseData {
+  const find = resolver(course);
+  find.placed('destinations', course.destinations);
+  find.placed('encounters', course.encounters);
+  find.placed('cardSets', course.cardSets);
+  find.placed('cultureCards', course.cultureCards);
+  find.placed('grammarNodes', course.grammarNodes);
+
+  const regions = course.regions.map(({ id: regionId }) => {
+    const here = <T extends { readonly region: string }>(items: readonly T[]) =>
+      items.filter(({ region }) => region === regionId);
+    const cardSets = here(course.cardSets).map(({ id, bonus }) => ({
+      id,
+      bonus,
+    }));
+    return {
+      id: regionId,
+      destinations: here(course.destinations).map(({ id, lexicon }) => ({
+        id,
+        lexicon: find.words('destinations', id, 'lexicon', lexicon),
+      })),
+      encounters: here(course.encounters).map(({ id, tags, tier }) => ({
+        id,
+        tags,
+        tier,
+      })),
+      cardSets,
+      cultureCards: here(course.cultureCards).map(
+        ({ id, setId, tags, bonus, phrasePack, festival }) => {
+          // Core looks a card's set up inside the card's own region.
+          if (!cardSets.some((set) => set.id === setId))
+            find.refuse(
+              'cultureCards',
+              id,
+              'setId',
+              `setId names no card set in ${regionId}: ${setId}`,
+            );
+          return {
+            id,
+            setId,
+            tags,
+            bonus,
+            phrasePack: find.words(
+              'cultureCards',
+              id,
+              'phrasePack',
+              phrasePack,
+            ),
+            ...(festival === undefined ? {} : { festival }),
+          };
+        },
+      ),
+      grammarNodes: here(course.grammarNodes).map(({ id, roots, derived }) => {
+        find.roots(id, roots);
+        return {
+          id,
+          roots,
+          derived: find.words('grammarNodes', id, 'derived', derived),
+        };
+      }),
+    };
+  });
+
+  // Words of an item in no region are untaught only because of that mistake,
+  // which is already named, so the check waits until the rest resolves.
+  if (find.errors.length === 0) find.everyWordTaught();
+  if (find.errors.length > 0) throw new ProjectionError(find.errors);
+
+  const tags = new Set(
+    [...course.lexicon, ...course.encounters, ...course.cultureCards].flatMap(
+      (item) => item.tags,
+    ),
+  );
+  return { id: course.id, tags: [...tags].sort(), regions };
+}
