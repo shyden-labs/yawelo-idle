@@ -204,13 +204,13 @@ const WORDS = [
   {
     id: 'id-en',
     json: idEn,
-    perDestination: [38, 37, 0, 0],
-    perLevel: { A1: 71, A2: 4 },
+    perDestination: [38, 37, 38, 37],
+    perLevel: { A1: 144, A2: 6 },
   },
 ] as const;
 
 describe.each(WORDS)(
-  'the words of $id region 1 (#112, #113, #117)',
+  'the words of $id region 1 (#112, #113, #117, #118)',
   ({ json, perDestination, perLevel }) => {
     const { lexicon, destinations } = loaded(json);
 
@@ -259,8 +259,8 @@ describe.each(WORDS)(
 /** The words an Encounter's tag must be carried by, so its boost is felt. */
 const WORDS_PER_TAG = 3;
 
-/** Every Encounter tag of the courses whose region 1 is complete. */
-const TAGS = [{ id: 'en-id', json: enId }].flatMap(({ id, json }) => {
+/** Every Encounter tag of both courses, one test each. */
+const TAGS = COURSES.flatMap(({ id, json }) => {
   const course = loaded(json);
   return [...new Set(course.encounters.flatMap(({ tags }) => tags))].map(
     (tag) => ({ id, tag, course }),
@@ -268,7 +268,7 @@ const TAGS = [{ id: 'en-id', json: enId }].flatMap(({ id, json }) => {
 });
 
 describe.each(TAGS)(
-  'the Encounter tag $tag of $id (#113)',
+  'the Encounter tag $tag of $id (#113, #118)',
   ({ tag, course }) => {
     it('is carried by at least three words', () => {
       expect(
