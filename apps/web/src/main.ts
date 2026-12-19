@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import { Shell } from '@yawelo-idle/ui';
+import '@yawelo-idle/ui/theme.css';
 
 const target = document.getElementById('app');
 if (target === null) {

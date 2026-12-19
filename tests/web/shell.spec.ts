@@ -83,6 +83,71 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
   });
   await expect(heading).toBeVisible();
 
+  // The look (#125): the game's own tokens, dark in either system scheme.
+  const look = () =>
+    page.evaluate(() => {
+      const of = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (element === null) throw new Error(`the page has no ${selector}`);
+        return getComputedStyle(element);
+      };
+      return {
+        scheme: of('html').colorScheme,
+        ground: of('body').backgroundColor,
+        ink: of('body').color,
+        link: of('a').color,
+      };
+    });
+  const SCREEN = {
+    scheme: 'dark',
+    ground: 'rgb(11, 16, 38)',
+    ink: 'rgb(244, 241, 230)',
+    link: 'rgb(242, 196, 90)',
+  };
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect.soft(await look()).toEqual(SCREEN);
+  }
+  await page.emulateMedia({ media: 'print' });
+  expect.soft(await look()).toEqual({
+    scheme: 'light',
+    ground: 'rgb(255, 255, 255)',
+    ink: 'rgb(26, 26, 26)',
+    link: 'rgb(107, 78, 0)',
+  });
+  await page.emulateMedia({ media: null, colorScheme: null });
+
+  // The keyboard's focus is seen: a gold ring, 11:1 on the ground.
+  await page.keyboard.press('Tab');
+  expect
+    .soft(
+      await page.evaluate(() => {
+        const focused = document.activeElement;
+        if (focused === null) throw new Error('nothing has the focus');
+        const { outlineStyle, outlineWidth, outlineColor } =
+          getComputedStyle(focused);
+        return [focused.tagName, outlineStyle, outlineWidth, outlineColor];
+      }),
+    )
+    .toEqual(['A', 'solid', '3px', 'rgb(242, 196, 90)']);
+
+  // No sideways scroll, from the narrowest phone to a desktop.
+  const size = page.viewportSize();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    await expect.soft(heading).toBeVisible();
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `at ${String(width)} px`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
+  if (size !== null) await page.setViewportSize(size);
+
   // No console or page errors. This comes first: the planted address and
   // scripts below make the browser log errors of their own.
   await page.evaluate(
