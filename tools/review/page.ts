@@ -84,8 +84,14 @@ const page = (status: number, title: string, main: string): Reply => ({
 </html>`,
 });
 
-const line = (text: string, lang?: string): string =>
-  `<p${lang === undefined ? '' : ` lang="${lang}"`}>${esc(text)}</p>`;
+const line = (text: string, lang?: string): string => {
+  const spoken = lang === undefined ? '' : ` lang="${lang}"`;
+  return `<p${spoken}>${esc(text)}</p>`;
+};
+
+/** A list of `rows`, each already markup. */
+const list = (rows: readonly string[]): string =>
+  ['<ul>', ...rows.map((row) => `<li>${row}</li>`), '</ul>'].join('');
 
 const named = (label: string, text: string): string =>
   line(`${label}: ${text}`);
@@ -102,9 +108,10 @@ const words = (course: CoursePack, ids: readonly string[]): string => {
   const byId = new Map(course.lexicon.map((entry) => [entry.id, entry]));
   const rows = ids.map((id) => {
     const entry = byId.get(id);
-    return `<li>${esc(entry === undefined ? id : `${entry.target}: ${entry.translations.join(', ')}`)}</li>`;
+    if (entry === undefined) return esc(id);
+    return esc(`${entry.target}: ${entry.translations.join(', ')}`);
   });
-  return rows.length === 0 ? line('No words.') : `<ul>${rows.join('')}</ul>`;
+  return rows.length === 0 ? line('No words.') : list(rows);
 };
 
 const word = (course: CoursePack, item: LexiconEntry): string =>
@@ -194,7 +201,9 @@ const choice = (
 };
 
 const unique = (values: readonly string[]): (readonly [string, string])[] =>
-  [...new Set(values)].sort().map((value) => [value, value]);
+  [...new Set(values)]
+    .sort((a, b) => a.localeCompare(b))
+    .map((value) => [value, value]);
 
 const filterForm = (items: readonly Item[], filter: Filter): string => {
   const kinds = CONTENT_KINDS.filter((kind) =>
@@ -247,7 +256,7 @@ const refused = (name: string, errors: readonly string[]): Reply =>
   page(
     422,
     name,
-    `<p><a href="/">All courses</a></p>${line('This course does not load:')}<ul>${errors.map((error) => `<li>${esc(error)}</li>`).join('')}</ul>`,
+    `<p><a href="/">All courses</a></p>${line('This course does not load:')}${list(errors.map(esc))}`,
   );
 
 const parsed = (text: string): { json: unknown } | { error: string } => {
@@ -268,7 +277,12 @@ export function respond(url: string, { names, read }: Courses): Reply {
     return page(
       200,
       'Courses',
-      `<ul>${names.map((name) => `<li><a href="/course/${encodeURIComponent(name)}">${esc(name)}</a></li>`).join('')}</ul>`,
+      list(
+        names.map(
+          (name) =>
+            `<a href="/course/${encodeURIComponent(name)}">${esc(name)}</a>`,
+        ),
+      ),
     );
   const name = names.find(
     (known) => path === `/course/${encodeURIComponent(known)}`,
