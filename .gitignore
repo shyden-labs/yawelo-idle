@@ -22,8 +22,10 @@ one-suite/
 # Written by `npm run test:pacing`; CI uploads it as an artifact (#35)
 pacing-report.json
 
-# What `cf` builds and generates: each Worker's build, types and local data (#1238)
+# What `cf` builds and generates: each Worker's build, types and local data
+# (#1238). Its local runtime still keeps a cache under the older name.
 .cloudflare/
+.wrangler/
 .dev.vars
 
 # Session-local agent files (brainstorm mockups, SDD scratch)
@@ -37,4 +39,3 @@ pacing-report.json
 
 # The API reserve's commit stamp, written by deploy-prod.yml (#1013).
 apps/sync-worker/reserve/public/commit.txt
-# wrangler (planted: the guard must go red, then this line goes, #1238)
