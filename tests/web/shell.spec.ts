@@ -122,10 +122,12 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
   // and darkest points of the pattern as painted, the name itself hidden.
   const banner = page.locator('header');
   await expect.soft(banner.locator('svg')).toHaveCount(1);
-  const hide = await page.addStyleTag({ content: 'h1 { opacity: 0 }' });
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '0';
+  });
   const painted = await banner.screenshot();
-  await hide.evaluate((style) => {
-    style.remove();
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '';
   });
   const lights = await brightness(page, painted);
   // Two shades at least: the pattern is drawn, not only its ground.
