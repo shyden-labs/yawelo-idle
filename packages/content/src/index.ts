@@ -11,6 +11,12 @@
 import { z } from 'zod';
 import { CEFR_LEVELS } from '@yawelo-idle/core';
 import { resolveReferences } from './project.ts';
+import {
+  coarseCautions,
+  everydayForms,
+  slangOnly,
+  type Judged,
+} from './registers.ts';
 
 const LANGUAGES = ['en', 'id'] as const;
 const REVIEW_STATUSES = [
@@ -114,25 +120,65 @@ const tags = z
     error: 'a tag appears twice',
   });
 
-const lexiconItem = z.strictObject({
-  id: z.string(),
-  target: z.string(),
-  translations: z.array(z.string()).min(1),
-  pos: z.string(),
-  tags,
-  // The grammar root it derives from, when a grammar node can attach to it.
-  root: z.string().exactOptional(),
-  example: z.strictObject({ target: z.string(), translation: z.string() }),
-  cefr: z.enum(CEFR_LEVELS),
-  // Required for an `en` target; checked on the course, which knows it.
-  pronunciation: z
-    .string()
-    .regex(VISIBLE, { error: 'is whitespace only' })
-    .optional(),
-  // Spoken audio is a later update (spec D5); the slot exists and is unused.
-  audio: z.string().optional(),
-  ...provenance,
-});
+/** How formal a sense is (#380, spec D19). */
+export const REGISTERS = [
+  'formal',
+  'neutral',
+  'informal',
+  'slang',
+  'regional',
+] as const;
+
+const register = z.enum(REGISTERS);
+
+/** A form's register, and the place it is said when that is `regional`. */
+const spoken = { register, region: visible.exactOptional() };
+
+/** A regional form names its region, and no other form does. */
+const namesItsRegion = (form: {
+  readonly register: string;
+  readonly region?: string;
+}): boolean => (form.register === 'regional') === (form.region !== undefined);
+
+const REGION_RULE = {
+  path: ['region'],
+  error: 'is required on a regional register, and allowed on no other',
+};
+
+/** Another form of the same sense, such as `nggak` beside `tidak`. */
+const variant = z
+  .strictObject({ target: visible, ...spoken })
+  .refine(namesItsRegion, REGION_RULE);
+
+const lexiconItem = z
+  .strictObject({
+    id: z.string(),
+    target: z.string(),
+    ...spoken,
+    variants: z.array(variant).exactOptional(),
+    // Warns of a rude second sense, without showing it.
+    caution: visible.exactOptional(),
+    translations: z.array(z.string()).min(1),
+    pos: z.string(),
+    tags,
+    // The grammar root it derives from, when a grammar node can attach to it.
+    root: z.string().exactOptional(),
+    example: z.strictObject({
+      target: z.string(),
+      translation: z.string(),
+      register,
+    }),
+    cefr: z.enum(CEFR_LEVELS),
+    // Required for an `en` target; checked on the course, which knows it.
+    pronunciation: z
+      .string()
+      .regex(VISIBLE, { error: 'is whitespace only' })
+      .optional(),
+    // Spoken audio is a later update (spec D5); the slot exists and is unused.
+    audio: z.string().optional(),
+    ...provenance,
+  })
+  .refine(namesItsRegion, REGION_RULE);
 
 /** A region: the ids of the motifs its art draws (#110 AC4). */
 const region = z.strictObject({ id: z.string(), motifs: z.array(z.string()) });
@@ -539,6 +585,10 @@ function references(course: CoursePack): StructureCheck {
   return verdict('references', judged, errors);
 }
 
+/** A register guard's findings (#380) as a verdict. */
+const judgedBy = (name: string, { judged, errors }: Judged): StructureCheck =>
+  verdict(name, judged, errors);
+
 /**
  * The structural mistakes that must never ship (#103, #110, #922; spec §5.5). Each check
  * says how many units it judged, so one that read nothing cannot pass for a
@@ -552,6 +602,9 @@ export function structureChecks(course: CoursePack): readonly StructureCheck[] {
     encounterTags(course),
     references(course),
     restrictedDesigns(course),
+    judgedBy('cautions on coarse words', coarseCautions(course)),
+    judgedBy('everyday informal forms', everydayForms(course)),
+    judgedBy('slang in region 1', slangOnly(course)),
   ];
 }
 
@@ -659,6 +712,8 @@ export function licenceChecks(course: CoursePack): readonly StructureCheck[] {
 }
 
 export * from './evidence.ts';
+export * from './coarse-words.ts';
+export * from './registers.ts';
 export * from './project.ts';
 export * from './build.ts';
 export * from './attribution.ts';

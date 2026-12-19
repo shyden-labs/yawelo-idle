@@ -11,6 +11,10 @@ Yawelo Idle's **code** is licensed under Apache-2.0 (`LICENSE`). Its **course co
 
 Attribute content to **"Yawelo Idle, Shyden Labs"**, together with the upstream source named in the item's `source` field. The game's attribution screen lists every source.
 
+## Coarse-word lists
+
+`packages/content/src/coarse-words.ts` copies two lists of rude words so that the build can refuse a course that teaches one without a caution. They are not part of the game. The Indonesian list is by Muhammad Okky Ibrohim and Indra Budi ([source](https://github.com/okkyibrohim/id-multi-label-hate-speech-and-abusive-language-detection), CC BY-NC-SA 4.0). The English list is [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0). Both were put in lower case, with repeats removed.
+
 ## Not licensed
 
 The Yawelo Idle name and logo are not covered by either licence. See [`TRADEMARKS.md`](TRADEMARKS.md).
