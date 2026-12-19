@@ -121,7 +121,7 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
   // The name sits over a motif (#126 AC5): its contrast with the lightest
   // and darkest points of the pattern as painted, the name itself hidden.
   const banner = page.locator('header');
-  await expect.soft(banner.locator('svg')).toHaveCount(1);
+  await expect(banner.locator('svg')).toHaveCount(1);
   await heading.evaluate((h1) => {
     h1.style.opacity = '0';
   });
