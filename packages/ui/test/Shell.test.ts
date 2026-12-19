@@ -13,6 +13,12 @@ describe('the play shell', () => {
     expect(body).toContain('<h1>Yawelo Idle</h1>');
   });
 
+  it('sets its name over a motif', () => {
+    expect(body).toMatch(
+      /<header[^>]*>[\s\S]*class="motif[^>]*aria-hidden="true"[\s\S]*<h1>/,
+    );
+  });
+
   it.each([
     ['en', 'Coming soon.', '/roadmap', '/#launch-list'],
     ['id', 'Segera hadir.', '/id/roadmap', '/id/#launch-list'],
