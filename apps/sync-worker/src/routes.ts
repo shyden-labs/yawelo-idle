@@ -3,8 +3,9 @@
  * its method, the query it takes (strictly, so an unknown parameter is
  * refused with 422 naming it), and its request limit. The router serves
  * nothing the table does not list. A staff route (#52 AC5) also needs the
- * token Cloudflare Access gives staff (staff.ts), checked before its input. A route that takes a body reads it through
- * `readBody` with its own size limit (validate.ts).
+ * token Cloudflare Access gives staff (staff.ts), checked before its input.
+ * A route that takes a body reads it through `readBody` with its own size
+ * limit (validate.ts).
  *
  * The limits are enforced before a route's input is checked (#164 AC2), and
  * their counts are kept in D1 (#164 AC5, Shyden 2026-11-18; d1-counts.ts).
@@ -376,8 +377,9 @@ async function staffRefusal(
 
 /**
  * Serves a request through the table: 404, 405, then the route's limit (429
- * with Retry-After), 401 on a staff route, 422, or the route's answer. A request is counted before
- * its input is checked, so refused input still counts.
+ * with Retry-After), 401 on a staff route, 422, or the route's answer. A
+ * request is counted before its input is checked, so refused input still
+ * counts.
  */
 export async function route(
   request: Request,
