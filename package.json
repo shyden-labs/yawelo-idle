@@ -43,6 +43,7 @@
     "pacing:calibrate": "node scripts/pacing-calibrate.ts",
     "pacing:sweep": "node scripts/pacing-sweep.ts",
     "content": "node scripts/content.ts",
+    "review": "node tools/review/server.ts",
     "word-pools": "node tools/word-pools/main.ts",
     "build:content": "node scripts/build-content.ts",
     "content:check": "node scripts/content.ts check"
