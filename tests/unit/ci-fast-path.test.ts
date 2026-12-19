@@ -47,6 +47,13 @@ const idOf = (step: Step) => step.name ?? step.uses?.split('@')[0] ?? '?';
 const SKIP = "steps.classify.outputs.scope != 'docs-only'";
 
 /**
+ * A step runs on docs-only unless its condition reads the classifier: the
+ * squash-only step's condition picks the branch (#1219), not the scope.
+ */
+const runsOnDocsOnly = (step: Step) =>
+  step.if === undefined || !step.if.includes('steps.classify');
+
+/**
  * A step's condition skips it on docs-only: the skip alone, or the skip with
  * more added by `&&` (the Edge cache's save, #1092). An `||` could run it there.
  */
@@ -58,7 +65,7 @@ const skipsOnDocs = (condition?: string): boolean =>
 
 /** Every step, in order: today's order with the classifier after Node, and Node's cache just before it (#1118). */
 const ORDER = [
-  'The default branch is develop',
+  'The default branch is develop or main',
   'actions/checkout',
   'Read the exact Node version (docker/node/Dockerfile)',
   'actions/cache',
@@ -86,7 +93,7 @@ const ORDER = [
 
 /** The steps a docs-only change runs (AC2). */
 const DOCS_ONLY = [
-  'The default branch is develop',
+  'The default branch is develop or main',
   'actions/checkout',
   'Read the exact Node version (docker/node/Dockerfile)',
   'actions/cache',
@@ -135,15 +142,11 @@ describe('build-and-test’s steps (#360 AC2)', () => {
   });
 
   it('on docs-only, run exactly the default-branch check, checkout, Node, the classifier, the squash-only check, install, the audit, Format, the unit suite and the guards', () => {
-    expect(
-      steps()
-        .filter((s) => s.if === undefined)
-        .map(idOf),
-    ).toEqual(DOCS_ONLY);
+    expect(steps().filter(runsOnDocsOnly).map(idOf)).toEqual(DOCS_ONLY);
   });
 
   it('every other step carries the skip, each condition whole (AC5)', () => {
-    const conditioned = steps().filter((s) => s.if !== undefined);
+    const conditioned = steps().filter((s) => !runsOnDocsOnly(s));
     expect(Object.fromEntries(conditioned.map((s) => [idOf(s), s.if]))).toEqual(
       SKIPPED,
     );
@@ -235,6 +238,12 @@ describe('the squash-only step (#679 AC3)', () => {
   it('has a one-minute limit', () => {
     expect(step()['timeout-minutes']).toBe(1);
   });
+
+  it('runs only where develop is the branch judged, never for main (#1219)', () => {
+    expect(step().if).toBe(
+      "github.base_ref == 'develop' || github.ref_name == 'develop'",
+    );
+  });
 });
 
 describe('the classifier step (#360 AC1)', () => {
@@ -276,6 +285,13 @@ describe('deploy-dev always tests in full (#360 AC3)', () => {
     ]);
   });
 
+  it('deploys on a push to develop or main, so main is safe to merge into before develop goes (#1219)', () => {
+    const on = read('deploy-dev.yml').on as {
+      push?: { branches?: string[] };
+    };
+    expect(on.push?.branches).toEqual(['develop', 'main']);
+  });
+
   it('calls build-and-test with no input', () => {
     const test = read('deploy-dev.yml').jobs['test'];
     expect(test?.uses).toBe('./.github/workflows/ci.yml');
@@ -285,7 +301,8 @@ describe('deploy-dev always tests in full (#360 AC3)', () => {
 
 describe('the default-branch step (#460 AC2; its shell runs in tests/integration/ci-fast-path.test.ts)', () => {
   const step = () =>
-    steps().find((s) => idOf(s) === 'The default branch is develop') ?? {};
+    steps().find((s) => idOf(s) === 'The default branch is develop or main') ??
+    {};
   it('reads the repository’s default branch from the event', () => {
     expect(step().env).toEqual({
       DEFAULT_BRANCH: '${{ github.event.repository.default_branch }}',

@@ -10,15 +10,15 @@ import { onlyJob, workflow } from './workflow-file';
 const FILE = 'dev-behind-develop.yml';
 const DEVELOP_ONLY = "github.ref == 'refs/heads/develop'";
 
-describe('deploy-dev can be dispatched on develop alone (#497 AC3)', () => {
-  it('runs on a push to develop and on a dispatch', () => {
+describe('deploy-dev runs on a push to develop or main, and by hand (#497 AC3, #1219)', () => {
+  it('runs on a push to develop or main and on a dispatch', () => {
     expect(workflow('deploy-dev.yml').on).toEqual({
-      push: { branches: ['develop'] },
+      push: { branches: ['develop', 'main'] },
       workflow_dispatch: null,
     });
   });
 
-  // A push deploys develop alone (above); a run started by hand deploys the
+  // A push deploys develop or main (above); a run started by hand deploys the
   // branch it is started on, since anything can deploy to dev (#961).
   it('runs its first job on whichever branch it is started on (#961)', () => {
     expect(workflow('deploy-dev.yml').jobs?.['test']?.if).toBeUndefined();
