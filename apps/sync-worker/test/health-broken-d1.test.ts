@@ -52,7 +52,9 @@ const start = async (): Promise<ViteDevServer> => {
     configFile: false,
     mode: 'dev',
     customLogger: logger,
-    server: { port: 0, watch: null },
+    // Named, since `localhost` is ::1 to Vite and 127.0.0.1 to Node's fetch in
+    // CI's container, where the connection was refused (PR #1270).
+    server: { host: '127.0.0.1', port: 0, watch: null },
     plugins: [
       cloudflare({
         persistState: { path: persist },
