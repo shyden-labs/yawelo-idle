@@ -69,6 +69,10 @@ export function packOf(course: CourseData): Record<string, unknown> {
     cultureCards: inRegions((region) => region.cultureCards).map((card) => ({
       ...card,
       ...provenance,
+      name: card.id,
+      kind: 'custom' as const,
+      fact: card.id,
+      sensitivity: 'Made up for the tests.',
       phrasePack: ids(card.phrasePack),
     })),
     grammarNodes: inRegions((region) => region.grammarNodes).map((node) => ({
