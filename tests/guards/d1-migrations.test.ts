@@ -78,7 +78,7 @@ describe('the sync Worker migrations (#162 AC5)', () => {
     const steps = deploySteps();
     const apply = steps.findIndex((s) =>
       // `cf` applies to the remote database unless told `--local`.
-      /\bcf d1 migrations apply "\$DEV_D1_ID" --dir migrations$/.test(
+      /\bcf d1 migrations apply "\$DEV_D1_ID" --mode dev --dir migrations$/.test(
         s.run ?? '',
       ),
     );
