@@ -56,6 +56,8 @@ async function reportOne(
   const report = join(out, `worker-${key}`);
   mkdirSync(report, { recursive: true });
   const mapped = await mappedFrom(maps, repo);
+  if (mapped.files().length === 0)
+    throw new Error(`the counts for ${worker} name no file of this repo`);
   writeFileSync(join(report, 'lcov.info'), lcovOf(mapped, repo));
   // The same counts as a coverage map, which the overall gate judges
   // Worker code by (scripts/coverage.ts, #1103).

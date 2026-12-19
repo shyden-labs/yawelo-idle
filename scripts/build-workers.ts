@@ -39,8 +39,13 @@ export interface BuildDeps {
   readonly covered: boolean;
 }
 
-/** Rewrites a build's one bundle to count what runs, mapped to its sources. */
-function count(project: string, worker: string): void {
+/**
+ * Rewrites a build's one bundle to count what runs, mapped to its sources.
+ * The map names them from `source`, the project the build was copied from, so
+ * each is made a full path: read from the copy's folder, they would be files
+ * outside the repo, which the report leaves out.
+ */
+function count(project: string, worker: string, source: string): void {
   const bundles = join(workerOutput(project), 'bundle');
   const files = readdirSync(bundles);
   const mapped = files.filter((file) => files.includes(`${file}.map`));
@@ -50,11 +55,15 @@ function count(project: string, worker: string): void {
       `expected one bundle with a source map from ${worker}, found ${String(mapped.length)}`,
     );
   const path = join(bundles, bundle);
+  const map = JSON.parse(readFileSync(`${path}.map`, 'utf8')) as {
+    sources: string[];
+  };
+  const from = join(workerOutput(source), 'bundle');
   writeFileSync(
     path,
     instrumentWorker(
       readFileSync(path, 'utf8'),
-      JSON.parse(readFileSync(`${path}.map`, 'utf8')) as object,
+      { ...map, sources: map.sources.map((file) => resolve(from, file)) },
       path,
     ),
   );
@@ -82,7 +91,7 @@ export function buildWorkers({
         recursive: true,
       },
     );
-    if (covered) count(built, worker);
+    if (covered) count(built, worker, source);
   }
 }
 

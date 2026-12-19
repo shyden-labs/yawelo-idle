@@ -85,6 +85,26 @@ describe('worker-coverage-report', () => {
     expect(Object.values(map[file]?.s ?? {}).length).toBeGreaterThan(0);
   });
 
+  it('refuses a Worker whose counts name no file of the repo, naming it', async () => {
+    const { root, worker, dir } = world();
+    const key = workerKey(worker);
+    mkdirSync(join(dir, 'raw', key), { recursive: true });
+    writeFileSync(
+      join(dir, 'raw', key, 'one.json'),
+      await countsFor(join(FIXTURES, 'bundle.js')),
+    );
+
+    await expect(
+      report({
+        workers: [worker],
+        dir,
+        // The fixture's sources are outside this folder.
+        repo: root,
+        out: join(root, 'coverage'),
+      }),
+    ).rejects.toThrow(`the counts for ${worker} name no file of this repo`);
+  });
+
   it('refuses a Worker whose suites saved no counts, naming it', async () => {
     const { root, worker, dir } = world();
 

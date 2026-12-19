@@ -102,6 +102,18 @@ describe('buildWorkers', () => {
     );
   });
 
+  it('names the counted bundle’s sources where they are, not from the copy’s folder', () => {
+    const { repo, run, dir } = world();
+
+    buildWorkers({ workers: ['apps/a@dev'], dir, repo, run, covered: true });
+
+    expect(bundleOf(builtProject(dir, 'apps/a@dev'))).toContain(
+      JSON.stringify(
+        join(workerOutput(join(repo, 'apps/a')), 'bundle/fixture-worker.ts'),
+      ),
+    );
+  });
+
   it('replaces an earlier build, so no file of it is served', () => {
     const { repo, run, dir } = world();
     const stale = join(builtProject(dir, 'apps/a@dev'), 'stale.js');
