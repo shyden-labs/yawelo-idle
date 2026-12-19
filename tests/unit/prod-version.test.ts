@@ -3,9 +3,9 @@ import { versionFor } from '../../scripts/prod-version';
 
 /**
  * Finding the production Worker version a rollback returns to (#621 AC6):
- * each deploy is tagged with its commit (`wrangler deploy --tag`), and
- * `wrangler versions list --json` reports the tag as
- * `annotations["workers/tag"]` (read in wrangler 4.148's own source).
+ * each deploy is tagged with its commit (`cf deploy --tag`), and
+ * `cf workers versions list` reports the tag as `annotations["workers/tag"]`
+ * (Cloudflare's API reference, Workers > Versions).
  */
 const A = 'a'.repeat(40);
 const B = 'b'.repeat(40);

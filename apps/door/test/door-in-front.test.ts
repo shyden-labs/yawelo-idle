@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomBytes, type webcrypto } from 'node:crypto';
-import { unstable_startWorker } from 'wrangler';
 import { bindings } from 'cf/config';
+import { Miniflare } from 'miniflare';
 import { createWorkerServer } from '../../../tests/support/create-covered-server';
-import { coveredStartWorker } from '../../../tests/support/covered-start-worker';
+import { startBuiltWorker } from '../../../tests/support/built-worker';
+import { buildFolders } from '../../../tests/support/worker-builds';
 import { DOORS } from '../worker/door';
 import { PASS_HEADER, SIGNIN_ORIGIN } from '../worker/dev-pass/door';
 import { mintPass, type SigningKey } from '../worker/dev-pass/pass';
@@ -18,6 +19,7 @@ import { mintPass, type SigningKey } from '../worker/dev-pass/pass';
  * Door hosts come from DOORS, never written out (#784 AC1b).
  */
 
+const REPO = new URL('../../..', import.meta.url).pathname;
 const SECRET = randomBytes(32).toString('hex');
 const ORIGIN_DOMAIN = 'origins.invalid';
 const SYNC_WORKER = 'yawelo-idle-sync-dev';
@@ -54,8 +56,7 @@ const origins = createWorkerServer(
   { worker: 'apps/web@dev' },
 );
 
-type Door = Awaited<ReturnType<typeof unstable_startWorker>>;
-let door: Door | undefined;
+let door: Miniflare | undefined;
 
 /**
  * The DEV pass signing key for this run (#1078): the door is given its public
@@ -77,62 +78,31 @@ const throughDoor = async (
     signing,
     Math.floor(Date.now() / 1000),
   );
-  return started(door).fetch(`https://${host}${path}`, {
+  return started(door).dispatchFetch(`https://${host}${path}`, {
     headers: { ...headers, [PASS_HEADER]: pass },
   });
 };
 
-const started = (worker: Door | undefined): Door => {
+const started = (worker: Miniflare | undefined): Miniflare => {
   if (worker === undefined) throw new Error('the door did not start');
   return worker;
 };
 
-/**
- * The origin the door's outgoing request names, served by its local Worker.
- * Wrangler 4.169 types this handler as returning Node's own Response, and its
- * own handler returns `globalThis.fetch`'s answer, while the local Worker
- * answers with miniflare's (an older undici's): an ordinary answer is copied
- * into Node's Response (#1175).
- */
-const toOrigin = async (request: Request): Promise<Response> => {
+/** The origin the door's outgoing request names, served by its local Worker. */
+const toOrigin = (request: {
+  url: string;
+  method: string;
+  headers: Iterable<[string, string]>;
+}) => {
   const host = new URL(request.url).hostname;
   const worker = host.endsWith(`.${ORIGIN_DOMAIN}`)
     ? host.slice(0, -`.${ORIGIN_DOMAIN}`.length)
     : '';
   if (![SYNC_WORKER, SITE_WORKER].includes(worker))
     throw new Error(`no local origin for ${host}`);
-  const answer = await origins.getWorker(worker).fetch(request.url, {
+  return origins.getWorker(worker).fetch(request.url, {
     method: request.method,
     headers: Object.fromEntries(request.headers),
-  });
-  if (answer.status !== 101)
-    return new Response(answer.body, {
-      status: answer.status,
-      statusText: answer.statusText,
-      headers: [...answer.headers],
-    });
-  // This handoff is Node's fetch, whose WebSocket client offers compression
-  // that the door's own request never did, so the origin's 101 names an
-  // extension and the door refuses it ("added Sec-WebSocket-Extensions when
-  // client did not offer any", PR #940's run on 948ebee1). The 101 goes back
-  // without that one header, as the origin answers the door's real request.
-  // It stays miniflare's Response, the one that carries a WebSocket: Node's
-  // refuses status 101 ("init["status"] must be in the range of 200 to 599",
-  // measured on Node 26.13.0, #1175).
-  const headers = Object.fromEntries(answer.headers);
-  delete headers['sec-websocket-extensions'];
-  const Answer = answer.constructor as new (
-    body: null,
-    init: {
-      status: number;
-      headers: Record<string, string>;
-      webSocket: unknown;
-    },
-  ) => Response;
-  return new Answer(null, {
-    status: 101,
-    headers,
-    webSocket: answer.webSocket,
   });
 };
 
@@ -145,33 +115,26 @@ beforeAll(async () => {
   const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
   publicKeys = JSON.stringify({ harness: jwk.x });
   await origins.listen();
-  // Counted under coverage from its instrumented build (#1093 AC2).
-  door = await coveredStartWorker(
+  door = await startBuiltWorker(
     {
-      config: new URL('../wrangler.jsonc', import.meta.url).pathname,
-      bindings: {
-        ORIGIN_DOMAIN: { type: 'plain_text', value: ORIGIN_DOMAIN },
-        DEV_PASS_KEYS: { type: 'plain_text', value: publicKeys },
-        DEV_DOOR_SECRET: { type: 'secret_text', value: SECRET },
+      worker: 'apps/door@prod',
+      // The deploy's secrets, as test-only values.
+      env: {
+        ORIGIN_DOMAIN: { type: 'text', value: ORIGIN_DOMAIN },
+        DEV_PASS_KEYS: { type: 'text', value: publicKeys },
+        DEV_DOOR_SECRET: { type: 'text', value: SECRET },
         TEST_DOOR_SECRET: {
-          type: 'secret_text',
+          type: 'text',
           value: randomBytes(32).toString('hex'),
         },
       },
-      dev: {
-        server: { port: 0 },
-        inspector: false,
-        watch: false,
-        outboundService: toOrigin,
-        // Keep each request's own host: by default wrangler rewrites every
-        // request to the first route's host (dev.), measured in PR #940's run
-        // on 105ad6ee, where a request to the sync Worker's door reached the
-        // site's (installed wrangler, getUserWorkerInnerUrlOverrides).
-        inferOriginFromRoutes: false,
-        structuredLogsHandler: (log: Log) => doorLogs.push(log),
-      },
+      outbound: toOrigin,
+      onLog: (log) => doorLogs.push(log),
     },
-    { start: unstable_startWorker },
+    {
+      create: (options) => new Miniflare(options),
+      ...buildFolders(REPO, process.env['WORKER_COVERAGE_DIR']),
+    },
   );
 });
 
@@ -200,7 +163,7 @@ describe('the sync Worker behind its door (#784 AC4)', () => {
 describe('the DEV pass at the dev doors (#1078 AC1)', () => {
   it('sends a page request with no pass to sign in, reaching no origin', async () => {
     const host = doorTo(SITE_WORKER);
-    const response = await started(door).fetch(`https://${host}/play`, {
+    const response = await started(door).dispatchFetch(`https://${host}/play`, {
       headers: { accept: 'text/html' },
       redirect: 'manual',
     });
@@ -214,7 +177,7 @@ describe('the DEV pass at the dev doors (#1078 AC1)', () => {
   });
 
   it('refuses an API request with no pass, 401', async () => {
-    const response = await started(door).fetch(
+    const response = await started(door).dispatchFetch(
       `https://${doorTo(SYNC_WORKER)}/health`,
     );
     expect(response.status).toBe(401);
@@ -227,7 +190,7 @@ describe('the DEV pass at the dev doors (#1078 AC1)', () => {
       signing,
       Math.floor(Date.now() / 1000),
     );
-    const response = await started(door).fetch(
+    const response = await started(door).dispatchFetch(
       `https://${doorTo(SYNC_WORKER)}/health`,
       { headers: { [PASS_HEADER]: pass } },
     );

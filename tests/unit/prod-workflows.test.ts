@@ -143,19 +143,16 @@ describe('the production release (#621 AC4)', () => {
     expect(build.env).toEqual({ YAWELO_IDLE_COMMIT: '${{ github.sha }}' });
   });
 
-  it('deploys the holding config, named from the repository root, tagged with the commit so a rollback can find it', () => {
-    // From a subfolder of a workspace, npx runs wrangler at the workspace's
-    // root, which reads apps/site/wrangler.jsonc, the dev site, instead
-    // (measured 2026-10-16: deploy-dev run 38889757344 redeployed the dev site
-    // from apps/site/holding-dev). So no wrangler step runs from a subfolder.
+  it('deploys the holding page it built, tagged with the commit so a rollback can find it', () => {
     const deploy = step(
       'deploy-prod.yml',
       'deploy',
       'Deploy the holding page, tagged with this commit',
     );
-    expect(deploy['working-directory']).toBeUndefined();
+    // cf reads the config of the folder it runs in (#1238).
+    expect(deploy['working-directory']).toBe('apps/site');
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/site/holding/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
+      'npx --no cf deploy --prebuilt --mode holding --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
     );
   });
 
@@ -186,15 +183,15 @@ describe('the production release (#621 AC4)', () => {
     );
   });
 
-  it('deploys the API reserve config, named from the repository root, tagged with the commit', () => {
+  it('builds and deploys the API reserve, tagged with the commit', () => {
     const deploy = step(
       'deploy-prod.yml',
       'deploy',
       'Deploy the API reserve, tagged with this commit',
     );
-    expect(deploy['working-directory']).toBeUndefined();
+    expect(deploy['working-directory']).toBe('apps/sync-worker');
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/sync-worker/reserve/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
+      'npx --no cf deploy --mode reserve --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
     );
   });
 
@@ -225,31 +222,33 @@ describe('the production rollback (#621 AC6)', () => {
     expect(environmentOf(rollback)).toBe('production');
   });
 
-  it('finds the version by its commit tag, from the repository root, passing the commit through the environment', () => {
+  it('finds the version by its commit tag, passing the commit through the environment', () => {
     const find = step(
       'rollback-prod.yml',
       'rollback',
       'Find the version tagged with that commit',
     );
-    expect(find['working-directory']).toBeUndefined();
     expect(find.env?.['COMMIT']).toBe('${{ inputs.commit }}');
     expect(find.run).toContain(
-      'npx --no wrangler versions list --config apps/site/holding/wrangler.jsonc --json > "$RUNNER_TEMP/versions.json"',
+      'npx --no cf workers versions list --worker yawelo-idle-site --per-page 100 > "$RUNNER_TEMP/versions.json"',
     );
     expect(find.run).toContain(
       'node scripts/prod-version.ts "$RUNNER_TEMP/versions.json" "$COMMIT"',
     );
   });
 
-  it('rolls back the holding Worker, named from the repository root', () => {
+  it('sends all of production’s traffic to that version, a changed secret not stopping it', () => {
     const roll = step(
       'rollback-prod.yml',
       'rollback',
       'Roll production back to it',
     );
-    expect(roll['working-directory']).toBeUndefined();
     expect(roll.run).toBe(
-      'npx --no wrangler rollback "$VERSION" --config apps/site/holding/wrangler.jsonc --message "rollback to $COMMIT" --yes',
+      [
+        'body="$(jq -nc --arg version "$VERSION" --arg message "rollback to $COMMIT" \'{strategy: "percentage", versions: [{version_id: $version, percentage: 100}], annotations: {"workers/message": $message}}\')"',
+        'npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body"',
+        '',
+      ].join('\n'),
     );
   });
 
@@ -327,16 +326,16 @@ describe('the front door deploys with the release, after the site is verified (#
     );
   });
 
-  it('deploys the door config, named from the repository root, with its secrets, tagged with the commit', () => {
+  it('builds and deploys the door with its secrets, tagged with the commit', () => {
     const deploy = step('deploy-prod.yml', 'deploy', 'Deploy the front door');
-    expect(deploy['working-directory']).toBeUndefined();
+    expect(deploy['working-directory']).toBe('apps/door');
     expect(deploy.env).toEqual({
       CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
       CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
       SECRETS_FILE: '${{ steps.door-secrets.outputs.path }}',
     });
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/door/wrangler.jsonc --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"',
+      'npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"',
     );
   });
 

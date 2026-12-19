@@ -10,7 +10,7 @@ import {
 /**
  * The front door's secrets file (#784): the door's deploy uploads its origin
  * domain and the two door secrets from `production` environment secrets with
- * the Worker itself (`wrangler deploy --secrets-file`), so nobody types one
+ * the Worker itself (`cf deploy --secrets-file`), so nobody types one
  * into Cloudflare. The DEV pass public keys (#1078) come with them, from a
  * `production` environment variable: public, but the door holds no variable. A missing one stops the deploy, naming the GitHub secret.
  * Where the file goes is scripts/secrets-file.ts's rule.

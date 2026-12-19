@@ -63,7 +63,6 @@ const SCRIPTS = [
   'scripts/verify-door.ts',
   'scripts/verify-prod.ts',
   'scripts/verify-roadmap.ts',
-  'scripts/worker-coverage-build.ts',
   'scripts/worker-coverage-report.ts',
 ] as const;
 

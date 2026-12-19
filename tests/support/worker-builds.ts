@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 /** Every Worker the suites start from a `cf` build. */
 export const CF_WORKERS: readonly string[] = [
+  'apps/door@prod',
   'apps/site@dev',
   'apps/site@roadmap-test',
   'apps/sync-worker@dev',
