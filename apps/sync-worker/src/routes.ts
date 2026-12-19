@@ -27,7 +27,12 @@ import {
   type Limit,
 } from './limit';
 import { isStaff } from './staff';
-import { resolution, RESOLUTION_MAX_BYTES } from './staff-reports';
+import {
+  groupByItem,
+  resolution,
+  RESOLUTION_MAX_BYTES,
+  type ReportRow,
+} from './staff-reports';
 import { readBody, readQuery } from './validate';
 
 /** A prepared D1 statement, as far as the routes use one. */
@@ -207,13 +212,45 @@ async function contentReportsHealth(
   return json({ ok: true }, 200);
 }
 
-// Both do nothing until their real-D1 tests are seen red (#52 AC5).
-const staffReports = (): Promise<Response> => Promise.resolve(json({}, 200));
+/** The most reports one list gives; the rest follow as these are dealt with. */
+const STAFF_PAGE = 200;
 
-const resolveReport = async (request: Request): Promise<Response> => {
+/** The staff list: how many reports are open, and the oldest, by item. */
+async function staffReports(
+  _request: Request,
+  env: SyncEnv,
+): Promise<Response> {
+  const { results } = await env.DB.prepare(
+    `SELECT id, created_at, course, kind, item_id, problem, suggestion, note,
+       app_version, content_version, COUNT(*) OVER () AS open
+     FROM content_reports ORDER BY created_at, id LIMIT ?`,
+  )
+    .bind(STAFF_PAGE)
+    .all();
+  const rows = results as (ReportRow & { readonly open: number })[];
+  return json({ open: rows[0]?.open ?? 0, items: groupByItem(rows) }, 200);
+}
+
+/**
+ * Staff have dealt with a report: its row goes. Why it went is kept in the
+ * item's history in git (design §B.3), not here.
+ */
+async function resolveReport(
+  request: Request,
+  env: SyncEnv,
+  id: string,
+): Promise<Response> {
   const body = await readBody(request, resolution, RESOLUTION_MAX_BYTES);
-  return body.ok ? json({ error: 'not_found' }, 404) : body.response;
-};
+  if (!body.ok) return body.response;
+  const gone = await env.DB.prepare(
+    'DELETE FROM content_reports WHERE id = ? RETURNING id',
+  )
+    .bind(id)
+    .first();
+  return gone === null
+    ? json({ error: 'not_found' }, 404)
+    : json({ id, outcome: body.data.outcome }, 200);
+}
 
 export const ROUTES: Readonly<
   Record<
