@@ -126,7 +126,7 @@ function judgeShop(
   const [held] = Object.keys(state.words);
   at(
     'practice',
-    { type: 'answerPractice', itemId: held ?? 'no-word-held' },
+    { type: 'answerPractice', itemId: held ?? 'no-word-held', correct: true },
     shop.practice.available,
   );
 }

@@ -38,7 +38,11 @@ export type GameEvent = Stamp &
         readonly latencyMs: number;
         readonly promptType: PromptType;
       }
-    | { readonly type: 'answerPractice'; readonly itemId: string }
+    | {
+        readonly type: 'answerPractice';
+        readonly itemId: string;
+        readonly correct: boolean;
+      }
     | { readonly type: 'buyUpgrade'; readonly id: string }
     | {
         readonly type: 'startJourney';
@@ -117,7 +121,11 @@ const SHAPES: Readonly<Record<EventType, readonly Field[]>> = {
     { name: 'latencyMs', kind: 'integer', min: 0 },
     { name: 'promptType', kind: 'promptType' },
   ],
-  answerPractice: [...STAMP, { name: 'itemId', kind: 'string' }],
+  answerPractice: [
+    ...STAMP,
+    { name: 'itemId', kind: 'string' },
+    { name: 'correct', kind: 'boolean' },
+  ],
   buyUpgrade: [...STAMP, { name: 'id', kind: 'string' }],
   startJourney: [
     ...STAMP,
