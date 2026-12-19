@@ -14,7 +14,20 @@ export function packOf(course: CourseData): Record<string, unknown> {
       pick(region).map((item) => ({ ...item, region: region.id })),
     );
   const ids = (items: readonly LexiconItem[]) => items.map(({ id }) => id);
-  const licensed = { source: 'original', licence: 'CC-BY-NC-SA-4.0' };
+  const provenance = {
+    source: 'original',
+    licence: 'CC-BY-NC-SA-4.0',
+    review: {
+      status: 'draft',
+      reviewer: null,
+      reviewedAt: null,
+      notes: null,
+      sources: [],
+      backTranslation: null,
+      labelAudit: null,
+      history: [],
+    },
+  };
   const words = regions.flatMap((region) => [
     ...region.destinations.flatMap(({ lexicon }) => lexicon),
     ...region.cultureCards.flatMap(({ phrasePack }) => phrasePack),
@@ -31,31 +44,21 @@ export function packOf(course: CourseData): Record<string, unknown> {
     encounters: inRegions((region) => region.encounters),
     lexicon: words.map((word) => ({
       ...word,
-      ...licensed,
+      ...provenance,
       target: word.id,
       translations: [word.id],
       pos: 'noun',
       example: { target: word.id, translation: word.id },
-      review: {
-        status: 'draft',
-        reviewer: null,
-        reviewedAt: null,
-        notes: null,
-        sources: [],
-        backTranslation: null,
-        labelAudit: null,
-        history: [],
-      },
     })),
     cardSets: inRegions((region) => region.cardSets),
     cultureCards: inRegions((region) => region.cultureCards).map((card) => ({
       ...card,
-      ...licensed,
+      ...provenance,
       phrasePack: ids(card.phrasePack),
     })),
     grammarNodes: inRegions((region) => region.grammarNodes).map((node) => ({
       ...node,
-      ...licensed,
+      ...provenance,
       derived: ids(node.derived),
     })),
     motifs: [],

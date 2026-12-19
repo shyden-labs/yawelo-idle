@@ -4,12 +4,13 @@
  *
  * The pack is the spec's flat shape. Lexicon items carry exactly #101 AC2's
  * fields, and the kinds core plays carry what its `CourseData` reads (#462).
- * Motifs and story lines carry their id, source and licence (#102) until the
- * story that reads more adds it (#110). Every object is strict (AC4), so a typo
+ * Motifs and story lines carry their id and provenance until the story that
+ * reads more adds it (#110, #115). Every object is strict (AC4), so a typo
  * such as `translation` is refused rather than ignored.
  */
 import { z } from 'zod';
 import { CEFR_LEVELS } from '@yawelo-idle/core';
+import { resolveReferences } from './project.ts';
 
 const LANGUAGES = ['en', 'id'] as const;
 const REVIEW_STATUSES = [
@@ -74,11 +75,12 @@ const isVisible = (text: string | null): boolean =>
 /**
  * The evidence a `claude-checked` block is missing (#51 AC2, spec D18): two
  * distinct sources, a back-translation, and a label audit when the text is
- * three words or fewer. Each entry is the field and why.
+ * three words or fewer. Each entry is the field and why. `text` is null for a
+ * kind whose text a later story adds, which no label audit can judge yet.
  */
 export function missingEvidence(
   block: Review,
-  text: string,
+  text: string | null,
 ): readonly (readonly [field: string, message: string])[] {
   if (block.status !== 'claude-checked') return [];
   const missing: (readonly [string, string])[] = [];
@@ -86,13 +88,23 @@ export function missingEvidence(
     missing.push(['sources', 'needs at least two distinct source ids']);
   if (!isVisible(block.backTranslation))
     missing.push(['backTranslation', 'is required on a claude-checked item']);
-  if (wordCount(text) <= LABEL_AUDIT_MAX_WORDS && !isVisible(block.labelAudit))
+  if (
+    text !== null &&
+    wordCount(text) <= LABEL_AUDIT_MAX_WORDS &&
+    !isVisible(block.labelAudit)
+  )
     missing.push([
       'labelAudit',
       `is required on a claude-checked item of ${String(LABEL_AUDIT_MAX_WORDS)} words or fewer`,
     ]);
   return missing;
 }
+
+/**
+ * What every content item records: its source and licence (#102 AC3), and its
+ * review block (#922 AC2; spec §5.2).
+ */
+const provenance = { source: z.string(), licence: z.string(), review };
 
 /** The tags an item pays on: at least one, none twice. */
 const tags = z
@@ -119,19 +131,14 @@ const lexiconItem = z.strictObject({
     .optional(),
   // Spoken audio is a later update (spec D5); the slot exists and is unused.
   audio: z.string().optional(),
-  source: z.string(),
-  licence: z.string(),
-  review,
+  ...provenance,
 });
 
 /** A kind no story reads yet: an id and nothing else. */
 const idOnly = z.strictObject({ id: z.string() });
 
-/** The source and licence every content item records (#102 AC3). */
-const licensed = { source: z.string(), licence: z.string() };
-
-/** A licensed kind whose own fields a later story adds (#110). */
-const licensedItem = z.strictObject({ id: z.string(), ...licensed });
+/** A content kind whose own fields a later story adds (#110, #115). */
+const contentItem = z.strictObject({ id: z.string(), ...provenance });
 
 /** A permanent production bonus, as a share of output: 0.05 is 5%. */
 const bonus = z.number().positive();
@@ -174,7 +181,7 @@ const cultureCard = z.strictObject({
   festival: z
     .strictObject({ windows: z.array(festivalWindow).min(1) })
     .exactOptional(),
-  ...licensed,
+  ...provenance,
 });
 
 const grammarNode = z.strictObject({
@@ -182,7 +189,7 @@ const grammarNode = z.strictObject({
   region: z.string(),
   roots: z.array(z.string()).min(1),
   derived: z.array(z.string()),
-  ...licensed,
+  ...provenance,
 });
 
 export const courseSchema = z
@@ -197,8 +204,8 @@ export const courseSchema = z
     grammarNodes: z.array(grammarNode),
     cardSets: z.array(cardSet),
     cultureCards: z.array(cultureCard),
-    motifs: z.array(licensedItem),
-    story: z.array(licensedItem),
+    motifs: z.array(contentItem),
+    story: z.array(contentItem),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
@@ -207,14 +214,19 @@ export const courseSchema = z
         path: ['targetLang'],
         message: `is the same as sourceLang (${course.sourceLang})`,
       });
-    course.lexicon.forEach((item, index) => {
-      for (const [field, message] of missingEvidence(item.review, item.target))
-        context.addIssue({
-          code: 'custom',
-          path: ['lexicon', index, 'review', field],
-          message,
-        });
-    });
+    for (const kind of CONTENT_KINDS)
+      course[kind].forEach((item, index) => {
+        const text =
+          'target' in item && typeof item.target === 'string'
+            ? item.target
+            : null;
+        for (const [field, message] of missingEvidence(item.review, text))
+          context.addIssue({
+            code: 'custom',
+            path: [kind, index, 'review', field],
+            message,
+          });
+      });
     if (course.targetLang !== 'en') return;
     course.lexicon.forEach((item, index) => {
       if (item.pronunciation === undefined)
@@ -235,23 +247,30 @@ const SHIPPED: ReadonlySet<Review['status']> = new Set([
   'native-reviewed',
 ]);
 
+/** The kinds holding content: each item has a source, a licence and a review. */
+export const CONTENT_KINDS = [
+  'lexicon',
+  'grammarNodes',
+  'cultureCards',
+  'motifs',
+  'story',
+] as const;
+
 /**
- * Why a loaded course may not ship (#51 AC4): every `draft` or `rejected`
- * item, named. Empty means every item ships. The review tool loads drafts,
- * so this is a separate gate from `loadCourse`.
+ * Why a loaded course may not ship (#51 AC4, #922 AC2): every `draft` or
+ * `rejected` item of every content kind, named. Empty means every item ships.
+ * The review tool loads drafts, so this is a separate gate from `loadCourse`.
  */
 export function shipErrors(course: CoursePack): readonly LoadError[] {
-  return course.lexicon.flatMap((item) =>
-    SHIPPED.has(item.review.status)
-      ? []
-      : [
-          {
-            kind: 'lexicon',
-            item: item.id,
-            field: 'review.status',
-            message: `lexicon ${item.id}: review.status is ${item.review.status}, which never ships`,
-          },
-        ],
+  return CONTENT_KINDS.flatMap((kind) =>
+    course[kind]
+      .filter((item) => !SHIPPED.has(item.review.status))
+      .map((item) => ({
+        kind,
+        item: item.id,
+        field: 'review.status',
+        message: `${kind} ${item.id}: review.status is ${item.review.status}, which never ships`,
+      })),
   );
 }
 
@@ -261,10 +280,12 @@ export function shipErrors(course: CoursePack): readonly LoadError[] {
  * and never stored, so the line goes by itself once a course is reviewed.
  */
 export function needsDisclosure(course: CoursePack): boolean {
-  return course.lexicon.some(
-    (item) =>
-      SHIPPED.has(item.review.status) &&
-      item.review.status !== 'native-reviewed',
+  return CONTENT_KINDS.some((kind) =>
+    course[kind].some(
+      (item) =>
+        SHIPPED.has(item.review.status) &&
+        item.review.status !== 'native-reviewed',
+    ),
   );
 }
 
@@ -402,14 +423,42 @@ function noEmptyStrings(course: CoursePack): StructureCheck {
   return verdict('no empty strings', leaves.length, errors);
 }
 
+/** Every tag on an Encounter is carried by a word, or it pays on nothing (#922 AC1). */
+function encounterTags(course: CoursePack): StructureCheck {
+  const carried = new Set(course.lexicon.flatMap((item) => item.tags));
+  const used = course.encounters.flatMap(({ id, tags: on }) =>
+    on.map((tag) => ({ id, tag })),
+  );
+  const errors = used
+    .filter(({ tag }) => !carried.has(tag))
+    .map(({ id, tag }) => ({
+      kind: 'encounters',
+      item: id,
+      field: 'tags',
+      message: `encounters ${id}: no word carries the tag ${tag}`,
+    }));
+  return verdict('Encounter tags', used.length, errors);
+}
+
+/** Every id one item uses for another resolves (#922 AC3). */
+function references(course: CoursePack): StructureCheck {
+  const { judged, errors } = resolveReferences(course);
+  return verdict('references', judged, errors);
+}
+
 /**
- * The structural mistakes that must never ship (#103; spec §5.5). Each check
+ * The structural mistakes that must never ship (#103, #922; spec §5.5). Each check
  * says how many units it judged, so one that read nothing cannot pass for a
  * clean result. Separate from `loadCourse`, which the review tool uses on
  * drafts, and for the build to run alongside `shipErrors` (#106).
  */
 export function structureChecks(course: CoursePack): readonly StructureCheck[] {
-  return [uniqueIds(course), noEmptyStrings(course)];
+  return [
+    uniqueIds(course),
+    noEmptyStrings(course),
+    encounterTags(course),
+    references(course),
+  ];
 }
 
 /**
@@ -506,22 +555,13 @@ export function licenceCheck(
   );
 }
 
-/** The content kinds that carry a licence, in the order they are judged. */
-export const LICENSED_KINDS = [
-  'lexicon',
-  'grammarNodes',
-  'cultureCards',
-  'motifs',
-  'story',
-] as const;
-
 /**
  * The licence guard over every content kind of a course (#102 AC1 to AC3),
  * one verdict per kind. Separate from `loadCourse`, like `structureChecks`,
  * for the content build to run beside them (#106).
  */
 export function licenceChecks(course: CoursePack): readonly StructureCheck[] {
-  return LICENSED_KINDS.map((kind) => licenceCheck(kind, course[kind]));
+  return CONTENT_KINDS.map((kind) => licenceCheck(kind, course[kind]));
 }
 
 export * from './evidence.ts';
