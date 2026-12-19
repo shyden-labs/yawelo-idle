@@ -20,6 +20,13 @@ export interface Reply {
   readonly body: string;
 }
 
+/** A refused decision: why, and the item as it was typed. */
+export interface Refusal {
+  readonly status: number;
+  readonly message: string;
+  readonly item?: string;
+}
+
 /** The course files the tool may open: their names, and a read by name. */
 export interface Courses {
   readonly names: readonly string[];
@@ -299,7 +306,12 @@ const parsed = (text: string): { json: unknown } | { error: string } => {
  * Answers one address. A course is found by matching the address against the
  * known names, so no part of an address ever becomes a file path.
  */
-export function respond(url: string, { names, read }: Courses): Reply {
+export function respond(
+  url: string,
+  { names, read }: Courses,
+  refusal?: Refusal,
+): Reply {
+  if (refusal !== undefined) throw new Error('not written');
   const [path = '', query = ''] = url.split('?', 2);
   if (path === '/')
     return page(

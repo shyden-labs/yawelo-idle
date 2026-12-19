@@ -4,7 +4,7 @@
  *
  *   npm run review [-- <port>]
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, renameSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -20,6 +20,15 @@ export interface ReviewOptions {
   readonly host?: string;
   /** 0 picks a free port. */
   readonly port: number;
+}
+
+/** Replaces a file whole, so a crash leaves the old one or the new one. */
+export function saveFile(
+  path: string,
+  text: string,
+  replace: (from: string, to: string) => void = renameSync,
+): void {
+  throw new Error(`not written: ${path} ${text} ${replace.name}`);
 }
 
 /** The names of the courses in `dir`, read at each request so a new one shows. */
