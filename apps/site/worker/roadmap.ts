@@ -168,8 +168,8 @@ interface State {
   lastCheckAt: number | null;
   /** When the last read that succeeded started (#1074). */
   lastGoodReadAt: number | null;
-  /** The Worker version that made the last good read (#1074). */
-  readByVersion: string | null;
+  /** The Worker version that made the last good check (#1074, #1279). */
+  checkedByVersion: string | null;
   drift: number;
   driftTotal: number;
   lastDriftAt: number | null;
@@ -189,7 +189,7 @@ const EMPTY: State = {
   lastEventAt: null,
   lastCheckAt: null,
   lastGoodReadAt: null,
-  readByVersion: null,
+  checkedByVersion: null,
   drift: 0,
   driftTotal: 0,
   lastDriftAt: null,
@@ -333,8 +333,8 @@ export class Roadmap extends DurableObject<RoadmapEnv> {
 
   /**
    * A visit (#1074): when no visit's read runs, the last good read is over
-   * REFRESH_AFTER_MS old or was made by another Worker version, and no read
-   * failed within REFRESH_AFTER_MS, starts one, tells open pages the board is
+   * REFRESH_AFTER_MS old or this Worker version has made no good check yet,
+   * and no read failed within REFRESH_AFTER_MS, starts one, tells open pages the board is
    * stale, and tells them again when it ends. True when it started one.
    */
   private visit(): boolean {
@@ -345,7 +345,7 @@ export class Roadmap extends DurableObject<RoadmapEnv> {
     const s = this.state;
     // A deploy's first visit reads with the new code, so the record verify
     // judges is the deployed code's (#708).
-    if (within(s.lastGoodReadAt) && s.readByVersion === this.version())
+    if (within(s.lastGoodReadAt) && s.checkedByVersion === this.version())
       return false;
     // While reads fail, visits wait as long as a good read would, so a
     // failing GitHub is not asked again on every visit (PR #1088 review).
@@ -493,7 +493,8 @@ export class Roadmap extends DurableObject<RoadmapEnv> {
       }
       this.state.dropped = countDropped(dropped);
       this.state.lastGoodReadAt = startedAt;
-      this.state.readByVersion = this.version();
+      // A webhook's read is no check: the deployed code still owes one (#1279).
+      if (source === 'check') this.state.checkedByVersion = this.version();
       this.state.readFailingSince = null;
       this.state.readError = null;
     } catch (error) {
