@@ -8810,11 +8810,2410 @@
           }
         ]
       }
+    },
+    {
+      "id": "nangka",
+      "target": "nangka",
+      "register": "neutral",
+      "translations": ["jackfruit"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya suka nangka.",
+        "translation": "I like jackfruit.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:nangka",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/nangka",
+          "https://kbbi.kemendikdasmen.go.id/entri/nangka"
+        ],
+        "backTranslation": "jackfruit | I like jackfruit.",
+        "labelAudit": "The fruit. The young, unripe kind is cooked as a vegetable.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/nangka."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/nangka."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): jackfruit | I like jackfruit."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The fruit. The young, unripe kind is cooked as a vegetable."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kelapa",
+      "target": "kelapa",
+      "register": "neutral",
+      "translations": ["coconut"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya minum air kelapa.",
+        "translation": "I drink coconut water.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:kelapa",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kelapa",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kelapa"
+        ],
+        "backTranslation": "coconut | I drink coconut water.",
+        "labelAudit": "The coconut fruit. The milk pressed from its flesh is \"santan\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kelapa."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kelapa."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): coconut | I drink coconut water."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The coconut fruit. The milk pressed from its flesh is \"santan\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "masak",
+      "target": "masak",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "memasak",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to cook"],
+      "pos": "verb",
+      "tags": ["food", "family"],
+      "example": {
+        "target": "Ibu masak di rumah.",
+        "translation": "Mother cooks at home.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:masak",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": "\"memasak\" rests on Wiktionary; KBBI.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/masak",
+          "https://kbbi.kemendikdasmen.go.id/entri/masak"
+        ],
+        "backTranslation": "Cook | Mother cooks at home.",
+        "labelAudit": "The short form, common in speech. \"Memasak\" means the same. As an adjective \"masak\" also means \"ripe\" or \"cooked\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/masak."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/masak."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Cook | Mother cooks at home."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Memasak\" means the same. As an adjective \"masak\" also means \"ripe\" or \"cooked\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sup",
+      "target": "sup",
+      "register": "neutral",
+      "translations": ["soup"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Sup ini panas.",
+        "translation": "This soup is hot.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:sup",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sup",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sup"
+        ],
+        "backTranslation": "soup | This soup is hot.",
+        "labelAudit": "Any soup. \"Soto\" is a kind of its own, with its own name.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sup."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sup."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): soup | This soup is hot."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Any soup. \"Soto\" is a kind of its own, with its own name."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "daging",
+      "target": "daging",
+      "register": "neutral",
+      "translations": ["meat"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya makan daging.",
+        "translation": "I eat meat.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:daging",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/daging",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/daging"
+        ],
+        "backTranslation": "meat | I eat meat.",
+        "labelAudit": "Meat of any kind. Beef is \"daging sapi\" and chicken is just \"ayam\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/daging."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/daging."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): meat | I eat meat."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Meat of any kind. Beef is \"daging sapi\" and chicken is just \"ayam\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hitam",
+      "target": "hitam",
+      "register": "neutral",
+      "translations": ["black"],
+      "pos": "adj",
+      "tags": ["food", "market"],
+      "example": {
+        "target": "Saya mau kopi hitam.",
+        "translation": "I want black coffee.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:hitam",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/hitam",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/hitam"
+        ],
+        "backTranslation": "black | I want black coffee.",
+        "labelAudit": "The colour. It comes after the noun: \"kopi hitam\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/hitam."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/hitam."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): black | I want black coffee."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The colour. It comes after the noun: \"kopi hitam\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "santan",
+      "target": "santan",
+      "register": "neutral",
+      "translations": ["coconut milk"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Nasi ini pakai santan.",
+        "translation": "This rice has coconut milk in it.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:santan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/santan",
+          "https://kbbi.kemendikdasmen.go.id/entri/santan"
+        ],
+        "backTranslation": "coconut cream | This rice uses coconut milk.",
+        "labelAudit": "The rich milk pressed from grated coconut, not the clear water inside it (\"air kelapa\").",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/santan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/santan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): coconut cream | This rice uses coconut milk."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The rich milk pressed from grated coconut, not the clear water inside it (\"air kelapa\")."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sarapan",
+      "target": "sarapan",
+      "register": "neutral",
+      "translations": ["breakfast", "to have breakfast"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya sarapan jam tujuh.",
+        "translation": "I have breakfast at seven.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:sarapan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sarapan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sarapan"
+        ],
+        "backTranslation": "breakfast | I have breakfast at seven o'clock.",
+        "labelAudit": "The morning meal. The same word is also the verb.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sarapan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sarapan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): breakfast | I have breakfast at seven o'clock."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The morning meal. The same word is also the verb."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "daun",
+      "target": "daun",
+      "register": "neutral",
+      "translations": ["leaf"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Daun ini besar.",
+        "translation": "This leaf is big.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:daun",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/daun",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/daun"
+        ],
+        "backTranslation": "leaf | This leaf is big.",
+        "labelAudit": "A leaf of a plant. Banana leaves (\"daun pisang\") serve as plates and wrappers.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/daun."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/daun."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): leaf | This leaf is big."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A leaf of a plant. Banana leaves (\"daun pisang\") serve as plates and wrappers."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goreng",
+      "target": "goreng",
+      "register": "neutral",
+      "translations": ["fried"],
+      "pos": "adj",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya makan ayam goreng.",
+        "translation": "I eat fried chicken.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:goreng",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/goreng",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/goreng"
+        ],
+        "backTranslation": "fry | I eat fried chicken.",
+        "labelAudit": "Cooked in oil. It comes after the food: \"nasi goreng\", \"ayam goreng\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/goreng."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/goreng."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): fry | I eat fried chicken."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Cooked in oil. It comes after the food: \"nasi goreng\", \"ayam goreng\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "udang",
+      "target": "udang",
+      "register": "neutral",
+      "translations": ["prawn", "shrimp"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya beli udang di pasar.",
+        "translation": "I buy prawns at the market.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:udang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/udang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/udang"
+        ],
+        "backTranslation": "shrimp | I bought shrimp at the market.",
+        "labelAudit": "The sea animal, any size: British \"prawn\" or American \"shrimp\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/udang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/udang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): shrimp | I bought shrimp at the market."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The sea animal, any size: British \"prawn\" or American \"shrimp\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "resep",
+      "target": "resep",
+      "register": "neutral",
+      "translations": ["recipe"],
+      "pos": "noun",
+      "tags": ["food", "family"],
+      "example": {
+        "target": "Ini resep nenek saya.",
+        "translation": "This is my grandmother's recipe.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:resep",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/resep",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/resep"
+        ],
+        "backTranslation": "recipe | This is my grandmother's recipe.",
+        "labelAudit": "Here, a cooking recipe. At a pharmacy, \"resep\" is a doctor's prescription.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/resep."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/resep."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): recipe | This is my grandmother's recipe."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Here, a cooking recipe. At a pharmacy, \"resep\" is a doctor's prescription."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kedelai",
+      "target": "kedelai",
+      "register": "neutral",
+      "translations": ["soybean"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Tempe dibuat dari kedelai.",
+        "translation": "Tempe is made from soybeans.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:kedelai",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kedelai",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kedelai"
+        ],
+        "backTranslation": "soya bean | Tempeh is made from soybeans.",
+        "labelAudit": "The bean that tempe and tofu are made from.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kedelai."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kedelai."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): soya bean | Tempeh is made from soybeans."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The bean that tempe and tofu are made from."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tahu",
+      "target": "tahu",
+      "register": "neutral",
+      "translations": ["tofu"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya suka tahu goreng.",
+        "translation": "I like fried tofu.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:tahu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/tahu",
+          "https://kbbi.kemendikdasmen.go.id/entri/tahu"
+        ],
+        "backTranslation": "know | I like fried tofu.",
+        "labelAudit": "Here, the food. The verb \"tahu\" (to know) is spelled the same but said \"tau\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/tahu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/tahu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): know | I like fried tofu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Here, the food. The verb \"tahu\" (to know) is spelled the same but said \"tau\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sehat",
+      "target": "sehat",
+      "register": "neutral",
+      "translations": ["healthy"],
+      "pos": "adj",
+      "tags": ["food", "family"],
+      "example": {
+        "target": "Nenek saya sehat.",
+        "translation": "My grandmother is healthy.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:sehat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sehat",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sehat"
+        ],
+        "backTranslation": "Healthy | My grandmother is healthy.",
+        "labelAudit": "In good health. Also said of food that is good for you.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sehat."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sehat."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Healthy | My grandmother is healthy."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: In good health. Also said of food that is good for you."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bambu",
+      "target": "bambu",
+      "register": "neutral",
+      "translations": ["bamboo"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Rumah itu dari bambu.",
+        "translation": "That house is made of bamboo.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:bambu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bambu",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bambu"
+        ],
+        "backTranslation": "bamboo | The house is made of bamboo.",
+        "labelAudit": "The plant, and the material made from it.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bambu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bambu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): bamboo | The house is made of bamboo."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The plant, and the material made from it."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lagu",
+      "target": "lagu",
+      "register": "neutral",
+      "translations": ["song"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Saya suka lagu ini.",
+        "translation": "I like this song.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:lagu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/lagu",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/lagu"
+        ],
+        "backTranslation": "song | I like this song.",
+        "labelAudit": "A piece of music, usually with words. Music in general is \"musik\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/lagu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/lagu."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): song | I like this song."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A piece of music, usually with words. Music in general is \"musik\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bermain",
+      "target": "bermain",
+      "register": "neutral",
+      "translations": ["to play"],
+      "pos": "verb",
+      "tags": ["ceremony", "family"],
+      "example": {
+        "target": "Adik saya bermain di rumah.",
+        "translation": "My younger brother plays at home.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bermain",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bermain",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bermain"
+        ],
+        "backTranslation": "play | My little brother is playing at home.",
+        "labelAudit": "To play a game or have fun. For an instrument, say \"bermain\" or \"memainkan\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bermain."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bermain."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): play | My little brother is playing at home."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: To play a game or have fun. For an instrument, say \"bermain\" or \"memainkan\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "botol",
+      "target": "botol",
+      "register": "neutral",
+      "translations": ["bottle"],
+      "pos": "noun",
+      "tags": ["market", "food"],
+      "example": {
+        "target": "Saya beli dua botol air.",
+        "translation": "I buy two bottles of water.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:botol",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/botol",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/botol"
+        ],
+        "backTranslation": "bottle | I bought two bottles of water.",
+        "labelAudit": "A bottle of glass or plastic.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/botol."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/botol."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): bottle | I bought two bottles of water."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A bottle of glass or plastic."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jahe",
+      "target": "jahe",
+      "register": "neutral",
+      "translations": ["ginger"],
+      "pos": "noun",
+      "tags": ["food", "market"],
+      "example": {
+        "target": "Teh jahe ini enak.",
+        "translation": "This ginger tea is good.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:jahe",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/jahe",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/jahe"
+        ],
+        "backTranslation": "ginger | This ginger tea is delicious.",
+        "labelAudit": "The root used as a spice and in warm drinks.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/jahe."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/jahe."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): ginger | This ginger tea is delicious."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The root used as a spice and in warm drinks."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "keranjang",
+      "target": "keranjang",
+      "register": "neutral",
+      "translations": ["basket"],
+      "pos": "noun",
+      "tags": ["market"],
+      "example": {
+        "target": "Keranjang ini murah.",
+        "translation": "This basket is cheap.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:keranjang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/keranjang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/keranjang"
+        ],
+        "backTranslation": "basket | This basket is cheap.",
+        "labelAudit": "A basket for carrying things.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/keranjang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/keranjang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): basket | This basket is cheap."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A basket for carrying things."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "awan",
+      "target": "awan",
+      "register": "neutral",
+      "translations": ["cloud"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Awan itu hitam.",
+        "translation": "That cloud is black.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:awan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/awan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/awan"
+        ],
+        "backTranslation": "cloud | The clouds are black.",
+        "labelAudit": "A cloud in the sky.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/awan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/awan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): cloud | The clouds are black."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A cloud in the sky."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "biru",
+      "target": "biru",
+      "register": "neutral",
+      "translations": ["blue"],
+      "pos": "adj",
+      "tags": ["market"],
+      "example": {
+        "target": "Saya mau yang biru.",
+        "translation": "I want the blue one.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:biru",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/biru",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/biru"
+        ],
+        "backTranslation": "blue | I want the blue one.",
+        "labelAudit": "The colour. It comes after the noun: \"mobil biru\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/biru."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/biru."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): blue | I want the blue one."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The colour. It comes after the noun: \"mobil biru\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kain",
+      "target": "kain",
+      "register": "neutral",
+      "translations": ["cloth"],
+      "pos": "noun",
+      "tags": ["market"],
+      "example": {
+        "target": "Kain batik ini bagus.",
+        "translation": "This batik cloth is nice.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:kain",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kain",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kain"
+        ],
+        "backTranslation": "cloth | This batik cloth is nice.",
+        "labelAudit": "A piece of cloth. Also the long cloth worn wrapped around the waist.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kain."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kain."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): cloth | This batik cloth is nice."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A piece of cloth. Also the long cloth worn wrapped around the waist."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gedung",
+      "target": "gedung",
+      "register": "neutral",
+      "translations": ["building"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Gedung itu tinggi.",
+        "translation": "That building is tall.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:gedung",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/gedung",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/gedung"
+        ],
+        "backTranslation": "building | The building is tall.",
+        "labelAudit": "A large building such as an office. A home is \"rumah\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/gedung."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/gedung."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): building | The building is tall."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A large building such as an office. A home is \"rumah\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "atap",
+      "target": "atap",
+      "register": "neutral",
+      "translations": ["roof"],
+      "pos": "noun",
+      "tags": ["family"],
+      "example": {
+        "target": "Atap rumah saya merah.",
+        "translation": "The roof of my house is red.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:atap",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/atap",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/atap"
+        ],
+        "backTranslation": "roof | The roof of my house is red.",
+        "labelAudit": "The roof of a building.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/atap."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/atap."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): roof | The roof of my house is red."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The roof of a building."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kantor",
+      "target": "kantor",
+      "register": "neutral",
+      "translations": ["office"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Saya pergi ke kantor.",
+        "translation": "I go to the office.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kantor",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kantor",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kantor"
+        ],
+        "backTranslation": "office | I go to the office.",
+        "labelAudit": "The place where people work. A post office is \"kantor pos\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kantor."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kantor."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): office | I go to the office."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The place where people work. A post office is \"kantor pos\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jembatan",
+      "target": "jembatan",
+      "register": "neutral",
+      "translations": ["bridge"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Jembatan ini panjang.",
+        "translation": "This bridge is long.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:jembatan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/jembatan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/jembatan"
+        ],
+        "backTranslation": "bridge | This bridge is long.",
+        "labelAudit": "A bridge over water or a road.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/jembatan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/jembatan."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): bridge | This bridge is long."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A bridge over water or a road."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pulau",
+      "target": "pulau",
+      "register": "neutral",
+      "translations": ["island"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Madura adalah sebuah pulau.",
+        "translation": "Madura is an island.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:pulau",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pulau",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/pulau"
+        ],
+        "backTranslation": "island | Madura is an island.",
+        "labelAudit": "An island. It comes before the name: \"Pulau Madura\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pulau."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/pulau."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): island | Madura is an island."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: An island. It comes before the name: \"Pulau Madura\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "laut",
+      "target": "laut",
+      "register": "neutral",
+      "translations": ["sea"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Laut hari ini tenang.",
+        "translation": "The sea is calm today.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:laut",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/laut",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/laut"
+        ],
+        "backTranslation": "sea | The sea is calm today.",
+        "labelAudit": "The sea. A beach is \"pantai\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/laut."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/laut."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): sea | The sea is calm today."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: The sea. A beach is \"pantai\"."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "merdeka",
+      "target": "merdeka",
+      "register": "neutral",
+      "translations": ["independent", "free"],
+      "pos": "adj",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Indonesia sudah merdeka.",
+        "translation": "Indonesia is independent.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:merdeka",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/merdeka",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/merdeka"
+        ],
+        "backTranslation": "independent | Indonesia is independent.",
+        "labelAudit": "Free as a nation or a person. Free of charge is \"gratis\". Shouted as \"Merdeka!\" on 17 August.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/merdeka."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/merdeka."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): independent | Indonesia is independent."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Free as a nation or a person. Free of charge is \"gratis\". Shouted as \"Merdeka!\" on 17 August."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bendera",
+      "target": "bendera",
+      "register": "neutral",
+      "translations": ["flag"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Bendera Indonesia merah dan putih.",
+        "translation": "The Indonesian flag is red and white.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:bendera",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bendera",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bendera"
+        ],
+        "backTranslation": "flag | The Indonesian flag is red and white.",
+        "labelAudit": "A flag, such as a country's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bendera."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bendera."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): flag | The Indonesian flag is red and white."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A flag, such as a country's."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kerupuk",
+      "target": "kerupuk",
+      "register": "neutral",
+      "translations": ["crackers"],
+      "pos": "noun",
+      "tags": ["food", "ceremony"],
+      "example": {
+        "target": "Nasi goreng ini pakai kerupuk.",
+        "translation": "This fried rice comes with crackers.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:kerupuk",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kerupuk",
+          "https://kbbi.kemendikdasmen.go.id/entri/kerupuk"
+        ],
+        "backTranslation": "shrimp crisp | This fried rice is served with crackers.",
+        "labelAudit": "Light, crisp crackers, often of prawn or fish, eaten with a meal.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kerupuk."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/kerupuk."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): shrimp crisp | This fried rice is served with crackers."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Light, crisp crackers, often of prawn or fish, eaten with a meal."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pulang",
+      "target": "pulang",
+      "register": "neutral",
+      "translations": ["to go home"],
+      "pos": "verb",
+      "tags": ["family", "transport"],
+      "example": {
+        "target": "Saya pulang jam lima.",
+        "translation": "I go home at five.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:pulang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pulang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/pulang"
+        ],
+        "backTranslation": "go home | I came home at five o'clock.",
+        "labelAudit": "To return home, or to where you come from. \"Pergi\" is to go somewhere else.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pulang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/pulang."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): go home | I came home at five o'clock."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: To return home, or to where you come from. \"Pergi\" is to go somewhere else."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kampung",
+      "target": "kampung",
+      "register": "neutral",
+      "translations": ["village"],
+      "pos": "noun",
+      "tags": ["family"],
+      "example": {
+        "target": "Nenek saya tinggal di kampung.",
+        "translation": "My grandmother lives in the village.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:kampung",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kampung",
+          "https://kbbi.kemendikdasmen.go.id/entri/kampung"
+        ],
+        "backTranslation": "village | My grandmother lives in the village.",
+        "labelAudit": "A village, and also the place your family comes from. In a city it is a crowded neighbourhood.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kampung."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/kampung."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): village | My grandmother lives in the village."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: A village, and also the place your family comes from. In a city it is a crowded neighbourhood."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "macet",
+      "target": "macet",
+      "register": "neutral",
+      "translations": ["jammed"],
+      "pos": "adj",
+      "tags": ["transport"],
+      "example": {
+        "target": "Jalan ini macet.",
+        "translation": "This road is jammed.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "source": "wiktionary:macet",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:57:24Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/macet",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/macet"
+        ],
+        "backTranslation": "congested | This road is congested.",
+        "labelAudit": "Of traffic: hardly moving. Of a machine: stuck.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/macet."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/macet."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): congested | This road is congested."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Label audit recorded: Of traffic: hardly moving. Of a machine: stuck."
+          },
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
     }
   ],
   "grammarNodes": [],
-  "cardSets": [],
-  "cultureCards": [],
+  "cardSets": [
+    {
+      "id": "foods-of-jawa",
+      "region": "jawa",
+      "bonus": 0.25
+    },
+    {
+      "id": "crafts-of-jawa",
+      "region": "jawa",
+      "bonus": 0.25
+    },
+    {
+      "id": "days-out-in-jawa",
+      "region": "jawa",
+      "bonus": 0.25
+    }
+  ],
+  "cultureCards": [
+    {
+      "id": "gudeg",
+      "name": "Gudeg",
+      "kind": "food",
+      "fact": "Gudeg is young jackfruit simmered for hours with palm sugar and coconut milk. It comes from Yogyakarta, and it is sweet.",
+      "sensitivity": "An everyday dish sold all over the city. Nothing sacred or restricted.",
+      "region": "jawa",
+      "setId": "foods-of-jawa",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["nangka", "kelapa", "masak"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Gudeg",
+          "https://www.indonesia.travel/au/en/travel-ideas/gastronomy/yogyakarta---gudeg"
+        ],
+        "backTranslation": "Gudeg adalah nangka muda yang direbus selama berjam-jam dengan gula aren dan santan. Makanan ini berasal dari Yogyakarta, dan rasanya manis.",
+        "labelAudit": "The dish's own name. English has none for it. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rawon",
+      "name": "Rawon",
+      "kind": "food",
+      "fact": "Rawon is a beef soup from East Java. A nut called keluak turns it black and gives it a nutty taste.",
+      "sensitivity": "An everyday dish. It is beef, which some players do not eat, so the fact says so and asks nothing of them.",
+      "region": "jawa",
+      "setId": "foods-of-jawa",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["sup", "daging", "hitam"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Rawon",
+          "https://www.indonesia.travel/au-en/destination/java/east-java/rawon"
+        ],
+        "backTranslation": "Rawon adalah sup daging sapi dari Jawa Timur. Kacang yang disebut keluak membuat sup ini berwarna hitam dan memberikan rasa seperti kacang.",
+        "labelAudit": "The dish's own name. English has none for it. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nasi-liwet",
+      "name": "Nasi liwet",
+      "kind": "food",
+      "fact": "Nasi liwet is rice cooked in coconut milk, with chicken and egg on top. It comes from Solo in Central Java.",
+      "sensitivity": "An everyday dish. Nothing sacred or restricted.",
+      "region": "jawa",
+      "setId": "foods-of-jawa",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["santan", "sarapan", "daun"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Nasi_liwet",
+          "https://en.wikivoyage.org/wiki/Solo"
+        ],
+        "backTranslation": "Nasi liwet adalah nasi yang dimasak dengan santan, dengan tambahan ayam dan telur di atasnya. Makanan ini berasal dari Solo di Jawa Tengah.",
+        "labelAudit": "The dish's own name: \"nasi\" is cooked rice. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lumpia-semarang",
+      "name": "Lumpia Semarang",
+      "kind": "food",
+      "fact": "Spring rolls from Semarang are filled with bamboo shoots. The recipe grew out of Chinese and Javanese cooking.",
+      "sensitivity": "Credits both the Chinese and the Javanese side. The story of the couple said to have invented it is left out, as its sources disagree.",
+      "region": "jawa",
+      "setId": "foods-of-jawa",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["goreng", "udang", "resep"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Lumpia_semarang",
+          "https://www.meer.com/en/108750-lunpia-the-traditional-flavours-of-semarang-indonesia"
+        ],
+        "backTranslation": "Lumpia khas Semarang diisi dengan rebung. Resepnya berasal dari masakan Tionghoa dan Jawa.",
+        "labelAudit": "The dish's own name: spring rolls in the style of the city of Semarang. Also spelled \"lunpia\". The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tempe",
+      "name": "Tempe",
+      "kind": "food",
+      "fact": "Tempe is fermented soybeans pressed into a firm block, first made on Java. It can be fried, grilled or stewed.",
+      "sensitivity": "An everyday food. Nothing sacred or restricted.",
+      "region": "jawa",
+      "setId": "foods-of-jawa",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["kedelai", "tahu", "sehat"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Tempeh",
+          "https://artsandculture.google.com/story/ewVxU_e7OUS4_Q"
+        ],
+        "backTranslation": "Tempe adalah kedelai fermentasi yang dipadatkan menjadi balok padat, pertama kali dibuat di Jawa. Tempe dapat digoreng, dipanggang, atau direbus.",
+        "labelAudit": "The Indonesian spelling. English usually writes \"tempeh\". The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "angklung",
+      "name": "Angklung",
+      "kind": "custom",
+      "fact": "An angklung is made of bamboo tubes in a frame, and you shake it to play. Each angklung sounds a single note or chord, so a tune takes a group of players.",
+      "sensitivity": "Named as a Sundanese instrument by its sources. The card speaks of playing it together, which is open to anyone, and not of its older use in rice rituals.",
+      "region": "jawa",
+      "setId": "crafts-of-jawa",
+      "tags": ["ceremony"],
+      "bonus": 0.05,
+      "phrasePack": ["bambu", "lagu", "bermain"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://ich.unesco.org/en/RL/indonesian-angklung-00393",
+          "https://en.wikipedia.org/wiki/Angklung"
+        ],
+        "backTranslation": "Angklung terbuat dari tabung bambu yang disusun dalam kerangka, dan Anda menggoyangkannya untuk memainkannya. Setiap angklung menghasilkan satu nada atau akord, sehingga sebuah lagu membutuhkan sekelompok pemain.",
+        "labelAudit": "The instrument's own name, the same in English. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jamu",
+      "name": "Jamu",
+      "kind": "custom",
+      "fact": "Jamu is a herbal drink made from roots, leaves and spices. Women traditionally sell it from bottles carried in a basket.",
+      "sensitivity": "Makes no claim that jamu cures anything. Describes the sellers with respect, as UNESCO and Wikipedia do.",
+      "region": "jawa",
+      "setId": "crafts-of-jawa",
+      "tags": ["market"],
+      "bonus": 0.05,
+      "phrasePack": ["botol", "jahe", "keranjang"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://ich.unesco.org/en/RL/jamu-wellness-culture-01972",
+          "https://en.wikipedia.org/wiki/Jamu"
+        ],
+        "backTranslation": "Jamu adalah minuman herbal yang terbuat dari akar, daun, dan rempah-rempah. Secara tradisional, wanita menjualnya dari botol yang dibawa dalam keranjang.",
+        "labelAudit": "The drink's own name. English has none for it. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mega-mendung",
+      "name": "Mega mendung",
+      "kind": "motif",
+      "fact": "Mega mendung means rain clouds. This batik pattern from Cirebon layers them from white to deep blue, and shows Chinese influence.",
+      "sensitivity": "A public pattern from the north coast, on no palace list of restricted patterns (#110).",
+      "region": "jawa",
+      "setId": "crafts-of-jawa",
+      "tags": ["market"],
+      "bonus": 0.05,
+      "phrasePack": ["awan", "biru", "kain"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://artsandculture.google.com/asset/mega-mendung-cloth-unknown/vQHeg_FuSm4sww",
+          "https://journal.unismuh.ac.id/index.php/harmoni/article/download/12698/pdf"
+        ],
+        "backTranslation": "Mega mendung berarti awan hujan. Pola batik dari Cirebon ini melapisi awan-awan tersebut dari putih ke biru tua, dan menunjukkan pengaruh Tiongkok.",
+        "labelAudit": "The pattern's own name, kept as it is. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gedung-sate",
+      "name": "Gedung Sate",
+      "kind": "place",
+      "fact": "This office building in Bandung is named after satay: the ornament on its roof looks like a skewer. The governor of West Java works here.",
+      "sensitivity": "A government building. It was built under Dutch rule, which the fact neither praises nor hides behind a date.",
+      "region": "jawa",
+      "setId": "days-out-in-jawa",
+      "tags": ["transport"],
+      "bonus": 0.05,
+      "phrasePack": ["gedung", "atap", "kantor"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Gedung_Sate",
+          "https://www.bandung.go.id/features/detail/32/gedung-sate?lang=en"
+        ],
+        "backTranslation": "Gedung perkantoran di Bandung ini dinamai berdasarkan sate: ornamen di atapnya menyerupai tusuk sate. Gubernur Jawa Barat bekerja di sini.",
+        "labelAudit": "The building's own name. It means \"satay building\". The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "suramadu",
+      "name": "Suramadu",
+      "kind": "place",
+      "fact": "This bridge joins Surabaya to the island of Madura. It opened in 2009, is over five kilometres long, and takes its name from both ends.",
+      "sensitivity": "A road bridge. Nothing sacred or restricted.",
+      "region": "jawa",
+      "setId": "days-out-in-jawa",
+      "tags": ["transport"],
+      "bonus": 0.05,
+      "phrasePack": ["jembatan", "pulau", "laut"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Suramadu_Bridge",
+          "https://en.wikivoyage.org/wiki/Madura"
+        ],
+        "backTranslation": "Jembatan ini menghubungkan Surabaya dengan pulau Madura. Dibuka pada tahun 2009, jembatan ini memiliki panjang lebih dari lima kilometer, dan namanya diambil dari kedua ujungnya.",
+        "labelAudit": "The bridge's own name, from Surabaya and Madura. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tujuh-belas-agustus",
+      "name": "17 Agustus",
+      "kind": "festival",
+      "fact": "Indonesia declared its independence on 17 August 1945. Every year, streets and villages hold games, such as eating a prawn cracker off a string with no hands.",
+      "sensitivity": "A national day for everyone, not a religious one. The games are told as the fun they are.",
+      "region": "jawa",
+      "setId": "days-out-in-jawa",
+      "tags": ["ceremony"],
+      "bonus": 0.05,
+      "phrasePack": ["merdeka", "bendera", "kerupuk"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Independence_Day_(Indonesia)",
+          "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/17/indonesia039s-independence-day-games-why-we-still-play-these-wild-aug-17-traditions"
+        ],
+        "backTranslation": "Indonesia mendeklarasikan kemerdekaannya pada 17 Agustus 1945. Setiap tahun, jalanan dan desa-desa mengadakan permainan, seperti makan kerupuk udang dari tali tanpa menggunakan tangan.",
+        "labelAudit": "The date, 17 August, which is what Indonesians call the day. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mudik",
+      "name": "Mudik",
+      "kind": "custom",
+      "fact": "Before Lebaran, the holiday that ends Ramadan, millions of people leave the cities for their home towns. The trip is called mudik.",
+      "sensitivity": "Tells of the journey home, not of worship. Lebaran is named and explained in neutral words.",
+      "region": "jawa",
+      "setId": "days-out-in-jawa",
+      "tags": ["family", "transport"],
+      "bonus": 0.05,
+      "phrasePack": ["pulang", "kampung", "macet"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Mudik",
+          "https://www.thejakartapost.com/paper/2023/04/20/mudik-season-in-full-swing-as-millions-travel-home.html"
+        ],
+        "backTranslation": "Sebelum Lebaran, hari raya yang menandai berakhirnya Ramadan, jutaan orang meninggalkan kota-kota untuk pulang kampung. Perjalanan ini disebut mudik.",
+        "labelAudit": "The custom's own name. English has none for it; \"going home for the holiday\" is the sense. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-19T10:57:24Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#114)."
+          }
+        ]
+      }
+    }
+  ],
   "motifs": [
     {
       "id": "kawung",

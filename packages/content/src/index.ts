@@ -209,6 +209,10 @@ const contentItem = z.strictObject({ id: z.string(), ...provenance });
 /** A permanent production bonus, as a share of output: 0.05 is 5%. */
 const bonus = z.number().positive();
 
+const oneLine = visible.regex(/^[^\r\n]*$/, {
+  error: 'is more than one line',
+});
+
 /**
  * The kinds core plays (#462). Each names the region it belongs to; `lexicon`,
  * `phrasePack` and `derived` list lexicon ids, and `setId` a card set's.
@@ -218,7 +222,7 @@ const destination = z.strictObject({
   id: z.string(),
   name: visible,
   // The line the player reads on arriving (#111 AC4).
-  beat: visible.regex(/^[^\r\n]*$/, { error: 'is more than one line' }),
+  beat: oneLine,
   region: z.string(),
   // Picked up in this order.
   lexicon: z.array(z.string()),
@@ -244,8 +248,23 @@ const festivalWindow = z
     error: 'is not after startWallMs',
   });
 
+/** What a culture card tells of (#114; spec §4.2). */
+export const CARD_KINDS = [
+  'festival',
+  'food',
+  'custom',
+  'place',
+  'motif',
+] as const;
+
 const cultureCard = z.strictObject({
   id: z.string(),
+  name: visible,
+  kind: z.enum(CARD_KINDS),
+  // What the player learns, in the language they already speak.
+  fact: oneLine,
+  // Why the card is fair to the people it tells of (#114 AC3, AC4).
+  sensitivity: visible,
   region: z.string(),
   setId: z.string(),
   tags,
@@ -267,7 +286,7 @@ const grammarNode = z.strictObject({
 
 /**
  * The text an item shows a player, which the label audit judges: a word's
- * target, or the name of a destination, an Encounter or a motif; null for a kind whose text a later story adds.
+ * target, or the name of a destination, an Encounter, a card or a motif; null for a kind whose text a later story adds.
  */
 const labelOf = (item: {
   readonly id: string;

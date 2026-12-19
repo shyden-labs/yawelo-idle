@@ -104,6 +104,7 @@ const KINDS: readonly (readonly [Kind, string])[] = [
 const NAMED: ReadonlySet<Kind> = new Set([
   'destinations',
   'encounters',
+  'cultureCards',
   'motifs',
 ]);
 
