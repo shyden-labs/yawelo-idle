@@ -25,16 +25,8 @@ const COURSES = [
     json: enId,
     region: 'jawa',
     motifs: ['kawung', 'parang', 'mega-mendung', 'truntum', 'songket'],
-    // Encounters land before the words that carry their tags (#112, #113, #117, #118).
-    wordless: [
-      'food',
-      'greetings',
-      'transport',
-      'market',
-      'numbers',
-      'family',
-      'ceremony',
-    ],
+    // Encounters land before the words that carry their tags (#117, #118).
+    wordless: [],
   },
   {
     id: 'id-en',
@@ -209,3 +201,49 @@ describe('the two patterns the Yogyakarta palace lists (Shyden, 2026-12-19)', ()
     },
   );
 });
+
+/** The words each destination teaches so far, and one it must hold. */
+const WORDS = [
+  { id: 'en-id', json: enId, perDestination: [38, 37, 0, 0] },
+] as const;
+
+describe.each(WORDS)(
+  'the words of $id region 1 (#112)',
+  ({ json, perDestination }) => {
+    const { lexicon, destinations } = loaded(json);
+
+    it('are shared out by destination', () => {
+      expect(destinations.map((each) => each.lexicon.length)).toEqual(
+        perDestination,
+      );
+    });
+
+    it('are each picked up once, in the order they are listed', () => {
+      expect(destinations.flatMap((each) => each.lexicon)).toEqual(
+        lexicon.map(({ id }) => id),
+      );
+    });
+
+    it('start at A1 and never step back a level', () => {
+      const levels = lexicon.map(({ cefr }) => cefr);
+      expect(levels[0]).toBe('A1');
+      expect(levels).toEqual([...levels].sort());
+    });
+
+    it('each rest on two sources from different sites', () => {
+      const sites = lexicon.map(({ id, review }) => [
+        id,
+        new Set(review.sources.map((source) => source.split('/')[2])).size,
+      ]);
+      expect(sites.filter(([, count]) => count !== 2)).toEqual([]);
+    });
+
+    it('each say in a label audit which sense was checked', () => {
+      expect(
+        lexicon
+          .filter(({ review }) => review.labelAudit === null)
+          .map(({ id }) => id),
+      ).toEqual([]);
+    });
+  },
+);
