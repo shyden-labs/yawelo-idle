@@ -305,7 +305,7 @@ jobs:
   smoke:
     needs: verify
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
     # Firefox refuses to start as root in a home another user owns (PR
@@ -342,20 +342,12 @@ jobs:
       # Downloaded fresh, so Microsoft's download speed sets its time: 16
       # passing installs in deploy-dev's 8 successful develop runs to
       # 2026-11-27 took 16–123 s (run 45779937070's site-smoke fetched 221 MB
-      # at 2.2 MB/s), so 3 times the slowest is 369 s (#476, #1115 AC3). The
-      # inner 370 s fires before the step's 7 minutes, so a stall names the
-      # download it was on.
+      # at 2.2 MB/s), so a try has 250 s; a stalled or
+      # failed download is named and tried once more, 15 s later (#1250,
+      # scripts/try-download.ts).
       - name: Install Edge (Playwright's image lacks it)
-        timeout-minutes: 7
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          timeout --kill-after=5 370 npx --no playwright install --with-deps msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log" || status=$?
-          if [ "$status" = 124 ]; then
-            echo "::error::Edge install stalled at 370 s; its last download was: $(grep -E '^Get:' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"
-          fi
-          exit "$status"
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install --with-deps msedge
       # The site's dev door checks a DEV pass (#1078 AC1): a machine pass from
       # the shared sign-in, asked with Yawelo's own Cloudflare Access service
       # token (yawelo-idle-ci). Masked at once, and handed to the suite only
@@ -410,7 +402,7 @@ jobs:
   site-smoke:
     needs: [verify, verify-roadmap]
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
     # Firefox refuses to start as root in a home another user owns (PR
@@ -447,20 +439,12 @@ jobs:
       # Downloaded fresh, so Microsoft's download speed sets its time: 16
       # passing installs in deploy-dev's 8 successful develop runs to
       # 2026-11-27 took 16–123 s (run 45779937070's site-smoke fetched 221 MB
-      # at 2.2 MB/s), so 3 times the slowest is 369 s (#476, #1115 AC3). The
-      # inner 370 s fires before the step's 7 minutes, so a stall names the
-      # download it was on.
+      # at 2.2 MB/s), so a try has 250 s; a stalled or
+      # failed download is named and tried once more, 15 s later (#1250,
+      # scripts/try-download.ts).
       - name: Install Edge (Playwright's image lacks it)
-        timeout-minutes: 7
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          timeout --kill-after=5 370 npx --no playwright install --with-deps msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log" || status=$?
-          if [ "$status" = 124 ]; then
-            echo "::error::Edge install stalled at 370 s; its last download was: $(grep -E '^Get:' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"
-          fi
-          exit "$status"
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install --with-deps msedge
       # The site's dev door checks a DEV pass (#1078 AC1): a machine pass from
       # the shared sign-in, asked with Yawelo's own Cloudflare Access service
       # token (yawelo-idle-ci). Masked at once, and handed to the suite only
