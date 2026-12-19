@@ -212,7 +212,10 @@ const WORDS = [
 describe.each(WORDS)(
   'the words of $id region 1 (#112, #113, #117, #118)',
   ({ json, perDestination, perLevel }) => {
-    const { lexicon, destinations } = loaded(json);
+    const course = loaded(json);
+    const { destinations, cultureCards } = course;
+    const picked = new Set(destinations.flatMap((each) => each.lexicon));
+    const lexicon = course.lexicon.filter(({ id }) => picked.has(id));
 
     it('are shared out by destination', () => {
       expect(destinations.map((each) => each.lexicon.length)).toEqual(
@@ -220,10 +223,11 @@ describe.each(WORDS)(
       );
     });
 
-    it('are each picked up once, in the order they are listed', () => {
-      expect(destinations.flatMap((each) => each.lexicon)).toEqual(
-        lexicon.map(({ id }) => id),
-      );
+    it('are each picked up once, then the phrase packs’ words, in the order they are listed', () => {
+      expect([
+        ...destinations.flatMap((each) => each.lexicon),
+        ...cultureCards.flatMap((each) => each.phrasePack),
+      ]).toEqual(course.lexicon.map(({ id }) => id));
     });
 
     it('start at A1 and never step back a level', () => {
@@ -274,6 +278,71 @@ describe.each(TAGS)(
       expect(
         course.lexicon.filter(({ tags }) => tags.includes(tag)).length,
       ).toBeGreaterThanOrEqual(WORDS_PER_TAG);
+    });
+  },
+);
+
+/** The culture cards of each course whose first region has them. */
+const CARDS = [
+  {
+    id: 'en-id',
+    json: enId,
+    sets: {
+      'foods-of-jawa': 5,
+      'crafts-of-jawa': 3,
+      'days-out-in-jawa': 4,
+    },
+    kinds: { food: 5, custom: 3, motif: 1, place: 2, festival: 1 },
+  },
+] as const;
+
+describe.each(CARDS)(
+  'the culture cards of $id region 1 (#114)',
+  ({ json, sets, kinds }) => {
+    const { cultureCards, cardSets, lexicon } = loaded(json);
+    const tally = (names: readonly string[]): Record<string, number> => {
+      const counts: Record<string, number> = {};
+      for (const name of names) counts[name] = (counts[name] ?? 0) + 1;
+      return counts;
+    };
+
+    it('are twelve, across the five kinds (AC1, AC6)', () => {
+      expect(tally(cultureCards.map(({ kind }) => kind))).toEqual(kinds);
+    });
+
+    it('fill every set, one of them with five (AC2)', () => {
+      expect(tally(cultureCards.map(({ setId }) => setId))).toEqual(sets);
+      expect(cardSets.map(({ id }) => id)).toEqual(Object.keys(sets));
+    });
+
+    it('each teach three words of their own (AC1)', () => {
+      const words = cultureCards.flatMap(({ phrasePack }) => phrasePack);
+      expect(cultureCards.map(({ phrasePack }) => phrasePack.length)).toEqual(
+        cultureCards.map(() => 3),
+      );
+      expect(new Set(words).size).toBe(words.length);
+    });
+
+    it('each teach words on a tag the card pays on', () => {
+      const tagsOf = new Map(lexicon.map(({ id, tags }) => [id, tags]));
+      expect(
+        cultureCards.flatMap(({ id, tags, phrasePack }) =>
+          phrasePack.some((word) =>
+            tagsOf.get(word)?.some((tag) => tags.includes(tag)),
+          )
+            ? []
+            : [id],
+        ),
+      ).toEqual([]);
+    });
+
+    it('pay the bonuses the pacing bots are tuned on', () => {
+      expect(new Set(cultureCards.map(({ bonus }) => bonus))).toEqual(
+        new Set([0.05]),
+      );
+      expect(new Set(cardSets.map(({ bonus }) => bonus))).toEqual(
+        new Set([0.25]),
+      );
     });
   },
 );
