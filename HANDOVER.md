@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-19 23:49 WIB (nonstop run). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
+**Written:** 2026-12-20 00:04 WIB (nonstop run). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
 
 Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
@@ -12,16 +12,15 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 
 1. `ListAgents`; read peer messages. **The /nonstop run is on** (`~/.claude/skills/nonstop/SKILL.md`): register, then the loop.
 2. #111, #112, #113, #114, #116 and #117 are shut with evidence. #118 stays OPEN for AC5, which waits on #119 (measured today: 3.10 and 4.28 days against a target of 1 to 3).
-3. **#1238: both slices merged**, each after a green DEV proof; it stays open (Todo) only for TEST and production at the next release. #1273 and #300 are shut with evidence. **#1279 (P0) merged** as PR #1280 (520fa526): a board change seconds after a deploy stopped its roadmap check and turned develop red (run 50506415310). When develop's deploy-dev on 520fa526 has `verify-roadmap` green: tick its ACs and shut it (test read red in run 50510532119).
+3. **#1238: both slices merged**, each after a green DEV proof; it stays open (Todo) only for TEST and production at the next release. #1273 and #300 are shut with evidence. #1279 (P0, the roadmap check after a deploy) and #107 (review tool, `npm run review`) are shut too. Develop is at d4336bb8; its deploy-dev is 50514781459 (in progress at 00:05): read it green.
 4. **#119, waits for Google's quota** (16,000 characters a day, spent; back at 15:00 WIB on 2026-12-20): branch `feat/119-england-cards` at f9ac1f24 holds its three red tests; the cards, words and the four steps to finish are in `.superpowers/sdd/119/README.md`. No other text that needs a read-back can be committed before then.
 5. **#380** stays open for AC6 (#141) and AC7; Todo. #1267's deploy-dev is 50478036159 (in progress at the last look).
 6. **#1219, PR #1253** (draft, `1219-checks`, dbcc635f): all green except SonarCloud, which needs the repository secret (Parked 2). develop has moved on since b1a6d2f6: merge develop in again. Once green, give Shyden the exact `repo-setup.ts` command (template guide step 5, v0.4.3). Do not merge it before that step. Run `npm ci` after switching to it.
 7. **#1255** (P0, stalled Node download): waits for repo-template v0.5.0, which holds `fetch-node` (merged there); its tag waits for Shyden's word, and that session will message when it lands.
 8. **#52 merged** (PR #1272, 3b396b6b, DEV proof run 50500015727 green); it stays open (Todo), its comment of 2026-12-19 says for what.
-   **#107**: PR **#1276** (ready), branch `feat/107-review-tool`: built; SonarCloud's five findings and WebKit's unreadable dark button corrected. When green on its head: merge, tick its ACs (story lines, interface text and drawn motifs went to #1277), shut it.
-   **In hand: #125**, draft PR **#1281**, branch `feat/125-design-tokens`: `packages/ui/src/theme.css` and 49 token tests done. Its journey in `tests/web/shell.spec.ts` must be read red on CI first (the sheet is not loaded yet); then wire it: export `./theme.css` in `packages/ui/package.json` and `import '@yawelo-idle/ui/theme.css'` in `apps/web/src/main.ts`. Not done on purpose: the website keeps the colours Shyden approved later (ask him whether it should move to the game's, Parked 7), and no picture baselines (the computed-style checks cover them).
+   **In hand: #125**, PR **#1281** (ready), branch `feat/125-design-tokens`: the game's colour and size tokens, loaded by the game, 53 token tests, the journey red on CI first and now green in all four browsers. When its running CI ends: `gh pr update-branch 1281` (develop moved), then merge when green on its head. It stays open (Todo) for Parked 7 alone; say on the ticket that picture baselines were left out on purpose (the computed-style checks cover them).
    The bug is miniflare's own (its `fetch` drops the response it copies); reporting it to Cloudflare is Parked 5.
-   **Next:** #288. `node .superpowers/sdd/ready.ts` lists every open ticket nothing blocks, by Priority. `board-next.ts` names #425, which waits on Shyden. #956: the daily check is red for the failed css-what update of 2026-12-15 alone; it should turn green by itself about 2026-12-23. Do not shut it before a green run.
+   **Next:** #126 (motif drawings) and #127 (language switch, course choice), which build on #125; #288 (its music is Shyden's taste to pick: build the intake with CC0 sounds, park the tracks). `node .superpowers/sdd/ready.ts` lists every open ticket nothing blocks, by Priority. `board-next.ts` names #425, which waits on Shyden. #956: the daily check is red for the failed css-what update of 2026-12-15 alone; it should turn green by itself about 2026-12-23. Do not shut it before a green run.
 9. Waiting on others: #425 (Shyden's dashboard steps), #1158 and #971 (a failing run to measure), #1149 (first device code).
 
 Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build-en.mjs` (English) add drafted words with their evidence, `sort.mjs` orders by level, `camen.mjs` checks Cambridge, `rbin.mjs` lists lines not yet read back, `pace.ts` and `pace2.ts` play the real course. `.superpowers/sdd/board-status.sh "<status>" <issue>...` moves tickets. The real courses are `packages/content/courses/{en-id,id-en}.json`. The shared test lock is busy, so batch test runs. stash@{0} (from #1231's merged branch) is left alone.
@@ -53,7 +52,7 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 2026-12-19 21:42 WIB (63 past updates in the toggle).
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 2026-12-20 00:04 WIB (64 past updates in the toggle), the first clear point of 2026-12-20.
 
 ## Night log (2026-12-19)
 
@@ -77,3 +76,4 @@ Older lines: `.superpowers/sdd/night-log.md`.
 - 22:42 WIB: resumed by the watcher. #1274 merged (01581158). #1275's red run explained and corrected. #107 started: PR #1276; #1277 filed for the content it waits on.
 - 23:06 WIB: #1275 merged; #1273 shut with evidence. #107 finished, PR #1276 in CI. #300's untested criterion found and covered, PR #1278. #1072 parked for Shyden, ShyDesk told.
 - 23:49 WIB: #1278 merged, #300 shut. #1279 found, filed P0 and merged. #125 started, PR #1281.
+- 2026-12-20 00:04 WIB: #1276 merged, #107 and #1279 shut. #125 wired, its PR #1281 in CI. Progress page refreshed. Cleared here.
