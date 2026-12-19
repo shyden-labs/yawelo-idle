@@ -21,6 +21,7 @@
   "dependencies": {
     "@yawelo-idle/content": "*",
     "@yawelo-idle/core": "*",
+    "@yawelo-idle/motifs": "*",
     "@yawelo-idle/platform": "*"
   }
 }

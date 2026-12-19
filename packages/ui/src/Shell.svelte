@@ -2,6 +2,7 @@
   // Until launch, /play/ says the game is coming and points to the site
   // (website spec §7.2, #332). It shows both site languages, each marked
   // with its `lang`, read from the UI catalogue (#104).
+  import Motif from './Motif.svelte';
   import { parts, t, type UiKey, type UiLocale } from './i18n/catalogue';
 
   const sections: readonly { locale: UiLocale; prefix: string }[] = [
@@ -16,7 +17,10 @@
 </script>
 
 <main>
-  <h1>{t('en', 'game.name')}</h1>
+  <header>
+    <Motif id="kawung" palette={['bg', 'gold', 'jawa-accent']} />
+    <h1>{t('en', 'game.name')}</h1>
+  </header>
   {#each sections as { locale, prefix } (locale)}
     <section lang={locale}>
       <p>{t(locale, 'shell.comingSoon')}</p>
@@ -35,3 +39,13 @@
     </section>
   {/each}
 </main>
+
+<style>
+  header {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: var(--space-4);
+    /* Even above and below, with the heading's own margin. */
+    padding: var(--space-5) var(--space-3) var(--space-3);
+  }
+</style>

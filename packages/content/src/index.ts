@@ -195,7 +195,8 @@ const motif = z.strictObject({
   tradition: visible,
   region: z.string(),
   // Colours are named, never written, so the theme decides them (#125).
-  palette: z.array(tokenName).min(1),
+  /** The ground, line and accent the generator paints with (#126). */
+  palette: z.array(tokenName).length(3),
   // Which drawing function makes it (#126).
   generator: visible,
   // Why it is a publicly shared decorative tradition.

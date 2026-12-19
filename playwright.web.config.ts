@@ -25,6 +25,8 @@ export function webE2eConfig(
 ): ReturnType<typeof defineConfig> {
   const shared: PlaywrightTestConfig = {
     testDir: 'tests/web',
+    // One picture of each motif for every browser (#126 AC3).
+    snapshotPathTemplate: '{testDir}/pictures/{arg}{ext}',
     workers: 1,
     // One limit, at the CI step (#476): none per test.
     timeout: 0,
