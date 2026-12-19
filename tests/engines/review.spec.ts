@@ -9,7 +9,7 @@ import { startReview } from '../../tools/review/server.ts';
  * fixture courses, driven by real clicks. It is a tool for the owner's
  * computer, so it runs on the desktop browsers.
  */
-let server: Server;
+let server: Server | undefined;
 let home = '';
 
 test.beforeAll(async () => {
@@ -21,7 +21,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(() => {
-  server.close();
+  server?.close();
 });
 
 for (const colorScheme of ['light', 'dark'] as const)
