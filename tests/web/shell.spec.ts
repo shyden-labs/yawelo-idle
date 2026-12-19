@@ -125,7 +125,8 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
   await heading.evaluate((h1) => {
     h1.style.opacity = '0';
   });
-  const painted = await banner.screenshot();
+  // Hiding the caret would add a style the page's policy refuses.
+  const painted = await banner.screenshot({ caret: 'initial' });
   await heading.evaluate((h1) => {
     h1.style.opacity = '';
   });
