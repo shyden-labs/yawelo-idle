@@ -14,7 +14,7 @@ import { roadmapWorld, type RoadmapWorld } from './harness';
 
 /**
  * The `Roadmap` Durable Object (#341, spec §5.2 items 3–6), driven over RPC
- * in wrangler's harness (#506) with its clock replaced, against the fake
+ * in Cloudflare's test server (#506) with its clock replaced, against the fake
  * GitHub serving the shared board fixture. Each test takes a Durable Object
  * of its own.
  */

@@ -3,7 +3,7 @@ import { SVELTE_PLUGINS } from './scripts/svelte-plugin.ts';
 
 /**
  * The unit suite: tests/unit and every workspace that runs in plain Node.
- * apps/sync-worker is not included: its tests drive wrangler's harness,
+ * apps/sync-worker is not included: its tests drive the built Worker,
  * under its own config (npm run test:worker).
  *
  * Every unit test runs in under 1 s, and no limit is ever raised (global
@@ -28,7 +28,7 @@ export default defineConfig({
       'packages/*/test/**/*.test.ts',
     ],
     // apps/web/test and apps/site/test drive the built dev Workers through
-    // wrangler's harness, so they run after a build, under each workspace's
+    // Cloudflare's test server, so they run after a build, under each workspace's
     // own config.
     exclude: [
       '**/node_modules/**',

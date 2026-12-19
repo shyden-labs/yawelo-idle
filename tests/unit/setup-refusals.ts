@@ -206,7 +206,7 @@ const byRead: Check = (args) => {
     return gitProblem(asking(), relative(CHECKOUT, full));
   if (!insideCheckout(full, CHECKOUT)) return null;
   // Node's own module loader reads every file a require loads through this
-  // fs (wrangler pulls in undici's 20 and more at collection): a dependency
+  // fs (undici alone is 20 files and more at collection): a dependency
   // being loaded, not files a test reads. Only under node_modules: the tree's
   // own modules reach a unit test through Vitest, so a require of the tree's
   // files counts like any other read.

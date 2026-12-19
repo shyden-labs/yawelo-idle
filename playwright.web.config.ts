@@ -7,9 +7,9 @@ import { devPassState } from './tests/dev-pass-cookie';
  * browser engine.
  *
  * `npm run test:web` builds first and serves the game through its own Worker
- * in local workerd (`wrangler dev`). Locally the game runs alone, without the
+ * in local workerd (`vite preview`). Locally the game runs alone, without the
  * site Worker in front: local workerd serves static assets for one Worker per
- * process (measured with wrangler 4.145.0, #332), so the forwarding is proved
+ * process (measured on #332), so the forwarding is proved
  * by the site harness and by verify-dev on dev.
  *
  * `npm run test:web:dev` runs the same tests against the address in

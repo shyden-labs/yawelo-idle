@@ -17,8 +17,8 @@ import { serveFake } from './github-server';
 import { DOOR_SECRET_HEADER } from '../../../door/worker/door';
 
 /**
- * One roadmap test file's world (#341), in wrangler's own harness (#506):
- * the site Worker as wrangler.roadmap-test.jsonc runs it (the real handler and
+ * One roadmap test file's world (#341), in Cloudflare's test server (#506):
+ * the site Worker as its roadmap-test mode runs it (the real handler and
  * `Roadmap`, its GitHub requests forwarded to a fake GitHub in this process),
  * a stand-in game, and a fresh RSA key pair for the App, so no private key is
  * ever committed. Each file makes its own, so no state crosses files.

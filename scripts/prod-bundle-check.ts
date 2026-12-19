@@ -54,12 +54,9 @@ if (import.meta.main) {
   );
   const output = `${run.stdout}\n${run.stderr}`;
   console.log(output);
-  const bundle = existsSync(BUNDLE)
-    ? readFileSync(BUNDLE, 'utf8')
-    : undefined;
+  const bundle = existsSync(BUNDLE) ? readFileSync(BUNDLE, 'utf8') : undefined;
   const problems = prodBundleProblems(output, bundle);
-  if (run.status !== 0)
-    problems.unshift(`cf exited ${String(run.status)}`);
+  if (run.status !== 0) problems.unshift(`cf exited ${String(run.status)}`);
   for (const problem of problems) console.error(`::error::${problem}`);
   if (problems.length === 0)
     console.log(

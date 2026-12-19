@@ -75,12 +75,9 @@ const versionsOf = (name: string) => {
 };
 
 describe('one Workers runtime in the lock', () => {
-  it.each(['miniflare', 'workerd'])(
-    'exactly one version of %s',
-    (name) => {
-      expect(versionsOf(name)).toHaveLength(1);
-    },
-  );
+  it.each(['miniflare', 'workerd'])('exactly one version of %s', (name) => {
+    expect(versionsOf(name)).toHaveLength(1);
+  });
 
   it('the runtime enters the lock only through Cloudflare’s own tools (#506, #1238)', () => {
     const consumers = runtimeConsumers(readLock());

@@ -56,7 +56,7 @@ Every new player-facing story gets its board `Public title` when filed, and ever
 
 ## Stack (decided, spec §6)
 
-npm workspaces · TypeScript · Svelte 5 · Vite · Vitest + fast-check + Stryker · Playwright · break_infinity.js · ts-fsrs · Zod · Cloudflare Workers + D1 (`wrangler`) · Electron + steamworks.js · Capacitor.
+npm workspaces · TypeScript · Svelte 5 · Vite · Vitest + fast-check + Stryker · Playwright · break_infinity.js · ts-fsrs · Zod · Cloudflare Workers + D1 (`cf`) · Electron + steamworks.js · Capacitor.
 
 ## Content rule
 

@@ -99,7 +99,6 @@ describe('worker-coverage-report', () => {
       `no counts for ${worker}: did its Worker suite run under coverage?`,
     );
   });
-
 });
 
 /** The counts of one /a request through the instrumented fixture bundle. */

@@ -12,7 +12,7 @@ import { inlineTags, startTags } from '../../../tests/inline-tags';
  * binding, after the dev gate (apps/site/test/site.test.ts proves the
  * forwarding; scripts/verify-dev.ts proves the two together on dev). Here
  * it runs alone, because local workerd serves static assets for the harness's
- * primary Worker only (measured with wrangler 4.145.0, #332).
+ * primary Worker only (measured on #332).
  */
 const HOST = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 

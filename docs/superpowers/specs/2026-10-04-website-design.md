@@ -100,7 +100,7 @@ Every page exists in English at `/…` and Indonesian at `/id/…`, with a langu
 
 ### 5.3 Operator steps (exact click-paths go in #341 and #342)
 
-Create and install the read-only App, and create the two org webhooks. Each webhook secret and the App's private key become Worker secrets on the matching environment's Worker only, set the way `DEV_PASSWORD` is set today. **Amended 2026-10-06 (#341):** that is no longer `wrangler secret put` but #357's pattern: the operator sets each as a GitHub environment secret (`ROADMAP_WEBHOOK_SECRET`, `ROADMAP_APP_KEY` on `dev`), `scripts/dev-secrets.ts` writes them into the secrets file and `wrangler deploy --secrets-file` uploads them with the version; the agent never sees a value. The App id is committed config (`vars.ROADMAP_APP_ID`). Dev's values never reach the prod Worker, and the reverse.
+Create and install the read-only App, and create the two org webhooks. Each webhook secret and the App's private key become Worker secrets on the matching environment's Worker only, set the way `DEV_PASSWORD` is set today. **Amended 2026-10-06 (#341):** that is no longer `wrangler secret put` but #357's pattern: the operator sets each as a GitHub environment secret (`ROADMAP_WEBHOOK_SECRET`, `ROADMAP_APP_KEY` on `dev`), `scripts/dev-secrets.ts` writes them into the secrets file and `cf deploy --secrets-file` uploads them with the version; the agent never sees a value. The App id is committed config (`vars.ROADMAP_APP_ID`). Dev's values never reach the prod Worker, and the reverse.
 
 ## 6. Sign-up, Save and privacy (design question 4 of 5, approved 12:04)
 

@@ -1,7 +1,7 @@
 /**
  * The production site Worker (#425) at yaweloidle.com. Production runs it
- * only on the roadmap pages, `/api/*` and the webhook (`run_worker_first` in
- * apps/site/prod/wrangler.jsonc); every other path is a static file of the
+ * only on the roadmap pages, `/api/*` and the webhook (`runWorkerFirst` in
+ * apps/site/cloudflare.config.ts); every other path is a static file of the
  * coming-soon site that never reaches it. So it serves the live roadmap
  * alone: no door (production is public, #425 AC3), no game, no support form.
  *

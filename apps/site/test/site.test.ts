@@ -20,18 +20,17 @@ import { CONTENT_SECURITY_POLICY as GAME_POLICY } from '../../web/worker/policy'
 import { supportPolicy } from '../worker/support';
 
 /**
- * The dev site Worker, served by wrangler's test harness from the real
- * wrangler.jsonc and the built ./dist. Requests go through the server, so
+ * The dev site Worker, served by Cloudflare's test server from its
+ * own build (`cloudflare.config.ts`, dev mode) and the built ./dist. Requests go through the server, so
  * Cloudflare's asset router decides whether the Worker runs at all: this is
- * the layer `run_worker_first` configures, and the only one where its absence
+ * the layer `runWorkerFirst` configures, and the only one where its absence
  * shows. (vitest-pool-workers' `exports.default.fetch` and `SELF` call the
  * Worker directly, below the router; measured 2026-10-01, both stayed green
- * with `run_worker_first: false`.)
+ * with `runWorkerFirst: false`.)
  *
  * The GAME binding reaches the real game Worker, built from apps/web
- * (`build:harness` builds it). #332 measured every game asset answering 500
- * beside the site on wrangler 4.145.0; on 4.148.0 both serve (#815,
- * 2026-11-01), so the real game answers.
+ * (`build:harness` builds it). Both serve side by side here
+ * (#815), so the real game answers.
  *
  * Absolute URLs set the hostname the Worker sees.
  */
