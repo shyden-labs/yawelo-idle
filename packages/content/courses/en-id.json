@@ -116,9 +116,9 @@
         "tamu",
         "hadiah",
         "sampai-jumpa",
-        "haus",
-        "pasar",
-        "murah"
+        "ini",
+        "itu",
+        "mau"
       ],
       "source": "original",
       "licence": "CC-BY-NC-SA-4.0",
@@ -147,7 +147,46 @@
       "name": "Yogyakarta",
       "beat": "In Yogyakarta a sultan is still the governor, and a becak still waits at the kerb.",
       "region": "jawa",
-      "lexicon": [],
+      "lexicon": [
+        "punya",
+        "dan",
+        "kami",
+        "kita",
+        "dia",
+        "mereka",
+        "siapa",
+        "di",
+        "dari",
+        "untuk",
+        "dengan",
+        "suka",
+        "bisa",
+        "ada",
+        "lihat",
+        "bicara",
+        "tinggal",
+        "belajar",
+        "datang",
+        "naik",
+        "besar",
+        "kecil",
+        "baru",
+        "bagus",
+        "cantik",
+        "panas",
+        "dingin",
+        "hari",
+        "hari-ini",
+        "besok",
+        "kemarin",
+        "sekarang",
+        "pagi",
+        "malam",
+        "kapan",
+        "di-mana",
+        "bagaimana",
+        "mengapa"
+      ],
       "source": "original",
       "licence": "CC-BY-NC-SA-4.0",
       "review": {
@@ -175,7 +214,45 @@
       "name": "Surabaya",
       "beat": "Surabaya, the City of Heroes: a busy port, and the last stop before the sea.",
       "region": "jawa",
-      "lexicon": [],
+      "lexicon": [
+        "sudah",
+        "belum",
+        "jam",
+        "ribu",
+        "sebelas",
+        "dua-belas",
+        "dua-puluh",
+        "banyak",
+        "sedikit",
+        "toko",
+        "bayar",
+        "bantu",
+        "berhenti",
+        "manis",
+        "susu",
+        "gula",
+        "istri",
+        "suami",
+        "nenek",
+        "kakek",
+        "foto",
+        "bunga",
+        "selamat",
+        "panjang",
+        "pesawat",
+        "jual",
+        "haus",
+        "pasar",
+        "murah",
+        "ratus",
+        "sepeda-motor",
+        "pedas",
+        "nasi-goreng",
+        "sate",
+        "piring",
+        "pengantin",
+        "undangan"
+      ],
       "source": "original",
       "licence": "CC-BY-NC-SA-4.0",
       "review": {
@@ -4373,6 +4450,3751 @@
       }
     },
     {
+      "id": "ini",
+      "target": "ini",
+      "register": "neutral",
+      "translations": ["this", "these"],
+      "pos": "pron",
+      "tags": ["market"],
+      "example": {
+        "target": "Ini rumah saya.",
+        "translation": "This is my house.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:ini",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ini",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/ini"
+        ],
+        "backTranslation": "This | This is my house.",
+        "labelAudit": "Something near the speaker. After a noun it means \"this\": \"rumah ini\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/ini."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/ini."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): This | This is my house."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Something near the speaker. After a noun it means \"this\": \"rumah ini\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "itu",
+      "target": "itu",
+      "register": "neutral",
+      "translations": ["that", "those"],
+      "pos": "pron",
+      "tags": ["market"],
+      "example": {
+        "target": "Itu mobil bapak saya.",
+        "translation": "That is my father's car.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:itu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/itu",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/itu"
+        ],
+        "backTranslation": "That | That's my father's car.",
+        "labelAudit": "Something away from the speaker. After a noun it means \"that\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/itu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/itu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): That | That's my father's car."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Something away from the speaker. After a noun it means \"that\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mau",
+      "target": "mau",
+      "register": "neutral",
+      "translations": ["to want"],
+      "pos": "verb",
+      "tags": ["food", "market"],
+      "example": {
+        "target": "Saya mau kopi.",
+        "translation": "I want coffee.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:mau",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/mau",
+          "https://kbbi.kemendikdasmen.go.id/entri/mau"
+        ],
+        "backTranslation": "Want to | I want coffee.",
+        "labelAudit": "To want something or to do something. It is the everyday word and not rude.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/mau."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/mau."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Want to | I want coffee."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To want something or to do something. It is the everyday word and not rude."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "punya",
+      "target": "punya",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "mempunyai",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to have"],
+      "pos": "verb",
+      "tags": ["family"],
+      "example": {
+        "target": "Saya punya dua adik.",
+        "translation": "I have two younger siblings.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:punya",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"mempunyai\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/punya",
+          "https://kbbi.kemendikdasmen.go.id/entri/punya"
+        ],
+        "backTranslation": "Have | I have two younger siblings.",
+        "labelAudit": "To own or have. \"Mempunyai\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/punya."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/punya."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Have | I have two younger siblings."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To own or have. \"Mempunyai\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dan",
+      "target": "dan",
+      "register": "neutral",
+      "translations": ["and"],
+      "pos": "conj",
+      "tags": ["food", "family"],
+      "example": {
+        "target": "Saya makan nasi dan ikan.",
+        "translation": "I eat rice and fish.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dan"
+        ],
+        "backTranslation": "And | I eat rice and fish.",
+        "labelAudit": "Joins two words or two sentences.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): And | I eat rice and fish."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Joins two words or two sentences."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kami",
+      "target": "kami",
+      "register": "neutral",
+      "translations": ["we", "us", "our"],
+      "pos": "pron",
+      "tags": ["family"],
+      "example": {
+        "target": "Rumah kami di Yogyakarta.",
+        "translation": "Our house is in Yogyakarta.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kami",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kami",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kami"
+        ],
+        "backTranslation": "we | Our house is in Yogyakarta.",
+        "labelAudit": "\"We\" without the person being spoken to.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kami."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kami."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): we | Our house is in Yogyakarta."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: \"We\" without the person being spoken to."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kita",
+      "target": "kita",
+      "register": "neutral",
+      "translations": ["we", "us", "our"],
+      "pos": "pron",
+      "tags": ["family"],
+      "example": {
+        "target": "Kita makan di sini.",
+        "translation": "We eat here.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kita",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kita",
+          "https://kbbi.kemendikdasmen.go.id/entri/kita"
+        ],
+        "backTranslation": "We | We eat here.",
+        "labelAudit": "\"We\" with the person being spoken to.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kita."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/kita."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): We | We eat here."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: \"We\" with the person being spoken to."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dia",
+      "target": "dia",
+      "register": "neutral",
+      "translations": ["he", "she"],
+      "pos": "pron",
+      "tags": ["family"],
+      "example": {
+        "target": "Dia teman saya.",
+        "translation": "She is my friend.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dia",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dia",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dia"
+        ],
+        "backTranslation": "he | He is my friend.",
+        "labelAudit": "One other person. Indonesian does not say whether it is a man or a woman.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dia."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dia."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): he | He is my friend."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: One other person. Indonesian does not say whether it is a man or a woman."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mereka",
+      "target": "mereka",
+      "register": "neutral",
+      "translations": ["they", "them"],
+      "pos": "pron",
+      "tags": ["family"],
+      "example": {
+        "target": "Mereka di pasar.",
+        "translation": "They are at the market.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:mereka",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/mereka",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/mereka"
+        ],
+        "backTranslation": "they | They are at the market.",
+        "labelAudit": "More than one other person. Not used for things.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/mereka."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/mereka."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): they | They are at the market."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: More than one other person. Not used for things."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "siapa",
+      "target": "siapa",
+      "register": "neutral",
+      "translations": ["who"],
+      "pos": "pron",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Siapa dia?",
+        "translation": "Who is he?",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:siapa",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/siapa",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/siapa"
+        ],
+        "backTranslation": "Who | Who's he?",
+        "labelAudit": "Asks for a person, and for a person's name.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/siapa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/siapa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Who | Who's he?"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Asks for a person, and for a person's name."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "di",
+      "target": "di",
+      "register": "neutral",
+      "translations": ["in", "at", "on"],
+      "pos": "prep",
+      "tags": ["transport"],
+      "example": {
+        "target": "Saya di stasiun.",
+        "translation": "I am at the station.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:di",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/di",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/di"
+        ],
+        "backTranslation": "in | I'm at the station.",
+        "labelAudit": "Being in a place. For going to a place, use \"ke\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/di."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/di."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): in | I'm at the station."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Being in a place. For going to a place, use \"ke\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dari",
+      "target": "dari",
+      "register": "neutral",
+      "translations": ["from"],
+      "pos": "prep",
+      "tags": ["transport", "greetings"],
+      "example": {
+        "target": "Saya dari Surabaya.",
+        "translation": "I am from Surabaya.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dari",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dari",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dari"
+        ],
+        "backTranslation": "from | I'm from Surabaya.",
+        "labelAudit": "Where someone or something comes from.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dari."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dari."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): from | I'm from Surabaya."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Where someone or something comes from."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "untuk",
+      "target": "untuk",
+      "register": "neutral",
+      "translations": ["for"],
+      "pos": "prep",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Kopi ini untuk ibu saya.",
+        "translation": "This coffee is for my mother.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:untuk",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/untuk",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/untuk"
+        ],
+        "backTranslation": "For | This coffee is for my mother.",
+        "labelAudit": "Who or what something is meant for.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/untuk."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/untuk."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): For | This coffee is for my mother."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Who or what something is meant for."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dengan",
+      "target": "dengan",
+      "register": "neutral",
+      "translations": ["with"],
+      "pos": "prep",
+      "tags": ["family"],
+      "example": {
+        "target": "Saya pergi dengan teman.",
+        "translation": "I go with a friend.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dengan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dengan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dengan"
+        ],
+        "backTranslation": "with | I went with friends.",
+        "labelAudit": "Together with someone, or by means of something.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dengan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dengan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): with | I went with friends."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Together with someone, or by means of something."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "suka",
+      "target": "suka",
+      "register": "neutral",
+      "translations": ["to like"],
+      "pos": "verb",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya suka teh.",
+        "translation": "I like tea.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:suka",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/suka",
+          "https://kbbi.kemendikdasmen.go.id/entri/suka"
+        ],
+        "backTranslation": "Like | I like tea.",
+        "labelAudit": "To enjoy something or be fond of someone.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/suka."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/suka."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Like | I like tea."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To enjoy something or be fond of someone."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bisa",
+      "target": "bisa",
+      "register": "neutral",
+      "translations": ["can", "to be able to"],
+      "pos": "verb",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Saya bisa bantu.",
+        "translation": "I can help.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bisa",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bisa",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bisa"
+        ],
+        "backTranslation": "Can | I can help.",
+        "labelAudit": "Being able to. A rarer second sense is \"venom\"; that sense is not taught.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bisa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bisa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Can | I can help."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Being able to. A rarer second sense is \"venom\"; that sense is not taught."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ada",
+      "target": "ada",
+      "register": "neutral",
+      "translations": ["there is", "there are"],
+      "pos": "verb",
+      "tags": ["market"],
+      "example": {
+        "target": "Ada pisang di pasar.",
+        "translation": "There are bananas at the market.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:ada",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ada",
+          "https://kbbi.kemendikdasmen.go.id/entri/ada"
+        ],
+        "backTranslation": "There is | There are bananas in the market.",
+        "labelAudit": "Says that something exists or is present.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/ada."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/ada."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): There is | There are bananas in the market."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Says that something exists or is present."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lihat",
+      "target": "lihat",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "melihat",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to see", "to look"],
+      "pos": "verb",
+      "tags": ["market"],
+      "example": {
+        "target": "Saya lihat kereta itu.",
+        "translation": "I see that train.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:lihat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"melihat\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/lihat",
+          "https://kbbi.kemendikdasmen.go.id/entri/lihat"
+        ],
+        "backTranslation": "Look | I saw the train.",
+        "labelAudit": "The short form, common in speech. \"Melihat\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/lihat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/lihat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Look | I saw the train."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Melihat\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bicara",
+      "target": "bicara",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "berbicara",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to speak", "to talk"],
+      "pos": "verb",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Dia bicara dengan Budi.",
+        "translation": "She talks with Budi.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bicara",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"berbicara\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/bicara",
+          "https://kbbi.kemendikdasmen.go.id/entri/bicara"
+        ],
+        "backTranslation": "talk | He talked to Budi.",
+        "labelAudit": "The short form, common in speech. \"Berbicara\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bicara."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/bicara."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): talk | He talked to Budi."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Berbicara\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tinggal",
+      "target": "tinggal",
+      "register": "neutral",
+      "translations": ["to live", "to stay"],
+      "pos": "verb",
+      "tags": ["family"],
+      "example": {
+        "target": "Saya tinggal di Bandung.",
+        "translation": "I live in Bandung.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:tinggal",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/tinggal",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/tinggal"
+        ],
+        "backTranslation": "stay | I live in Bandung.",
+        "labelAudit": "To have one's home somewhere. Being alive is \"hidup\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/tinggal."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/tinggal."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): stay | I live in Bandung."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To have one's home somewhere. Being alive is \"hidup\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "belajar",
+      "target": "belajar",
+      "register": "neutral",
+      "translations": ["to learn", "to study"],
+      "pos": "verb",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Saya belajar di rumah.",
+        "translation": "I study at home.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:belajar",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/belajar",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/belajar"
+        ],
+        "backTranslation": "Study | I study at home.",
+        "labelAudit": "Both learning something and studying.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/belajar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/belajar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Study | I study at home."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Both learning something and studying."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "datang",
+      "target": "datang",
+      "register": "neutral",
+      "translations": ["to come", "to arrive"],
+      "pos": "verb",
+      "tags": ["ceremony", "transport"],
+      "example": {
+        "target": "Tamu kami datang.",
+        "translation": "Our guests are coming.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:datang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/datang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/datang"
+        ],
+        "backTranslation": "come | Our guests are coming.",
+        "labelAudit": "To reach the place where the speaker is or will be.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/datang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/datang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): come | Our guests are coming."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To reach the place where the speaker is or will be."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "naik",
+      "target": "naik",
+      "register": "neutral",
+      "translations": ["to ride", "to take", "to go up"],
+      "pos": "verb",
+      "tags": ["transport"],
+      "example": {
+        "target": "Kami naik bus ke pasar.",
+        "translation": "We take the bus to the market.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:naik",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/naik",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/naik"
+        ],
+        "backTranslation": "go on | We took the bus to the market.",
+        "labelAudit": "Used for getting on any vehicle, and for going up.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/naik."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/naik."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): go on | We took the bus to the market."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Used for getting on any vehicle, and for going up."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "besar",
+      "target": "besar",
+      "register": "neutral",
+      "translations": ["big"],
+      "pos": "adj",
+      "tags": ["family"],
+      "example": {
+        "target": "Rumah itu besar.",
+        "translation": "That house is big.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:besar",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/besar",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/besar"
+        ],
+        "backTranslation": "big | The house is big.",
+        "labelAudit": "Large in size.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/besar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/besar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): big | The house is big."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Large in size."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kecil",
+      "target": "kecil",
+      "register": "neutral",
+      "translations": ["small"],
+      "pos": "adj",
+      "tags": ["family"],
+      "example": {
+        "target": "Mobil saya kecil.",
+        "translation": "My car is small.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kecil",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kecil",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kecil"
+        ],
+        "backTranslation": "small | My car is small.",
+        "labelAudit": "Little in size, and also \"young\" of a child.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kecil."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kecil."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): small | My car is small."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Little in size, and also \"young\" of a child."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "baru",
+      "target": "baru",
+      "register": "neutral",
+      "translations": ["new"],
+      "pos": "adj",
+      "tags": ["market"],
+      "example": {
+        "target": "Ini rumah baru kami.",
+        "translation": "This is our new house.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:baru",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/baru",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/baru"
+        ],
+        "backTranslation": "new | This is our new house.",
+        "labelAudit": "Not old. Before a verb it means \"just now\"; that use is not taught here.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/baru."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/baru."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): new | This is our new house."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Not old. Before a verb it means \"just now\"; that use is not taught here."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bagus",
+      "target": "bagus",
+      "register": "neutral",
+      "translations": ["good", "great"],
+      "pos": "adj",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Foto ini bagus.",
+        "translation": "This photo is good.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bagus",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bagus",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bagus"
+        ],
+        "backTranslation": "Good | This photo is great.",
+        "labelAudit": "Good of things and work. A kind person is \"baik\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bagus."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bagus."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Good | This photo is great."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Good of things and work. A kind person is \"baik\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cantik",
+      "target": "cantik",
+      "register": "neutral",
+      "translations": ["beautiful", "pretty"],
+      "pos": "adj",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Pengantin itu cantik.",
+        "translation": "That bride is beautiful.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:cantik",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/cantik",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/cantik"
+        ],
+        "backTranslation": "Beautiful | The bride is beautiful.",
+        "labelAudit": "Beautiful, mostly of a woman or girl.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/cantik."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/cantik."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Beautiful | The bride is beautiful."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Beautiful, mostly of a woman or girl."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "panas",
+      "target": "panas",
+      "register": "neutral",
+      "translations": ["hot"],
+      "pos": "adj",
+      "tags": ["food"],
+      "example": {
+        "target": "Kopi ini panas.",
+        "translation": "This coffee is hot.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:panas",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/panas",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/panas"
+        ],
+        "backTranslation": "hot | This coffee is hot.",
+        "labelAudit": "High in temperature. Food that burns the tongue with chilli is \"pedas\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/panas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/panas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): hot | This coffee is hot."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: High in temperature. Food that burns the tongue with chilli is \"pedas\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dingin",
+      "target": "dingin",
+      "register": "neutral",
+      "translations": ["cold"],
+      "pos": "adj",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya mau air dingin.",
+        "translation": "I want cold water.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dingin",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dingin",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dingin"
+        ],
+        "backTranslation": "cold | I want cold water.",
+        "labelAudit": "Low in temperature.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dingin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dingin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): cold | I want cold water."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Low in temperature."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hari",
+      "target": "hari",
+      "register": "neutral",
+      "translations": ["day"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Tujuh hari.",
+        "translation": "Seven days.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:hari",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/hari",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/hari"
+        ],
+        "backTranslation": "day | Seven days.",
+        "labelAudit": "A day of the week, or 24 hours.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/hari."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/hari."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): day | Seven days."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A day of the week, or 24 hours."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hari-ini",
+      "target": "hari ini",
+      "register": "neutral",
+      "translations": ["today"],
+      "pos": "adv",
+      "tags": ["transport"],
+      "example": {
+        "target": "Hari ini saya di Jakarta.",
+        "translation": "Today I am in Jakarta.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:hari ini",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/hari_ini",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/hari-ini"
+        ],
+        "backTranslation": "Today | Today I am in Jakarta.",
+        "labelAudit": "This day. Word for word: \"this day\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/hari_ini."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/hari-ini."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Today | Today I am in Jakarta."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: This day. Word for word: \"this day\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "besok",
+      "target": "besok",
+      "register": "neutral",
+      "translations": ["tomorrow"],
+      "pos": "adv",
+      "tags": ["transport"],
+      "example": {
+        "target": "Besok saya pergi ke Bandung.",
+        "translation": "Tomorrow I am going to Bandung.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:besok",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/besok",
+          "https://kbbi.kemendikdasmen.go.id/entri/besok"
+        ],
+        "backTranslation": "Tomorrow | Tomorrow I go to Bandung.",
+        "labelAudit": "The day after today. Speakers also use it for some later day.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/besok."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/besok."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Tomorrow | Tomorrow I go to Bandung."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The day after today. Speakers also use it for some later day."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kemarin",
+      "target": "kemarin",
+      "register": "neutral",
+      "translations": ["yesterday"],
+      "pos": "adv",
+      "tags": ["transport"],
+      "example": {
+        "target": "Kemarin saya di Surabaya.",
+        "translation": "Yesterday I was in Surabaya.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kemarin",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kemarin",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kemarin"
+        ],
+        "backTranslation": "Yesterday | Yesterday I was in Surabaya.",
+        "labelAudit": "The day before today.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kemarin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kemarin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Yesterday | Yesterday I was in Surabaya."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The day before today."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sekarang",
+      "target": "sekarang",
+      "register": "neutral",
+      "translations": ["now"],
+      "pos": "adv",
+      "tags": ["transport"],
+      "example": {
+        "target": "Saya lapar sekarang.",
+        "translation": "I am hungry now.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:sekarang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sekarang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sekarang"
+        ],
+        "backTranslation": "Now | I'm hungry now.",
+        "labelAudit": "At this moment.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sekarang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sekarang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Now | I'm hungry now."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: At this moment."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pagi",
+      "target": "pagi",
+      "register": "neutral",
+      "translations": ["morning"],
+      "pos": "noun",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Saya minum kopi di pagi hari.",
+        "translation": "I drink coffee in the morning.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:pagi",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pagi",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/pagi"
+        ],
+        "backTranslation": "Morning | I drink coffee in the morning.",
+        "labelAudit": "From dawn until about 11. Alone, it is also a short \"good morning\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pagi."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/pagi."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Morning | I drink coffee in the morning."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: From dawn until about 11. Alone, it is also a short \"good morning\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "malam",
+      "target": "malam",
+      "register": "neutral",
+      "translations": ["night", "evening"],
+      "pos": "noun",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Pestanya malam ini.",
+        "translation": "The party is tonight.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:malam",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/malam",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/malam"
+        ],
+        "backTranslation": "Evening | The party is tonight.",
+        "labelAudit": "From dark until dawn. \"Malam ini\" is \"tonight\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/malam."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/malam."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Evening | The party is tonight."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: From dark until dawn. \"Malam ini\" is \"tonight\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kapan",
+      "target": "kapan",
+      "register": "neutral",
+      "translations": ["when"],
+      "pos": "adv",
+      "tags": ["transport", "ceremony"],
+      "example": {
+        "target": "Kapan kamu datang?",
+        "translation": "When are you coming?",
+        "register": "informal"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kapan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kapan",
+          "https://kbbi.kemendikdasmen.go.id/entri/kapan"
+        ],
+        "backTranslation": "When | When are you coming here?",
+        "labelAudit": "Asks for a time. It is only a question word.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kapan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/kapan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): When | When are you coming here?"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Asks for a time. It is only a question word."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "di-mana",
+      "target": "di mana",
+      "register": "neutral",
+      "translations": ["where"],
+      "pos": "adv",
+      "tags": ["transport"],
+      "example": {
+        "target": "Di mana stasiun?",
+        "translation": "Where is the station?",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:di mana",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/di_mana",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/di-mana"
+        ],
+        "backTranslation": "Where | Where is the station?",
+        "labelAudit": "Asks for a place. For \"where to\", use \"ke mana\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/di_mana."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/di-mana."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Where | Where is the station?"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Asks for a place. For \"where to\", use \"ke mana\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bagaimana",
+      "target": "bagaimana",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "gimana",
+          "register": "informal"
+        }
+      ],
+      "translations": ["how"],
+      "pos": "adv",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Bagaimana kabar ibu kamu?",
+        "translation": "How is your mother?",
+        "register": "informal"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bagaimana",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"gimana\" rests on Wiktionary (informal); Indonesian Wiktionary (nonformal).",
+        "sources": [
+          "https://en.wiktionary.org/wiki/bagaimana",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bagaimana"
+        ],
+        "backTranslation": "How | How is your mother?",
+        "labelAudit": "Asks in what way or in what state. \"Gimana\" is what friends say.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bagaimana."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bagaimana."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): How | How is your mother?"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Asks in what way or in what state. \"Gimana\" is what friends say."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mengapa",
+      "target": "mengapa",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "kenapa",
+          "register": "informal"
+        }
+      ],
+      "translations": ["why"],
+      "pos": "adv",
+      "tags": ["greetings"],
+      "example": {
+        "target": "Mengapa dia tidak datang?",
+        "translation": "Why did he not come?",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:mengapa",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"kenapa\" rests on Wiktionary (informal); KBBI (cakapan).",
+        "sources": [
+          "https://en.wiktionary.org/wiki/mengapa",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/mengapa"
+        ],
+        "backTranslation": "Why | Why didn't he come?",
+        "labelAudit": "Asks for a reason. In speech nearly everyone says \"kenapa\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/mengapa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/mengapa."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Why | Why didn't he come?"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Asks for a reason. In speech nearly everyone says \"kenapa\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sudah",
+      "target": "sudah",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "udah",
+          "register": "informal"
+        }
+      ],
+      "translations": ["already"],
+      "pos": "adv",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya sudah makan.",
+        "translation": "I have already eaten.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:sudah",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"udah\" rests on Wiktionary (informal); KBBI (cakapan).",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sudah",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sudah"
+        ],
+        "backTranslation": "Already | I've eaten already.",
+        "labelAudit": "Shows that something is done. \"Udah\" is what friends say.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sudah."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sudah."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Already | I've eaten already."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Shows that something is done. \"Udah\" is what friends say."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "belum",
+      "target": "belum",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "belom",
+          "register": "informal"
+        }
+      ],
+      "translations": ["not yet"],
+      "pos": "adv",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya belum makan.",
+        "translation": "I have not eaten yet.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:belum",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"belom\" rests on Wiktionary (colloquial); Wikipedia, Indonesian slang.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/belum",
+          "https://kbbi.kemendikdasmen.go.id/entri/belum"
+        ],
+        "backTranslation": "Not yet | I have not eaten.",
+        "labelAudit": "Not done so far, but expected. Softer than \"tidak\". \"Belom\" is a spoken form.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/belum."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/belum."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Not yet | I have not eaten."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Not done so far, but expected. Softer than \"tidak\". \"Belom\" is a spoken form."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jam",
+      "target": "jam",
+      "register": "neutral",
+      "translations": ["hour", "o'clock", "clock"],
+      "pos": "noun",
+      "tags": ["numbers", "transport"],
+      "example": {
+        "target": "Sekarang jam tiga.",
+        "translation": "It is three o'clock now.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:jam",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/jam",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/jam"
+        ],
+        "backTranslation": "O'clock | It's three o'clock now.",
+        "labelAudit": "An hour, the time on the clock, and the clock itself. Not the English word for fruit spread.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/jam."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/jam."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): O'clock | It's three o'clock now."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: An hour, the time on the clock, and the clock itself. Not the English word for fruit spread."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ribu",
+      "target": "ribu",
+      "register": "neutral",
+      "translations": ["thousand"],
+      "pos": "num",
+      "tags": ["numbers", "market"],
+      "example": {
+        "target": "Harganya lima ribu.",
+        "translation": "The price is five thousand.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:ribu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ribu",
+          "https://kbbi.kemendikdasmen.go.id/entri/ribu"
+        ],
+        "backTranslation": "thousand | The price is five thousand.",
+        "labelAudit": "1,000. \"Seribu\" is one thousand.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/ribu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/ribu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): thousand | The price is five thousand."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: 1,000. \"Seribu\" is one thousand."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sebelas",
+      "target": "sebelas",
+      "register": "neutral",
+      "translations": ["eleven"],
+      "pos": "num",
+      "tags": ["numbers"],
+      "example": {
+        "target": "Saya punya sebelas ayam.",
+        "translation": "I have eleven chickens.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:sebelas",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sebelas",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sebelas"
+        ],
+        "backTranslation": "eleven | I have eleven chickens.",
+        "labelAudit": "The number 11.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sebelas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sebelas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): eleven | I have eleven chickens."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The number 11."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dua-belas",
+      "target": "dua belas",
+      "register": "neutral",
+      "translations": ["twelve"],
+      "pos": "num",
+      "tags": ["numbers"],
+      "example": {
+        "target": "Saya mau dua belas telur.",
+        "translation": "I want twelve eggs.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dua belas",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dua_belas",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dua-belas"
+        ],
+        "backTranslation": "twelve | I want twelve eggs.",
+        "labelAudit": "The number 12. \"Belas\" makes the numbers from 12 to 19.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dua_belas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dua-belas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): twelve | I want twelve eggs."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The number 12. \"Belas\" makes the numbers from 12 to 19."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dua-puluh",
+      "target": "dua puluh",
+      "register": "neutral",
+      "translations": ["twenty"],
+      "pos": "num",
+      "tags": ["numbers"],
+      "example": {
+        "target": "Ada dua puluh tamu.",
+        "translation": "There are twenty guests.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:dua puluh",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/dua_puluh",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/dua-puluh"
+        ],
+        "backTranslation": "twenty | There were twenty guests.",
+        "labelAudit": "The number 20. \"Puluh\" makes the tens.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dua_puluh."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/dua-puluh."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): twenty | There were twenty guests."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The number 20. \"Puluh\" makes the tens."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "banyak",
+      "target": "banyak",
+      "register": "neutral",
+      "translations": ["many", "much", "a lot"],
+      "pos": "adj",
+      "tags": ["market", "numbers"],
+      "example": {
+        "target": "Ada banyak mobil di sini.",
+        "translation": "There are many cars here.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:banyak",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/banyak",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/banyak"
+        ],
+        "backTranslation": "Lots | There are a lot of cars here.",
+        "labelAudit": "A large number or amount.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/banyak."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/banyak."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Lots | There are a lot of cars here."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A large number or amount."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sedikit",
+      "target": "sedikit",
+      "register": "neutral",
+      "translations": ["a little", "a few"],
+      "pos": "adj",
+      "tags": ["food", "numbers"],
+      "example": {
+        "target": "Saya mau sedikit nasi.",
+        "translation": "I want a little rice.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:sedikit",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sedikit",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sedikit"
+        ],
+        "backTranslation": "A little | I'd like some rice.",
+        "labelAudit": "A small number or amount.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sedikit."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sedikit."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): A little | I'd like some rice."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A small number or amount."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "toko",
+      "target": "toko",
+      "register": "neutral",
+      "translations": ["shop", "store"],
+      "pos": "noun",
+      "tags": ["market"],
+      "example": {
+        "target": "Toko itu dekat.",
+        "translation": "That shop is near.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:toko",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/toko",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/toko"
+        ],
+        "backTranslation": "shop | The shop is nearby.",
+        "labelAudit": "A place that sells things, with its own building. A food stall is \"warung\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/toko."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/toko."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): shop | The shop is nearby."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A place that sells things, with its own building. A food stall is \"warung\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bayar",
+      "target": "bayar",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "membayar",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to pay"],
+      "pos": "verb",
+      "tags": ["market"],
+      "example": {
+        "target": "Saya mau bayar.",
+        "translation": "I want to pay.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bayar",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"membayar\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/bayar",
+          "https://kbbi.kemendikdasmen.go.id/entri/bayar"
+        ],
+        "backTranslation": "pay | I want to pay.",
+        "labelAudit": "The short form, common in speech. \"Membayar\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bayar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/bayar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): pay | I want to pay."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Membayar\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bantu",
+      "target": "bantu",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "membantu",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to help"],
+      "pos": "verb",
+      "tags": ["greetings", "family"],
+      "example": {
+        "target": "Saya bantu ibu saya.",
+        "translation": "I help my mother.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bantu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"membantu\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/bantu",
+          "https://kbbi.kemendikdasmen.go.id/entri/bantu"
+        ],
+        "backTranslation": "help | I help my mother.",
+        "labelAudit": "The short form, common in speech. \"Membantu\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bantu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/bantu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): help | I help my mother."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Membantu\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "berhenti",
+      "target": "berhenti",
+      "register": "neutral",
+      "translations": ["to stop"],
+      "pos": "verb",
+      "tags": ["transport"],
+      "example": {
+        "target": "Bus ini berhenti di pasar.",
+        "translation": "This bus stops at the market.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:berhenti",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/berhenti",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/berhenti"
+        ],
+        "backTranslation": "stop | This bus stops at the market.",
+        "labelAudit": "To stop moving, or to stop doing something.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/berhenti."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/berhenti."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): stop | This bus stops at the market."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: To stop moving, or to stop doing something."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "manis",
+      "target": "manis",
+      "register": "neutral",
+      "translations": ["sweet"],
+      "pos": "adj",
+      "tags": ["food"],
+      "example": {
+        "target": "Teh ini manis.",
+        "translation": "This tea is sweet.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:manis",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/manis",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/manis"
+        ],
+        "backTranslation": "sweet | This tea is sweet.",
+        "labelAudit": "The taste of sugar. Of a person it means \"cute\"; that sense is not taught here.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/manis."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/manis."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): sweet | This tea is sweet."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The taste of sugar. Of a person it means \"cute\"; that sense is not taught here."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "susu",
+      "target": "susu",
+      "register": "neutral",
+      "translations": ["milk"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Adik saya minum susu.",
+        "translation": "My little brother drinks milk.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:susu",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/susu",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/susu"
+        ],
+        "backTranslation": "milk | My little brother drinks milk.",
+        "labelAudit": "The drink.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/susu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/susu."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): milk | My little brother drinks milk."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The drink."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gula",
+      "target": "gula",
+      "register": "neutral",
+      "translations": ["sugar"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Kopi ini tidak pakai gula.",
+        "translation": "This coffee has no sugar in it.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:gula",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/gula",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/gula"
+        ],
+        "backTranslation": "sugar | This coffee doesn't use sugar.",
+        "labelAudit": "The sweet stuff put in tea and coffee.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/gula."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/gula."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): sugar | This coffee doesn't use sugar."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The sweet stuff put in tea and coffee."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "istri",
+      "target": "istri",
+      "register": "neutral",
+      "translations": ["wife"],
+      "pos": "noun",
+      "tags": ["family", "ceremony"],
+      "example": {
+        "target": "Ini istri saya.",
+        "translation": "This is my wife.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:istri",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/istri",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/istri"
+        ],
+        "backTranslation": "wife | This is my wife.",
+        "labelAudit": "The woman a person is married to.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/istri."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/istri."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): wife | This is my wife."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The woman a person is married to."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "suami",
+      "target": "suami",
+      "register": "neutral",
+      "translations": ["husband"],
+      "pos": "noun",
+      "tags": ["family", "ceremony"],
+      "example": {
+        "target": "Suami saya di rumah.",
+        "translation": "My husband is at home.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:suami",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/suami",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/suami"
+        ],
+        "backTranslation": "husband | My husband is at home.",
+        "labelAudit": "The man a person is married to.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/suami."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/suami."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): husband | My husband is at home."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The man a person is married to."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nenek",
+      "target": "nenek",
+      "register": "neutral",
+      "translations": ["grandmother"],
+      "pos": "noun",
+      "tags": ["family"],
+      "example": {
+        "target": "Nenek saya di Surabaya.",
+        "translation": "My grandmother is in Surabaya.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:nenek",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/nenek",
+          "https://kbbi.kemendikdasmen.go.id/entri/nenek"
+        ],
+        "backTranslation": "grandma | My grandmother is in Surabaya.",
+        "labelAudit": "A parent's mother, and a polite way to address an old woman.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/nenek."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/nenek."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): grandma | My grandmother is in Surabaya."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A parent's mother, and a polite way to address an old woman."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kakek",
+      "target": "kakek",
+      "register": "neutral",
+      "translations": ["grandfather"],
+      "pos": "noun",
+      "tags": ["family"],
+      "example": {
+        "target": "Kakek saya minum teh.",
+        "translation": "My grandfather drinks tea.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:kakek",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/kakek",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/kakek"
+        ],
+        "backTranslation": "grandpa | My grandfather drinks tea.",
+        "labelAudit": "A parent's father, and a polite way to address an old man.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/kakek."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/kakek."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): grandpa | My grandfather drinks tea."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A parent's father, and a polite way to address an old man."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "foto",
+      "target": "foto",
+      "register": "neutral",
+      "translations": ["photo"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Ini foto keluarga saya.",
+        "translation": "This is a photo of my family.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:foto",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/foto",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/foto"
+        ],
+        "backTranslation": "Photo | This is a photo of my family.",
+        "labelAudit": "A picture taken with a camera.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/foto."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/foto."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Photo | This is a photo of my family."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A picture taken with a camera."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bunga",
+      "target": "bunga",
+      "register": "neutral",
+      "translations": ["flower"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Bunga ini untuk istri saya.",
+        "translation": "These flowers are for my wife.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:bunga",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/bunga",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/bunga"
+        ],
+        "backTranslation": "flower | These flowers are for my wife.",
+        "labelAudit": "The part of a plant that blooms. At a bank it means \"interest\"; that sense is not taught.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bunga."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/bunga."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): flower | These flowers are for my wife."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The part of a plant that blooms. At a bank it means \"interest\"; that sense is not taught."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "selamat",
+      "target": "selamat",
+      "register": "neutral",
+      "translations": ["congratulations"],
+      "pos": "intj",
+      "tags": ["ceremony", "greetings"],
+      "example": {
+        "target": "Selamat, Budi!",
+        "translation": "Congratulations, Budi!",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:selamat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/selamat",
+          "https://kbbi.kemendikdasmen.go.id/entri/selamat"
+        ],
+        "backTranslation": "Happy | Congratulations, Budi!",
+        "labelAudit": "Said alone, it congratulates. It also begins most greetings, and means \"safe\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/selamat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/selamat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): Happy | Congratulations, Budi!"
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Said alone, it congratulates. It also begins most greetings, and means \"safe\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "panjang",
+      "target": "panjang",
+      "register": "neutral",
+      "translations": ["long"],
+      "pos": "adj",
+      "tags": ["transport"],
+      "example": {
+        "target": "Kereta ini panjang.",
+        "translation": "This train is long.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:panjang",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/panjang",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/panjang"
+        ],
+        "backTranslation": "long | This train is long.",
+        "labelAudit": "Long in size. A long time is \"lama\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/panjang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/panjang."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): long | This train is long."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Long in size. A long time is \"lama\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pesawat",
+      "target": "pesawat",
+      "register": "neutral",
+      "translations": ["plane"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Pesawat ini ke Jakarta.",
+        "translation": "This plane goes to Jakarta.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:pesawat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pesawat",
+          "https://kbbi.kemendikdasmen.go.id/entri/pesawat"
+        ],
+        "backTranslation": "aircraft | This plane is going to Jakarta.",
+        "labelAudit": "Short for \"pesawat terbang\", an aeroplane.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pesawat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/pesawat."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): aircraft | This plane is going to Jakarta."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Short for \"pesawat terbang\", an aeroplane."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jual",
+      "target": "jual",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "menjual",
+          "register": "neutral"
+        }
+      ],
+      "translations": ["to sell"],
+      "pos": "verb",
+      "tags": ["market"],
+      "example": {
+        "target": "Toko ini jual roti.",
+        "translation": "This shop sells bread.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "source": "wiktionary:jual",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"menjual\" rests on Wiktionary; Cambridge.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/jual",
+          "https://kbbi.kemendikdasmen.go.id/entri/jual"
+        ],
+        "backTranslation": "sell | This shop sells bread.",
+        "labelAudit": "The short form, common in speech. \"Menjual\" means the same.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/jual."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/jual."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): sell | This shop sells bread."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The short form, common in speech. \"Menjual\" means the same."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
       "id": "haus",
       "target": "haus",
       "register": "neutral",
@@ -4531,6 +8353,458 @@
           },
           {
             "at": "2026-12-19T10:14:36Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ratus",
+      "target": "ratus",
+      "register": "neutral",
+      "translations": ["hundred"],
+      "pos": "num",
+      "tags": ["numbers", "market"],
+      "example": {
+        "target": "Ada dua ratus rumah.",
+        "translation": "There are two hundred houses.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:ratus",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ratus",
+          "https://kbbi.kemendikdasmen.go.id/entri/ratus"
+        ],
+        "backTranslation": "hundred | There are two hundred houses.",
+        "labelAudit": "100, always after another number. \"Seratus\" is one hundred.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/ratus."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/ratus."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): hundred | There are two hundred houses."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: 100, always after another number. \"Seratus\" is one hundred."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sepeda-motor",
+      "target": "sepeda motor",
+      "register": "neutral",
+      "variants": [
+        {
+          "target": "motor",
+          "register": "informal"
+        }
+      ],
+      "translations": ["motorbike"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Saya naik sepeda motor.",
+        "translation": "I ride a motorbike.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:sepeda motor",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"motor\" rests on Wiktionary (informal); KBBI (cakapan).",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sepeda_motor",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/sepeda-motor"
+        ],
+        "backTranslation": "motorcycle | I ride a motorbike.",
+        "labelAudit": "The vehicle. In speech it is nearly always just \"motor\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sepeda_motor."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/sepeda-motor."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): motorcycle | I ride a motorbike."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The vehicle. In speech it is nearly always just \"motor\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pedas",
+      "target": "pedas",
+      "register": "neutral",
+      "translations": ["spicy", "hot"],
+      "pos": "adj",
+      "tags": ["food"],
+      "example": {
+        "target": "Nasi goreng ini pedas.",
+        "translation": "This fried rice is spicy.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:pedas",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pedas",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/pedas"
+        ],
+        "backTranslation": "spicy | This fried rice is spicy.",
+        "labelAudit": "The burn of chilli. High temperature is \"panas\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pedas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/pedas."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): spicy | This fried rice is spicy."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The burn of chilli. High temperature is \"panas\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nasi-goreng",
+      "target": "nasi goreng",
+      "register": "neutral",
+      "translations": ["fried rice"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Saya suka nasi goreng.",
+        "translation": "I like fried rice.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:nasi goreng",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/nasi_goreng",
+          "https://kbbi.kemendikdasmen.go.id/entri/nasi%20goreng"
+        ],
+        "backTranslation": "fried rice | I like fried rice.",
+        "labelAudit": "Rice fried with sweet soy sauce and spices, eaten at any time of day.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/nasi_goreng."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/nasi%20goreng."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): fried rice | I like fried rice."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Rice fried with sweet soy sauce and spices, eaten at any time of day."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sate",
+      "target": "sate",
+      "register": "informal",
+      "variants": [
+        {
+          "target": "satai",
+          "register": "formal"
+        }
+      ],
+      "translations": ["satay"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Sate ayam ini enak.",
+        "translation": "This chicken satay is delicious.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:sate",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": "\"satai\" rests on Wiktionary (sate is colloquial); KBBI (sate is cakapan for satai).",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sate",
+          "https://kbbi.kemendikdasmen.go.id/entri/sate"
+        ],
+        "backTranslation": "satay | This chicken satay is delicious.",
+        "labelAudit": "Grilled meat on small sticks, often with peanut sauce. The dictionary spelling is \"satai\"; menus say \"sate\".",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sate."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/sate."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): satay | This chicken satay is delicious."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: Grilled meat on small sticks, often with peanut sauce. The dictionary spelling is \"satai\"; menus say \"sate\"."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "piring",
+      "target": "piring",
+      "register": "neutral",
+      "translations": ["plate"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Dua piring nasi goreng.",
+        "translation": "Two plates of fried rice.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:piring",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/piring",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/piring"
+        ],
+        "backTranslation": "plate | Two plates of fried rice.",
+        "labelAudit": "The dish one eats from, and a way to count servings.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/piring."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/piring."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): plate | Two plates of fried rice."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: The dish one eats from, and a way to count servings."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pengantin",
+      "target": "pengantin",
+      "register": "neutral",
+      "translations": ["bride", "groom"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Pengantinnya teman saya.",
+        "translation": "The bride is my friend.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:pengantin",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/pengantin",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/pengantin"
+        ],
+        "backTranslation": "bride | The bride is my friend.",
+        "labelAudit": "A person on their wedding day, bride or groom.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pengantin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/pengantin."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): bride | The bride is my friend."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A person on their wedding day, bride or groom."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "undangan",
+      "target": "undangan",
+      "register": "neutral",
+      "translations": ["invitation"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "Undangan ini untuk keluarga kamu.",
+        "translation": "This invitation is for your family.",
+        "register": "informal"
+      },
+      "cefr": "A2",
+      "source": "wiktionary:undangan",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-19T10:42:17Z",
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/undangan",
+          "https://dictionary.cambridge.org/dictionary/indonesian-english/undangan"
+        ],
+        "backTranslation": "invitation | This invitation is for your family.",
+        "labelAudit": "A card or message that asks someone to come, and also the guests themselves.",
+        "history": [
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/undangan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/indonesian-english/undangan."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: the word, then its example): invitation | This invitation is for your family."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
+            "by": "claude",
+            "change": "Label audit recorded: A card or message that asks someone to come, and also the guests themselves."
+          },
+          {
+            "at": "2026-12-19T10:42:17Z",
             "by": "claude",
             "change": "Promoted from draft to claude-checked."
           }

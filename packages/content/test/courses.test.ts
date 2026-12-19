@@ -193,15 +193,25 @@ describe('the two patterns the Yogyakarta palace lists (Shyden, 2026-12-19)', ()
   );
 });
 
-/** The words each destination teaches so far, and one it must hold. */
+/** The words each destination teaches so far, and how many sit at each level. */
 const WORDS = [
-  { id: 'en-id', json: enId, perDestination: [38, 37, 0, 0] },
-  { id: 'id-en', json: idEn, perDestination: [38, 37, 0, 0] },
+  {
+    id: 'en-id',
+    json: enId,
+    perDestination: [38, 37, 38, 37],
+    perLevel: { A1: 139, A2: 11 },
+  },
+  {
+    id: 'id-en',
+    json: idEn,
+    perDestination: [38, 37, 0, 0],
+    perLevel: { A1: 71, A2: 4 },
+  },
 ] as const;
 
 describe.each(WORDS)(
-  'the words of $id region 1 (#112, #117)',
-  ({ json, perDestination }) => {
+  'the words of $id region 1 (#112, #113, #117)',
+  ({ json, perDestination, perLevel }) => {
     const { lexicon, destinations } = loaded(json);
 
     it('are shared out by destination', () => {
@@ -222,6 +232,12 @@ describe.each(WORDS)(
       expect(levels).toEqual([...levels].sort());
     });
 
+    it('are mostly A1', () => {
+      const counts: Record<string, number> = {};
+      for (const { cefr } of lexicon) counts[cefr] = (counts[cefr] ?? 0) + 1;
+      expect(counts).toEqual(perLevel);
+    });
+
     it('each rest on two sources from different sites', () => {
       const sites = lexicon.map(({ id, review }) => [
         id,
@@ -236,6 +252,28 @@ describe.each(WORDS)(
           .filter(({ review }) => review.labelAudit === null)
           .map(({ id }) => id),
       ).toEqual([]);
+    });
+  },
+);
+
+/** The words an Encounter's tag must be carried by, so its boost is felt. */
+const WORDS_PER_TAG = 3;
+
+/** Every Encounter tag of the courses whose region 1 is complete. */
+const TAGS = [{ id: 'en-id', json: enId }].flatMap(({ id, json }) => {
+  const course = loaded(json);
+  return [...new Set(course.encounters.flatMap(({ tags }) => tags))].map(
+    (tag) => ({ id, tag, course }),
+  );
+});
+
+describe.each(TAGS)(
+  'the Encounter tag $tag of $id (#113)',
+  ({ tag, course }) => {
+    it('is carried by at least three words', () => {
+      expect(
+        course.lexicon.filter(({ tags }) => tags.includes(tag)).length,
+      ).toBeGreaterThanOrEqual(WORDS_PER_TAG);
     });
   },
 );
