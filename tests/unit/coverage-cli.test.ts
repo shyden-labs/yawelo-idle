@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CoverageMapData } from 'istanbul-lib-coverage';
 import {
+  oneReport,
   percent,
+  REPORT_PARTS,
   shortfalls,
   suiteFailure,
   THRESHOLDS,
@@ -56,6 +59,50 @@ describe('every suite is joined before the totals are taken (#795)', () => {
       statements: { untested: 2, total: 4 },
       branches: { untested: 2, total: 4 },
     });
+  });
+});
+
+describe('one lcov report carries every suite (#1219)', () => {
+  it('names every Vitest suite, in the order they run, before the Worker suites', () => {
+    expect(REPORT_PARTS.slice(0, 5)).toEqual([
+      'unit',
+      'guards',
+      'integration',
+      'properties',
+      'pacing',
+    ]);
+  });
+
+  it('holds each part’s report whole, in order, from its own folder', () => {
+    const files: Record<string, string> = {
+      'coverage/unit/lcov.info': 'SF:a.ts\nDA:1,1\nend_of_record\n',
+      'coverage/pacing/lcov.info': 'SF:a.ts\nDA:1,0\nend_of_record\n',
+    };
+    expect(
+      oneReport(['unit', 'pacing'], (path) => files[path] ?? `no ${path}`),
+    ).toBe('SF:a.ts\nDA:1,1\nend_of_record\nSF:a.ts\nDA:1,0\nend_of_record\n');
+  });
+
+  it('keeps two reports apart when the first has no last newline', () => {
+    expect(oneReport(['unit', 'pacing'], () => 'SF:a.ts\nend_of_record')).toBe(
+      'SF:a.ts\nend_of_record\nSF:a.ts\nend_of_record\n',
+    );
+  });
+
+  it('adds nothing for a part with no file in its report', () => {
+    expect(
+      oneReport(['unit', 'pacing'], (path) =>
+        path.includes('unit') ? '' : 'SF:a.ts\nend_of_record\n',
+      ),
+    ).toBe('SF:a.ts\nend_of_record\n');
+  });
+
+  it('is the one path sonar-project.properties names', () => {
+    expect(
+      /^sonar\.javascript\.lcov\.reportPaths=(.*)$/m.exec(
+        readFileSync('sonar-project.properties', 'utf8'),
+      )?.[1],
+    ).toBe('coverage/lcov.info');
   });
 });
 

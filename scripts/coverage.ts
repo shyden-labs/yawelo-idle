@@ -7,9 +7,10 @@
  *   node scripts/coverage.ts
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import libCoverage from 'istanbul-lib-coverage';
 import type { CoverageMapData } from 'istanbul-lib-coverage';
 import {
@@ -17,6 +18,8 @@ import {
   coverageConfigFile,
   UNIT_BUCKET,
 } from './coverage-config.ts';
+import { WORKER_CONFIGS } from './worker-coverage-build.ts';
+import { buildKey } from '../tests/support/covered-harness.ts';
 
 /**
  * The thresholds over the in-process suites, in percent: the figures CI
@@ -163,6 +166,30 @@ export function untestedScreens(
     });
 }
 
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+
+/** Each folder under `coverage/` holding a suite's own report. */
+export const REPORT_PARTS: readonly string[] = [
+  ...COVERAGE_SUITES.map(({ name }) => name),
+  ...WORKER_CONFIGS.map(
+    (config) => `worker-${buildKey(join(REPO, config), REPO)}`,
+  ),
+];
+
+/**
+ * Every part's lcov report in one file, the one the template's jobs hand to
+ * SonarCloud and Codecov (#1219). A file two suites ran keeps a record from
+ * each, side by side and never joined (#733): the readers add them up.
+ */
+export const oneReport = (
+  parts: readonly string[],
+  read: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): string =>
+  parts
+    .map((part) => read(`coverage/${part}/lcov.info`))
+    .map((text) => (text === '' || text.endsWith('\n') ? text : `${text}\n`))
+    .join('');
+
 const die = (message: string): never => {
   console.error(`coverage: ${message}`);
   process.exit(1);
@@ -192,6 +219,7 @@ function measure(): void {
   });
   const workerFailure = suiteFailure('Worker', workerRun);
   if (workerFailure !== undefined) die(workerFailure);
+  writeFileSync('coverage/lcov.info', oneReport(REPORT_PARTS));
   const mapOf = (name: string) =>
     JSON.parse(
       readFileSync(join('coverage', name, 'coverage-final.json'), 'utf8'),
