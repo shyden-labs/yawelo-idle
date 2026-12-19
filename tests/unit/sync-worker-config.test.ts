@@ -21,6 +21,8 @@ const DEV = {
     COMMIT: { type: 'text', value: 'local' },
     SIGNUPS: { type: 'text', value: 'open' },
     DOOR_REQUIRED: { type: 'text', value: 'true' },
+    ACCESS_TEAM: { type: 'text', value: '' },
+    ACCESS_AUD: { type: 'text', value: '' },
     DB: { type: 'd1', name: 'yawelo-idle-dev' },
     RATE_KEY: { type: 'secret' },
     DOOR_SECRET: { type: 'secret' },
