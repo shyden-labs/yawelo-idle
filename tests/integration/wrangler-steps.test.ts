@@ -96,8 +96,7 @@ describe('every wrangler call reads the config it means (#627)', () => {
   it('dry-runs every deploy of a tracked config', () => {
     expect(DRY_RUNS).toEqual(
       WRANGLER_STEPS.filter(
-        ({ step, writtenFrom }) =>
-          writtenFrom === undefined && callAt(step).command === 'deploy',
+        ({ step }) => callAt(step).command === 'deploy',
       ).map(({ step }) => step),
     );
   });

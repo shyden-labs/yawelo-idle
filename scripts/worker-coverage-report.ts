@@ -20,8 +20,15 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CoverageMapData } from 'istanbul-lib-coverage';
 import { buildKey } from '../tests/support/covered-harness.ts';
+import { CF_WORKERS } from '../tests/support/worker-builds.ts';
 import { WORKER_CONFIGS } from './worker-coverage-build.ts';
 import { lcovOf, mappedFrom } from './worker-coverage.ts';
+
+/** Every Worker the suites count: a Wrangler config, or a `cf` build. */
+export const COUNTED_WORKERS: readonly string[] = [
+  ...WORKER_CONFIGS,
+  ...CF_WORKERS,
+];
 
 export type ReportDeps = {
   configs: readonly string[];
@@ -72,7 +79,7 @@ if (import.meta.main) {
   }
   const repo = fileURLToPath(new URL('..', import.meta.url));
   await main({
-    configs: WORKER_CONFIGS,
+    configs: COUNTED_WORKERS,
     dir: resolve(dir),
     repo,
     out: join(repo, 'coverage'),

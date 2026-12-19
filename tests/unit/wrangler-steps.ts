@@ -37,8 +37,6 @@ export interface WranglerCall {
 /** The config a call is meant to read, from the repository root. */
 export interface MeantConfig {
   config: string;
-  /** A config CI writes before the call (#391): the tracked one it is written from. */
-  writtenFrom?: string;
 }
 
 /** What wrangler's own config reader found, run where the step runs it. */
@@ -69,16 +67,6 @@ export const WRANGLER_COMMANDS = [
  * the parse finds the calls, and this table must name exactly those.
  */
 export const WRANGLER_STEPS: readonly (MeantConfig & { step: string })[] = [
-  {
-    step: 'deploy-dev.yml / deploy / Apply D1 migrations (before the Worker, so new code never meets an old schema)',
-    config: 'apps/sync-worker/wrangler.deploy.jsonc',
-    writtenFrom: 'apps/sync-worker/wrangler.jsonc',
-  },
-  {
-    step: 'deploy-dev.yml / deploy / Deploy the sync Worker, stamped with this commit',
-    config: 'apps/sync-worker/wrangler.deploy.jsonc',
-    writtenFrom: 'apps/sync-worker/wrangler.jsonc',
-  },
   {
     step: 'deploy-dev.yml / deploy / Deploy the game Worker',
     config: 'apps/web/wrangler.jsonc',
@@ -298,8 +286,6 @@ export function describeRead(root: string, read: ConfigRead): string {
 /** The read a call means, in describeRead's words. */
 export function describeMeant(root: string, meant: MeantConfig): string {
   const configPath = resolve(root, meant.config);
-  if (meant.writtenFrom !== undefined)
-    return describeRead(root, { cwd: root, missing: configPath });
   return describeRead(root, {
     cwd: root,
     configPath,

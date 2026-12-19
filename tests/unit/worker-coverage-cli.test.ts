@@ -14,8 +14,12 @@ import {
   WORKER_CONFIGS,
   main as build,
 } from '../../scripts/worker-coverage-build.ts';
-import { main as report } from '../../scripts/worker-coverage-report.ts';
+import {
+  COUNTED_WORKERS,
+  main as report,
+} from '../../scripts/worker-coverage-report.ts';
 import { buildKey } from '../support/covered-harness.ts';
+import { CF_WORKERS } from '../support/worker-builds.ts';
 
 /**
  * #1093: the two steps round the Worker suites. The build makes each
@@ -127,14 +131,28 @@ describe('worker-coverage-build', () => {
       'apps/door/wrangler.jsonc',
       'apps/site/wrangler.jsonc',
       'apps/site/wrangler.roadmap-test.jsonc',
-      'apps/sync-worker/wrangler.injected.jsonc',
-      'apps/sync-worker/wrangler.jsonc',
       'apps/web/wrangler.jsonc',
     ]);
   });
 });
 
 describe('worker-coverage-report', () => {
+  it('reports every Worker a suite counts, however it was built, and Sonar reads each (#1238)', () => {
+    expect([...COUNTED_WORKERS].sort()).toEqual(
+      [...WORKER_CONFIGS, ...CF_WORKERS].sort(),
+    );
+    const read = /^sonar\.javascript\.lcov\.reportPaths=(.*)$/m
+      .exec(readFileSync(join(REPO, 'sonar-project.properties'), 'utf8'))?.[1]
+      ?.split(',')
+      .filter((path) => path.startsWith('coverage/worker-'));
+    expect(read?.sort()).toEqual(
+      COUNTED_WORKERS.map(
+        (worker) =>
+          `coverage/worker-${buildKey(join(REPO, worker), REPO)}/lcov.info`,
+      ).sort(),
+    );
+  });
+
   it('writes one lcov per config from the counts its suites saved', async () => {
     const { root, config, dir } = world();
     const { run } = dryRun(['index.js', 'index.js.map']);

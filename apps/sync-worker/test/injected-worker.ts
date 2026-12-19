@@ -1,11 +1,11 @@
 /**
- * TEST ONLY (#506), served by wrangler.injected.jsonc and never deployed.
+ * TEST ONLY (#506), built by `cf build --mode injected` and never deployed.
  *
  * The real sync Worker, run inside workerd with one change to its
  * environment that no deploy has, named by the test in the `x-inject`
  * request header:
  *
- * - `commit=<sha>`: COMMIT is `<sha>`, as `--var COMMIT:<sha>` sets it.
+ * - `commit=<sha>`: COMMIT is `<sha>`, as the deploy sets it.
  *
  * Any other value is refused with 400, so a mistyped case cannot pass on the
  * unchanged environment. A failing D1 is not injected here: the real Worker

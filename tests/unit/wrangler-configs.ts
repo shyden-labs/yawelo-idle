@@ -11,7 +11,6 @@ import { unstable_readConfig } from 'wrangler';
  */
 export const WRANGLER_CONFIGS = [
   'apps/site/wrangler.jsonc',
-  'apps/sync-worker/wrangler.jsonc',
   'apps/web/wrangler.jsonc',
 ] as const;
 

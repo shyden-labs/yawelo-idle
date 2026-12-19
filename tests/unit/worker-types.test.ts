@@ -20,9 +20,11 @@ const workspaceName = (dir: string): string =>
     }
   ).name;
 
-// runtime population: the apps on disk, each with its own wrangler.jsonc.
+// runtime population: the apps on disk, each with its own Worker config.
 const WORKERS = readdirSync('apps').filter((dir) =>
-  existsSync(`apps/${dir}/wrangler.jsonc`),
+  ['cloudflare.config.ts', 'wrangler.jsonc'].some((file) =>
+    existsSync(`apps/${dir}/${file}`),
+  ),
 );
 
 describe('fresh Worker types (#591)', () => {
