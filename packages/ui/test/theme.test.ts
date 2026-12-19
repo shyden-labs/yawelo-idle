@@ -106,6 +106,18 @@ describe('the sheet', () => {
     expect(tokens(course).get(name)).toBe(shade);
   });
 
+  it.each([
+    ['background', 'var(--surface)'],
+    ['color', 'var(--ink)'],
+    ['border', '1px solid var(--line)'],
+    ['accent-color', 'var(--gold)'],
+  ])('controls name their own %s, never the browser’s', (property, value) => {
+    const rule = /\nbutton,\ninput,\nselect,\ntextarea \{([^}]*)\}/.exec(
+      CSS,
+    )?.[1];
+    expect(rule).toContain(`\n  ${property}: ${value};`);
+  });
+
   it('prints dark ink on white paper', () => {
     expect(tokens('print').get('--bg')).toBe('#ffffff');
     expect(luminance(tokens('print').get('--ink') ?? '')).toBeLessThan(0.05);
