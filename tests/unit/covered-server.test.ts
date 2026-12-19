@@ -7,6 +7,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { TestServer } from '@cloudflare/test-server';
 import { describe, expect, it } from 'vitest';
 import { coveredServer, type ServerFactory } from '../support/covered-server';
 import { builtProject, workerOutput } from '../support/worker-builds';
@@ -159,7 +160,7 @@ describe('coveredServer’s answers', () => {
   const fetched = (
     answer: Response,
     [route, coverage]: (typeof routes)[number],
-  ): Promise<Response> => {
+  ): ReturnType<TestServer['fetch']> => {
     const { create } = fakeServer({}, answer);
     const server = coveredServer([{ worker: 'apps/a@dev' }], {
       create,
@@ -167,7 +168,7 @@ describe('coveredServer’s answers', () => {
       raw: coverage === 'under coverage' ? 'never-written' : undefined,
     });
     const from = route === 'server.fetch' ? server : server.getWorker('a-dev');
-    return from.fetch('https://a.test/') as unknown as Promise<Response>;
+    return from.fetch('https://a.test/');
   };
 
   it.each(routes)(
