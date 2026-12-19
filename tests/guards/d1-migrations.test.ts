@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { parse as parseJsonc } from 'jsonc-parser';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
 /**
  * Every server table comes from a migration, and the dev deploy applies every
- * migration, in order, before the Worker that reads them (#162 AC5). wrangler
- * applies the files of `migrations_dir` in name order, so the order is the
- * file names' four-digit numbers.
+ * migration, in order, before the Worker that reads them (#162 AC5). `cf`
+ * applies the files of the folder the deploy names in name order, so the order
+ * is the file names' four-digit numbers.
  */
 const WORKER = 'apps/sync-worker';
 const MIGRATIONS = `${WORKER}/migrations`;
@@ -27,7 +26,7 @@ const workerSources = (): string[] =>
   readdirSync(WORKER, { recursive: true, encoding: 'utf8' })
     .filter((p) => /\.(ts|js|mjs|sql)$/.test(p))
     .filter((p) => !p.startsWith('migrations/'))
-    .filter((p) => !p.includes('node_modules'));
+    .filter((p) => !/node_modules|\.cloudflare/.test(p));
 
 interface Step {
   readonly name?: string;
@@ -75,19 +74,13 @@ describe('the sync Worker migrations (#162 AC5)', () => {
     ).toEqual([]);
   });
 
-  it('are read from the migrations folder by the deployed config', () => {
-    const config = parseJsonc(
-      readFileSync(`${WORKER}/wrangler.jsonc`, 'utf8'),
-    ) as { d1_databases: { binding: string; migrations_dir?: string }[] };
-    expect(config.d1_databases).toEqual([
-      expect.objectContaining({ binding: 'DB', migrations_dir: 'migrations' }),
-    ]);
-  });
-
-  it('are applied by the dev deploy, remotely, before the sync Worker is deployed', () => {
+  it('are applied by the dev deploy from their folder, remotely, before the sync Worker is deployed', () => {
     const steps = deploySteps();
     const apply = steps.findIndex((s) =>
-      s.run?.includes('cf d1 migrations apply'),
+      // `cf` applies to the remote database unless told `--local`.
+      /\bcf d1 migrations apply "\$DEV_D1_ID" --dir migrations$/.test(
+        s.run ?? '',
+      ),
     );
     const deploy = steps.findIndex(
       (s) =>
