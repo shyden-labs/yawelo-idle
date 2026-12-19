@@ -83,6 +83,7 @@ function validEvent(): fc.Arbitrary<GameEvent> {
       type: fc.constant('answerPractice'),
       ...stamp,
       itemId: fc.string(),
+      correct: fc.boolean(),
     }),
     fc.record({ type: fc.constant('buyUpgrade'), ...stamp, id: fc.string() }),
     fc.record({
