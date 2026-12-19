@@ -60,11 +60,13 @@ a { color: #0b57d0; }
 h2 { font-size: 2rem; margin: 0.5rem 0; }
 form, nav { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0; }
 label { display: grid; }
-select, button { font: inherit; max-width: 100%; }
+select, button { font: inherit; max-width: 100%; padding: 0.25rem 0.5rem; appearance: none;
+  border: 1px solid #767676; border-radius: 0.25rem; background: #fff; color: #1a1a1a; }
 article { border: 1px solid #767676; border-radius: 0.5rem; padding: 1rem; }
 @media (prefers-color-scheme: dark) {
   body { background: #121212; color: #ededed; }
   a { color: #a8c7fa; }
+  select, button { background: #1e1e1e; color: #ededed; }
 }`;
 
 const page = (status: number, title: string, main: string): Reply => ({
