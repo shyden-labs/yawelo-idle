@@ -4,11 +4,11 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "astro build",
+    "build": "astro build && vite build --mode dev",
     "build:holding": "astro build --config astro.holding.config.ts",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && astro check --minimumSeverity hint && tsc --noEmit -p worker && tsc --noEmit -p test/roadmap-worker && tsc --noEmit -p test/roadmap",
-    "build:harness": "npm run build --workspace @yawelo-idle/web && astro build && astro build --config astro.holding.config.ts && astro build --config astro.prod.config.ts",
-    "test": "npm run build:harness && vitest run -c vitest.harness.config.ts",
+    "build:harness": "npm run build --workspace @yawelo-idle/web && npm run build && astro build --config astro.holding.config.ts && astro build --config astro.prod.config.ts",
+    "test": "vitest run -c vitest.harness.config.ts",
     "types": "cf workers types --mode dev",
     "build:prod": "astro build --config astro.prod.config.ts"
   },

@@ -127,11 +127,7 @@ describe('worker-coverage-build', () => {
   });
 
   it('builds every config the Worker suites serve through the harness and the door suite starts (#1093 AC2)', () => {
-    expect([...WORKER_CONFIGS].sort()).toEqual([
-      'apps/door/wrangler.jsonc',
-      'apps/site/wrangler.jsonc',
-      'apps/site/wrangler.roadmap-test.jsonc',
-    ]);
+    expect([...WORKER_CONFIGS].sort()).toEqual(['apps/door/wrangler.jsonc']);
   });
 });
 

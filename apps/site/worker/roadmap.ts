@@ -72,10 +72,15 @@ export interface LiveSnapshot extends PublicSnapshot {
 const NO_STAMPS: Stamps = { items: new Map(), issues: new Map() };
 
 /**
- * The App's key, a Worker secret, which `wrangler types` cannot see; the
- * App's id and the board's vars are committed config it can (#341).
+ * The config's bindings, with two the generated types cannot describe: each
+ * secret may be absent, since a deploy can arrive without it and is then
+ * refused at use, and the Durable Object's class is this file's.
  */
-export interface RoadmapEnv extends Env {
+export interface RoadmapEnv extends Omit<
+  Env,
+  'ROADMAP' | 'ROADMAP_APP_KEY' | 'ROADMAP_WEBHOOK_SECRET' | 'DOOR_SECRET'
+> {
+  readonly ROADMAP: DurableObjectNamespace<Roadmap>;
   readonly ROADMAP_APP_KEY?: string;
 }
 

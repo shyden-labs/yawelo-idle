@@ -1,5 +1,7 @@
 import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
-import { createTestHarness } from '../../../../tests/support/create-covered-harness';
+import type { TestServer } from '@cloudflare/test-server';
+import { bindings } from 'cf/config';
+import { createWorkerServer } from '../../../../tests/support/create-covered-server';
 import {
   FIXTURE_REPO,
   FIXTURE_TITLE,
@@ -55,46 +57,45 @@ export function roadmapWorld({ appKey = true }: { appKey?: boolean } = {}) {
     format: 'pem',
   });
   const github = fakeGitHub(keys.publicKey);
-  const server = createTestHarness();
+  let server: TestServer | undefined;
   let served: Awaited<ReturnType<typeof serveFake>> | undefined;
 
   const control = (path: string, init?: RequestInit) =>
     github(new Request(`https://fake-github.test${path}`, init));
 
   return {
-    server,
+    /** The server `start` started. */
+    get server(): TestServer {
+      if (server === undefined) throw new Error('the world is not started');
+      return server;
+    },
     /** The App key as GitHub hands it out (PKCS#1 PEM), and in PKCS#8. */
     appKey: { pkcs1: keys.privateKey, pkcs8 },
     /** The fake GitHub itself, for tests of worker/github.ts run in Node. */
     github,
     async start(): Promise<void> {
       served = await serveFake(github);
-      await server.update({
-        root: new URL('../..', import.meta.url).pathname,
-        workers: [
-          {
-            configPath: './wrangler.roadmap-test.jsonc',
-            vars: {
-              ROADMAP_APP_ID: FAKE_APP_ID,
-              ROADMAP_BOARD_ID: FAKE_BOARD_ID,
-              ROADMAP_BOARD_TITLE: FIXTURE_TITLE,
-              ROADMAP_REPO: FIXTURE_REPO,
-              TEST_FAKE_GITHUB: served.url,
-            },
-            secrets: {
-              DOOR_SECRET,
-              ROADMAP_WEBHOOK_SECRET: WEBHOOK_SECRET,
-              ...(appKey ? { ROADMAP_APP_KEY: keys.privateKey } : {}),
-            },
+      server = createWorkerServer(
+        {
+          worker: 'apps/site@roadmap-test',
+          envOverrides: {
+            ROADMAP_APP_ID: bindings.text(FAKE_APP_ID),
+            ROADMAP_BOARD_ID: bindings.text(FAKE_BOARD_ID),
+            ROADMAP_BOARD_TITLE: bindings.text(FIXTURE_TITLE),
+            ROADMAP_REPO: bindings.text(FIXTURE_REPO),
+            TEST_FAKE_GITHUB: bindings.text(served.url),
+            DOOR_SECRET: bindings.text(DOOR_SECRET),
+            ROADMAP_WEBHOOK_SECRET: bindings.text(WEBHOOK_SECRET),
+            ...(appKey && { ROADMAP_APP_KEY: bindings.text(keys.privateKey) }),
           },
-          // The real game Worker, the service the GAME binding names (#815).
-          { configPath: '../web/wrangler.jsonc' },
-        ],
-      });
+        },
+        // The real game Worker, the service the GAME binding names (#815).
+        { worker: 'apps/web@dev' },
+      );
       await server.listen();
     },
     async stop(): Promise<void> {
-      await server.close();
+      await server?.close();
       await served?.close();
     },
     // Arrow properties: test files take these out of the object.

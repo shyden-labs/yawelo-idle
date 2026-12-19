@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
+import { bindings } from 'cf/config';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { BLOCKING_ROBOTS_TXT, NO_INDEX } from '@yawelo-idle/lockdown';
 import { COPY, LEGAL } from '../src/copy';
 import {
@@ -38,17 +39,14 @@ const DEV = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 const PROD = SITE;
 const DOOR_SECRET = 'test-only-door-secret';
 
-const server = createTestHarness({
-  root: new URL('..', import.meta.url).pathname,
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: { DOOR_SECRET },
-    },
-    // The real game Worker, the service wrangler.jsonc's GAME binding names.
-    { configPath: '../web/wrangler.jsonc' },
-  ],
-});
+const server = createWorkerServer(
+  {
+    worker: 'apps/site@dev',
+    envOverrides: { DOOR_SECRET: bindings.text(DOOR_SECRET) },
+  },
+  // The real game Worker, the service the GAME binding names.
+  { worker: 'apps/web@dev' },
+);
 
 /**
  * A request as the door sends it: the dev origin requires its door (#1078),
@@ -81,9 +79,12 @@ const fromGame = (response: {
   headers: { get(name: string): string | null };
 }): boolean => response.headers.get('Content-Security-Policy') === GAME_POLICY;
 
+/** The game's files, where its build puts them. */
+const GAME_FILES = '../../web/.cloudflare/output/v1/workers/default/assets';
+
 /** The game's built shell and the script it loads, as apps/web built them. */
 const GAME_SHELL = readFileSync(
-  new URL('../../web/dist/play/index.html', import.meta.url),
+  new URL(`${GAME_FILES}/play/index.html`, import.meta.url),
   'utf8',
 );
 const GAME_SCRIPT_PATH = /src="(\/play\/assets\/[^"]+\.js)"/.exec(
@@ -93,7 +94,7 @@ if (GAME_SCRIPT_PATH === undefined) {
   throw new Error('the built game shell names no /play/assets/*.js script');
 }
 const GAME_SCRIPT = readFileSync(
-  new URL(`../../web/dist${GAME_SCRIPT_PATH}`, import.meta.url),
+  new URL(`${GAME_FILES}${GAME_SCRIPT_PATH}`, import.meta.url),
   'utf8',
 );
 

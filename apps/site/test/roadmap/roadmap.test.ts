@@ -100,8 +100,8 @@ const T0 = Date.now();
 let count = 0;
 const fresh = async (): Promise<RoadmapStub> => {
   const env = await world.server
-    .getWorker<{ ROADMAP: { getByName(name: string): RoadmapStub } }>()
-    .getEnv();
+    .getWorker()
+    .getEnv<{ ROADMAP: { getByName(name: string): RoadmapStub } }>();
   return env.ROADMAP.getByName(`roadmap-test-${String((count += 1))}`);
 };
 

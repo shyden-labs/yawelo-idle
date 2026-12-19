@@ -48,7 +48,10 @@ export default defineConfig(({ mode }) => {
         ASSETS: bindings.assets(),
         // The game, forwarded under /play/ (#332).
         GAME: bindings.worker({ worker: 'yawelo-idle-web-dev' }),
-        ROADMAP: bindings.durableObject({ worker: name, exportName: 'Roadmap' }),
+        ROADMAP: bindings.durableObject({
+          worker: name,
+          exportName: 'Roadmap',
+        }),
         // Which version answers, so a deploy is told from the last (#1074).
         CF_VERSION_METADATA: bindings.versionMetadata(),
         // ShyDesk's non-prod account: the support form and its ticket page.

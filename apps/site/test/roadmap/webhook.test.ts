@@ -46,7 +46,9 @@ const verify = async (
   ...args: Parameters<Verifier['verifySignature']>
 ): Promise<boolean> =>
   (
-    (await world.server.getWorker().getExport()) as unknown as Verifier
+    (await world.server
+      .getWorker()
+      .getExport<Verifier>()) as unknown as Verifier
   ).verifySignature(...args);
 
 describe('verifySignature', () => {
