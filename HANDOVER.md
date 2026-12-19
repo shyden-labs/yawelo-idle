@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-19 16:40 WIB (nonstop run). One checkout only (`git switch -c`; `1219-checks` and develop have different lockfiles, so run `npm ci` after switching between them). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
+**Written:** 2026-12-19 16:56 WIB (nonstop run). One checkout only (`git switch -c`; `1219-checks` and develop have different lockfiles, so run `npm ci` after switching between them). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
 
 Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
@@ -11,9 +11,9 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 ## Resume steps
 
 1. `ListAgents`; read peer messages. **The /nonstop run is on** (`~/.claude/skills/nonstop/SKILL.md`): register, then the loop.
-2. **#116** (England) is PR #1265, branch `feat/116-england-encounters`, head 36c5911e, CI started 16:35 WIB. When every check is green, squash-merge with `--match-head-commit`, then comment on #116 that AC1, AC2, AC4 and AC6 are met. Keep #116 and #111 OPEN: AC3 and AC5 wait for the words (#112, #113, #117, #118).
-3. Read develop's deploy-dev for 0dc06eef (#1264) and then for #1265's merge; both should be green.
-4. **Next build: #105** (word pools from open data), which the lexicon tickets #112 and #117 wait on. Nothing started. It asks for a script under `tools/`, pinned and checksummed downloads, a licence check and a report; weigh it by the value test and keep it small.
+2. **#105** (word pools) is a PR from `feat/105-word-pools`, head a0622514. When every check is green, squash-merge with `--match-head-commit`, then shut #105 once develop's deploy-dev is green (evidence: the PR text). The 550 MB of source files are cached in `node_modules/.cache/yawelo-idle/word-sources` and `~/Library/Caches/yawelo-idle/word-sources` (`npm ci` removes the first; copy from the second).
+3. Read develop's deploy-dev for d84c28af (#1265). #116 and #111 stay OPEN for their words.
+4. **Now building: #380 AC1 to AC5** (register labels, variants, cautions and their guards, spec D19) on `feat/380-registers` from develop. The word tickets need it first. #380 stays open for AC6 (#141) and AC7. Coarse-word lists: LDNOOBW `en` (CC BY 4.0) and okkyibrohim's Indonesian abusive list (CC BY-NC-SA 4.0); both may be redistributed. Then #112.
 5. **#1219, PR #1253** (draft, `1219-checks`, dbcc635f): all green except SonarCloud, which needs the repository secret (Parked 2). develop has moved on since b1a6d2f6 (#1263, #1264, then #1265): merge develop in again. Once green, give Shyden the exact `repo-setup.ts` command (template guide step 5, v0.4.3). Do not merge it before that step. Run `npm ci` after switching to it.
 6. **#1255** (P0, stalled Node download): waits for a repo-template release holding its `fetch-node` action (shyden-labs/repo-template#419).
 7. Waiting on others: #425 (Shyden's dashboard steps), #1158 and #971 (a failing run to measure), #1149 (first device code).
@@ -63,3 +63,4 @@ https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `s
 - 15:35 WIB: #110 built on feat/110-motif-records (75a97844), PR #1263 into develop, CI running. When green: squash-merge it with `--match-head-commit`, read develop's deploy-dev, then shut #110 (evidence: the PR text and `packages/content/test/{motifs,courses}.test.ts`). Progress page refreshed. Next: #111 (en-id region 1 destinations and Encounters, in `packages/content/courses/en-id.json`).
 - 16:15 WIB: #110 merged (1dd0edae, PR #1263); shut it once develop's deploy-dev 50467361562 is green. #111 is PR #1264 (04589a8a, feat/111-jawa-encounters): merge when green, but keep #111 OPEN (its AC3 and AC5 wait for the words, #112 and #113), and set it back to Todo. Next: #116 (England, the mirror of #111) on feat/116-england-encounters, stacked on #1264. The shared test lock is busy: a run can wait 15 minutes, so batch the runs.
 - 16:40 WIB: #110 shut with evidence (deploy-dev 50467361562 green). #1264 merged (0dc06eef). #116 is PR #1265.
+- 16:56 WIB: resumed by the watcher. #1265 merged (d84c28af). #105 built, its PR is open. Next: #380 AC1 to AC5.
