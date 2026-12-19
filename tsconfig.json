@@ -22,6 +22,7 @@
   "include": [
     "tests/**/*.ts",
     "scripts/**/*.ts",
+    "tools/**/*.ts",
     "eslint.core-determinism.ts",
     "eslint.platform-only.ts",
     "vitest.config.ts",
