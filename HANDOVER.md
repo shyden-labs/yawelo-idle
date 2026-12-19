@@ -1,32 +1,46 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-10-17 (UTC). **Running when written:** nothing local. The #536 load sampler still runs under launchd.
-**Next session:** a hook names it "Yawelo Idle"; type `/color green` once. The board picks the next ticket: #621 (waiting on Shyden), so work the highest one that does not wait on him: **#369**.
+**Written:** 2026-12-19 06:54 WIB by session shydens-macbook-local-fancy-stroustrup (overnight). One checkout only (`git switch -c`; after a switch whose lockfile differs, run `npm ci`). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19`, made from develop on 2026-12-19 because the old `handover/2026-10-17-d` had an out-of-date lint that crashed on push; that branch holds the older history. Outside waits: CI of #1256 and #1257; Shyden's two parked answers for #1253; repo-template's next release (for #1255).
 
-## Progress (`node scripts/board-progress.ts PVT_kwDOEOcG584BlRWb "Yawelo Idle Stories"`)
+Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
-- **By tickets: 28% complete** (105 of 370 stories). Measured pace 3.29 a day. Board ETA 2027-01-06 before outside waits. **ETA to release-ready: 2027-01-25 to 2027-02-01** (low confidence).
-- **By effort: 1,213 points remaining** across 265 open stories. Measured pace 15.29 points a day. Board ETA 2027-01-05 before outside waits. **ETA to release-ready: 2027-01-24 to 2027-02-04** (low confidence).
-- **Measured:** counts, paces, board ETAs. **Assumed:** about 30 unfiled prestige stories (130–180 points), and 1.5–2.5 weeks of outside waits.
+## Rule for DEV proofs (learned today)
 
-## Done this session
-
-- **#368 closed** (13 points). PR #644 merged into `develop` as `da6f12e` from the tested head `ead29af`, after all three CI runs (39021377777, 39021377797, 39021377764) were read step by step, and the run SHA matched `headRefOid`. deploy-dev 39022034951 was green on `da6f12e` in every job by name. Every AC was read against the merged tree (all 22 removed assertions were found again, ceilings 106/98 → 84/81, 18 floor ids each in one test, `sites` still 256) and posted on #368. The board moved it to Done. No Website story: test infrastructure only.
-- Checked: deploy-dev's "Deploy the dev hostname adapter to its Pages main branch (dev account)" step is the dev adapter (`apps/dev-hosts`, dev token). "Production" is Pages' own name for the main slot (#429). It is not the game's production.
+From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTHING into develop: develop's deploy replaces DEV and site-smoke tests the wrong page. A re-run of site-smoke alone does not redeploy. (Memory: feedback-no-develop-merge-during-a-dev-proof.)
 
 ## Resume steps
 
-1. `ListAgents`; `node -v` (26); `board-next.ts`.
-2. **Release**: when Shyden has opened the PR from `release/2026-10-17-holding-page` (cut `8ff1e5f`), close #630 with a comment pointing at it (`Refs #621`). #630 is develop → main and now also carries #644: it must never be merged. Then #621 waits on his phone sign-off, merge and production approval. After that, read deploy-prod's jobs by name, check `https://yawelo-idle.shyden.co.uk/` and `/id/` from outside (AC9), send shyden-co-uk-96 the media facts (music only, MP4 first, no byte ranges needed), tick #621's ACs, close it, and remove worktrees `yawelo-idle-621`, `yawelo-idle-621b` and `yawelo-idle-release`.
-3. **#369** (P2, 13 points): floors for the absence searches in the bots run, player and stream tests. Same method as #368: `tests/watched.ts` for pure checks over fixtures, `againstControl` for empty inputs, split two-case tests, floors recorded by the `record-floors` label and then `floors:fetch`, one squashed commit, mutants predicted first (`.superpowers/sdd/368/mutants.py` in the `yawelo-idle-368` worktree is the model). New worktree from `origin/develop`.
+1. `ListAgents`; read peer messages.
+2. **#423 DONE:** merged 29d15442 (PR #1248), closed with evidence (deploy-dev run 50316440121 on 731a10e8, site-smoke 48/48, privacy 8/8). develop's deploy of 29d15442 (run 50321219785) passed every job, site-smoke included.
+3. **#1219 (adopt repo-template)**: the move is DONE. I removed `release-cut` from main's ruleset in Chrome (Shyden's go-ahead in chat and his passkey, 2026-12-19 ~03:20 WIB); Shyden merged #1252 himself (6e885f0c, a hook keeps promotions his); develop and main hold the same tree 9fff7937; deploy-dev from main passed (run 50356735551). **Step 3 is draft PR #1253** (`1219-checks`, head 208a5e27, pinned v0.4.3): pull-request.yml (template checks, SonarCloud, workflow-lint, Dependabot automerge, plus the browsers project job), browsers.yml (moved from ci.yml), ci.yml workflow_call only, sonarcloud.yml + check-release-cut.yml + release-cut.ts + sonar-verdict.ts + the per-repo workflow tests retired, Dependabot to main with the template calls grouped and a 7-day cooldown, husky + lint-staged replacing .githooks, actions.lock (gh actions-lock) with tag-named actions. Read its CI on 208a5e27: workflow-lint should now fail only on the parked npm-audit-daily plant step (Parked 2); verify fails on the parked coverage threshold (Parked 1); everything else was green on 52feafdf. Do NOT merge before step 4 (Shyden: repo-setup.ts with the new checks, default branch main, delete develop). Tell repo-template's session (its name changed overnight; I couldn't tell which) that #1253 is open. **Not tonight:** `test:coverage` writing `coverage/lcov.info` for the unit bucket (parked, below).
+4. **#1250 (P0): PR #1256** (`1250-edge-download-tried-again` into develop): scripts/try-download.ts, unit 15344 passed. The retry is proven on CI (#1250 comment 7857052770; scratch PR #1257 shut, branch deleted). CI's one failure, the script-load list missing the new script, is corrected and pushed. Set #1250 In Progress on the board if it is not. Then merge #1256 when green, and shut #1250 by hand once develop's deploy-dev run passed both browser jobs with it.
+5. **Dependabot:** #1229, #1230 left (update-branch, green, merge one at a time), but never during a DEV proof. stash@{0} (from #1231's branch, now merged) is left.
+6. **#1255 (P0, 3 pts, new):** a Node download stalled for 5 minutes in #1253's board-orphans (run 50403455054), so that check never ran; it is not an orphan ticket. Plan: call repo-template's `fetch-node` action (merged there in shyden-labs/repo-template#419) at its next release tag; that release waits for Shyden.
+7. **After #1254 and #1256, develop is ahead of main.** Merge develop into `1219-checks` (#1253 targets main and moves ci.yml's browsers job to browsers.yml, so carry the try-download step there), so nothing is lost when develop goes.
+8. **#425** is merged (#1172); what is left is Shyden's (billing page read, Web Analytics switch). Next workable P0s after these: #1158, #1149, #1120.
 
-## Waiting on Shyden
+## Parked for Shyden
 
-- Opening the new release PR (the auto-mode classifier refused `gh pr create --base main`; body in `.superpowers/sdd/release/release-pr.md`), then #621's sign-off, merge and production approval.
-- A hook for the `gh api …/logs` escape refusal (12 misses), and one for zsh `for x in $var`.
-- From before: merge repo-template PR #17 (and #15, #13, #7, #5); the Dependabot secret for #604; the shyden.co.uk close hook; the log-store choice (waits on #635).
+1. **#1219 coverage threshold (asked 2026-12-19 03:35 WIB).** The template's checks measure coverage over the unit bucket only (`test:coverage` writing `coverage/lcov.info`), with the workerd Worker suites and integration in `test:integration`, which has no coverage gate. Yawelo's one threshold (statements 94, branches 83) was set over every suite joined. Measured: the unit suite alone is 86.69% / 77.90% (#1219 comment 7846463668); with guards, properties and pacing joined: not yet measured. Options: A) keep 94 / 83 over the unit bucket and add tests until it passes (step 3 waits; weeks of tests, guessed); B) reset the threshold to the unit bucket's measured figure, rounded down, raising it as coverage grows (the template's own way, repo-template#327); C) keep the old joined measure as an extra project check beside the template's. Industry standard: one coverage gate over the unit suite, set from a measured baseline and ratcheted up (Google's "Code Coverage Best Practices", 2020: no fixed number, ratchet). Recommendation: B, from the joined unit-bucket figure once measured.
 
-## State
+2. **#1219 npm-audit-daily's planted package (asked 2026-12-19 05:08 WIB).** zizmor (the template's workflow-lint, on PR #1253) flags `.github/workflows/npm-audit-daily.yml`'s dispatch-only step "Plant a vulnerable package", which runs `npm install --package-lock-only` of a package named at dispatch, to prove the daily audit reports a problem: "ad-hoc installation of packages: installs a package outside of a lockfile". workflow-lint fails on it, so #1253 can't go green while it stays. Options: A) remove the plant step and its input; the audit's alarm is then proven by its tests alone; B) keep it, and move the whole job into the template's daily.yml (guide step 4/6) first, deciding the plant there; C) rewrite the plant to edit the lockfile without npm install (still a package outside review, likely still flagged). Industry standard: zizmor's ad-hoc-install audit asks for every package to come from the lockfile; GitHub's own advice is to test an alarm without changing what CI installs. Recommendation: A.
 
-- Main checkout on `handover/2026-10-17-c` from develop `1a4ca2f`; this file is its only change.
-- Worktrees: `yawelo-idle-368` (merged; keep until #369 has copied `.superpowers/sdd/368/`, then remove); `yawelo-idle-release` (release cut, frozen: never commit there); `yawelo-idle-84` (merged #84 branch; remove once `.superpowers/sdd/84/` is copied); `yawelo-idle-621`, `yawelo-idle-621b` (remove after #621); `yawelo-idle-36` (#36, parked); `yawelo-idle-341-gate`.
+## Parked (unchanged)
+
+#1220, #1222, #1186, #1223, #1190, #992/#993, #1224 AC5 (after the next merge to main), #1249 (P3).
+
+## Progress page
+
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 21:59 WIB.
+
+## Night log (2026-12-19)
+
+- ~03:20 WIB: `release-cut` removed from main's ruleset (Chrome, Shyden's passkey). Shyden merged #1252 (6e885f0c). develop and main: same tree 9fff7937. deploy-dev from main green (50356735551). Release branch deleted.
+- ~03:30 WIB: step 3 started on `1219-checks` from main, pinned v0.4.3.
+- ~03:45 WIB: step 3 commit 6c1180bd on `1219-checks` (local): pull-request.yml at v0.4.3 with the browsers project job, browsers.yml, ci.yml workflow_call only, Dependabot to main with the template calls grouped, the per-repo workflow tests removed. Then removed sonarcloud.yml, check-release-cut.yml, scripts release-cut.ts and sonar-verdict.ts and their tests, required-checks.test.ts and the workflow-honesty helper (uncommitted, unit suite running). Next: husky + lint-staged replacing `.githooks` (and its two tests), `gh actions-lock`, push, open the checks PR against main.
+- ~04:16 WIB: step 3 committed in four commits (6c1180bd, d08661e5, d1258d5a, dd4c4709), unit 15115 passed, typecheck clean, pushed; draft PR #1253 against main.
+- ~04:29 WIB: #1253's first CI: dependency-review, integration, pr-title, browsers, board-orphans green; workflow-lint flagged 3 (board token scope, deploy-test cache, an SC2016 quote), fixed red-first in 52feafdf and pushed; verify failed on the joined coverage gate (branches 82.5% < 83, added to the parked question, #1219 comment 7853842765). #1244: CPU profile evidence posted (comment 7853767020); GC about 5%, cause not yet named.
+- ~05:40 WIB: zizmor's findings on #1253 fixed red-first and pushed (208a5e27): persist-credentials false on 19 checkouts, `$/` for in-repo calls, helpers taught `$/`; the npm-audit-daily plant step parked (Parked 2). #1244 cause named from 4 probed full runs. Clear point: handover ready, loop stopped, watcher marked ready.
+- 06:54 WIB: #1253's CI on 208a5e27 read: only the two parked failures, plus the Node stall above. #1244 done: PR #1254 merged (73571922), evidence posted, ticket shut. #1255 filed. #1250 built: PR #1256, proof PR #1257. repo-template told that #1253 is open.
+- ~07:15 WIB: #1250's retry proven on CI; #1256's red (script-load list) corrected.
+- ~10:15 WIB: resumed after a usage limit. #1256 failed SonarCloud (new code 57% covered, two style findings): corrected, with an integration test.
