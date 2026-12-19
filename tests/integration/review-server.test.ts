@@ -23,8 +23,8 @@ const get = (
   method = 'GET',
 ): Promise<{ status: number; body: string; headers: NodeJS.Dict<unknown> }> =>
   new Promise((resolve, reject) => {
-    const { port } = server?.address() as AddressInfo;
-    request({ host: '127.0.0.1', port, path, method }, (response) => {
+    const { address, port } = server?.address() as AddressInfo;
+    request({ host: address, port, path, method }, (response) => {
       let body = '';
       response.setEncoding('utf8');
       response.on('data', (chunk: string) => (body += chunk));
