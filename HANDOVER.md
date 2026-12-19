@@ -25,7 +25,7 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 2. **#1219 planting step: removed** (same commit).
 3. **#1224, one deploy-prod dispatch from main: NOT started.** A relayed yes does not approve a production workflow. Ask Shyden in this session; on his own word, tell him just before, run it ONCE, read the refusal, and cancel nothing else. If an approval request appears he will reject it.
 4. **#1120: shut**, saying the rollback is untried for real.
-5. **#110: keep kawung and parang**, each record stating the palace's rule and why the game may use it. Not built yet.
+5. **#110: keep kawung and parang**, each record stating the palace's rule and why the game may use it. Built: PR #1263.
 
 ## Parked for Shyden
 
@@ -39,7 +39,7 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 21:59 WIB.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 2026-12-19 15:30 WIB (61 past updates in the toggle).
 
 ## Night log (2026-12-19)
 
@@ -59,3 +59,4 @@ https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `s
 - 14:06 WIB: #1261 and #1262 merged. `1219-checks` pushed at c779d01a; its CI should now have neither parked failure. A fifth #971 timeout found and its cause removed (the coverage instrumenter's first use, ecdfcd0f). The repo-template session says a /nonstop run is coming: wait for its message before following it.
 - 14:33 WIB: **the /nonstop run is on** (registered; follow ~/.claude/skills/nonstop/SKILL.md). Stopped here by the usage limit. #462 shut with evidence. `1219-checks` is at dbcc635f, develop's b1a6d2f6 merged in: coverage passes (91.5 / 80.7 against 91 / 80), and scripts/coverage.ts now writes coverage/lcov.info, every suite's report in one, because the template's Codecov and SonarCloud jobs read only that file. NEXT: (1) read #1253's CI on dbcc635f, the Codecov upload and SonarCloud included; when all green, give Shyden the exact repo-setup.ts command (template guide step 5, v0.4.3). (2) #922: develop's deploy-dev 50457947568 on b1a6d2f6 had its two smoke jobs running; when green, shut #922 with that evidence. (3) #110: source notes are on the ticket; name its branch with a slash before the number (such as feat/110-motif-records), since the board check counts only that form or an open PR. (4) the progress page is due a refresh.
 - 15:15 WIB: resumed by the watcher. #922 shut with evidence (deploy-dev 50457947568 green). #1253 on dbcc635f: all green except SonarCloud, which lacks the repository secret (Parked 2). Next: #110 on branch feat/110-motif-records from develop.
+- 15:35 WIB: #110 built on feat/110-motif-records (75a97844), PR #1263 into develop, CI running. When green: squash-merge it with `--match-head-commit`, read develop's deploy-dev, then shut #110 (evidence: the PR text and `packages/content/test/{motifs,courses}.test.ts`). Progress page refreshed. Next: #111 (en-id region 1 destinations and Encounters, in `packages/content/courses/en-id.json`).
