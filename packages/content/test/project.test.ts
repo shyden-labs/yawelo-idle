@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveCourse } from '@yawelo-idle/core';
+import { byCodeUnit, resolveCourse } from '@yawelo-idle/core';
 import { syntheticCourseData } from '@yawelo-idle/core/fixtures/synthetic-course';
 import enId from './fixtures/en-id.min.json' with { type: 'json' };
 import idEn from './fixtures/id-en.min.json' with { type: 'json' };
@@ -37,7 +37,7 @@ describe('projectCourse (#462 AC2, AC3)', () => {
     const course = syntheticCourseData(SEED);
     expect(projectCourse(loaded(packOf(course)))).toEqual({
       ...course,
-      tags: course.tags.toSorted(),
+      tags: course.tags.toSorted(byCodeUnit),
     });
   });
 
