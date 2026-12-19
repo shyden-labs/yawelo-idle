@@ -1,4 +1,18 @@
+/**
+ * The review tool's server (#107; spec §5.4): `npm run review` opens the
+ * course files for the owner, on this computer alone.
+ *
+ *   npm run review [-- <port>]
+ */
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { respond } from './page.ts';
+
+const HOST = '127.0.0.1';
+const DEFAULT_PORT = 8794;
+const COURSES = join(import.meta.dirname, '../../packages/content/courses');
 
 export interface ReviewOptions {
   /** The folder holding one `<course>.json` per course. */
@@ -8,15 +22,51 @@ export interface ReviewOptions {
   readonly port: number;
 }
 
-/** A stand-in that answers every request wrongly, so each test is seen red. */
-export function startReview(_options: ReviewOptions): Promise<Server> {
-  const server = createServer((_request, response) => {
-    response.writeHead(500).end('SECRET');
-  });
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.2', () => {
-      server.unref();
-      resolve(server);
+/** The names of the courses in `dir`, read at each request so a new one shows. */
+const coursesIn = (dir: string): readonly string[] =>
+  readdirSync(dir)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.slice(0, -'.json'.length))
+    .sort();
+
+/** Starts the tool, and resolves once it listens. */
+export async function startReview({
+  dir,
+  host = HOST,
+  port,
+}: ReviewOptions): Promise<Server> {
+  if (host !== HOST)
+    throw new Error(`the review tool listens only on ${HOST}, not ${host}`);
+  const server = createServer((request, response) => {
+    if (request.method !== 'GET') {
+      response.writeHead(405, { allow: 'GET' }).end();
+      return;
+    }
+    const { status, type, body } = respond(request.url ?? '', {
+      names: coursesIn(dir),
+      read: (name) => readFileSync(join(dir, `${name}.json`), 'utf8'),
     });
+    response
+      .writeHead(status, {
+        'content-type': type,
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        'cache-control': 'no-store',
+      })
+      .end(body);
   });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, resolve);
+  });
+  return server;
+}
+
+if (import.meta.main) {
+  const server = await startReview({
+    dir: COURSES,
+    port: Number(process.argv[2] ?? DEFAULT_PORT),
+  });
+  const { port } = server.address() as AddressInfo;
+  console.log(`Review tool: http://${HOST}:${String(port)}/`);
 }
