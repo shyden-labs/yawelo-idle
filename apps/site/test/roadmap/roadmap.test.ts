@@ -965,6 +965,34 @@ describe('reading on visit (#1074)', () => {
     expect(health.lastCheckAt).toBe(new Date(T0 + 60_000).toISOString());
   });
 
+  // A ticket moved seconds after a deploy: the webhook's read by the new
+  // version is no check, so the first visit still makes one (#1279).
+  it('checks on the first visit after a deploy, even when a webhook was read first', async () => {
+    const stub = await fresh();
+    await inRoadmap((r) => r.check(), stub);
+    await stub.setVersion('the next deploy');
+    const before = await boardReads();
+    const { first, reads, health, second } = await inRoadmap(
+      async (r, clock) => {
+        clock.at += 6_000;
+        await r.changed(null);
+        clock.at += 10_000;
+        const first = await r.snapshot();
+        await r.settled();
+        const reads = (await boardReads()) - before;
+        const health = await r.health();
+        clock.at += 60_000;
+        return { first, reads, health, second: await r.snapshot() };
+      },
+      stub,
+    );
+    expect(first).toMatchObject({ stale: true });
+    expect(reads).toBe(2);
+    expect(health.lastCheckAt).toBe(new Date(T0 + 16_000).toISOString());
+    // Checked by this version now, so the next visit starts nothing.
+    expect(second).toMatchObject({ stale: false });
+  });
+
   // A failing GitHub must not let every visitor start a read (security
   // review of PR #1088): the next try waits as long as a good read would.
   it('does not read again within 10 minutes of a failed read, however many visits come', async () => {
