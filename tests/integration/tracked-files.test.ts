@@ -349,14 +349,13 @@ describe('the reader against git on the checked-out tree (#491 AC3)', () => {
       .soft([...ignoredPaths('.')].sort())
       .toEqual([...lists.ignored].sort());
 
-    // Every listed path, and the generated deploy config dev-config.test.ts
-    // asks about, which a fresh checkout does not hold. The ignored half is
+    // Every listed path, and the Workers' build output, which a fresh checkout does not hold. The ignored half is
     // machine-dependent, so the table carries no floor; it is proved live by
     // a path each answer covers.
     const asked = [
       ...lists.committable.filter((path) => !path.endsWith('/')),
       ...lists.ignored.filter((path) => !path.endsWith('/')),
-      'apps/sync-worker/wrangler.deploy.jsonc',
+      'apps/sync-worker/.cloudflare/output',
     ];
     const check = spawnSync('git', ['check-ignore', '--stdin', '-z'], {
       input: asked.join('\0'),
@@ -367,7 +366,7 @@ describe('the reader against git on the checked-out tree (#491 AC3)', () => {
     const git = Object.fromEntries(
       asked.map((path) => [path, ignored.has(path)]),
     );
-    expect.soft(git['apps/sync-worker/wrangler.deploy.jsonc']).toBe(true);
+    expect.soft(git['apps/sync-worker/.cloudflare/output']).toBe(true);
     expect.soft(git['package.json']).toBe(false);
     expect
       .soft(Object.fromEntries(asked.map((path) => [path, isIgnored(path)])))

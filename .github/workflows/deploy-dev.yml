@@ -54,6 +54,7 @@ jobs:
     # Cloudflare (#395), so npm ci's install scripts and the build never hold it.
     env:
       WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -73,35 +74,31 @@ jobs:
       # another account could write to production. Any other reach stops here.
       # DEV's Workers and D1 live in the non-PROD account (#784 AC2); its
       # token is the dev environment's NONPROD_ secrets, under the names
-      # wrangler reads.
+      # cf and wrangler read.
       - name: Prove the non-PROD token reaches the non-PROD account alone
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/token-reach.ts
-      # From the repository root, which has no wrangler config to write to.
       # Asia Pacific, near the players (operator, 2026-10-05): a database never
       # moves, and without a hint it lands near the runner, in North America.
-      - name: Create the dev D1 database in Asia Pacific if it does not exist yet
+      # Its id is looked up by name on every deploy (#391), so a recreated
+      # database is found and no id is copied in by hand.
+      - name: Find the dev D1 database, creating it in Asia Pacific if it does not exist yet
+        id: d1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/ensure-d1.ts yawelo-idle-dev apac
-      # Bound by name alone, a deploy after the database was recreated reuses
-      # the deleted database's id and fails with 7404 (#391). This writes a
-      # git-ignored copy of wrangler.jsonc with the id resolved by name, and
-      # the migrations and the deploy both read it.
-      - name: Bind the sync Worker to the dev D1 database by id
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/d1-binding.ts yawelo-idle-dev apps/sync-worker/wrangler.jsonc apps/sync-worker/wrangler.deploy.jsonc
+        run: |
+          id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Apply D1 migrations (before the Worker, so new code never meets an old schema)
         working-directory: apps/sync-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler d1 migrations apply yawelo-idle-dev --remote --config wrangler.deploy.jsonc
+          DEV_D1_ID: ${{ steps.d1.outputs.id }}
+        run: npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations
       # The sync Worker's secrets reach it from the dev environment's secrets,
       # uploaded with the version itself (#164 AC2): the door secret, so it
       # believes the caller's address the door names, and the key request
@@ -120,7 +117,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.sync-secrets.outputs.path }}
-        run: npx --no wrangler deploy --config wrangler.deploy.jsonc --var "COMMIT:${GITHUB_SHA}" --secrets-file "$SECRETS_FILE"
+          DEV_D1_ID: ${{ steps.d1.outputs.id }}
+          YAWELO_IDLE_COMMIT: ${{ github.sha }}
+        run: npx --no cf deploy --mode dev --no-provision --secrets-file "$SECRETS_FILE"
       - name: Build the game, stamped with this commit
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}

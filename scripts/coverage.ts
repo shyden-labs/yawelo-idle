@@ -15,7 +15,7 @@ import libCoverage from 'istanbul-lib-coverage';
 import type { CoverageMapData, FileCoverageData } from 'istanbul-lib-coverage';
 import { buildKey } from '../tests/support/covered-harness.ts';
 import { COVERAGE_SUITES, coverageConfigFile } from './coverage-config.ts';
-import { WORKER_CONFIGS } from './worker-coverage-build.ts';
+import { COUNTED_WORKERS } from './worker-coverage-report.ts';
 
 /**
  * The overall thresholds, in percent: the figures measured in CI by #1103
@@ -279,7 +279,7 @@ function measure(): void {
   );
   const repoRoot = fileURLToPath(new URL('..', import.meta.url));
   const totals = totalsOf([
-    judgedMaps(maps, workerMaps('coverage', WORKER_CONFIGS), repoRoot),
+    judgedMaps(maps, workerMaps('coverage', COUNTED_WORKERS), repoRoot),
   ]);
   console.log(
     `coverage: every suite joined, Worker code judged by its Worker suites\n` +

@@ -47,7 +47,7 @@ describe('lint ignores follow .gitignore', () => {
         '.wrangler/',
         '.superpowers/',
         '.remember/',
-        'apps/sync-worker/worker-configuration.d.ts',
+        '.cloudflare/',
       ]),
     );
   });

@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomBytes, type webcrypto } from 'node:crypto';
 import { unstable_startWorker } from 'wrangler';
+import { bindings } from 'cf/config';
 import { createTestHarness } from '../../../tests/support/create-covered-harness';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { coveredStartWorker } from '../../../tests/support/covered-start-worker';
 import { DOORS } from '../worker/door';
 import { PASS_HEADER, SIGNIN_ORIGIN } from '../worker/dev-pass/door';
@@ -41,7 +43,7 @@ const behindItsDoor = {
 } as const;
 
 /**
- * The origins in one harness, from their real configs, so the site's GAME
+ * The site and the game in one harness, from their real configs, so the site's GAME
  * service binding resolves as they do in the account (as
  * apps/site/test/site.test.ts runs them). The pages and the game come from
  * the site's own harness build, which `npm run test:worker` runs first.
@@ -50,18 +52,22 @@ const origins = createTestHarness({
   root: new URL('../..', import.meta.url).pathname,
   workers: [
     {
-      configPath: './sync-worker/wrangler.jsonc',
-      vars: behindItsDoor.vars,
-      // The key request counts are hashed under (#164 AC2).
-      secrets: { ...behindItsDoor.secrets, RATE_KEY: 'harness-rate-key' },
-    },
-    {
       configPath: './site/wrangler.jsonc',
       vars: behindItsDoor.vars,
       secrets: behindItsDoor.secrets,
     },
     { configPath: './web/wrangler.jsonc' },
   ],
+});
+
+/** The sync Worker, as `cf build` built it (#1238). */
+const sync = createWorkerServer({
+  worker: 'apps/sync-worker@dev',
+  envOverrides: {
+    DOOR_SECRET: bindings.text(SECRET),
+    // The key request counts are hashed under (#164 AC2).
+    RATE_KEY: bindings.text('harness-rate-key'),
+  },
 });
 
 type Door = Awaited<ReturnType<typeof unstable_startWorker>>;
@@ -111,7 +117,9 @@ const toOrigin = async (request: Request): Promise<Response> => {
     : '';
   if (![SYNC_WORKER, SITE_WORKER].includes(worker))
     throw new Error(`no local origin for ${host}`);
-  const answer = await origins.getWorker(worker).fetch(request.url, {
+  const local =
+    worker === SYNC_WORKER ? sync.getWorker() : origins.getWorker(worker);
+  const answer = await local.fetch(request.url, {
     method: request.method,
     headers: Object.fromEntries(request.headers),
   });
@@ -155,6 +163,7 @@ beforeAll(async () => {
   const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
   publicKeys = JSON.stringify({ harness: jwk.x });
   await origins.listen();
+  await sync.listen();
   // Counted under coverage from its instrumented build (#1093 AC2).
   door = await coveredStartWorker(
     {
@@ -188,6 +197,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await door?.dispose();
   await origins.close();
+  await sync.close();
 });
 
 describe('the sync Worker behind its door (#784 AC4)', () => {

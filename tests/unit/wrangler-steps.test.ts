@@ -27,20 +27,6 @@ const HOLDING = ['--config', 'apps/site/holding/wrangler.jsonc'];
 /** Every call the workflows hold, and where npm starts it. */
 const CALLS = [
   {
-    step: `${DEV}Apply D1 migrations (before the Worker, so new code never meets an old schema)`,
-    command: 'd1 migrations apply',
-    from: 'apps/sync-worker',
-    configArgs: ['--config', 'wrangler.deploy.jsonc'],
-    start: 'the package root apps/sync-worker',
-  },
-  {
-    step: `${DEV}Deploy the sync Worker, stamped with this commit`,
-    command: 'deploy',
-    from: 'apps/sync-worker',
-    configArgs: ['--config', 'wrangler.deploy.jsonc'],
-    start: 'the package root apps/sync-worker',
-  },
-  {
     step: `${DEV}Deploy the game Worker`,
     command: 'deploy',
     from: 'apps/web',
@@ -155,7 +141,7 @@ describe('the wrangler calls in the workflows (#627)', () => {
   });
 
   it.each(CALLS)(
-    '$step means a config wrangler-configs.ts lists, or one CI writes from it',
+    '$step means a config wrangler-configs.ts lists',
     ({ step }) => {
       const meant = WRANGLER_STEPS.find((each) => each.step === step);
       const listed: readonly string[] = [
@@ -163,7 +149,7 @@ describe('the wrangler calls in the workflows (#627)', () => {
         ...TEST_WRANGLER_CONFIGS,
         ...PROD_WRANGLER_CONFIGS,
       ];
-      expect(listed).toContain(meant?.writtenFrom ?? meant?.config);
+      expect(listed).toContain(meant?.config);
     },
   );
 });
@@ -255,7 +241,7 @@ describe('the parse of a workflow (#627)', () => {
     const text = workflow([
       {
         name: 'Bind',
-        run: 'node scripts/d1-binding.ts db apps/a/wrangler.jsonc apps/a/wrangler.deploy.jsonc',
+        run: 'node scripts/read.ts apps/a/wrangler.jsonc',
       },
       {
         name: 'Deploy',
@@ -401,15 +387,6 @@ describe('describing what a call reads (#627)', () => {
     expect(describeMeant('.', { config: 'apps/web/wrangler.jsonc' })).toBe(
       'apps/web/wrangler.jsonc: yawelo-idle-web-dev, assets apps/web/dist',
     );
-  });
-
-  it('describes a config CI writes as not on disk', () => {
-    expect(
-      describeMeant('.', {
-        config: 'apps/sync-worker/wrangler.deploy.jsonc',
-        writtenFrom: 'apps/sync-worker/wrangler.jsonc',
-      }),
-    ).toBe('apps/sync-worker/wrangler.deploy.jsonc (not on disk)');
   });
 });
 

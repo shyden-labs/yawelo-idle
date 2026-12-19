@@ -27,8 +27,6 @@ export const WORKER_CONFIGS: readonly string[] = [
   'apps/door/wrangler.jsonc',
   'apps/site/wrangler.jsonc',
   'apps/site/wrangler.roadmap-test.jsonc',
-  'apps/sync-worker/wrangler.jsonc',
-  'apps/sync-worker/wrangler.injected.jsonc',
   'apps/web/wrangler.jsonc',
 ];
 

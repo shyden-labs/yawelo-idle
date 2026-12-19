@@ -2,22 +2,25 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { unstable_startWorker } from 'wrangler';
-import { SECRETS, throughDoor } from './door';
+import { cloudflare } from '@cloudflare/vite-plugin';
+import { createLogger, createServer, type ViteDevServer } from 'vite';
+import { throughDoor } from './door';
+import { SYNC } from './server';
 
 /**
  * The real sync Worker against a really broken D1 (#817; Shyden's ruling on
  * #813: try a real failure, no injected throw).
  *
- * wrangler's test harness keeps D1 in memory, so this file starts the real
- * Worker from the real wrangler.jsonc with its local D1 on disk instead. A
+ * Cloudflare's test server keeps D1 in memory, so this file starts the real
+ * Worker from its real config in Vite's dev server (the way Cloudflare names
+ * for starting one from code, #1238), with its local D1 on disk instead. A
  * first start answers healthy and writes the database file; the file is then
  * overwritten with text that is not SQLite, and a second start is asked
  * again. workerd's own D1 fails on it (measured 2026-11-01: `internal error;
  * reference = …`), and what the Worker logs is read from workerd's
  * structured logs, as Cloudflare would record them.
  */
-const CONFIG = new URL('../wrangler.jsonc', import.meta.url).pathname;
+const ROOT = new URL('..', import.meta.url).pathname;
 const D1_DIR = 'v3/d1/miniflare-D1DatabaseObject';
 /** How long the error log may trail the 503 (it arrived within 500 ms locally). */
 const LOG_CEILING_MS = 5_000;
@@ -34,28 +37,40 @@ interface Log {
  */
 const workerErrors = (all: readonly Log[]): Log[] =>
   all.filter(
-    (log) => log.level === 'error' && log.message.startsWith('health:'),
+    (log) => log.level === 'error' && log.message.includes('health: '),
   );
 
 const persist = mkdtempSync(join(tmpdir(), 'sync-broken-d1-'));
 const logs: Log[] = [];
 
-const start = () =>
-  unstable_startWorker({
-    config: CONFIG,
-    // The deploy's secrets (test/door.ts), as test-only values.
-    bindings: {
-      RATE_KEY: { type: 'secret_text', value: SECRETS.RATE_KEY },
-      DOOR_SECRET: { type: 'secret_text', value: SECRETS.DOOR_SECRET },
-    },
-    dev: {
-      persist,
-      server: { port: 0 },
-      inspector: false,
-      watch: false,
-      structuredLogsHandler: (log: Log) => logs.push(log),
-    },
+const logger = createLogger('info', { allowClearScreen: false });
+logger.error = (message) => logs.push({ level: 'error', message });
+
+const start = async (): Promise<ViteDevServer> => {
+  const server = await createServer({
+    root: ROOT,
+    configFile: false,
+    mode: 'dev',
+    customLogger: logger,
+    server: { port: 0, watch: null },
+    plugins: [
+      cloudflare({
+        persistState: { path: persist },
+        inspectorPort: false,
+        types: { generate: false },
+        // The deploy's secrets, as test-only values.
+        config: (loaded) => ({
+          ...loaded,
+          worker: {
+            ...loaded.worker,
+            env: { ...loaded.worker.env, ...SYNC.envOverrides },
+          },
+        }),
+      }),
+    ],
   });
+  return server.listen();
+};
 
 /** What a /health answer said, read before its Worker is disposed. */
 interface Answer {
@@ -64,10 +79,10 @@ interface Answer {
   readonly body: unknown;
 }
 
-const health = async (
-  worker: Awaited<ReturnType<typeof start>>,
-): Promise<Answer> => {
-  const response = await worker.fetch('http://sync.test/health', throughDoor());
+const health = async (server: ViteDevServer): Promise<Answer> => {
+  const origin = server.resolvedUrls?.local[0];
+  if (origin === undefined) throw new Error('the dev server has no address');
+  const response = await fetch(new URL('/health', origin), throughDoor());
   return {
     status: response.status,
     cacheControl: response.headers.get('cache-control'),
@@ -81,7 +96,7 @@ let broken: Answer;
 beforeAll(async () => {
   const first = await start();
   healthy = await health(first);
-  await first.dispose();
+  await first.close();
 
   // The database files are every file but miniflare's own metadata store.
   const files = readdirSync(join(persist, D1_DIR)).filter(
@@ -115,7 +130,7 @@ beforeAll(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   } finally {
-    await second.dispose();
+    await second.close();
   }
 });
 
@@ -147,7 +162,7 @@ describe('GET /health against a really broken D1 (#817)', () => {
     const errors = workerErrors(logs);
     expect(errors, JSON.stringify(logs)).toHaveLength(1);
     expect(errors[0]?.message).toMatch(
-      /^health: D1 query failed Error: internal error; reference = /,
+      /health: D1 query failed Error: internal error; reference = /,
     );
   });
 });

@@ -87,12 +87,11 @@ describe('the sync Worker migrations (#162 AC5)', () => {
   it('are applied by the dev deploy, remotely, before the sync Worker is deployed', () => {
     const steps = deploySteps();
     const apply = steps.findIndex((s) =>
-      s.run?.includes('wrangler d1 migrations apply yawelo-idle-dev --remote'),
+      s.run?.includes('cf d1 migrations apply'),
     );
     const deploy = steps.findIndex(
       (s) =>
-        s['working-directory'] === WORKER &&
-        /\bwrangler deploy\b/.test(s.run ?? ''),
+        s['working-directory'] === WORKER && /\bcf deploy\b/.test(s.run ?? ''),
     );
     expect
       .soft(steps[apply]?.['working-directory'], 'apply runs in')

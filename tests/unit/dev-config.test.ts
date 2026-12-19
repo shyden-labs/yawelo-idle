@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { isIgnored } from './tracked-files';
 import {
   readDeployConfig,
   WRANGLER_CONFIGS,
@@ -10,6 +9,7 @@ import {
 } from './wrangler-configs';
 import { runOf } from './workflow-steps';
 import { DOORS } from '../../apps/door/worker/door';
+import syncConfig from '../../apps/sync-worker/cloudflare.config';
 
 /**
  * The dev deploy configs (four Workers, #429, #784), read the way wrangler reads them
@@ -25,7 +25,10 @@ const ROOT = new URL('../..', import.meta.url).pathname;
  */
 const DEV_WORKERS_SUBDOMAIN = 'yawelo-idle-non-prod';
 
-// The five by name: that they are every wrangler config in the repo walks
+/** The sync Worker, deployed by cf; its settings are held by sync-worker-config.test.ts (#1238). */
+const SYNC_DEV = syncConfig({ mode: 'dev', isPreview: false }).worker.name;
+
+// The rest by name: that they are every wrangler config in the repo walks
 // the tree, a guard (#530, tests/guards/wrangler-configs.test.ts).
 // Read on first use, inside a test, not at collection.
 let read: { file: string; config: DeployConfig }[] | undefined;
@@ -119,15 +122,10 @@ describe('the dev Workers’ deploy configs', () => {
     });
   });
 
-  it.each(['yawelo-idle-site-dev', 'yawelo-idle-sync-dev'])(
-    'has %s refuse a request without its door secret, with no password behind it (#784 AC4, #1078 AC3)',
-    (name) => {
-      expect(byName(name).vars).toMatchObject({ DOOR_REQUIRED: 'true' });
-    },
-  );
-
-  it('serves the sync Worker on workers.dev with no route (#395)', () => {
-    expect(byName('yawelo-idle-sync-dev').routes).toBeUndefined();
+  it('has the site refuse a request without its door secret, with no password behind it (#784 AC4, #1078 AC3)', () => {
+    expect(byName('yawelo-idle-site-dev').vars).toMatchObject({
+      DOOR_REQUIRED: 'true',
+    });
   });
 
   it('keeps each public dev Worker’s workers.dev address and the game at none, and no holding page dev copy (#1178), with no preview URLs (#395, #332, #429, #768, #784)', () => {
@@ -141,7 +139,6 @@ describe('the dev Workers’ deploy configs', () => {
         .sort(),
     ).toEqual([
       ['yawelo-idle-site-dev', true, false],
-      ['yawelo-idle-sync-dev', true, false],
       ['yawelo-idle-web-dev', false, false],
     ]);
   });
@@ -157,7 +154,7 @@ describe('the dev Workers’ deploy configs', () => {
     expect(verify?.env).toMatchObject({
       DEV_WEB_URL: `${own('yawelo-idle-site-dev')}/`,
       DEV_SITE_URL: `${own('yawelo-idle-site-dev')}/`,
-      DEV_SYNC_URL: own('yawelo-idle-sync-dev'),
+      DEV_SYNC_URL: `https://${SYNC_DEV}.${DEV_WORKERS_SUBDOMAIN}.workers.dev`,
       DEV_GAME_URL: `${own('yawelo-idle-web-dev')}/`,
       DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
     });
@@ -217,8 +214,8 @@ describe('the dev Workers’ deploy configs', () => {
     expect(
       [...DOORS.values()]
         .filter((door) => door.environment === 'dev')
-        .map((door) => byName(door.worker).name),
-    ).toEqual(['yawelo-idle-site-dev', 'yawelo-idle-sync-dev']);
+        .map((door) => door.worker),
+    ).toEqual([byName('yawelo-idle-site-dev').name, SYNC_DEV]);
   });
 
   it('declares no secret as a plain var (the password is a Worker secret)', () => {
@@ -226,8 +223,8 @@ describe('the dev Workers’ deploy configs', () => {
       Object.keys(config.vars).map((name) => ({ file, name })),
     );
     expect(declared).toContainEqual({
-      file: 'apps/sync-worker/wrangler.jsonc',
-      name: 'COMMIT',
+      file: 'apps/site/wrangler.jsonc',
+      name: 'SHYDESK_HOST',
     });
     const secrets = declared.filter(({ name }) =>
       /PASSWORD|SECRET|TOKEN|KEY/i.test(name),
@@ -235,6 +232,10 @@ describe('the dev Workers’ deploy configs', () => {
     expect(secrets).toEqual([]);
   });
 });
+
+/** The sync Worker's deploy: dev's settings, every resource found, never made. */
+const SYNC_DEPLOY =
+  'npx --no cf deploy --mode dev --no-provision --secrets-file "$SECRETS_FILE"';
 
 /** The deploy job's steps, read as parsed YAML so no comment counts. */
 interface Step {
@@ -257,70 +258,25 @@ const jobSteps = (job: 'deploy' | 'verify' | 'verify-holding'): Step[] => {
 const deploySteps = (): Step[] => jobSteps('deploy');
 const verifySteps = (): Step[] => jobSteps('verify');
 
-describe('the dev D1 database, created by the pipeline (#357 AC1)', () => {
-  const DATABASE = 'yawelo-idle-dev';
-  /** Written at deploy beside wrangler.jsonc by scripts/d1-binding.ts. */
-  const DEPLOY_CONFIG = 'wrangler.deploy.jsonc';
-
-  it('is bound by name alone, with no id copied in by hand', () => {
-    expect(byName('yawelo-idle-sync-dev').d1_databases).toEqual([
-      { binding: 'DB', database_name: DATABASE, migrations_dir: 'migrations' },
+describe('the dev D1 database and the sync Worker, deployed by cf (#357 AC1, #391, #1238)', () => {
+  it('finds or creates the database, migrates it by id, then deploys the Worker bound to that id', () => {
+    const steps = deploySteps();
+    const find = steps.findIndex((step) => step.id === 'd1');
+    expect(steps.slice(find, find + 2).map(runOf)).toEqual([
+      'id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
+      'npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations',
     ]);
-  });
-
-  it('is created in Asia Pacific, from the root, before its migrations are applied', () => {
-    const runs = deploySteps().map((step) => ({
-      run: runOf(step),
-      cwd: step['working-directory'],
-    }));
-    const create = runs.findIndex(
-      ({ run }) => run === `node scripts/ensure-d1.ts ${DATABASE} apac`,
-    );
-    const migrate = runs.findIndex(
-      ({ run }) =>
-        run ===
-        `npx --no wrangler d1 migrations apply ${DATABASE} --remote --config ${DEPLOY_CONFIG}`,
-    );
-    expect(create).toBeGreaterThanOrEqual(0);
-    expect(runs[create]?.cwd).toBeUndefined();
-    expect(migrate).toBeGreaterThan(create);
-    expect(runs[migrate]?.cwd).toBe('apps/sync-worker');
-  });
-
-  it('is bound by id at deploy: resolved after it exists, then read by the migrations and the sync deploy (#391)', () => {
-    const runs = deploySteps().map((step) => ({
-      run: runOf(step),
-      cwd: step['working-directory'],
-    }));
-    const create = runs.findIndex(
-      ({ run }) => run === `node scripts/ensure-d1.ts ${DATABASE} apac`,
-    );
-    const bind = runs.findIndex(
-      ({ run }) =>
-        run ===
-        `node scripts/d1-binding.ts ${DATABASE} apps/sync-worker/wrangler.jsonc apps/sync-worker/${DEPLOY_CONFIG}`,
-    );
-    const migrate = runs.findIndex(({ run }) =>
-      run.startsWith(`npx --no wrangler d1 migrations apply ${DATABASE} `),
-    );
-    const deploy = runs.findIndex(
-      ({ run }) =>
-        run ===
-        `npx --no wrangler deploy --config ${DEPLOY_CONFIG} --var "COMMIT:\${GITHUB_SHA}" --secrets-file "$SECRETS_FILE"`,
-    );
-    expect(create).toBeGreaterThanOrEqual(0);
-    expect(bind).toBeGreaterThan(create);
-    expect(runs[bind]?.cwd).toBeUndefined();
-    expect(migrate).toBeGreaterThan(bind);
-    expect(deploy).toBeGreaterThan(migrate);
-    expect(runs[deploy]?.cwd).toBe('apps/sync-worker');
-  });
-
-  it('keeps the generated deploy config, which holds the id, out of git (#391)', () => {
-    // As git check-ignore answers, read in-process (#491); the same answers
-    // from git itself are compared in tests/integration/tracked-files.test.ts.
-    expect(isIgnored(`apps/sync-worker/${DEPLOY_CONFIG}`, ROOT)).toBe(true);
-    expect(isIgnored('apps/sync-worker/wrangler.jsonc', ROOT)).toBe(false);
+    const deploy = steps.findIndex((step) => runOf(step) === SYNC_DEPLOY);
+    expect(deploy).toBeGreaterThan(find + 1);
+    for (const step of [steps[find + 1], steps[deploy]]) {
+      expect.soft(step?.['working-directory']).toBe('apps/sync-worker');
+      expect
+        .soft(step?.env)
+        .toMatchObject({ DEV_D1_ID: '${{ steps.d1.outputs.id }}' });
+    }
+    expect(steps[deploy]?.env).toMatchObject({
+      YAWELO_IDLE_COMMIT: '${{ github.sha }}',
+    });
   });
 });
 
@@ -341,6 +297,7 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
     ) as { jobs: Record<string, { env?: Record<string, unknown> }> };
     expect(Object.keys(workflow.jobs['deploy']?.env ?? {})).toEqual([
       'WRANGLER_SEND_METRICS',
+      'CF_SEND_TELEMETRY',
     ]);
   });
 
@@ -359,16 +316,11 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
         .map((step) => ({ run: runOf(step), env: step.env })),
     ).toEqual([
       holds('node scripts/token-reach.ts'),
-      holds('node scripts/ensure-d1.ts yawelo-idle-dev apac'),
       holds(
-        'node scripts/d1-binding.ts yawelo-idle-dev apps/sync-worker/wrangler.jsonc apps/sync-worker/wrangler.deploy.jsonc',
+        'id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
       ),
-      holds(
-        'npx --no wrangler d1 migrations apply yawelo-idle-dev --remote --config wrangler.deploy.jsonc',
-      ),
-      holds(
-        'npx --no wrangler deploy --config wrangler.deploy.jsonc --var "COMMIT:${GITHUB_SHA}" --secrets-file "$SECRETS_FILE"',
-      ),
+      holds('npx --no cf d1 migrations apply "$DEV_D1_ID" --dir migrations'),
+      holds(SYNC_DEPLOY),
       holds('npx --no wrangler deploy'),
       holds('npx --no wrangler deploy --secrets-file "$SECRETS_FILE"'),
     ]);
@@ -393,11 +345,7 @@ describe('the sync Worker’s secrets, uploaded by the deploy (#164 AC2)', () =>
         runOf(step) ===
         'path="$(node scripts/sync-secrets.ts)"\necho "path=$path" >> "$GITHUB_OUTPUT"',
     );
-    const deploy = steps.findIndex((step) =>
-      runOf(step).startsWith(
-        'npx --no wrangler deploy --config wrangler.deploy.jsonc ',
-      ),
-    );
+    const deploy = steps.findIndex((step) => runOf(step) === SYNC_DEPLOY);
     expect({
       written: write >= 0,
       id: steps[write]?.id,
@@ -477,12 +425,14 @@ describe('the game and the site, deployed in binding order (#332 AC7)', () => {
         ? [{ index, run: runOf(step) }]
         : [],
     );
+    // cf builds the sync Worker in its deploy (#1238).
     expect(builds.map(({ run }) => run)).toEqual([
+      SYNC_DEPLOY,
       'npm run build --workspace @yawelo-idle/web',
       'npm run build --workspace @yawelo-idle/site',
     ]);
-    expect(builds[0]?.index).toBeLessThan(deployIn('apps/web'));
-    expect(builds[1]?.index).toBeLessThan(deployIn('apps/site'));
+    expect(builds[1]?.index).toBeLessThan(deployIn('apps/web'));
+    expect(builds[2]?.index).toBeLessThan(deployIn('apps/site'));
   });
 });
 

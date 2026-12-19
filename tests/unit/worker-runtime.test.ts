@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 /**
  * The Worker tests run on the same runtime that deploys.
  *
- * Every Worker suite drives wrangler's own test harness, which starts the
- * workerd that wrangler itself depends on, so a passing test means the
+ * Every Worker suite drives Cloudflare's own test tools, which start the
+ * workerd that its deploy tools depend on, so a passing test means the
  * deployed Worker behaves the same. That holds while the lock has one
- * wrangler, one miniflare and one workerd, and while nothing but wrangler
- * brings the runtime in. A test tool that pins its own (as
+ * wrangler, one miniflare and one workerd, and while nothing but Cloudflare's
+ * tools brings the runtime in. A test tool that pins its own (as
  * @cloudflare/vitest-pool-workers did, until #506) adds a second runtime the
  * tests run on while `wrangler deploy` ships for another, and its pin holds
  * every wrangler bump red until someone edits it by hand.
@@ -50,8 +50,19 @@ const runtimeConsumers = (lock: PackageLock): string[] =>
     )
     .map(([path]) => path);
 
-/** Our own root, which declares wrangler, and wrangler, which starts miniflare. */
-const THROUGH_WRANGLER = ['', 'node_modules/wrangler'];
+/**
+ * Our own root, and Cloudflare's own tools: the two that deploy (wrangler, and
+ * cf with its Vite plugin and type generator) and the test server that runs
+ * what cf built (#1238).
+ */
+const CLOUDFLARE_TOOLS = [
+  '',
+  'node_modules/@cloudflare/runtime-types',
+  'node_modules/@cloudflare/test-server',
+  'node_modules/@cloudflare/vite-plugin',
+  'node_modules/cf',
+  'node_modules/wrangler',
+];
 
 const versionsOf = (name: string) => {
   const lock = readLock();
@@ -73,10 +84,10 @@ describe('one Workers runtime in the lock', () => {
     },
   );
 
-  it('the runtime enters the lock only through wrangler (#506)', () => {
+  it('the runtime enters the lock only through Cloudflare’s own tools (#506, #1238)', () => {
     const consumers = runtimeConsumers(readLock());
     expect(
-      consumers.filter((path) => !THROUGH_WRANGLER.includes(path)),
+      consumers.filter((path) => !CLOUDFLARE_TOOLS.includes(path)),
       'a package bringing its own Workers runtime: Worker tests on it would ' +
         'not run on the workerd that deploys',
     ).toEqual([]);
