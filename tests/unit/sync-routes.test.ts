@@ -1,11 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   DOOR_CLIENT_HEADER,
   DOOR_SECRET_HEADER,
 } from '../../apps/door/worker/door';
 import type { Equal } from '../../apps/door/worker/origin';
 import type { Counts } from '../../apps/sync-worker/src/limit';
-import { ROUTES, route, type SyncEnv } from '../../apps/sync-worker/src/routes';
+import {
+  ROUTES,
+  route,
+  type RouteOptions,
+  type SyncEnv,
+} from '../../apps/sync-worker/src/routes';
+import { ACCESS_HEADER } from '../../apps/sync-worker/src/staff';
 import { memoryCounts } from './memory-counts';
 
 /**
@@ -18,12 +25,18 @@ const PATHS = [
   '/v1/content-reports',
   '/v1/content-reports/health',
   '/v1/devices',
+  '/v1/staff/content-reports',
+  '/v1/staff/content-reports/:id/resolve',
 ] as const;
+
+const STAFF_PATHS = PATHS.filter((path) => path.startsWith('/v1/staff/'));
 
 /** A D1 statement that answers every query, so a route can run in Node. */
 const statement: ReturnType<SyncEnv['DB']['prepare']> = {
   bind: () => statement,
   run: () => Promise.resolve({}),
+  all: () => Promise.resolve({ results: [] }),
+  first: () => Promise.resolve(null),
 };
 
 const DOOR_SECRET = 'the-dev-door-secret';
@@ -33,8 +46,26 @@ const env: SyncEnv = {
   SIGNUPS: 'open',
   RATE_KEY: 'the-rate-key',
   DOOR_SECRET,
+  ACCESS_TEAM: 'https://staff-test.cloudflareaccess.com',
+  ACCESS_AUD: 'the-staff-app',
   DB: { prepare: () => statement, batch: () => Promise.resolve([]) },
 };
+
+/** The team's keys and a token Access would give staff, made by this test. */
+let staffKeys: NonNullable<RouteOptions['staffKeys']>;
+let staffToken: string;
+beforeAll(async () => {
+  const { publicKey, privateKey } = await generateKeyPair('RS256');
+  staffKeys = createLocalJWKSet({
+    keys: [{ ...(await exportJWK(publicKey)), alg: 'RS256' }],
+  });
+  staffToken = await new SignJWT({})
+    .setProtectedHeader({ alg: 'RS256' })
+    .setIssuer('https://staff-test.cloudflareaccess.com')
+    .setAudience('the-staff-app')
+    .setExpirationTime('5m')
+    .sign(privateKey);
+});
 
 /** A plain byte comparison standing in for the runtime's constant-time one. */
 const sameBytes: Equal = (a, b) => {
@@ -53,7 +84,10 @@ const send = (
   {
     method = 'GET',
     body,
-    headers = { 'cf-connecting-ip': '203.0.113.7' },
+    headers = {
+      'cf-connecting-ip': '203.0.113.7',
+      [ACCESS_HEADER]: staffToken,
+    },
     counts = memoryCounts(),
     withEnv = env,
   }: {
@@ -71,7 +105,7 @@ const send = (
       ...(body === undefined ? {} : { body }),
     }),
     withEnv,
-    { counts, now: () => NOW, equal: sameBytes },
+    { counts, now: () => NOW, equal: sameBytes, staffKeys },
   );
 
 const fetchRoute = (path: string, method = 'GET', body?: string) =>
@@ -104,6 +138,15 @@ const ACCEPTED: Readonly<
   },
   '/v1/content-reports/health': { request: { method: 'GET' }, status: 200 },
   '/v1/devices': { request: { method: 'POST', body: '{}' }, status: 201 },
+  '/v1/staff/content-reports': { request: { method: 'GET' }, status: 200 },
+  // The stand-in D1 holds no report, so there is none to resolve.
+  '/v1/staff/content-reports/:id/resolve': {
+    request: {
+      method: 'POST',
+      body: JSON.stringify({ outcome: 'accepted', reason: 'Corrected.' }),
+    },
+    status: 404,
+  },
 };
 
 const accepted = (path: (typeof PATHS)[number]) => ACCEPTED[path].request;
@@ -190,6 +233,82 @@ describe('the sync route table (#164 AC3)', () => {
 
   it('serves /v1/devices through the table', async () => {
     expect((await fetchRoute('/v1/devices', 'POST', '{}')).status).toBe(201);
+  });
+});
+
+describe('the staff routes (#52 AC5)', () => {
+  it('are the only ones marked for staff', () => {
+    expect(PATHS.filter((path) => ROUTES[path].staff === true)).toEqual(
+      STAFF_PATHS,
+    );
+  });
+
+  it.each(STAFF_PATHS)(
+    '%s answers 401 without an Access token, reading nothing from D1',
+    async (path) => {
+      const prepare = vi.fn(() => statement);
+      const response = await send(path, {
+        ...accepted(path),
+        headers: { 'cf-connecting-ip': '203.0.113.7' },
+        withEnv: { ...env, DB: { ...env.DB, prepare } },
+      });
+      expect([
+        response.status,
+        await response.json(),
+        prepare.mock.calls,
+      ]).toEqual([401, { error: 'unauthorised' }, []]);
+    },
+  );
+
+  it.each(['ACCESS_TEAM', 'ACCESS_AUD'] as const)(
+    'answer 500 naming %s when the config leaves it empty, letting nobody in',
+    async (name) => {
+      const response = await send('/v1/staff/content-reports', {
+        withEnv: { ...env, [name]: '' },
+      });
+      expect([response.status, await response.json()]).toEqual([
+        500,
+        { error: 'not_configured', missing: name },
+      ]);
+    },
+  );
+
+  it.each([
+    ['outcome', { outcome: 'deleted', reason: 'x' }],
+    ['reason', { outcome: 'accepted', reason: '' }],
+    ['reason', { outcome: 'accepted', reason: 'x'.repeat(1_001) }],
+    ['by', { outcome: 'accepted', reason: 'x', by: 'me' }],
+  ])('refuse a resolution with a wrong %s: 422', async (field, body) => {
+    const response = await send('/v1/staff/content-reports/r1/resolve', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    expect([response.status, await response.json()]).toEqual([
+      422,
+      { error: 'invalid_field', field },
+    ]);
+  });
+
+  it('count every report’s resolution against one limit', async () => {
+    const counts = memoryCounts();
+    const { requests } = ROUTES['/v1/staff/content-reports/:id/resolve'].limit;
+    const resolve = (id: string) =>
+      send(`/v1/staff/content-reports/${id}/resolve`, {
+        ...accepted('/v1/staff/content-reports/:id/resolve'),
+        counts,
+      });
+    // one scenario: one network resolves a different report each time
+    for (let sent = 0; sent < requests; sent += 1)
+      await resolve(`r${String(sent)}`);
+    expect((await resolve('another')).status).toBe(429);
+  });
+
+  it.each([
+    '/v1/staff/content-reports//resolve',
+    '/v1/staff/content-reports/a/b/resolve',
+    '/v1/staff/content-reports/a',
+  ])('do not serve %s', async (path) => {
+    expect((await send(path, { method: 'POST' })).status).toBe(404);
   });
 });
 
