@@ -219,6 +219,47 @@ describe('a row unlocks on the event that reveals it', () => {
       revealed.filter((each) => third.some((id) => each.endsWith(id))),
     ).toEqual([]);
   });
+
+  it('each later stop: its own rows, and its region’s at the first one', () => {
+    const c = course();
+    const later = laterItems();
+    const stops = route(c);
+    const revealed = stops.slice(regionTwoStart(c)).map((stop, offset) => {
+      const from = regionTwoStart(c) + offset - 1;
+      const lexicon = stops[from]?.destination.lexicon ?? [];
+      const ready: GameState = {
+        ...after(withUnderstanding(1e300), { type: 'resume' }),
+        destination: from,
+        reached: from,
+        stampsEarned: from,
+        words: Object.fromEntries(
+          lexicon.map((item) => [item.id, newWordMemory(START)]),
+        ),
+      };
+      const had = new Set(unlocked(ready));
+      const items = rows(after(ready, { type: 'setSail' }))
+        .filter((stat) => !stat.locked && !had.has(key(stat)))
+        .flatMap(({ item }) => (item === undefined ? [] : [item]))
+        .filter((item) => later.includes(item));
+      return { stop: stop.destination.id, items: [...new Set(items)].sort() };
+    });
+    expect(revealed).toEqual(
+      c.regions.slice(1).flatMap(({ destinations, encounters, grammarNodes }) =>
+        destinations.map(({ id }, index) => ({
+          stop: id,
+          items: [
+            id,
+            ...(index === 0 ? [...encounters, ...grammarNodes] : []).map(
+              (each) => each.id,
+            ),
+          ].sort(),
+        })),
+      ),
+    );
+    expect(revealed.flatMap(({ items }) => items).sort()).toEqual(
+      [...later].sort(),
+    );
+  });
 });
 
 describe('what the rows show', () => {
