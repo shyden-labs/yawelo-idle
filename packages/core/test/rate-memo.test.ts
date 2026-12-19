@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { lateGameReturn } from '../fixtures/pemandu-returns';
+import { held, lateGameReturn } from '../fixtures/pemandu-returns';
 import { syntheticCourse } from '../fixtures/synthetic-course';
 import { bestPayback, nextPurchaseTick } from '../src/automation';
 import { heldCards, nextFestivalEdge } from '../src/cards';
 import { HOUR_MS, simMs, wallMs, type SimMs } from '../src/clock';
 import type { Course } from '../src/course';
 import { milestonesReached } from '../src/encounters';
+import type { WordMemory } from '../src/memory';
 import { Num } from '../src/num';
 import { rateAt, rateGain } from '../src/production';
 import { regionsReached, route } from '../src/route';
@@ -33,12 +34,25 @@ function courses(): { readonly one: Course; readonly two: Course } {
 const SKEW_SHIFT = 30 * 60_000;
 
 /**
+ * One word in seven held, which still meets every tag in every region (a
+ * word's first tag cycles every ten, sharing no factor with 7). Reviewing and
+ * rating all 450 words was most of each test's time, and the memos are keyed
+ * by which words are held, not by how many (#1244).
+ */
+function wordsFor(ids: readonly string[]): Record<string, WordMemory> {
+  return held(
+    ids.filter((_id, k) => k % 7 === 0),
+    1_800_000,
+  );
+}
+
+/**
  * The late-game player with its wall clock half an hour on, so the course's
  * festival edges, which fall on wall-clock hours, fall inside a bucket of the
  * simulated clock and a festival span is not also an hour.
  */
 function late(): GameState {
-  const s = lateGameReturn(courses().one);
+  const s = lateGameReturn(courses().one, wordsFor);
   return { ...s, wall: wallMs(s.wall + SKEW_SHIFT) };
 }
 

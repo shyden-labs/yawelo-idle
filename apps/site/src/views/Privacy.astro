@@ -1,13 +1,16 @@
 ---
 /**
- * The privacy page, in English and Indonesian (Shyden, 2026-11-08, global
- * rule; #928). Each copy says which text governs for whom. The English copy
- * also carries the one translated note for readers of any language that has
- * no legal text (none today).
+ * The privacy notice, in English and Indonesian (Shyden, 2026-11-08, global
+ * rule; #928): the site's processing for the launch list (#423). Each copy
+ * says which text governs for whom. The English copy also carries the one
+ * translated note for readers of any language that has no legal text (none
+ * today). Requests go through the support form, whose words in each line are
+ * linked to the support page (no page shows an email address).
  */
 import Base from '../layouts/Base.astro';
 import { COPY, LEGAL } from '../copy';
-import { LOCALES, localesOf, type LegalLocale } from '../i18n';
+import { LOCALES, localesOf, pagePath, type LegalLocale } from '../i18n';
+import { splitAround } from '../split-around';
 
 interface Props {
   locale: LegalLocale;
@@ -18,6 +21,17 @@ const withoutLegalText =
   locale === 'en'
     ? LOCALES.filter((reader) => !localesOf('privacy').includes(reader))
     : [];
+const support = pagePath(locale, 'support');
+/** A line as the text before and after the support form's words, if it names them. */
+const linkIn = (line: string) =>
+  line.includes(legal.supportLink)
+    ? splitAround(line, legal.supportLink)
+    : undefined;
+/** The opening line under no heading, then each section. */
+const blocks: readonly { heading?: string; paragraphs: readonly string[] }[] = [
+  { paragraphs: [legal.intro] },
+  ...legal.sections,
+];
 ---
 
 <Base locale={locale} page="privacy" title={legal.title}>
@@ -28,6 +42,21 @@ const withoutLegalText =
   ))}
   <h1>{legal.title}</h1>
   <p data-governing-language>{legal.governs}</p>
-  <p data-request-counts>{legal.requestCounts}</p>
-  <p>{legal.soon}</p>
+  {blocks.map(({ heading, paragraphs }) => (
+    <>
+      {heading !== undefined && <h2>{heading}</h2>}
+      {paragraphs.map((line) => {
+        const around = linkIn(line);
+        return around === undefined ? (
+          <p data-legal-text>{line}</p>
+        ) : (
+          <p data-legal-text>
+            {around[0]}
+            <a href={support}>{legal.supportLink}</a>
+            {around[1]}
+          </p>
+        );
+      })}
+    </>
+  ))}
 </Base>

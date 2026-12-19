@@ -11,7 +11,7 @@ import { runOf } from '../unit/workflow-steps';
  * tests/unit/ci-fast-path.test.ts.
  */
 
-const NAME = 'The default branch is develop';
+const NAME = 'The default branch is develop or main';
 
 const steps =
   (
@@ -38,19 +38,27 @@ const run = (branch: string) => {
   }
 };
 
-describe('the default-branch step, run (#460 AC2)', () => {
-  it('passes when the default branch is develop', () => {
-    expect(run('develop')).toEqual({ status: 0, stdout: '' });
-  });
+describe('the default-branch step, run (#460 AC2; main too while it takes over, #1219)', () => {
+  for (const branch of ['develop', 'main'])
+    it(`passes when the default branch is ${branch}`, () => {
+      expect(run(branch)).toEqual({ status: 0, stdout: '' });
+    });
 
-  for (const branch of ['main', '', 'Develop', 'develop ', 'feature/develop'])
+  for (const branch of [
+    '',
+    'Develop',
+    'Main',
+    'develop ',
+    'feature/develop',
+    'master',
+  ])
     it(`fails, naming the setting, when the default branch is ${JSON.stringify(branch)}`, () => {
       expect(run(branch)).toEqual({
         status: 1,
         stdout:
-          `::error::The default branch is '${branch}', not develop, so ` +
-          'Dependabot security fixes and its config live outside the develop ' +
-          'gate (#460). Set it in Settings > General > Default branch.\n',
+          `::error::The default branch is '${branch}', not develop or main, so ` +
+          'Dependabot security fixes and its config live outside the gate ' +
+          '(#460, #1219). Set it in Settings > General > Default branch.\n',
       });
     });
 });

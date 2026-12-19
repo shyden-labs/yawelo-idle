@@ -21,7 +21,7 @@ const PARKED = simMs(40 * DAY_MS);
  * the first reviews `stepMs` apart: an hour for region 1's 187 words, half
  * an hour for all 450, so every second review still falls before `START`.
  */
-function held(
+export function held(
   ids: readonly string[],
   stepMs: number,
 ): Record<string, WordMemory> {
@@ -85,9 +85,14 @@ export function regionOneReturn(course: Course): GameState {
 /**
  * The late game (#297 AC1): every destination reached, every word of the
  * course held, every Encounter owned, every culture card held, as the golden
- * player stands near its fifth week but with all the words.
+ * player stands near its fifth week but with all the words. `wordsFor` picks
+ * the words held and their reviews, for a test that needs fewer.
  */
-export function lateGameReturn(course: Course): GameState {
+export function lateGameReturn(
+  course: Course,
+  wordsFor: (ids: readonly string[]) => Record<string, WordMemory> = (ids) =>
+    held(ids, 1_800_000),
+): GameState {
   const ids = course.regions.flatMap((region) =>
     region.destinations.flatMap((d) => d.lexicon.map((item) => item.id)),
   );
@@ -101,7 +106,7 @@ export function lateGameReturn(course: Course): GameState {
     ...initialState(START, 1),
     sim: PARKED,
     anchor: { sim: PARKED, understanding: Num.toTuple(Num.from(1e12)) },
-    words: held(ids, 1_800_000),
+    words: wordsFor(ids),
     memorySince: PARKED,
     owned,
     cards: course.regions.flatMap((region) =>
