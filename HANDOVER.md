@@ -29,6 +29,8 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 
 4. **#1120 AC4, rollback-prod (asked 2026-12-19).** Every other secret-holding deploy job's log shows no cache restore. `rollback-prod` has never run, and runs only when production is rolled back. Options: A) accept the unit test that pins its configuration, and finish the ticket; B) leave the ticket open until a rollback happens. Industry standard: no authoritative source found for rehearsing a rollback of a small web product (the hits were EU financial-resilience law and vendor blogs); zizmor's cache-poisoning audit, which this ticket follows, is a check of the workflow file, not of a run. Recommendation: A.
 
+5. **#110 kawung and parang (asked 2026-12-19).** Our rule allows no restricted designs, and the spec names kawung and parang; the Yogyakarta palace lists both as restricted ("batik larangan"), and says the rule applies only inside the palace, not to the public outside. Options: A) keep both, each record stating the palace rule; B) drop both (three patterns left); C) keep kawung, drop parang. Industry standard: none found; the palace's own page is the nearest authority. Recommendation: A. Full text and source on #110.
+
 ## Parked (unchanged)
 
 #1220, #1222, #1186, #1223, #1190, #992/#993, #1224 AC5 (after the next merge to main), #1249 (P3).
