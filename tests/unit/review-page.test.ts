@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { versionOf } from '../../tools/review/decide.ts';
-import { respond, type Reply } from '../../tools/review/page.ts';
+import {
+  decisionReturn,
+  respond,
+  type Reply,
+} from '../../tools/review/page.ts';
 
 /** The review tool's pages (#107): one item at a time, as a player reads it. */
 type Json = Record<string, unknown>;
@@ -304,5 +308,43 @@ describe('deciding (#108)', () => {
     expect(open(WORD).body.match(/<script[^>]*>/g)).toEqual([
       '<script src="/keys.js">',
     ]);
+  });
+});
+
+describe('where a decision returns to (#108)', () => {
+  it('keeps the filter and the position the page knows', () => {
+    expect(
+      decisionReturn(
+        'en-id',
+        new URLSearchParams('kind=word&status=draft&tag=food&at=3'),
+      ),
+    ).toBe('/course/en-id?kind=word&status=draft&tag=food&at=3');
+  });
+
+  it('drops every other part of the address, so it can never send the browser elsewhere', () => {
+    expect(
+      decisionReturn(
+        'en-id',
+        new URLSearchParams('at=2&next=https://elsewhere.example&location=//x'),
+      ),
+    ).toBe('/course/en-id?at=2');
+  });
+
+  it('is the course alone when the page had no filter or position', () => {
+    expect(decisionReturn('en-id', new URLSearchParams(''))).toBe(
+      '/course/en-id',
+    );
+  });
+
+  it('drops an empty filter', () => {
+    expect(decisionReturn('en-id', new URLSearchParams('kind=&at=1'))).toBe(
+      '/course/en-id?at=1',
+    );
+  });
+
+  it('encodes the course name', () => {
+    expect(decisionReturn('a b', new URLSearchParams('at=1'))).toBe(
+      '/course/a%20b?at=1',
+    );
   });
 });
