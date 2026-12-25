@@ -105,6 +105,8 @@ describe('the TEST deploy (#784 AC5)', () => {
       'node scripts/holding-dev.ts',
       'npx --no vite build --mode holding-test',
       'npx --no cf deploy --prebuilt --mode holding-test --no-provision --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"',
+      // It runs no cron its config does not declare (#1306).
+      'node scripts/worker-schedules.ts yawelo-idle-holding-test',
     ]);
   });
 
