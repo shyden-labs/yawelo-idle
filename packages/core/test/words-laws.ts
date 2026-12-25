@@ -68,7 +68,7 @@ export const course: Course = {
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
 export const D = Decimal.clone({ precision: 50 });
 
-export function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
     for (const child of Object.values(value)) deepFreeze(child);
     Object.freeze(value);
@@ -211,7 +211,7 @@ export type Step =
  * `expect` calls a step took a quarter of the time (#474). The count is a
  * recorded floor, so a check that stops reading the state fails.
  */
-export function faults(s: GameState): { checked: number; found: string[] } {
+function faults(s: GameState): { checked: number; found: string[] } {
   const found: string[] = [];
   let checked = 0;
   const times = {

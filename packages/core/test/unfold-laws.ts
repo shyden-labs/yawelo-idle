@@ -33,7 +33,7 @@ export const TUTORIAL_MS = 240_000;
 export const GOAL_U = 2_120_000_000;
 export const GOAL_WORDS = 8;
 
-export function destination(d: number): Destination {
+function destination(d: number): Destination {
   return {
     id: `d${String(d)}`,
     lexicon: Array.from({ length: 12 }, (_, k) => ({
@@ -128,7 +128,7 @@ export type Step =
   | { readonly kind: 'sail' };
 
 /** The state after `s`, or `s` itself when the action is refused. */
-export function act(s: GameState, a: Step): GameState {
+function act(s: GameState, a: Step): GameState {
   const kept = (r: Result): GameState => (r.ok ? r.state : s);
   switch (a.kind) {
     case 'listen': {

@@ -194,7 +194,7 @@ export function checkSplit(s: GameState, a: number, b: number): GameState {
  * one error rather than an `expect` a field (#474). The count is a recorded
  * floor, so a check that stops reading the state fails.
  */
-export function faults(state: GameState): { checked: number; found: string[] } {
+function faults(state: GameState): { checked: number; found: string[] } {
   const found: string[] = [];
   let checked = 0;
   const times = { sim: state.sim, wall: state.wall, anchor: state.anchor.sim };
@@ -273,7 +273,7 @@ export function checkSequence(steps: readonly Step[]): SequenceReached {
 }
 
 /** A game owning 37 tea, 4 market and 2 of the odd Encounter, holding nothing, built on first use (#97). */
-export function producing(): GameState {
+function producing(): GameState {
   return stateWith({ tea: 37, market: 4, toString: 2 }, 0);
 }
 

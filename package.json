@@ -51,7 +51,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/test-server": "^0.3.0",
-    "@cloudflare/vite-plugin": "^2.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@shyden-labs/playwright-devices": ">=0.3.1",

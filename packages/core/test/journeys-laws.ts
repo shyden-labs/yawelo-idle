@@ -22,7 +22,7 @@ export const FEAST_END = FEAST_START + 7 * DAY_MS;
 
 export const tea: Encounter = { id: 'tea', tags: ['food'], c0: 10, p0: 1 };
 
-export function card(
+function card(
   id: string,
   setId: string,
   extra: Partial<CultureCard> = {},

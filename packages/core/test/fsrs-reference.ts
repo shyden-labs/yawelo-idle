@@ -102,7 +102,7 @@ export function exactR(state: ReferenceState, days: Decimal.Value): Decimal {
  * The integral of R from the review to `days` after it: each trace's
  * ((1 + c t)^(1 - δ) - 1) / (c (1 - δ)), mixed, plus the floor's t.
  */
-export function exactIntegral(
+function exactIntegral(
   state: ReferenceState,
   days: Decimal.Value,
 ): Decimal {

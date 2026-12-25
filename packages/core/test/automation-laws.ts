@@ -26,7 +26,7 @@ import { initialState, type GameState } from '../src/state';
 
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
 
-export function destination(r: number, d: number): Destination {
+function destination(r: number, d: number): Destination {
   const id = `r${String(r)}-d${String(d)}`;
   return {
     id,
@@ -38,7 +38,7 @@ export function destination(r: number, d: number): Destination {
   };
 }
 
-export function region(r: number): Region {
+function region(r: number): Region {
   return {
     id: `r${String(r)}`,
     destinations: [0, 1, 2, 3].map((d) => destination(r, d)),
@@ -67,7 +67,7 @@ export const hollow: Course = {
   regions: [region(0), { ...region(1), destinations: [] }, region(2)],
 };
 
-export function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
     for (const child of Object.values(value)) deepFreeze(child);
     Object.freeze(value);
@@ -129,7 +129,7 @@ export function unitsOwned(state: GameState): number {
 }
 
 /** The reference: every tick in (anchor, sim + elapsed], one at a time. */
-export function tickByTick(
+function tickByTick(
   c: Course,
   s: GameState,
   elapsed: number,
