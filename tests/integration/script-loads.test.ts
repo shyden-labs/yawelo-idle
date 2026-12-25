@@ -64,6 +64,7 @@ const SCRIPTS = [
   'scripts/verify-prod.ts',
   'scripts/verify-roadmap.ts',
   'scripts/worker-coverage-report.ts',
+  'scripts/worker-schedules.ts',
 ] as const;
 
 describe('the scripts load under Node’s own loader (#391)', () => {
