@@ -24,7 +24,7 @@
     "@astrojs/svelte": "^9.1.7",
     "@cloudflare/vite-plugin": "^2.2.0",
     "ajv": "^8.20.0",
-    "astro": "^7.4.14",
+    "astro": "^7.5.3",
     "cf": "^1.2.0",
     "svelte-check": "^4.7.9",
     "vite": "^8.4.4"
