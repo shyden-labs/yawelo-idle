@@ -13,7 +13,13 @@ const interval = fc.integer({ min: 1, max: 86_400_000 });
 
 describe('hour buckets', () => {
   it('agree with exact BigInt arithmetic at every magnitude', async () => {
-    await fc.assert(fc.property(safeTime, checkBucket), { numRuns: 5000 });
+    await fc.assert(
+      fc.property(safeTime, (t) => {
+        checkBucket(t);
+        return false;
+      }),
+      { numRuns: 5000 },
+    );
   });
 });
 
