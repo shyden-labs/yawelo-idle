@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { loadBlob, save, toBlob } from '../src/index.ts';
 import { CONTENT_VERSION, played } from '../test/states.ts';
@@ -16,9 +16,9 @@ const RUNS = 1_000;
 const blobOf = (): Uint8Array => toBlob(save(played(), {}, CONTENT_VERSION));
 
 describe('a blob with one byte changed (#159 AC2)', () => {
-  it('is refused as corrupt, whichever byte and whatever it becomes', () => {
+  it('is refused as corrupt, whichever byte and whatever it becomes', async () => {
     const blob = blobOf();
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: blob.byteLength - 1 }),
         fc.integer({ min: 1, max: 255 }),
