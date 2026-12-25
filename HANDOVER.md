@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-26 00:05 WIB (nonstop run). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
+**Written:** 2026-12-26 00:45 WIB (nonstop run). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
 
 Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
@@ -17,16 +17,18 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 5. **#380** stays open for AC6 (#141) and AC7; Todo. #1267's deploy-dev is 50478036159 (in progress at the last look).
 6. **#1219, PR #1253** (draft, `1219-checks`, dbcc635f): all green except SonarCloud, which needs the repository secret (Parked 2). develop has moved on since b1a6d2f6: merge develop in again. Once green, give Shyden the exact `repo-setup.ts` command (template guide step 5, v0.4.3). Do not merge it before that step. Run `npm ci` after switching to it.
 7. **#1255** (P0, stalled Node download): waits for repo-template v0.5.0, which holds `fetch-node` (merged there); its tag waits for Shyden's word, and that session will message when it lands.
-8. **Open PRs at 00:05 WIB, 2026-12-26** (develop is strict: each merge leaves the rest BEHIND, so `gh pr update-branch` each in turn, read every check by name, merge with `--match-head-commit` from a file):
-   - **P0 #1307** (`fix/1306-worker-crons`): added worker-schedules to script-loads' list; SonarCloud's coverage (39.6% new) fixed by `checkWorkers()` with unit tests (red first, one mutation seen red). In CI after an update. Merge when green, then read the next DEV deploy's log for "runs no cron" on all three DEV Workers (AC3) and comment on #1306. Parked 8.
-   - **#1282** (#126 motifs): S4624 (polygon) and S8786 (colours regex) fixed, pushed 132b349f+1; in CI. Merge when green; shut #126 with evidence after its DEV deploy.
-   - **#1283** (#108, draft, stacked on #1282): review test's loose locator fixed; S5146 open redirect fixed (`decisionReturn`), S8786 fixed; in CI. After #1282 merges: merge develop in, read CI, make ready.
-   - **Dependabot, fixed by me and pushed:** #1296 fast-check 5 (namespace import; all 41 `fc.assert` awaited; proof: scratch PR #1310 failed a broken property in CI, tag `evidence/fc5-broken-property-red`, closed), #1308 (notices regenerated), #1302 (Playwright image to v1.66.1-noble, digest sha256:6e51ecaf…), #1299 (Svelte 5.63: two `{@const}` become `{const x = $derived(...)}`), #1300 (Astro 7.5: live-pages strips the `-<8 hex>` scope hash, red first). Green ones: #1292, #1301, #1298, #1297, #1295 (each needs an update and fresh CI before merging). **#1293 merged** (fe617102), **#1304 merged** (3300d32f), **#1303 shut** with evidence.
-   - **#1309 (P0, new):** sync-routes' beforeAll timed out once at 1 s in a full unit run (cause not measured; RSA keygen alone max 74 ms). Todo.
-   - Local scratch branches `dep-1299`, `dep-1300`, `dep-1302`, `dep-1308` (pushed to Dependabot's branches): delete once their PRs merge.
+8. **Open PRs at 00:45 WIB, 2026-12-26** (develop is strict: each merge leaves the rest BEHIND, so `gh pr update-branch` each in turn, read every check by name, merge with `--match-head-commit` from a file; run `npm ci` after every `git switch`):
+   - **#1307 merged** (b278ca48, P0 #1306). Its DEV deploy is run 51823119126 (testing at 00:45). When it finishes: read its log for "worker-schedules: … runs no cron" on all three DEV Workers (#1306 AC3), comment on #1306; it stays open for TEST and PROD at the next release. Parked 8. Merge nothing into develop until that deploy is read.
+   - **P0 #1311** (`fix/1309-sync-routes-setup`, #1309): fixed test-only staff keys; updated from develop, in CI. Merge when green. #1309 stays open (blocked by #1312): AC3 wants ten passing full runs; runs 7 to 16 had no hook timeout but two failed on #1312.
+   - **P0 #1312 (new, Todo):** three unit tests timed out at 1 s in loaded runs (worker-coverage, VoyageMap, golden-log slices). A loaded timing (load 16) is in `.superpowers/sdd/unit-timeouts/times-loaded-16.json`: 13 tests over 250 ms, mostly golden-log slices (`workPerPart: 4000` in `packages/core/fixtures/golden-log.ts`). AC1 also needs a quiet-machine timing.
+   - **#1282** (#126 motifs): Sonar fixes pushed; updated from develop, in CI. Merge when green; shut #126 with evidence after its DEV deploy.
+   - **#1283** (#108, draft, stacked on #1282): locator, open redirect (`decisionReturn`) and regex fixed; green at the last look. After #1282 merges: merge develop in, read CI, make ready, merge.
+   - **Dependabot, fixed and pushed, green, BEHIND:** #1296 (fast-check 5; scratch #1310 proved a broken property fails; tag `evidence/fc5-broken-property-red`), #1308, #1302, #1299, #1300; and untouched green #1292, #1301, #1298, #1297, #1295. Each needs an update and a fresh CI before merging. Local branches `dep-1299`, `dep-1300`, `dep-1302`, `dep-1308`: delete once merged (`.superpowers/sdd/deleted-branches.txt` logs each deletion's proof).
+   - Merged and shut today: #1293, #1304 (#1303 shut with evidence).
+     **Progress page** refreshed 2026-12-26 00:40 WIB (66 past updates).
      **Drafted aside:** #115's seven opening lines, `.superpowers/sdd/115/beats-en.md` (needs Google read-back; quota back each day at 15:00 WIB).
-     **Clean-up** (claimed `~global` 2026-12-25): done B3, B4, D1, D2 (open PRs listed above, none superseded), two memories. Not done: A (machine-wide), B1 rest, C, D3, D4. Finish with `~/.claude/scripts/cleanup-done.sh yawelo-idle '~global'`.
-     **Next after the PRs:** #1309 (P0), then `node .superpowers/sdd/ready.ts`: #127 (language switch, course choice), #288 (CC0 sounds, park the tracks). #956: shut only after a green daily run.
+     **Clean-up** (claimed `~global` 2026-12-25): done B3, B4, D1, D2, two memories. Not done: A, B1 rest, C, D3, D4. Finish with `~/.claude/scripts/cleanup-done.sh yawelo-idle '~global'`.
+     **Next after the PRs:** #1312 (P0), then `node .superpowers/sdd/ready.ts`: #127, #288. #956: shut only after a green daily run.
 9. Waiting on others: #425 (Shyden's dashboard steps), #1158 and #971 (a failing run to measure), #1149 (first device code).
 
 Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build-en.mjs` (English) add drafted words with their evidence, `sort.mjs` orders by level, `camen.mjs` checks Cambridge, `rbin.mjs` lists lines not yet read back, `pace.ts` and `pace2.ts` play the real course. `.superpowers/sdd/board-status.sh "<status>" <issue>...` moves tickets. The real courses are `packages/content/courses/{en-id,id-en}.json`. The shared test lock is busy, so batch test runs. stash@{0} (from #1231's merged branch) is left alone.
@@ -60,7 +62,7 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 
 ## Progress page
 
-https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 2026-12-25 22:47 WIB (65 past updates in the toggle), the first clear point of 2026-12-25.
+https://claude.ai/artifact/KcGNj2UbzSdtcGjvyzMCyb. It's public, so edits need `shared_live: "public"` and the artifact title. The "What's new" block sits near line 96, before `<details class="history">`. Last update 2026-12-26 00:40 WIB (66 past updates in the toggle), the first clear point of 2026-12-26.
 
 ## Night log
 
@@ -69,3 +71,4 @@ Older lines: `.superpowers/sdd/night-log.md`.
 - 2026-12-25 22:28 WIB: #126's budget fixed and pushed; #108's server pushed; #1303 filed (P0) and fixed, PR #1304; the domutils audit (#1284 to #1289, added to the board at P0) fixed, PR #1305.
 - 2026-12-25 22:48 WIB: #1305 merged, six audit tickets shut. #1306 found (cf leaves crons; the #1188 test was lost in #1238), filed P0, built: PR #1307. Progress page refreshed. Cleared here.
 - 2026-12-26 00:05 WIB: #1304 and #1293 merged, #1303 shut. Fixed and pushed: #1307 (script list, Sonar coverage), #1283 (locator, open redirect, regex), #1282 (Sonar x2), Dependabot #1296 (fast-check 5, proven in CI by scratch #1310), #1308, #1302, #1299, #1300. Filed #1309 (P0).
+- 2026-12-26 00:45 WIB: #1307 merged (P0 #1306; DEV deploy read pending). #1309 fixed in PR #1311; #1312 filed (P0). Progress page refreshed.
