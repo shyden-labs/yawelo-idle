@@ -604,3 +604,24 @@ describe('css-what carries the fixes for three advisories (#1233)', () => {
     expect(tooOld).toEqual([]);
   });
 });
+
+describe.each([
+  // Six advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w,
+  // GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp) cover
+  // domutils 4.0.2 and older; svgo 4.1.0's css-select 6 still asks ^3, so
+  // package.json overrides it until svgo moves (#1284).
+  ['domutils', [4, 0, 3]],
+  // GHSA-67xj-gfww-g738 covers 7.0.0 up to 7.1.8 (Dependabot alert 34).
+  ['postcss-selector-parser', [7, 1, 8]],
+] as const)('%s carries its advisories’ fixes', (name, floor) => {
+  it('the lockfile installs it, so there is a version to check', () => {
+    expect(lockedVersionsOf(name).length).toBeGreaterThan(0);
+  });
+
+  it(`every copy in the lockfile is ${floor.join('.')} or newer`, () => {
+    const tooOld = lockedVersionsOf(name).filter(
+      ({ version }) => !atLeast(version, floor),
+    );
+    expect(tooOld).toEqual([]);
+  });
+});
