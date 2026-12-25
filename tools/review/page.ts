@@ -63,9 +63,12 @@ const THEME = readFileSync(
 const coloursOf = (rule: string): string => {
   const from = THEME.indexOf(`\n${rule} {`);
   if (from < 0) throw new Error(`theme.css has no ${rule}`);
-  return (
-    THEME.slice(from, THEME.indexOf('}', from)).match(/--[\w-]+: #\w+;/g) ?? []
-  ).join(' ');
+  return THEME.slice(THEME.indexOf('{', from) + 1, THEME.indexOf('}', from))
+    .split(';')
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => /^--[\w-]+: #\w+$/.test(declaration))
+    .map((declaration) => `${declaration};`)
+    .join(' ');
 };
 
 /** A motif in the colours its course is played in (#126; spec §5.4). */

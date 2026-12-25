@@ -48,8 +48,10 @@ const oval = ([x, y]: Point, rx: number, ry: number, degrees = 0): string => {
 const diamond = ([x, y]: Point, rx: number, ry: number): string =>
   `M${n(x - rx)} ${n(y)}L${n(x)} ${n(y - ry)}L${n(x + rx)} ${n(y)}L${n(x)} ${n(y + ry)}z`;
 
-const polygon = (points: readonly Point[]): string =>
-  `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}z`;
+const polygon = (points: readonly Point[]): string => {
+  const corners = points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L');
+  return `M${corners}z`;
+};
 
 /** A tile's corners: a shape centred on one is drawn at all four. */
 const CORNERS: readonly Point[] = [
