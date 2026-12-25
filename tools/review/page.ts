@@ -73,9 +73,12 @@ const THEME = readFileSync(
 const coloursOf = (rule: string): string => {
   const from = THEME.indexOf(`\n${rule} {`);
   if (from < 0) throw new Error(`theme.css has no ${rule}`);
-  return (
-    THEME.slice(from, THEME.indexOf('}', from)).match(/--[\w-]+: #\w+;/g) ?? []
-  ).join(' ');
+  return THEME.slice(THEME.indexOf('{', from) + 1, THEME.indexOf('}', from))
+    .split(';')
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => /^--[\w-]+: #\w+$/.test(declaration))
+    .map((declaration) => `${declaration};`)
+    .join(' ');
 };
 
 /** A motif in the colours its course is played in (#126; spec §5.4). */
@@ -230,6 +233,21 @@ const addressOf = (name: string, filter: Filter, at: number): string => {
   query.set('at', String(at));
   return esc(`/course/${encodeURIComponent(name)}?${query.toString()}`);
 };
+
+/**
+ * Where a decision returns to: its course, with only the filter and position
+ * the page reads, so a posted address can never send the browser elsewhere.
+ */
+export function decisionReturn(name: string, query: URLSearchParams): string {
+  const kept = new URLSearchParams();
+  for (const key of [...FILTERS, 'at']) {
+    const value = query.get(key);
+    if (value !== null && value !== '') kept.set(key, value);
+  }
+  const rest = kept.toString();
+  const tail = rest === '' ? '' : `?${rest}`;
+  return `/course/${encodeURIComponent(name)}${tail}`;
+}
 
 const choice = (
   label: string,

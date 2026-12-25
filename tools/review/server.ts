@@ -16,7 +16,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { CONTENT_KINDS } from '@yawelo-idle/content';
 import { decide, type Decision } from './decide.ts';
-import { respond, type Refusal } from './page.ts';
+import { decisionReturn, respond, type Refusal } from './page.ts';
 
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = 8794;
@@ -168,7 +168,16 @@ export async function startReview({
       decideOn(join(dir, `${name}.json`), decision),
     );
     return refusal === undefined
-      ? { status: 303, headers: { location: url }, body: '' }
+      ? {
+          status: 303,
+          headers: {
+            location: decisionReturn(
+              name,
+              new URLSearchParams(url.split('?')[1] ?? ''),
+            ),
+          },
+          body: '',
+        }
       : answer(url, refusal);
   };
 

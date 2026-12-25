@@ -65,6 +65,16 @@ describe('a motif (#126)', () => {
   ])('paints it in the colours of %s', (name, gold) => {
     expect(motif(name)).toContain(gold);
   });
+
+  it('takes every colour of its course’s rule, the first one included', () => {
+    const page = motif('id-en');
+    for (const colour of [
+      '--bg: #0e1a33;',
+      '--surface: #1a2848;',
+      '--gold: #d4af37;',
+    ])
+      expect(page).toContain(colour);
+  });
 });
 
 describe('the course list', () => {
