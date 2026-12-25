@@ -21,11 +21,17 @@ export type RunProgram = (file: string, args: readonly string[]) => string;
 export function fastCoreCount(read: ReadValue): number | undefined {
   if (Number(read('hw.nperflevels')) < 2) return undefined;
   const count = read('hw.perflevel0.logicalcpu');
-  return count !== undefined && /^[1-9]\d*$/.test(count) ? Number(count) : undefined;
+  return count !== undefined && /^[1-9]\d*$/.test(count)
+    ? Number(count)
+    : undefined;
 }
 
 /** A sysctl value on macOS; undefined on any other system or when sysctl fails. */
-export function readSysctl(name: string, platform: string, run: RunProgram): string | undefined {
+export function readSysctl(
+  name: string,
+  platform: string,
+  run: RunProgram,
+): string | undefined {
   if (platform !== 'darwin') return undefined;
   try {
     return run('sysctl', ['-n', name]).trim();
@@ -34,9 +40,9 @@ export function readSysctl(name: string, platform: string, run: RunProgram): str
   }
 }
 
-
 /** Runs a program with Node's own call and gives its output as text. */
-const runSync: RunProgram = (file, args) => execFileSync(file, [...args], { encoding: 'utf8' });
+const runSync: RunProgram = (file, args) =>
+  execFileSync(file, [...args], { encoding: 'utf8' });
 
 /** The unit suite's worker count for this machine, or undefined for Vitest's default. */
 export function unitWorkers(

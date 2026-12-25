@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { fastCoreCount, readSysctl, unitWorkers } from '../../scripts/unit-workers.ts';
+import {
+  fastCoreCount,
+  readSysctl,
+  unitWorkers,
+} from '../../scripts/unit-workers.ts';
 
 // The unit setup refuses every process start; unitWorkers' real call is
 // stood in for here and checked by its arguments.
@@ -23,19 +27,25 @@ const answers =
 describe('fastCoreCount (#1312)', () => {
   it('gives the performance core count on a machine with two core kinds', () => {
     expect(
-      fastCoreCount(answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': '2' })),
+      fastCoreCount(
+        answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': '2' }),
+      ),
     ).toBe(2);
   });
 
   it('reads the count the machine reports, not a fixed figure', () => {
     expect(
-      fastCoreCount(answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': '10' })),
+      fastCoreCount(
+        answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': '10' }),
+      ),
     ).toBe(10);
   });
 
   it('leaves a machine with one core kind on the default', () => {
     expect(
-      fastCoreCount(answers({ 'hw.nperflevels': '1', 'hw.perflevel0.logicalcpu': '8' })),
+      fastCoreCount(
+        answers({ 'hw.nperflevels': '1', 'hw.perflevel0.logicalcpu': '8' }),
+      ),
     ).toBeUndefined();
   });
 
@@ -47,11 +57,16 @@ describe('fastCoreCount (#1312)', () => {
     expect(fastCoreCount(answers({ 'hw.nperflevels': '2' }))).toBeUndefined();
   });
 
-  it.each(['0', '-1', 'two', '1.5', ''])('leaves the default for a count of %j', (count) => {
-    expect(
-      fastCoreCount(answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': count })),
-    ).toBeUndefined();
-  });
+  it.each(['0', '-1', 'two', '1.5', ''])(
+    'leaves the default for a count of %j',
+    (count) => {
+      expect(
+        fastCoreCount(
+          answers({ 'hw.nperflevels': '2', 'hw.perflevel0.logicalcpu': count }),
+        ),
+      ).toBeUndefined();
+    },
+  );
 });
 
 describe('readSysctl (#1312)', () => {
@@ -91,8 +106,12 @@ describe('unitWorkers (#1312)', () => {
 
   it('asks sysctl itself, as text, when given no program to run', () => {
     expect(unitWorkers('darwin')).toBe(2);
-    expect(execFileSync).toHaveBeenCalledWith('sysctl', ['-n', 'hw.nperflevels'], {
-      encoding: 'utf8',
-    });
+    expect(execFileSync).toHaveBeenCalledWith(
+      'sysctl',
+      ['-n', 'hw.nperflevels'],
+      {
+        encoding: 'utf8',
+      },
+    );
   });
 });
