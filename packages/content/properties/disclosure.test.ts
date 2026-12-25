@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import enId from '../test/fixtures/en-id.min.json' with { type: 'json' };
 import {
   loadCourse,
@@ -44,8 +44,8 @@ const shipped = (status: Status): boolean =>
 const statuses = fc.array(fc.constantFrom(...STATUSES), { maxLength: 40 });
 
 describe('needsDisclosure over generated courses (#51 AC5)', () => {
-  it('is true exactly when a shipped item is below native-reviewed', () => {
-    fc.assert(
+  it('is true exactly when a shipped item is below native-reviewed', async () => {
+    await fc.assert(
       fc.property(statuses, (list) => {
         const expected = list.some(
           (status) => shipped(status) && status !== 'native-reviewed',
@@ -56,12 +56,12 @@ describe('needsDisclosure over generated courses (#51 AC5)', () => {
     );
   });
 
-  it('is false whenever every shipped item is native-reviewed', () => {
+  it('is false whenever every shipped item is native-reviewed', async () => {
     const fullyReviewed = fc.array(
       fc.constantFrom<Status>('native-reviewed', 'draft', 'rejected'),
       { maxLength: 40 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fullyReviewed, (list) => {
         expect(needsDisclosure(courseOf(list))).toBe(false);
       }),
@@ -71,8 +71,8 @@ describe('needsDisclosure over generated courses (#51 AC5)', () => {
 });
 
 describe('shipErrors over generated courses (#51 AC4)', () => {
-  it('names exactly the draft and rejected items, in order', () => {
-    fc.assert(
+  it('names exactly the draft and rejected items, in order', async () => {
+    await fc.assert(
       fc.property(statuses, (list) => {
         const refused = list.flatMap((status, index) =>
           shipped(status) ? [] : [`item-${String(index)}`],

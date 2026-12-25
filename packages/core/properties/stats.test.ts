@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { HOUR_MS, wallMs } from '../src/clock';
 import type { Course } from '../src/course';
@@ -75,10 +75,10 @@ function eventsOf(state: GameState, each: readonly Step[]): GameEvent[] {
 }
 
 describe('the counters over any log (#300 AC5)', () => {
-  it('a replay counts what living it, looked at on the way, counted', () => {
+  it('a replay counts what living it, looked at on the way, counted', async () => {
     const c = course();
     let moved = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: TYPES.length - 1 }),
         steps(c),

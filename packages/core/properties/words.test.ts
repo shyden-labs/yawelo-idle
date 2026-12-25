@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { DAY_MS } from '../src/clock';
 import {
   addReached,
@@ -19,8 +19,8 @@ import {
  */
 
 describe('the floor (AC4)', () => {
-  it('ranks and memory never change through absence', () => {
-    fc.assert(
+  it('ranks and memory never change through absence', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: -DAY_MS, max: 400 * DAY_MS }),
         checkAbsence,
@@ -31,8 +31,8 @@ describe('the floor (AC4)', () => {
 });
 
 describe('practice (AC8)', () => {
-  it('is open at any time, due or not, over random states', () => {
-    fc.assert(
+  it('is open at any time, due or not, over random states', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 60 * DAY_MS }),
         fc.constantFrom(...CURRICULUM),
@@ -80,12 +80,12 @@ describe('no reachable state holds NaN, a negative or an infinite value', () => 
    * reached, so the property and each minimum share one play: the count
    * before #474 cut it to 25 (#543).
    */
-  function play(): SequenceReached {
+  async function play(): Promise<SequenceReached> {
     if (played !== undefined) return played;
     const reached = Object.fromEntries(
       SEQUENCE_REACHED.map((name) => [name, 0]),
     ) as SequenceReached;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(step, { minLength: 20, maxLength: 120, size: 'max' }),
         (steps) => {
@@ -98,7 +98,7 @@ describe('no reachable state holds NaN, a negative or an infinite value', () => 
     return reached;
   }
 
-  it('over random sequences of pick-ups, answers, purchases and returns', () => {
-    expect(Object.keys(play())).toEqual([...SEQUENCE_REACHED]);
+  it('over random sequences of pick-ups, answers, purchases and returns', async () => {
+    expect(Object.keys(await play())).toEqual([...SEQUENCE_REACHED]);
   });
 });

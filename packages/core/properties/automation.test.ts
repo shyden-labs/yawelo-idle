@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkTickByTick } from '../test/automation-laws';
 
 /**
@@ -9,8 +9,8 @@ import { checkTickByTick } from '../test/automation-laws';
  */
 
 describe('integrate with Pemandu (AC2)', () => {
-  it('equals buying tick by tick with bestPayback and buyEncounter, over generated states', () => {
-    fc.assert(
+  it('equals buying tick by tick with bestPayback and buyEncounter, over generated states', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           interval: fc.constantFrom(10_000, 5_000, 2_000, 1_000),
