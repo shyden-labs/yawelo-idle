@@ -83,7 +83,7 @@ export default defineConfig(
   },
   // The holding page's play rule runs in the visitor's browser (#621).
   {
-    files: ['apps/site/holding/public/**/*.js'],
+    files: ['apps/site/holding/public/**/*.js', 'tools/review/keys.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   // Before core's block, which carries the same bans for core's source.
