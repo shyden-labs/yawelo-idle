@@ -46,7 +46,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.getByLabel('Kind').selectOption('lexicon');
     await page.getByRole('button', { name: 'Filter' }).click();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('rumah');
-    await expect(page.getByText('Rumah saya besar.', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Rumah saya besar.', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('1 of 1', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Kind')).toHaveValue('lexicon');
 
