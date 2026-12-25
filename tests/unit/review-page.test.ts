@@ -43,6 +43,35 @@ const seen = ({ body }: Reply): string =>
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ');
 
+describe('a motif (#126)', () => {
+  const motif = (name: string): string =>
+    respond(`/course/${name}?kind=motifs`, {
+      names: ['en-id', 'id-en'],
+      read: () => JSON.stringify({ ...fixture(), id: name }),
+    }).body;
+
+  it("shows the generator's picture", () => {
+    expect(motif('en-id')).toContain('<pattern id="motif-kawung-');
+  });
+
+  it.each([
+    ['en-id', '--gold: #f2c45a;'],
+    ['id-en', '--gold: #d4af37;'],
+  ])('paints it in the colours of %s', (name, gold) => {
+    expect(motif(name)).toContain(gold);
+  });
+
+  it('takes every colour of its course’s rule, the first one included', () => {
+    const page = motif('id-en');
+    for (const colour of [
+      '--bg: #0e1a33;',
+      '--surface: #1a2848;',
+      '--gold: #d4af37;',
+    ])
+      expect(page).toContain(colour);
+  });
+});
+
 describe('the course list', () => {
   it('links every course', () => {
     const reply = respond('/', { names: ['en-id', 'id-en'], read: () => '' });

@@ -312,8 +312,19 @@ jobs:
         run: npm run test:engines
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
         timeout-minutes: 1
+        id: web
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:web
+      # A failing picture leaves what the browser painted beside the one it
+      # was compared with (#126).
+      - name: Upload the failing tests' pictures
+        if: ${{ steps.classify.outputs.scope != 'docs-only' && failure() && steps.web.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-failures
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: error
       # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
       # is over 3 times it (#476).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
