@@ -28,19 +28,30 @@ export function scheduleProblems(body: unknown, worker: string): string[] {
   );
 }
 
-if (import.meta.main) {
-  const token = process.env['CLOUDFLARE_API_TOKEN'];
-  const account = process.env['CLOUDFLARE_ACCOUNT_ID'];
+/** The part of fetch this check uses, so a test can stand in for it. */
+export type FetchSchedules = (
+  url: string,
+  init: { headers: Record<string, string> },
+) => Promise<{ text(): Promise<string> }>;
+
+/** Reads each Worker's schedules: the ones that pass, and every problem. */
+export async function checkWorkers(
+  workers: readonly string[],
+  env: Record<string, string | undefined>,
+  fetchSchedules: FetchSchedules,
+): Promise<{ passed: string[]; problems: string[] }> {
+  const token = env['CLOUDFLARE_API_TOKEN'];
+  const account = env['CLOUDFLARE_ACCOUNT_ID'];
   if (!token || !account)
     throw new Error(
       'worker-schedules: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set',
     );
-  const workers = process.argv.slice(2);
   if (workers.length === 0)
     throw new Error('worker-schedules: name at least one Worker');
+  const passed: string[] = [];
   const problems: string[] = [];
   for (const worker of workers) {
-    const response = await fetch(
+    const response = await fetchSchedules(
       `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${encodeURIComponent(worker)}/schedules`,
       { headers: { authorization: `Bearer ${token}` } },
     );
@@ -53,9 +64,18 @@ if (import.meta.main) {
     }
     const found = scheduleProblems(body, worker);
     problems.push(...found);
-    if (found.length === 0)
-      console.log(`worker-schedules: ${worker} runs no cron`);
+    if (found.length === 0) passed.push(`${worker} runs no cron`);
   }
+  return { passed, problems };
+}
+
+if (import.meta.main) {
+  const { passed, problems } = await checkWorkers(
+    process.argv.slice(2),
+    process.env,
+    fetch,
+  );
+  for (const line of passed) console.log(`worker-schedules: ${line}`);
   for (const problem of problems) console.error(`worker-schedules: ${problem}`);
   if (problems.length > 0) process.exit(1);
 }
