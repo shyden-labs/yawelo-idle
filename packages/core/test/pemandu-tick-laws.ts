@@ -46,11 +46,7 @@ function lebaran(window: readonly [number, number]): CultureCard {
   };
 }
 
-function shopRegion(
-  r: number,
-  scale: number,
-  card?: CultureCard,
-): Region {
+function shopRegion(r: number, scale: number, card?: CultureCard): Region {
   return {
     id: `r${String(r)}`,
     destinations: [0, 1, 2, 3].map((d) => ({

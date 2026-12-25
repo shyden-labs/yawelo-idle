@@ -129,11 +129,7 @@ export function unitsOwned(state: GameState): number {
 }
 
 /** The reference: every tick in (anchor, sim + elapsed], one at a time. */
-function tickByTick(
-  c: Course,
-  s: GameState,
-  elapsed: number,
-): GameState {
+function tickByTick(c: Course, s: GameState, elapsed: number): GameState {
   const until = s.sim + elapsed;
   const every = s.automation.intervalMs;
   let x = s;
