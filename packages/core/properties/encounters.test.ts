@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkBulkIsSingles, checkClosedForm } from '../test/encounters-laws';
 
 /**
@@ -9,11 +9,11 @@ import { checkBulkIsSingles, checkClosedForm } from '../test/encounters-laws';
  */
 
 describe('purchaseCost (AC2)', () => {
-  it('buying k uses the geometric series closed form', () => {
+  it('buying k uses the geometric series closed form', async () => {
     // 1,000 random purchases a run against 60-digit decimal.js, and every
     // run draws 1,000 new ones: the count before #474 cut it to 280 to fit
     // the unit limit, restored here (#543).
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 2000 }),
         fc.integer({ min: 1, max: 500 }),
@@ -24,8 +24,8 @@ describe('purchaseCost (AC2)', () => {
     );
   });
 
-  it('buying k at once costs what k single purchases cost', () => {
-    fc.assert(
+  it('buying k at once costs what k single purchases cost', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 1000 }),
         fc.integer({ min: 1, max: 200 }),

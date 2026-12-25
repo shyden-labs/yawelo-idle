@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   BALANCE,
   initialState,
@@ -117,9 +117,9 @@ const playedState: fc.Arbitrary<GameState> = fc
   });
 
 describe('the save round trip', () => {
-  it('reads back any played state deep-equal, with the same state hash', () => {
+  it('reads back any played state deep-equal, with the same state hash', async () => {
     let withCards = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         playedState,
         fc.string({ minLength: 1 }),
