@@ -43,4 +43,11 @@ describe('the staff tests’ fixed key (#1309)', () => {
       'n',
     ]);
   });
+
+  it('has a second key, a stranger’s, that is not the team’s', async () => {
+    const team = await staffTestKey('team');
+    const stranger = await staffTestKey('stranger');
+    expect(stranger.keys.keys[0]?.n).toBeDefined();
+    expect(stranger.keys.keys[0]?.n).not.toBe(team.keys.keys[0]?.n);
+  });
 });
