@@ -53,7 +53,7 @@
     "@cloudflare/test-server": "^0.3.0",
     "@cloudflare/vite-plugin": "^2.2.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@shyden-labs/playwright-devices": ">=0.3.1",
     "@types/istanbul-lib-coverage": "^2.0.6",
     "@types/istanbul-lib-instrument": "^1.7.8",
