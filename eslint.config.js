@@ -37,7 +37,7 @@ const workspaceDependencyBlocks = workspaces.map((workspace) => ({
   rules: {
     'import-x/no-extraneous-dependencies': [
       'error',
-      { packageDir: [`${root}/${workspace}`, root] },
+      { packageDir: [`${root}/${workspace}`, root], includeTypes: true },
     ],
   },
 }));
@@ -78,7 +78,8 @@ export default defineConfig(
     rules: {
       // Every package a file imports is declared in the nearest package.json,
       // so nothing resolves only through npm's hoisting (#1314).
-      'import-x/no-extraneous-dependencies': 'error',
+      // Type-only imports too: they resolve through the same hoisting.
+      'import-x/no-extraneous-dependencies': ['error', { includeTypes: true }],
       // Every unused parameter, not only those after the last used one: the
       // default let core's contextAt carry a dead `state` (#833).
       '@typescript-eslint/no-unused-vars': [
