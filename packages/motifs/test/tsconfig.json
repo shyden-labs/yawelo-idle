@@ -1,0 +1,11 @@
+{
+  // The tests read the courses and the CPU clock, so they see Node's types;
+  // src/ does not.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../src/**/*.ts"]
+}

@@ -208,6 +208,10 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
       holds(SYNC_DEPLOY),
       holds(GAME_DEPLOY),
       holds(SITE_DEPLOY),
+      // No DEV Worker runs a cron its config does not declare (#1306).
+      holds(
+        'node scripts/worker-schedules.ts yawelo-idle-sync-dev yawelo-idle-web-dev yawelo-idle-site-dev',
+      ),
     ]);
   });
 

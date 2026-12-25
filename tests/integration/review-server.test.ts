@@ -112,8 +112,8 @@ describe('the review server', () => {
     expect(body).not.toContain('SECRET');
   });
 
-  it('refuses any method but a read', async () => {
-    expect((await get('/', 'POST')).status).toBe(405);
+  it('refuses any method but a read or a decision', async () => {
+    expect((await get('/', 'PUT')).status).toBe(405);
   });
 
   it('starts from its command on the real courses, and prints its address', async () => {
