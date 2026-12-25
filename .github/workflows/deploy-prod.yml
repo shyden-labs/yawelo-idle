@@ -165,5 +165,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.door-secrets.outputs.path }}
         run: npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
+      # cf never clears a cron (#1306): the door, production's one Worker with
+      # code, may run none. The holding page and the API reserve are assets.
+      - name: Check the front door runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-door
       - name: Verify the front door refuses no pass and forwards TEST
         run: node scripts/verify-door.ts
