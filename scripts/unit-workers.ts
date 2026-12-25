@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 /**
  * How many workers the unit suite runs (#1312).
  *
@@ -33,7 +35,13 @@ export function readSysctl(name: string, platform: string, run: RunProgram): str
 }
 
 
-/** Stub for the red run (#1312). */
-export function unitWorkers(_platform?: string, _run?: RunProgram): number | undefined {
-  return -1;
+/** Runs a program with Node's own call and gives its output as text. */
+const runSync: RunProgram = (file, args) => execFileSync(file, [...args], { encoding: 'utf8' });
+
+/** The unit suite's worker count for this machine, or undefined for Vitest's default. */
+export function unitWorkers(
+  platform: string = process.platform,
+  run: RunProgram = runSync,
+): number | undefined {
+  return fastCoreCount((name) => readSysctl(name, platform, run));
 }
