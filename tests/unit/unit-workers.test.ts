@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fastCoreCount, readSysctl } from '../../scripts/unit-workers.ts';
+import { execFileSync } from 'node:child_process';
+import { fastCoreCount, readSysctl, unitWorkers } from '../../scripts/unit-workers.ts';
+
+// The unit setup refuses every process start; unitWorkers' real call is
+// stood in for here and checked by its arguments.
+vi.mock('node:child_process', () => ({
+  execFileSync: vi.fn(() => '2\n'),
+}));
 
 /**
  * #1312: on a Mac with performance and efficiency cores, the unit suite runs
@@ -65,5 +72,27 @@ describe('readSysctl (#1312)', () => {
       throw new Error('unknown oid');
     });
     expect(readSysctl('hw.nperflevels', 'darwin', run)).toBeUndefined();
+  });
+});
+
+describe('unitWorkers (#1312)', () => {
+  it('runs one worker per performance core on a Mac with two core kinds', () => {
+    const run = vi.fn((_file: string, args: readonly string[]) =>
+      args[1] === 'hw.nperflevels' ? '2\n' : '3\n',
+    );
+    expect(unitWorkers('darwin', run)).toBe(3);
+  });
+
+  it('keeps the default on another system, starting nothing', () => {
+    const run = vi.fn(() => '2\n');
+    expect(unitWorkers('linux', run)).toBeUndefined();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('asks sysctl itself, as text, when given no program to run', () => {
+    expect(unitWorkers('darwin')).toBe(2);
+    expect(execFileSync).toHaveBeenCalledWith('sysctl', ['-n', 'hw.nperflevels'], {
+      encoding: 'utf8',
+    });
   });
 });
