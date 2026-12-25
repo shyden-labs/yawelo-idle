@@ -37,7 +37,7 @@ const workspaceDependencyBlocks = workspaces.map((workspace) => ({
   rules: {
     'import-x/no-extraneous-dependencies': [
       'error',
-      { packageDir: [`${root}/${workspace}`, root], includeTypes: true },
+      { packageDir: [`${root}/${workspace}`, root] },
     ],
   },
 }));
@@ -78,8 +78,10 @@ export default defineConfig(
     rules: {
       // Every package a file imports is declared in the nearest package.json,
       // so nothing resolves only through npm's hoisting (#1314).
-      // Type-only imports too: they resolve through the same hoisting.
-      'import-x/no-extraneous-dependencies': ['error', { includeTypes: true }],
+      // Type-only imports are left out (the rule's default): they are erased
+      // at build, and the root's two of miniflare must stay undeclared, since
+      // only Cloudflare's tools may bring the Workers runtime (#506).
+      'import-x/no-extraneous-dependencies': 'error',
       // Every unused parameter, not only those after the last used one: the
       // default let core's contextAt carry a dead `state` (#833).
       '@typescript-eslint/no-unused-vars': [
