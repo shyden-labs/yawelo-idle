@@ -32,6 +32,7 @@ const SCRIPTS = [
   'scripts/board-setup.ts',
   'scripts/build-content.ts',
   'scripts/build-workers.ts',
+  'scripts/capture-previews.ts',
   'scripts/ci-scope.ts',
   'scripts/content.ts',
   'scripts/coverage.ts',

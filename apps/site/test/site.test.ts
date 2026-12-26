@@ -16,6 +16,7 @@ import {
 import { DOOR_HOST_HEADER, DOOR_SECRET_HEADER } from '../../door/worker/door';
 import { EXEMPT_PATHS, PRIVATE_PATHS, ROADMAP_PATHS } from '../worker/routes';
 import { SITE_DOOR } from '../worker/site-door';
+import { expectedPreviewTags, previewTagsIn } from './preview-tags';
 import { CONTENT_SECURITY_POLICY as GAME_POLICY } from '../../web/worker/policy';
 import { supportPolicy } from '../worker/support';
 
@@ -296,6 +297,16 @@ describe('the placeholder pages, in both languages (#332 AC1, AC2)', () => {
       const html = await (await get(`${DEV}${pagePath(locale, page)}`)).text();
       expect(html).toContain(
         `<a href="${pagePath(other, page)}" hreflang="${other}" lang="${other}" data-language-switch>`,
+      );
+    },
+  );
+
+  it.each(PAGES)(
+    '%s %s carries its link preview tags (#966)',
+    async (locale, page) => {
+      const html = await (await get(`${DEV}${pagePath(locale, page)}`)).text();
+      expect(previewTagsIn(html)).toEqual(
+        expectedPreviewTags(locale, page, titleOf(locale, page)),
       );
     },
   );

@@ -15,6 +15,7 @@ import {
   type Locale,
   type Page,
 } from '../i18n';
+import { previewTags } from '../preview';
 
 interface Props {
   locale: Locale;
@@ -43,6 +44,12 @@ const switchable = page === undefined || localesOf(page).includes(other);
       alternates(page).map(({ hreflang, href }) => (
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))}
+    {page !== undefined &&
+      previewTags({ locale, page, title }).map(
+        ({ attribute, key, content }) => (
+          <meta {...{ [attribute]: key }} content={content} />
+        ),
+      )}
   </head>
   <body>
     <p class="dev-strip" data-dev-strip>
