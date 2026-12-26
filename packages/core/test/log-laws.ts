@@ -152,7 +152,7 @@ export function direct(c: Course, state: GameState, event: GameEvent): Result {
   }
 }
 
-export const befores = new WeakMap<Course, GameState[]>();
+const befores = new WeakMap<Course, GameState[]>();
 
 /**
  * The state before scenario event `index`, every earlier one accepted,
@@ -198,7 +198,7 @@ export function taken(
 }
 
 /** A deep copy of plain data, kept apart from the value it copies. */
-export function deepCopy<T>(value: T): T {
+function deepCopy<T>(value: T): T {
   if (Array.isArray(value)) return value.map(deepCopy) as T;
   if (typeof value === 'object' && value !== null) {
     return Object.fromEntries(
@@ -209,7 +209,7 @@ export function deepCopy<T>(value: T): T {
 }
 
 /** Freeze a state all the way down, so any write to it throws. */
-export function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
     Object.freeze(value);
     for (const child of Object.values(value)) deepFreeze(child);

@@ -21,7 +21,7 @@ import { parse } from 'yaml';
  * (the source-text rule, applied by construction).
  */
 
-export const PROTECTED_ENVIRONMENTS = [
+const PROTECTED_ENVIRONMENTS = [
   'dev',
   'test',
   'production',

@@ -28,7 +28,7 @@ import {
 import { PRIORITY_LEVELS } from './board-setup.ts';
 
 /** An open issue that blocks another, as GitHub's "Blocked by" link names it. */
-export interface Blocker {
+interface Blocker {
   number: number;
   /** `owner/name` of the blocker's repository. */
   repository: string;

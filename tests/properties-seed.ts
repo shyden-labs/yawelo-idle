@@ -19,7 +19,7 @@ export const SEED_ENV = 'PROPERTIES_SEED';
 const INT32 = 2 ** 31;
 
 /** A fresh seed: any 32-bit integer, as fast-check takes. */
-export const freshSeed = (): number => randomInt(-INT32, INT32);
+const freshSeed = (): number => randomInt(-INT32, INT32);
 
 /**
  * The seed a file runs at: the one `replay` names, or a fresh one. A replay
