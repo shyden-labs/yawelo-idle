@@ -27,6 +27,7 @@ import {
 import { d1Counts } from './d1-counts';
 import {
   checkLimit,
+  deviceKey,
   networkKey,
   networkOf,
   type Counts,
@@ -96,11 +97,16 @@ export interface Route {
   readonly deviceLimit?: Limit;
   /** Only for staff: refused with 401 without a valid Access token. */
   readonly staff?: true;
-  /** `id` is what the path has at `:id`, or empty for a path without one. */
+  /**
+   * `id` is what the path has at `:id`, or empty for a path without one;
+   * `playerId` is the verified device's player on a route with a device
+   * limit, or empty on every other.
+   */
   readonly handle: (
     request: Request,
     env: SyncEnv,
     id: string,
+    playerId: string,
   ) => Promise<Response>;
 }
 
@@ -284,8 +290,8 @@ const findPlayer =
   };
 
 /**
- * A save route (#166): the device's token names the player, the router has
- * checked the course, and saves are read from and written to D1.
+ * A save route (#166): the router has checked the device's token, which
+ * names the player, and the course; saves are read from and written to D1.
  */
 const saveRoute =
   (
@@ -296,17 +302,21 @@ const saveRoute =
       store: SaveStore,
     ) => Promise<Response>,
   ) =>
-  async (request: Request, env: SyncEnv): Promise<Response> => {
-    const device = await authenticate(
-      request.headers.get('authorization'),
-      findPlayer(env),
-    );
-    if (!device.ok) return device.response;
+  (
+    request: Request,
+    env: SyncEnv,
+    _id: string,
+    playerId: string,
+  ): Promise<Response> => {
     const { course } = saveQuery.parse(
       Object.fromEntries(new URL(request.url).searchParams),
     );
-    return serve(request, device.playerId, course, d1Saves(env.DB));
+    return serve(request, playerId, course, d1Saves(env.DB));
   };
+
+// A device pushes at most every 30 s while played (spec §6.6): 10 a minute
+// on each save route leaves room for a reconnect's catch-up and no more.
+const DEVICE_LIMIT: Limit = { requests: 10, perSeconds: 60 };
 
 export const ROUTES: Readonly<
   Record<
@@ -353,6 +363,7 @@ export const ROUTES: Readonly<
   'GET /v1/saves': {
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
+    deviceLimit: DEVICE_LIMIT,
     whenUncounted: 'refuse',
     handle: saveRoute((_request, playerId, course, store) =>
       getSave(playerId, course, store),
@@ -363,6 +374,7 @@ export const ROUTES: Readonly<
   'PUT /v1/saves': {
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
+    deviceLimit: DEVICE_LIMIT,
     whenUncounted: 'refuse',
     handle: saveRoute((request, playerId, course, store) =>
       putSave(request, playerId, course, store, Date.now()),
@@ -371,6 +383,7 @@ export const ROUTES: Readonly<
   'GET /v1/saves/versions': {
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
+    deviceLimit: DEVICE_LIMIT,
     whenUncounted: 'refuse',
     handle: saveRoute((_request, playerId, course, store) =>
       listVersions(playerId, course, store),
@@ -469,9 +482,14 @@ async function staffRefusal(
     : json({ error: 'unauthorised' }, 401);
 }
 
+/** The refusal a request over a limit gets: 429 and the seconds to wait. */
+const tooMany = (wait: number) =>
+  json({ error: 'too_many_requests' }, 429, { 'retry-after': String(wait) });
+
 /**
  * Serves a request through the table: 404, 405, then the route's limit (429
- * with Retry-After), 401 on a staff route, 422, or the route's answer. A
+ * with Retry-After), on a device route its token (401) and the device's own
+ * limit (429), 401 on a staff route, 422, or the route's answer. A
  * request is counted before its input is checked, so refused input still
  * counts.
  */
@@ -513,15 +531,36 @@ export async function route(
     if (listed.whenUncounted === 'refuse')
       return json({ error: 'unavailable' }, 503);
   }
-  if (wait !== undefined)
-    return json({ error: 'too_many_requests' }, 429, {
-      'retry-after': String(wait),
-    });
+  if (wait !== undefined) return tooMany(wait);
+  let playerId = '';
+  if (listed.deviceLimit !== undefined) {
+    const device = await authenticate(
+      request.headers.get('authorization'),
+      findPlayer(env),
+    );
+    if (!device.ok) return device.response;
+    let deviceWait: number | undefined;
+    try {
+      deviceWait = await checkLimit(
+        counts,
+        key,
+        await deviceKey(device.tokenHash, env.RATE_KEY),
+        listed.deviceLimit,
+        now(),
+      );
+    } catch (error) {
+      // Every device route reads or writes saves, so none runs uncounted.
+      console.error('limit: the device count failed', error);
+      return json({ error: 'unavailable' }, 503);
+    }
+    if (deviceWait !== undefined) return tooMany(deviceWait);
+    playerId = device.playerId;
+  }
   if (listed.staff === true) {
     const refusal = await staffRefusal(request, env, staffKeys);
     if (refusal !== undefined) return refusal;
   }
   const query = readQuery(url, listed.query);
   if (!query.ok) return query.response;
-  return listed.handle(request, env, id);
+  return listed.handle(request, env, id, playerId);
 }

@@ -53,7 +53,7 @@ export function networkOf(address: string): string | undefined {
   return `${prefix.join(':')}::/64`;
 }
 
-const toHex = (bytes: ArrayBuffer): string =>
+const toHex = (bytes: ArrayBuffer | Uint8Array): string =>
   Array.from(new Uint8Array(bytes), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('');
@@ -79,6 +79,14 @@ export async function networkKey(
   );
   return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(network)));
 }
+
+/**
+ * The keyed hash a verified device is counted under (#164 AC2): its token's
+ * hash, hashed again under `secret`, so the count names neither the token
+ * nor the hash the devices table looks it up by.
+ */
+export const deviceKey = (tokenHash: Uint8Array, secret: string) =>
+  networkKey(`device:${toHex(tokenHash)}`, secret);
 
 /** A request's window: when it ends, and the whole seconds left until then. */
 export interface Window {

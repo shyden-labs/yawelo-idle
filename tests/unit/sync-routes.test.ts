@@ -5,6 +5,7 @@ import {
   DOOR_SECRET_HEADER,
 } from '../../apps/door/worker/door';
 import type { Equal } from '../../apps/door/worker/origin';
+import { hashToken } from '../../apps/sync-worker/src/devices';
 import type { Counts } from '../../apps/sync-worker/src/limit';
 import {
   ROUTES,
@@ -412,13 +413,45 @@ describe('the device limits (#164 AC2)', () => {
       '/v1/saves?course=id-en',
       fromDevice('GET /v1/saves', token, counts),
     );
+    const lookup = Array.from(await hashToken(token), (byte) =>
+      byte.toString(16).padStart(2, '0'),
+    ).join('');
     expect([
       counts.keys.length,
       counts.keys.every((key) => /^[\da-f]{64}$/.test(key)),
-      counts.keys.some((key) => key.includes(token)),
+      counts.keys.some((key) => key.includes(token) || key === lookup),
       new Set(counts.keys).size,
     ]).toEqual([2, true, false, 2]);
   });
+
+  it.each(SAVE_KEYS)(
+    '%s answers 503 when the device’s count cannot be made, serving nothing',
+    async (key) => {
+      const counted = memoryCounts();
+      // The network's count is made; the device's, the second, fails.
+      const counts: Counts = {
+        add: (...args) =>
+          counted.keys.length === 0
+            ? counted.add(...args)
+            : Promise.reject(new Error('D1 is down')),
+      };
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const response = await send(addressOf(key), {
+        ...fromDevice(key, 'device-a', memoryCounts()),
+        counts,
+      });
+      expect([
+        response.status,
+        await response.json(),
+        error.mock.calls.map(([message]: unknown[]) => message),
+      ]).toEqual([
+        503,
+        { error: 'unavailable' },
+        ['limit: the device count failed'],
+      ]);
+      error.mockRestore();
+    },
+  );
 
   it('counts a token that is no device’s by its network alone', async () => {
     const counts = memoryCounts();
