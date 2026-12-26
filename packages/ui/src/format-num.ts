@@ -121,7 +121,7 @@ function marks(locale: UiLocale): { decimal: string; group: string } {
 }
 
 function escaped(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 /**
@@ -134,7 +134,7 @@ export function parseScientific(text: string, locale: UiLocale): Num {
   const d = escaped(decimal);
   const g = escaped(group);
   const shape = new RegExp(
-    `^(-?)(\\d{1,3}(?:${g}\\d{3})*|\\d+)(?:${d}(\\d+))?(?:e(-?\\d+))?$`,
+    String.raw`^(-?)(\d{1,3}(?:${g}\d{3})*|\d+)(?:${d}(\d+))?(?:e(-?\d+))?$`,
   );
   const match = shape.exec(text);
   if (match === null) {

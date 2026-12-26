@@ -21,7 +21,7 @@ export interface SettingsStore {
 }
 
 function isNotation(value: unknown): value is Notation {
-  return NOTATIONS.some((notation) => notation === value);
+  return (NOTATIONS as readonly unknown[]).includes(value);
 }
 
 /** The stored notation, or undefined when the bytes say none we know. */
