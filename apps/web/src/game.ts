@@ -16,14 +16,19 @@ if (target === null) {
 }
 
 const opening: UiLocale = navigator.language.startsWith('id') ? 'id' : 'en';
-document.documentElement.lang = opening;
 
+// The page speaks the language the screen speaks, from the moment it opens
+// (#127 AC3), so a screen reader reads it in that language.
 export default mount(StartScreen, {
   target,
   props: {
     locale: opening,
-    onstart: ({ locale }: StartChoice) => {
-      document.documentElement.lang = locale;
+    onlocale: (spoken: UiLocale) => {
+      document.documentElement.lang = spoken;
+    },
+    onstart: (_choice: StartChoice) => {
+      // The game behind this screen comes in #127's later slices; the page
+      // already speaks the language chosen.
     },
   },
 });

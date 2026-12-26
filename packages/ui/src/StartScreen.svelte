@@ -19,10 +19,11 @@
     onlocale?: (locale: UiLocale) => void;
   }
   const { locale: opening, onstart, onlocale }: Props = $props();
-  // Stub (#127 AC3, red first): reporting the language is not written yet.
+  // The language the screen speaks, told as it opens and each time it
+  // changes: `locale` is derived, so a choice that leaves it the same is
+  // not told again.
   $effect(() => {
-    if (onlocale !== undefined)
-      throw new Error('StartScreen: onlocale is not written yet (#127 AC3)');
+    onlocale?.(locale);
   });
 
   const courseLabels: Readonly<Record<CourseId, UiKey>> = {
