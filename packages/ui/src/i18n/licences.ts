@@ -29,4 +29,12 @@ export const licences: Readonly<
   'start.play': ORIGINAL,
   'language.en': ORIGINAL,
   'language.id': ORIGINAL,
+  'beat.first-phrase': ORIGINAL,
+  'beat.first-encounter': ORIGINAL,
+  'beat.first-word': ORIGINAL,
+  'beat.review-appears': ORIGINAL,
+  'beat.upgrades-appear': ORIGINAL,
+  'beat.first-journey': ORIGINAL,
+  'beat.culture-appears': ORIGINAL,
+  'beat.set-sail-preview': ORIGINAL,
 };

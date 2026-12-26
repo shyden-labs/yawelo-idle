@@ -11366,5 +11366,214 @@
       }
     }
   ],
-  "story": []
+  "story": [
+    {
+      "id": "first-phrase",
+      "step": "first-phrase",
+      "text": "Morning in Jakarta. Someone smiles and says it: Selamat pagi! Tap it to take it in.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/selamat_pagi",
+          "https://id.wiktionary.org/wiki/selamat_pagi"
+        ],
+        "backTranslation": "Pagi di Jakarta. Seseorang tersenyum dan berkata: Selamat pagi! Ketuk untuk melihatnya.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-encounter",
+      "step": "first-encounter",
+      "text": "The warung owner waves you over. Every chat teaches a little more.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/warung",
+          "https://id.wiktionary.org/wiki/warung"
+        ],
+        "backTranslation": "Pemilik warung melambaikan tangan menyambut Anda. Setiap obrolan mengajarkan sedikit hal baru.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-word",
+      "step": "first-word",
+      "text": "You picked up terima kasih. Words you keep wait for you in Words.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/terima_kasih",
+          "https://id.wiktionary.org/wiki/terima_kasih"
+        ],
+        "backTranslation": "Kau mengambil ucapan terima kasih. Kata-kata yang kau simpan menunggumu di dalam Kata-kata.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "review-appears",
+      "step": "review-appears",
+      "text": "Terima kasih is slipping away. A quick review keeps it yours.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/ulasan",
+          "https://id.wiktionary.org/wiki/ulasan"
+        ],
+        "backTranslation": "Terima kasih akan segera hilang. Ulasan singkat akan membuatnya tetap menjadi milik Anda.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "upgrades-appear",
+      "step": "upgrades-appear",
+      "text": "Your first Insight. Spend it in Upgrades to learn faster.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/wawasan",
+          "https://id.wiktionary.org/wiki/wawasan"
+        ],
+        "backTranslation": "Wawasan pertama Anda. Gunakan untuk meningkatkan kemampuan agar dapat belajar lebih cepat.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-journey",
+      "step": "first-journey",
+      "text": "A short trip out of town begins. Come back in thirty minutes with something to show for it.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/perjalanan",
+          "https://id.wiktionary.org/wiki/perjalanan"
+        ],
+        "backTranslation": "Perjalanan singkat keluar kota dimulai. Kembali dalam tiga puluh menit dengan sesuatu untuk ditunjukkan.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "culture-appears",
+      "step": "culture-appears",
+      "text": "Back from your trip with a story. Read it in Culture.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/budaya",
+          "https://id.wiktionary.org/wiki/budaya"
+        ],
+        "backTranslation": "Anda kembali dari perjalanan dengan sebuah cerita. Bacalah di bagian Budaya.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "set-sail-preview",
+      "step": "set-sail-preview",
+      "text": "Bandung is next. Learn enough here, then set sail.",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/berlayar",
+          "https://id.wiktionary.org/wiki/berlayar"
+        ],
+        "backTranslation": "Bandung adalah tujuan selanjutnya. Pelajari secukupnya di sini, lalu berlayarlah.",
+        "labelAudit": null,
+        "history": [
+          {
+            "at": "2026-12-26T16:46:19Z",
+            "by": "claude",
+            "change": "Written for the first 30 minutes (spec §4.1), approved by Shyden 2026-12-26; read back by Google Cloud Translation (#115)."
+          }
+        ]
+      }
+    }
+  ]
 }

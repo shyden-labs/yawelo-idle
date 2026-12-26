@@ -24,6 +24,21 @@ export const en = {
   'start.play': 'Start playing',
   'language.en': 'English',
   'language.id': 'Bahasa Indonesia',
+  'beat.first-phrase':
+    'Morning in Jakarta. Someone smiles and says it: Selamat pagi! Tap it to take it in.',
+  'beat.first-encounter':
+    'The warung owner waves you over. Every chat teaches a little more.',
+  'beat.first-word':
+    'You picked up terima kasih. Words you keep wait for you in Words.',
+  'beat.review-appears':
+    'Terima kasih is slipping away. A quick review keeps it yours.',
+  'beat.upgrades-appear':
+    'Your first Insight. Spend it in Upgrades to learn faster.',
+  'beat.first-journey':
+    'A short trip out of town begins. Come back in thirty minutes with something to show for it.',
+  'beat.culture-appears':
+    'Back from your trip with a story. Read it in Culture.',
+  'beat.set-sail-preview': 'Bandung is next. Learn enough here, then set sail.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -48,6 +63,22 @@ export const id: Record<UiKey, string> = {
   'start.play': 'Mulai bermain',
   'language.en': 'English',
   'language.id': 'Bahasa Indonesia',
+  'beat.first-phrase':
+    'Pagi di Jakarta. Seseorang tersenyum dan mengucapkannya: Selamat pagi! Ketuk untuk mempelajarinya.',
+  'beat.first-encounter':
+    'Pemilik warung melambai memanggil Anda. Setiap obrolan mengajarkan sedikit lebih banyak.',
+  'beat.first-word':
+    'Anda mendapat kata "terima kasih". Kata yang Anda simpan menunggu Anda di Kata.',
+  'beat.review-appears':
+    '"Terima kasih" mulai terlupa. Ulasan singkat menjaganya tetap milik Anda.',
+  'beat.upgrades-appear':
+    'Wawasan pertama Anda. Gunakan di Peningkatan untuk belajar lebih cepat.',
+  'beat.first-journey':
+    'Perjalanan singkat ke luar kota dimulai. Kembalilah dalam tiga puluh menit dengan sesuatu untuk ditunjukkan.',
+  'beat.culture-appears':
+    'Anda kembali dari perjalanan dengan sebuah cerita. Bacalah di Budaya.',
+  'beat.set-sail-preview':
+    'Berikutnya Bandung. Belajarlah secukupnya di sini, lalu berlayar.',
 };
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {

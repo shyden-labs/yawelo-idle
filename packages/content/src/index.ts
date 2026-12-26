@@ -4,8 +4,8 @@
  *
  * The pack is the spec's flat shape. Lexicon items carry exactly #101 AC2's
  * fields, and the kinds core plays carry what its `CourseData` reads (#462).
- * Story lines carry their id and provenance until the story that reads more
- * adds it (#115). Every object is strict (AC4), so a typo
+ * Story lines carry the first-30-minutes step they tell (#115). Every object
+ * is strict (AC4), so a typo
  * such as `translation` is refused rather than ignored.
  */
 import { z } from 'zod';
@@ -204,14 +204,40 @@ const motif = z.strictObject({
   ...provenance,
 });
 
-/** A content kind whose own fields a later story adds (#115). */
-const contentItem = z.strictObject({ id: z.string(), ...provenance });
-
 /** A permanent production bonus, as a share of output: 0.05 is 5%. */
 const bonus = z.number().positive();
 
 const oneLine = visible.regex(/^[^\r\n]*$/, {
   error: 'is more than one line',
+});
+
+/**
+ * The first 30 minutes' steps, in the order they unfold (spec §4.1; #115
+ * AC1). The first Journey and the Culture tab are one step there but two
+ * moments in play, the trip starting and the player coming back with a card,
+ * so each has its own line (Shyden approved the eight lines, 2026-12-26).
+ * Each destination's arrival line is its `beat` (#111 AC4).
+ */
+export const OPENING_STEPS = [
+  'first-phrase',
+  'first-encounter',
+  'first-word',
+  'review-appears',
+  'upgrades-appear',
+  'first-journey',
+  'culture-appears',
+  'set-sail-preview',
+] as const;
+
+/**
+ * One line of story, in the course's source language (#115 AC2). Its mirror
+ * for the other UI language is the UI string `beat.<id>`.
+ */
+const storyLine = z.strictObject({
+  id: z.string(),
+  step: z.enum(OPENING_STEPS),
+  text: oneLine,
+  ...provenance,
 });
 
 /**
@@ -287,13 +313,15 @@ const grammarNode = z.strictObject({
 
 /**
  * The text an item shows a player, which the label audit judges: a word's
- * target, or the name of a destination, an Encounter, a card or a motif; null for a kind whose text a later story adds.
+ * target, the name of a destination, an Encounter, a card or a motif, or a
+ * story line's text; null for a grammar node or a card set, which show none.
  */
 const labelOf = (item: {
   readonly id: string;
   readonly target?: string;
   readonly name?: string;
-}): string | null => item.target ?? item.name ?? null;
+  readonly text?: string;
+}): string | null => item.target ?? item.name ?? item.text ?? null;
 
 export const courseSchema = z
   .strictObject({
@@ -308,7 +336,7 @@ export const courseSchema = z
     cardSets: z.array(cardSet),
     cultureCards: z.array(cultureCard),
     motifs: z.array(motif),
-    story: z.array(contentItem),
+    story: z.array(storyLine),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
