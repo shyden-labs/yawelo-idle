@@ -1,7 +1,5 @@
 import {
   createLocalJWKSet,
-  exportJWK,
-  generateKeyPair,
   SignJWT,
   UnsecuredJWT,
   type JWTVerifyGetKey,
@@ -17,6 +15,7 @@ import {
   type MockInstance,
 } from 'vitest';
 import { ACCESS_HEADER, isStaff } from '../../apps/sync-worker/src/staff';
+import { staffTestKey } from './staff-test-key';
 
 /**
  * The staff routes' door (#52 AC5; design §B.4): the Cloudflare Access token
@@ -27,16 +26,17 @@ const TEAM = 'https://staff-test.cloudflareaccess.com';
 const AUDIENCE = 'the-staff-app';
 const APP = { team: TEAM, audience: AUDIENCE };
 
-type KeyPair = Awaited<ReturnType<typeof generateKeyPair>>;
+type KeyPair = Awaited<ReturnType<typeof staffTestKey>>;
 let team: KeyPair;
 let stranger: KeyPair;
 let keys: JWTVerifyGetKey;
 
 beforeAll(async () => {
-  team = await generateKeyPair('RS256');
-  stranger = await generateKeyPair('RS256');
+  // Fixed keys, never generated: generation's time varies at random (#1309).
+  team = await staffTestKey('team');
+  stranger = await staffTestKey('stranger');
   keys = createLocalJWKSet({
-    keys: [{ ...(await exportJWK(team.publicKey)), kid: 'k1', alg: 'RS256' }],
+    keys: team.keys.keys.map((key) => ({ ...key, kid: 'k1' })),
   });
 });
 

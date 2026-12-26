@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { brightness } from './brightness';
 
 /**
  * The built game shell in each engine (#123 AC3, AC5). Every collector here
@@ -252,4 +253,28 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
     )
     .toBe('single');
   await expect.soft(heading).toBeVisible();
+
+  // The name sits over a motif (#126 AC5): its contrast with the lightest
+  // and darkest points of the pattern as painted, the name itself hidden. It
+  // comes last: in WebKit, Playwright's picture adds an empty style, which the
+  // page's policy refuses aloud.
+  const banner = page.locator('header');
+  await expect(banner.locator('svg')).toHaveCount(1);
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '0';
+  });
+  const painted = await banner.screenshot();
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '';
+  });
+  const lights = await brightness(page, painted);
+  // Two shades at least: the pattern is drawn, not only its ground.
+  expect.soft(lights.lightest - lights.darkest).toBeGreaterThan(0.005);
+  const name = await heading.evaluate((h1) => getComputedStyle(h1).color);
+  expect.soft(name).toBe('rgb(242, 196, 90)');
+  /** The luminance of rgb(242, 196, 90), the name's gold. */
+  const GOLD = 0.591;
+  expect
+    .soft((GOLD + 0.05) / (lights.lightest + 0.05))
+    .toBeGreaterThanOrEqual(4.5);
 });

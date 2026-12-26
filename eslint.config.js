@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import js from '@eslint/js';
@@ -5,10 +6,41 @@ import tseslint from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import astro from 'eslint-plugin-astro';
 import globals from 'globals';
+import { importX } from 'eslint-plugin-import-x';
 import svelteConfig from './apps/web/svelte.config.js';
 import { coreDeterminismBlock } from './eslint.core-determinism.ts';
 import { platformOnlyBlock } from './eslint.platform-only.ts';
 import { noWakeLockBlock } from './eslint.no-wake-lock.ts';
+
+const root = import.meta.dirname;
+
+/** Each npm workspace (`apps/*`, `packages/*` with a package.json). */
+const workspaces = ['apps', 'packages'].flatMap((group) =>
+  readdirSync(new URL(group, import.meta.url), { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        existsSync(
+          new URL(`${group}/${entry.name}/package.json`, import.meta.url),
+        ),
+    )
+    .map((entry) => `${group}/${entry.name}`),
+);
+
+/**
+ * A workspace's file may import what its own package.json declares or what
+ * the root declares: shared tools (Vitest, TypeScript) live at the root, the
+ * usual npm workspaces layout (#1314).
+ */
+const workspaceDependencyBlocks = workspaces.map((workspace) => ({
+  files: [`${workspace}/**`],
+  rules: {
+    'import-x/no-extraneous-dependencies': [
+      'error',
+      { packageDir: [`${root}/${workspace}`, root] },
+    ],
+  },
+}));
 
 /**
  * One flat config for the whole monorepo. `--max-warnings 0` in the lint
@@ -42,7 +74,14 @@ export default defineConfig(
       },
     },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
+    plugins: { 'import-x': importX },
     rules: {
+      // Every package a file imports is declared in the nearest package.json,
+      // so nothing resolves only through npm's hoisting (#1314).
+      // Type-only imports are left out (the rule's default): they are erased
+      // at build, and the root's two of miniflare must stay undeclared, since
+      // only Cloudflare's tools may bring the Workers runtime (#506).
+      'import-x/no-extraneous-dependencies': 'error',
       // Every unused parameter, not only those after the last used one: the
       // default let core's contextAt carry a dead `state` (#833).
       '@typescript-eslint/no-unused-vars': [
@@ -83,7 +122,7 @@ export default defineConfig(
   },
   // The holding page's play rule runs in the visitor's browser (#621).
   {
-    files: ['apps/site/holding/public/**/*.js'],
+    files: ['apps/site/holding/public/**/*.js', 'tools/review/keys.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   // Before core's block, which carries the same bans for core's source.
@@ -91,6 +130,7 @@ export default defineConfig(
   coreDeterminismBlock,
   // packages/platform, which platform-only skips, is refused wakeLock too (#128).
   noWakeLockBlock,
+  ...workspaceDependencyBlocks,
   {
     files: ['**/*.js'],
     ...tseslint.configs.disableTypeChecked,

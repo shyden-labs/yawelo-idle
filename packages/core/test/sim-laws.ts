@@ -7,6 +7,7 @@ import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { createStreams } from '../src/rng';
 import { initialState, type GameState } from '../src/state';
 import { initialStats } from '../src/stats';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * The time model's course and states (#27), and what integrate and the
@@ -54,14 +55,6 @@ export const course: Course = {
 };
 
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
-
-export function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 export function stateWith(
   owned: Record<string, number>,
@@ -194,7 +187,7 @@ export function checkSplit(s: GameState, a: number, b: number): GameState {
  * one error rather than an `expect` a field (#474). The count is a recorded
  * floor, so a check that stops reading the state fails.
  */
-export function faults(state: GameState): { checked: number; found: string[] } {
+function faults(state: GameState): { checked: number; found: string[] } {
   const found: string[] = [];
   let checked = 0;
   const times = { sim: state.sim, wall: state.wall, anchor: state.anchor.sim };
@@ -273,7 +266,7 @@ export function checkSequence(steps: readonly Step[]): SequenceReached {
 }
 
 /** A game owning 37 tea, 4 market and 2 of the odd Encounter, holding nothing, built on first use (#97). */
-export function producing(): GameState {
+function producing(): GameState {
   return stateWith({ tea: 37, market: 4, toString: 2 }, 0);
 }
 

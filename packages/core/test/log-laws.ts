@@ -152,7 +152,7 @@ export function direct(c: Course, state: GameState, event: GameEvent): Result {
   }
 }
 
-export const befores = new WeakMap<Course, GameState[]>();
+const befores = new WeakMap<Course, GameState[]>();
 
 /**
  * The state before scenario event `index`, every earlier one accepted,
@@ -198,7 +198,7 @@ export function taken(
 }
 
 /** A deep copy of plain data, kept apart from the value it copies. */
-export function deepCopy<T>(value: T): T {
+function deepCopy<T>(value: T): T {
   if (Array.isArray(value)) return value.map(deepCopy) as T;
   if (typeof value === 'object' && value !== null) {
     return Object.fromEntries(
@@ -208,11 +208,15 @@ export function deepCopy<T>(value: T): T {
   return value;
 }
 
-/** Freeze a state all the way down, so any write to it throws. */
-export function deepFreeze<T>(value: T): T {
+/**
+ * Freeze a state all the way down, so any write to it throws, but stop at a
+ * part already frozen: unlike `./deep-freeze`, it walks a state this suite
+ * freezes again and again only once (#1317).
+ */
+function freezeUnlessFrozen<T>(value: T): T {
   if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
     Object.freeze(value);
-    for (const child of Object.values(value)) deepFreeze(child);
+    for (const child of Object.values(value)) freezeUnlessFrozen(child);
   }
   return value;
 }
@@ -254,7 +258,7 @@ export function checkApply(
   index: number,
   partial: GameEvent,
 ): string | undefined {
-  const state = deepFreeze(before(c, index));
+  const state = freezeUnlessFrozen(before(c, index));
   const snapshot = deepCopy(state);
   // The partial's wallMs is an offset from the state's wall clock.
   const event = {

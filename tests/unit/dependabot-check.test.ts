@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dependabotOutage,
   ecosystemsOf,
+  fixedPackages,
   judgeDependabot,
   repoFrom,
   runDependabotCheck,
@@ -207,6 +208,112 @@ describe('judgeDependabot', () => {
     ]);
   });
 
+  describe('a failed security update whose advisory is fixed (#1321)', () => {
+    const failed = (packages: string): DependabotRun =>
+      run({
+        conclusion: 'failure',
+        title: `npm_and_yarn in /. for ${packages} - Update #1819553874`,
+        url: 'https://github.com/x/y/actions/runs/9',
+        createdAt: ago(2 * DAY_MS),
+      });
+    const line = (packages: string): string =>
+      `npm in /: "npm_and_yarn in /. for ${packages} - Update #1819553874" ended failure: https://github.com/x/y/actions/runs/9`;
+
+    it('is not reported when its one package has only fixed alerts', () => {
+      expect(
+        judgeDependabot([NPM], [run({}), failed('domutils')], NOW, {
+          fixed: new Set(['domutils']),
+        }),
+      ).toEqual([]);
+    });
+
+    it('is not reported when every package it names has only fixed alerts', () => {
+      expect(
+        judgeDependabot(
+          [NPM],
+          [run({}), failed('@vitest/coverage-v8, vitest')],
+          NOW,
+          { fixed: new Set(['@vitest/coverage-v8', 'vitest']) },
+        ),
+      ).toEqual([]);
+    });
+
+    it('is reported when one package it names is not among the fixed', () => {
+      expect(
+        judgeDependabot(
+          [NPM],
+          [run({}), failed('@vitest/coverage-v8, vitest')],
+          NOW,
+          { fixed: new Set(['vitest']) },
+        ),
+      ).toEqual([line('@vitest/coverage-v8, vitest')]);
+    });
+
+    it('is reported when no fixed packages are known', () => {
+      expect(
+        judgeDependabot([NPM], [run({}), failed('domutils')], NOW),
+      ).toEqual([line('domutils')]);
+    });
+
+    it('is reported when its title names no package', () => {
+      const unnamed = run({
+        conclusion: 'failure',
+        title: 'npm_and_yarn in /. - Update #1751296100',
+        url: 'https://github.com/x/y/actions/runs/9',
+      });
+      expect(
+        judgeDependabot([NPM], [run({}), unnamed], NOW, {
+          fixed: new Set(['npm_and_yarn', '/.', '']),
+        }),
+      ).toEqual([
+        'npm in /: "npm_and_yarn in /. - Update #1751296100" ended failure: https://github.com/x/y/actions/runs/9',
+      ]);
+    });
+  });
+
+  describe('fixedPackages: the packages whose every Dependabot alert is closed (#1321)', () => {
+    const alert = (name: string, state: string) => ({
+      state,
+      dependency: { package: { ecosystem: 'npm', name } },
+    });
+
+    it.each(['fixed', 'dismissed', 'auto_dismissed'])(
+      'counts a package whose one alert is %s',
+      (state) => {
+        expect([...fixedPackages([[alert('domutils', state)]])]).toEqual([
+          'domutils',
+        ]);
+      },
+    );
+
+    it('leaves out a package with any open alert', () => {
+      expect([
+        ...fixedPackages([
+          [alert('minimatch', 'fixed')],
+          [alert('minimatch', 'open'), alert('domutils', 'fixed')],
+        ]),
+      ]).toEqual(['domutils']);
+    });
+
+    it('reads every page', () => {
+      expect([
+        ...fixedPackages([[alert('a', 'fixed')], [alert('b', 'fixed')]]),
+      ]).toEqual(['a', 'b']);
+    });
+
+    it('fails by name on an answer that is not a list of pages', () => {
+      expect(() => fixedPackages({ message: 'Not Found' })).toThrow(
+        "Dependabot's alerts cannot be read: not a list of pages",
+      );
+    });
+
+    it('fails by name on an alert with no package name or state', () => {
+      expect(() => fixedPackages([[{ state: 'fixed' }]])).toThrow(
+        "Dependabot's alerts cannot be read: an alert has no package name or state",
+      );
+    });
+  });
+
   it('accepts a skipped run', () => {
     expect(
       judgeDependabot([NPM], [run({ conclusion: 'skipped' })], NOW),
@@ -273,7 +380,8 @@ updates:
     repo: 'shyden-labs/yawelo-idle',
     now: NOW,
     readConfig: () => CONFIG,
-    gh: () => answer,
+    gh: (args) =>
+      args.some((a) => a.includes('/dependabot/alerts')) ? '[[]]' : answer,
     plant: false,
     report: (problems) => {
       reported.push([...problems]);
@@ -299,6 +407,12 @@ updates:
         '--slurp',
         'repos/shyden-labs/yawelo-idle/actions/runs?event=dynamic&per_page=100&created=>=2026-11-02',
       ],
+      [
+        'api',
+        '--paginate',
+        '--slurp',
+        'repos/shyden-labs/yawelo-idle/dependabot/alerts?per_page=100',
+      ],
     ]);
   });
 
@@ -319,6 +433,48 @@ updates:
     expect(result.ok).toBe(false);
     expect(reported).toHaveLength(1);
     expect(result.lines).toContain('opened #1');
+  });
+
+  it('does not report a failed update whose advisory is fixed (#1321)', () => {
+    const reported: string[][] = [];
+    const failed = apiRun({
+      name: 'npm_and_yarn in /. for domutils - Update #1819553874',
+      conclusion: 'failure',
+    });
+    const alerts = JSON.stringify([
+      [{ state: 'fixed', dependency: { package: { name: 'domutils' } } }],
+    ]);
+    const result = runDependabotCheck(
+      deps(page([apiRun({}), failed]), reported, {
+        gh: (args) =>
+          args.some((a) => a.includes('/dependabot/alerts'))
+            ? alerts
+            : page([apiRun({}), failed]),
+      }),
+    );
+    expect(result).toEqual({
+      ok: true,
+      lines: ['✓ Dependabot ran every ecosystem within its interval'],
+    });
+    expect(reported).toEqual([]);
+  });
+
+  it('reports alerts it cannot read and fails (#1321)', () => {
+    const reported: string[][] = [];
+    const result = runDependabotCheck(
+      deps(page([apiRun({})]), reported, {
+        gh: (args) =>
+          args.some((a) => a.includes('/dependabot/alerts'))
+            ? '{"message":"Resource not accessible by integration"}'
+            : page([apiRun({})]),
+      }),
+    );
+    expect(result.ok).toBe(false);
+    expect(reported).toEqual([
+      [
+        "the check could not read Dependabot's runs: Dependabot's alerts cannot be read: not a list of pages",
+      ],
+    ]);
   });
 
   it('reports the planted failure when asked', () => {

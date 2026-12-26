@@ -25,6 +25,7 @@ import {
   upgradeLevel,
   type Upgrade,
 } from '../src/upgrades';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * Insight and Passport Stamp upgrades (#29 AC1, AC2, AC3, AC5): the two
@@ -52,14 +53,6 @@ const course: Course = {
 };
 
 const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
-
-function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 interface Holding {
   readonly insight?: number;

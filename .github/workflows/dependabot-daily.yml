@@ -5,7 +5,7 @@
 # to ShydenMcM (or comments on the open one) and the run goes red
 # (scripts/dependabot-check.ts).
 #
-# It reads only this repository's Actions runs with the run's own token, so it
+# It reads only this repository's Actions runs and Dependabot alerts with the run's own token, so it
 # holds no stored secret and names no environment. Cost: one run of about a
 # minute a day on a public repository's free minutes, and a few API calls.
 # A dispatch may plant a failed run: the planted failure that proves the
@@ -25,12 +25,15 @@ permissions:
   actions: read
   contents: read
   issues: write
+  # A failed security update whose advisory is since fixed no longer counts
+  # (#1321): the check lists Dependabot's alerts with the run's own token.
+  vulnerability-alerts: read
 
 jobs:
   check:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
@@ -40,6 +43,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}

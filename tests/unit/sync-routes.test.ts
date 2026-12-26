@@ -1,4 +1,4 @@
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { createLocalJWKSet, SignJWT } from 'jose';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   DOOR_CLIENT_HEADER,
@@ -14,6 +14,7 @@ import {
 } from '../../apps/sync-worker/src/routes';
 import { ACCESS_HEADER } from '../../apps/sync-worker/src/staff';
 import { memoryCounts } from './memory-counts';
+import { staffTestKey } from './staff-test-key';
 
 /**
  * Every route the sync Worker serves is in one table, each with its input
@@ -55,10 +56,9 @@ const env: SyncEnv = {
 let staffKeys: NonNullable<RouteOptions['staffKeys']>;
 let staffToken: string;
 beforeAll(async () => {
-  const { publicKey, privateKey } = await generateKeyPair('RS256');
-  staffKeys = createLocalJWKSet({
-    keys: [{ ...(await exportJWK(publicKey)), alg: 'RS256' }],
-  });
+  // A fixed key, never generated: generation's time varies at random (#1309).
+  const { keys, privateKey } = await staffTestKey();
+  staffKeys = createLocalJWKSet(keys);
   staffToken = await new SignJWT({})
     .setProtectedHeader({ alg: 'RS256' })
     .setIssuer('https://staff-test.cloudflareaccess.com')
