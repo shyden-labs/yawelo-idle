@@ -32,11 +32,12 @@ describe('the daily Dependabot check (#458)', () => {
     expect(job['timeout-minutes']).toBe(10);
   });
 
-  it('may read runs and write issues, nothing more', () => {
+  it("may read runs and Dependabot's alerts and write issues, nothing more", () => {
     expect(workflow(FILE).permissions).toEqual({
       actions: 'read',
       contents: 'read',
       issues: 'write',
+      'vulnerability-alerts': 'read',
     });
   });
 
