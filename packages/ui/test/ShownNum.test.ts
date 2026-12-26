@@ -34,7 +34,7 @@ describe('ShownNum (AC3)', () => {
   it.each([
     ['short', 'en', Num.from(1.234e6), '1.23M', '1.23 million'],
     ['scientific', 'en', Num.from(1.234e6), '1.23e6', '1.23 million'],
-    ['short', 'id', Num.from(1.234e6), '1,23 jt', '1,23 juta'],
+    ['short', 'id', Num.from(1.234e6), '1,23\u00a0jt', '1,23 juta'],
     [
       'words',
       'id',

@@ -9,7 +9,8 @@ import { withinPrecision } from './num-precision';
  * number is shown in full; from a million to a quadrillion `words` and
  * `short` take the browser's CLDR compact forms in the player's language;
  * past that, and below 0.01, every notation is scientific, and the label a
- * screen reader reads says it in words.
+ * screen reader reads says it in words. CLDR joins Indonesian short forms
+ * with a no-break space (U+00A0), so "1,23 jt" never wraps apart.
  */
 const at = (m: number, e: number): Num => Num.fromTuple([m, e]);
 
@@ -138,12 +139,12 @@ const rows: readonly Row[] = [
     Num.from(1.234e6),
     'id',
     '1,23 juta',
-    '1,23 jt',
+    '1,23\u00a0jt',
     '1,23e6',
     '1,23 juta',
   ],
-  ['1e9', Num.from(1e9), 'id', '1 miliar', '1 M', '1e9', '1 miliar'],
-  ['1e12', Num.from(1e12), 'id', '1 triliun', '1 T', '1e12', '1 triliun'],
+  ['1e9', Num.from(1e9), 'id', '1 miliar', '1\u00a0M', '1e9', '1 miliar'],
+  ['1e12', Num.from(1e12), 'id', '1 triliun', '1\u00a0T', '1e12', '1 triliun'],
   [
     '1.5e400',
     at(1.5, 400),
