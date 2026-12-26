@@ -21,16 +21,30 @@ import { staffTestKey } from './staff-test-key';
  * checks and its request limit (#164 AC3; spec §12.9), and the router serves
  * nothing the table does not list.
  */
-const PATHS = [
-  '/health',
-  '/v1/content-reports',
-  '/v1/content-reports/health',
-  '/v1/devices',
-  '/v1/staff/content-reports',
-  '/v1/staff/content-reports/:id/resolve',
+const ROUTE_KEYS = [
+  'GET /health',
+  'POST /v1/content-reports',
+  'GET /v1/content-reports/health',
+  'POST /v1/devices',
+  'GET /v1/saves',
+  'PUT /v1/saves',
+  'GET /v1/saves/versions',
+  'GET /v1/staff/content-reports',
+  'POST /v1/staff/content-reports/:id/resolve',
 ] as const;
 
-const STAFF_PATHS = PATHS.filter((path) => path.startsWith('/v1/staff/'));
+/** A route as the table lists it: its method, a space, its path. */
+type RouteKey = (typeof ROUTE_KEYS)[number];
+
+const methodOf = (key: RouteKey) => key.slice(0, key.indexOf(' '));
+const pathOf = (key: RouteKey) => key.slice(key.indexOf(' ') + 1);
+
+const STAFF_KEYS = ROUTE_KEYS.filter((key) =>
+  pathOf(key).startsWith('/v1/staff/'),
+);
+const SAVE_KEYS = ROUTE_KEYS.filter((key) =>
+  pathOf(key).startsWith('/v1/saves'),
+);
 
 /** A D1 statement that answers every query, so a route can run in Node. */
 const statement: ReturnType<SyncEnv['DB']['prepare']> = {
@@ -38,6 +52,13 @@ const statement: ReturnType<SyncEnv['DB']['prepare']> = {
   run: () => Promise.resolve({}),
   all: () => Promise.resolve({ results: [] }),
   first: () => Promise.resolve(null),
+};
+
+/** A device lookup that finds one: every token belongs to `player-a`. */
+const deviceFound: ReturnType<SyncEnv['DB']['prepare']> = {
+  ...statement,
+  bind: () => deviceFound,
+  first: () => Promise.resolve({ player_id: 'player-a' }),
 };
 
 const DOOR_SECRET = 'the-dev-door-secret';
@@ -49,7 +70,14 @@ const env: SyncEnv = {
   DOOR_SECRET,
   ACCESS_TEAM: 'https://staff-test.cloudflareaccess.com',
   ACCESS_AUD: 'the-staff-app',
-  DB: { prepare: () => statement, batch: () => Promise.resolve([]) },
+  // A token is looked up in devices; every other query gets the plain answer.
+  DB: {
+    prepare: (query) =>
+      /\bFROM devices\b/.test(query) ? deviceFound : statement,
+    // D1 answers a batch with one result per statement; each changes one row here.
+    batch: (statements) =>
+      Promise.resolve(statements.map(() => ({ meta: { changes: 1 } }))),
+  },
 };
 
 /** The team's keys and a token Access would give staff, made by this test. */
@@ -127,20 +155,52 @@ const REPORT = JSON.stringify({
 /** A request each route accepts, and the status it answers it with. */
 const ACCEPTED: Readonly<
   Record<
-    (typeof PATHS)[number],
-    { request: { method: string; body?: string }; status: number }
+    RouteKey,
+    {
+      /** The query string the route needs, without its `?`. */
+      query?: string;
+      request: {
+        method: string;
+        body?: string;
+        headers?: Record<string, string>;
+      };
+      status: number;
+    }
   >
 > = {
-  '/health': { request: { method: 'GET' }, status: 200 },
-  '/v1/content-reports': {
+  'GET /health': { request: { method: 'GET' }, status: 200 },
+  'POST /v1/content-reports': {
     request: { method: 'POST', body: REPORT },
     status: 201,
   },
-  '/v1/content-reports/health': { request: { method: 'GET' }, status: 200 },
-  '/v1/devices': { request: { method: 'POST', body: '{}' }, status: 201 },
-  '/v1/staff/content-reports': { request: { method: 'GET' }, status: 200 },
+  'GET /v1/content-reports/health': {
+    request: { method: 'GET' },
+    status: 200,
+  },
+  'POST /v1/devices': { request: { method: 'POST', body: '{}' }, status: 201 },
+  // The stand-in D1 holds no save: none to fetch, a first one stored.
+  'GET /v1/saves': {
+    query: 'course=id-en',
+    request: { method: 'GET', headers: { authorization: 'Bearer any' } },
+    status: 404,
+  },
+  'PUT /v1/saves': {
+    query: 'course=id-en',
+    request: {
+      method: 'PUT',
+      body: 'ciphertext',
+      headers: { authorization: 'Bearer any', 'if-none-match': '*' },
+    },
+    status: 201,
+  },
+  'GET /v1/saves/versions': {
+    query: 'course=id-en',
+    request: { method: 'GET', headers: { authorization: 'Bearer any' } },
+    status: 200,
+  },
+  'GET /v1/staff/content-reports': { request: { method: 'GET' }, status: 200 },
   // The stand-in D1 holds no report, so there is none to resolve.
-  '/v1/staff/content-reports/:id/resolve': {
+  'POST /v1/staff/content-reports/:id/resolve': {
     request: {
       method: 'POST',
       body: JSON.stringify({ outcome: 'accepted', reason: 'Corrected.' }),
@@ -149,17 +209,34 @@ const ACCEPTED: Readonly<
   },
 };
 
-const accepted = (path: (typeof PATHS)[number]) => ACCEPTED[path].request;
+/** The request `key` accepts, from one network, with the staff token. */
+const accepted = (key: RouteKey) => {
+  const { request } = ACCEPTED[key];
+  return {
+    ...request,
+    headers: {
+      'cf-connecting-ip': '203.0.113.7',
+      [ACCESS_HEADER]: staffToken,
+      ...request.headers,
+    },
+  };
+};
+
+/** Where `key`'s accepted request goes: its path and the query it needs. */
+const addressOf = (key: RouteKey) => {
+  const { query } = ACCEPTED[key];
+  return query === undefined ? pathOf(key) : `${pathOf(key)}?${query}`;
+};
 
 describe('the sync route table (#164 AC3)', () => {
   it('lists exactly the routes the Worker serves', () => {
-    expect(Object.keys(ROUTES).sort()).toEqual([...PATHS]);
+    expect(Object.keys(ROUTES).sort()).toEqual([...ROUTE_KEYS].sort());
   });
 
-  it.each(PATHS)(
+  it.each(ROUTE_KEYS)(
     '%s has a request limit of whole, positive numbers',
-    (path) => {
-      const { limit } = ROUTES[path];
+    (key) => {
+      const { limit } = ROUTES[key];
       expect([
         Number.isInteger(limit.requests) && limit.requests > 0,
         Number.isInteger(limit.perSeconds) && limit.perSeconds > 0,
@@ -167,25 +244,26 @@ describe('the sync route table (#164 AC3)', () => {
     },
   );
 
-  it.each(PATHS)(
+  it.each(ROUTE_KEYS)(
     '%s says whether it serves or refuses a request it could not count',
-    (path) => {
-      expect(['serve', 'refuse']).toContain(ROUTES[path].whenUncounted);
+    (key) => {
+      expect(['serve', 'refuse']).toContain(ROUTES[key].whenUncounted);
     },
   );
 
   it('serves only /health uncounted: every route that changes state refuses', () => {
     expect(
-      PATHS.filter((path) => ROUTES[path].whenUncounted === 'serve'),
-    ).toEqual(['/health']);
+      ROUTE_KEYS.filter((key) => ROUTES[key].whenUncounted === 'serve'),
+    ).toEqual(['GET /health']);
   });
 
-  it.each(PATHS)(
+  it.each(ROUTE_KEYS)(
     '%s refuses an unknown query parameter with 422',
-    async (path) => {
-      const { method } = ROUTES[path];
+    async (key) => {
+      const method = methodOf(key);
+      const address = addressOf(key);
       const response = await fetchRoute(
-        `${path}?debug=1`,
+        `${address}${address.includes('?') ? '&' : '?'}debug=1`,
         method,
         method === 'POST' ? '{}' : undefined,
       );
@@ -196,15 +274,20 @@ describe('the sync route table (#164 AC3)', () => {
     },
   );
 
-  it.each(PATHS)(
-    '%s answers another method with 405, naming its own',
-    async (path) => {
-      const { method } = ROUTES[path];
-      const other = method === 'GET' ? 'POST' : 'GET';
-      const response = await fetchRoute(path, other);
+  it.each(ROUTE_KEYS)(
+    '%s answers a method its path is not listed with by 405, naming every one it is',
+    async (key) => {
+      const path = pathOf(key);
+      const listed = ROUTE_KEYS.filter((other) => pathOf(other) === path)
+        .map(methodOf)
+        .sort();
+      const unlisted = ['DELETE', 'GET', 'POST', 'PUT'].find(
+        (method) => !listed.includes(method),
+      );
+      const response = await fetchRoute(path, unlisted);
       expect([response.status, response.headers.get('allow')]).toEqual([
         405,
-        method,
+        listed.join(', '),
       ]);
     },
   );
@@ -236,19 +319,37 @@ describe('the sync route table (#164 AC3)', () => {
   });
 });
 
+describe('the save routes (#166)', () => {
+  it.each(SAVE_KEYS)(
+    '%s answers 401 when its token is no device’s, reading nothing but the device lookup',
+    async (key) => {
+      const prepare = vi.fn((_query: string) => statement);
+      const response = await send(addressOf(key), {
+        ...accepted(key),
+        withEnv: { ...env, DB: { ...env.DB, prepare } },
+      });
+      expect([
+        response.status,
+        await response.json(),
+        prepare.mock.calls.map(([query]) => /\bFROM devices\b/.test(query)),
+      ]).toEqual([401, { error: 'unauthorised' }, [true]]);
+    },
+  );
+});
+
 describe('the staff routes (#52 AC5)', () => {
   it('are the only ones marked for staff', () => {
-    expect(PATHS.filter((path) => ROUTES[path].staff === true)).toEqual(
-      STAFF_PATHS,
+    expect(ROUTE_KEYS.filter((key) => ROUTES[key].staff === true)).toEqual(
+      STAFF_KEYS,
     );
   });
 
-  it.each(STAFF_PATHS)(
+  it.each(STAFF_KEYS)(
     '%s answers 401 without an Access token, reading nothing from D1',
-    async (path) => {
+    async (key) => {
       const prepare = vi.fn(() => statement);
-      const response = await send(path, {
-        ...accepted(path),
+      const response = await send(pathOf(key), {
+        ...accepted(key),
         headers: { 'cf-connecting-ip': '203.0.113.7' },
         withEnv: { ...env, DB: { ...env.DB, prepare } },
       });
@@ -291,10 +392,11 @@ describe('the staff routes (#52 AC5)', () => {
 
   it('count every report’s resolution against one limit', async () => {
     const counts = memoryCounts();
-    const { requests } = ROUTES['/v1/staff/content-reports/:id/resolve'].limit;
+    const { requests } =
+      ROUTES['POST /v1/staff/content-reports/:id/resolve'].limit;
     const resolve = (id: string) =>
       send(`/v1/staff/content-reports/${id}/resolve`, {
-        ...accepted('/v1/staff/content-reports/:id/resolve'),
+        ...accepted('POST /v1/staff/content-reports/:id/resolve'),
         counts,
       });
     // one scenario: one network resolves a different report each time
@@ -313,16 +415,18 @@ describe('the staff routes (#52 AC5)', () => {
 });
 
 describe('the request limits (#164 AC2)', () => {
-  it.each(PATHS)(
+  it.each(ROUTE_KEYS)(
     '%s accepts its limit’s last request and answers the next with 429 and the wait',
-    async (path) => {
+    async (key) => {
       const counts = memoryCounts();
-      const { requests } = ROUTES[path].limit;
+      const { requests } = ROUTES[key].limit;
       const statuses = [];
       // one scenario: one network sends one more request than its limit
       for (let sent = 0; sent <= requests; sent += 1)
-        statuses.push((await send(path, { ...accepted(path), counts })).status);
-      const refused = await send(path, { ...accepted(path), counts });
+        statuses.push(
+          (await send(addressOf(key), { ...accepted(key), counts })).status,
+        );
+      const refused = await send(addressOf(key), { ...accepted(key), counts });
       expect([
         statuses.at(-2),
         statuses.at(-1),
@@ -330,9 +434,9 @@ describe('the request limits (#164 AC2)', () => {
         refused.headers.get('cache-control'),
         await refused.json(),
       ]).toEqual([
-        ACCEPTED[path].status,
+        ACCEPTED[key].status,
         429,
-        String(ROUTES[path].limit.perSeconds - 30),
+        String(ROUTES[key].limit.perSeconds - 30),
         'no-store',
         { error: 'too_many_requests' },
       ]);

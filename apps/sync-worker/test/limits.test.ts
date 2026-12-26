@@ -79,7 +79,7 @@ describe('request limits in D1 (#164 AC2, AC5)', () => {
       waitInRange: true,
       rows: [
         {
-          route: '/v1/devices',
+          route: 'POST /v1/devices',
           count: 11,
           keyIsHash: true,
           windowOnTheHour: true,
@@ -98,12 +98,12 @@ describe('request limits in D1 (#164 AC2, AC5)', () => {
   it('deletes a finished window’s count at the next request', async () => {
     await db
       .prepare(
-        "INSERT INTO rate_counts (route, key, window_end, count) VALUES ('/health', 'finished', 60, 5)",
+        "INSERT INTO rate_counts (route, key, window_end, count) VALUES ('GET /health', 'finished', 60, 5)",
       )
       .run();
     await health();
     expect((await countRows()).map((row) => [row.route, row.count])).toEqual([
-      ['/health', 1],
+      ['GET /health', 1],
     ]);
   });
 
@@ -111,8 +111,8 @@ describe('request limits in D1 (#164 AC2, AC5)', () => {
     await health();
     await register();
     expect((await countRows()).map((row) => [row.route, row.count])).toEqual([
-      ['/health', 1],
-      ['/v1/devices', 1],
+      ['GET /health', 1],
+      ['POST /v1/devices', 1],
     ]);
   });
 });
