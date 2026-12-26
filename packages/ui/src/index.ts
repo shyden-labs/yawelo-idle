@@ -6,6 +6,3 @@
  * first paint of every page that imports the shell, used or not (#123 AC4).
  */
 export { default as Shell } from './Shell.svelte';
-export { default as StartScreen } from './StartScreen.svelte';
-export { COURSES, type CourseId, type StartChoice } from './start';
-export type { UiLocale } from './i18n/catalogue';

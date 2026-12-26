@@ -1,5 +1,9 @@
 import { mount } from 'svelte';
-import { StartScreen, type StartChoice, type UiLocale } from '@yawelo-idle/ui';
+import {
+  StartScreen,
+  type StartChoice,
+  type UiLocale,
+} from '@yawelo-idle/ui/start';
 import '@yawelo-idle/ui/theme.css';
 
 /**
