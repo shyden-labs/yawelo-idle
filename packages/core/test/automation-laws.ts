@@ -12,6 +12,7 @@ import {
   type Result,
 } from '../src/sim';
 import { initialState, type GameState } from '../src/state';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * Pemandu's course and games (#33), and what its purchases must satisfy:
@@ -66,14 +67,6 @@ export const hollow: Course = {
   ...course,
   regions: [region(0), { ...region(1), destinations: [] }, region(2)],
 };
-
-function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 export function tuple(x: number): NumTuple {
   return Num.toTuple(Num.from(x));
