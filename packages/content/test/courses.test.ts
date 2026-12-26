@@ -282,7 +282,7 @@ describe.each(TAGS)(
   },
 );
 
-/** The culture cards of each course whose first region has them. */
+/** The culture cards of each course's first region. */
 const CARDS = [
   {
     id: 'en-id',
@@ -294,10 +294,20 @@ const CARDS = [
     },
     kinds: { food: 5, custom: 3, motif: 1, place: 2, festival: 1 },
   },
+  {
+    id: 'id-en',
+    json: idEn,
+    sets: {
+      'foods-of-england': 5,
+      'everyday-england': 3,
+      'days-out-in-england': 4,
+    },
+    kinds: { food: 5, custom: 3, motif: 1, place: 2, festival: 1 },
+  },
 ] as const;
 
 describe.each(CARDS)(
-  'the culture cards of $id region 1 (#114)',
+  'the culture cards of $id region 1 (#114, #119)',
   ({ json, sets, kinds }) => {
     const { cultureCards, cardSets, lexicon } = loaded(json);
     const tally = (names: readonly string[]): Record<string, number> => {
