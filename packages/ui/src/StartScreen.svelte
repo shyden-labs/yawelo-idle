@@ -32,12 +32,17 @@
     picked ?? (course === undefined ? opening : sourceLocale(course)),
   );
 
-  // The button is disabled until a course is picked and once pressed, so a
-  // press always starts, once.
   function start(chosen: CourseId): void {
     started = true;
     onstart({ course: chosen, locale });
   }
+
+  // What the button does: nothing until a course is picked. The button is
+  // disabled while this is undefined and once pressed, so a press always
+  // starts, once.
+  const press = $derived(
+    course === undefined ? undefined : start.bind(undefined, course),
+  );
 </script>
 
 <section lang={locale}>
@@ -73,8 +78,8 @@
   </fieldset>
   <button
     type="button"
-    disabled={course === undefined || started}
-    onclick={course === undefined ? undefined : start.bind(undefined, course)}
+    disabled={press === undefined || started}
+    onclick={press}
   >
     {t(locale, 'start.play')}
   </button>
