@@ -64,16 +64,16 @@ describe('the first-launch screen (#127 AC1)', () => {
 
   it('offers both courses and both languages, each language in its own words', () => {
     const { root } = view('en');
-    expect(radio(root, 'course', 'en-id').labels?.[0]?.textContent).toBe(
+    expect(radio(root, 'course', 'en-id').labels?.[0]?.textContent.trim()).toBe(
       'Learn Indonesian',
     );
-    expect(radio(root, 'course', 'id-en').labels?.[0]?.textContent).toBe(
+    expect(radio(root, 'course', 'id-en').labels?.[0]?.textContent.trim()).toBe(
       'Learn English',
     );
-    expect(radio(root, 'locale', 'en').labels?.[0]?.textContent).toBe(
+    expect(radio(root, 'locale', 'en').labels?.[0]?.textContent.trim()).toBe(
       'English',
     );
-    expect(radio(root, 'locale', 'id').labels?.[0]?.textContent).toBe(
+    expect(radio(root, 'locale', 'id').labels?.[0]?.textContent.trim()).toBe(
       'Bahasa Indonesia',
     );
     expect(radio(root, 'locale', 'id').labels?.[0]?.getAttribute('lang')).toBe(

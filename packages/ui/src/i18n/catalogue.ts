@@ -17,6 +17,13 @@ export const en = {
   'save.startNew': 'Start a new game',
   'save.keepAndClose': 'Keep the damaged save and close',
   'number.timesTenToThe': '{mantissa} times ten to the power of {exponent}',
+  'start.course': 'What do you want to learn?',
+  'start.learnIndonesian': 'Learn Indonesian',
+  'start.learnEnglish': 'Learn English',
+  'start.language': 'Game language',
+  'start.play': 'Start playing',
+  'language.en': 'English',
+  'language.id': 'Bahasa Indonesia',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -34,6 +41,13 @@ export const id: Record<UiKey, string> = {
   'save.startNew': 'Mulai permainan baru',
   'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
   'number.timesTenToThe': '{mantissa} kali sepuluh pangkat {exponent}',
+  'start.course': 'Apa yang ingin Anda pelajari?',
+  'start.learnIndonesian': 'Belajar bahasa Indonesia',
+  'start.learnEnglish': 'Belajar bahasa Inggris',
+  'start.language': 'Bahasa permainan',
+  'start.play': 'Mulai bermain',
+  'language.en': 'English',
+  'language.id': 'Bahasa Indonesia',
 };
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {

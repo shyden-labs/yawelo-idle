@@ -1,16 +1,75 @@
 <script lang="ts">
-  import type { StartChoice } from './start';
-  import type { UiLocale } from './i18n/catalogue';
+  // The first-launch screen (#127 AC1; spec §6.3, D3): the player picks a
+  // course and the game's language. Until the player picks a language, it
+  // follows the chosen course's source language; the screen speaks the
+  // language picked, so a switch shows at once.
+  import { t, type UiKey, type UiLocale } from './i18n/catalogue';
+  import {
+    COURSES,
+    sourceLocale,
+    type CourseId,
+    type StartChoice,
+  } from './start';
 
   interface Props {
+    /** The language the screen opens in, before any choice. */
     locale: UiLocale;
     onstart: (choice: StartChoice) => void;
   }
-  const props: Props = $props();
-  const unwritten = (): never => {
-    throw new Error(
-      `StartScreen: not written yet (${Object.keys(props).join()})`,
-    );
+  const { locale: opening, onstart }: Props = $props();
+
+  const courseLabels: Readonly<Record<CourseId, UiKey>> = {
+    'en-id': 'start.learnIndonesian',
+    'id-en': 'start.learnEnglish',
   };
-  unwritten();
+  const LOCALES: readonly UiLocale[] = ['en', 'id'];
+
+  let course = $state<CourseId | undefined>();
+  let picked = $state<UiLocale | undefined>();
+  let started = $state(false);
+
+  const locale = $derived(
+    picked ?? (course === undefined ? opening : sourceLocale(course)),
+  );
+
+  // The button is disabled until a course is picked and once pressed, so a
+  // press always starts, once.
+  function start(chosen: CourseId): void {
+    started = true;
+    onstart({ course: chosen, locale });
+  }
 </script>
+
+<section lang={locale}>
+  <fieldset>
+    <legend>{t(locale, 'start.course')}</legend>
+    {#each COURSES as id (id)}
+      <label>
+        <input type="radio" name="course" value={id} bind:group={course} />
+        {t(locale, courseLabels[id])}
+      </label>
+    {/each}
+  </fieldset>
+  <fieldset>
+    <legend>{t(locale, 'start.language')}</legend>
+    {#each LOCALES as id (id)}
+      <label lang={id}>
+        <input
+          type="radio"
+          name="locale"
+          value={id}
+          checked={locale === id}
+          onchange={() => (picked = id)}
+        />
+        {t(id, `language.${id}`)}
+      </label>
+    {/each}
+  </fieldset>
+  <button
+    type="button"
+    disabled={course === undefined || started}
+    onclick={course === undefined ? undefined : start.bind(undefined, course)}
+  >
+    {t(locale, 'start.play')}
+  </button>
+</section>

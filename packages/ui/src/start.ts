@@ -13,3 +13,8 @@ export interface StartChoice {
   course: CourseId;
   locale: UiLocale;
 }
+
+/** The language a course is taught in: the first half of its id. */
+export function sourceLocale(course: CourseId): UiLocale {
+  return course === 'en-id' ? 'en' : 'id';
+}

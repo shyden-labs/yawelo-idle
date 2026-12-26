@@ -22,4 +22,11 @@ export const licences: Readonly<
   'save.startNew': ORIGINAL,
   'save.keepAndClose': ORIGINAL,
   'number.timesTenToThe': ORIGINAL,
+  'start.course': ORIGINAL,
+  'start.learnIndonesian': ORIGINAL,
+  'start.learnEnglish': ORIGINAL,
+  'start.language': ORIGINAL,
+  'start.play': ORIGINAL,
+  'language.en': ORIGINAL,
+  'language.id': ORIGINAL,
 };
