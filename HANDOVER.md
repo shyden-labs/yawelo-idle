@@ -47,7 +47,7 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 
 5. **Report #1273's cause to Cloudflare?** miniflare's `fetch` returns `new Response(response.body, response)`, so a garbage collection can empty the body. Options: an issue on cloudflare/workers-sdk from your account (industry standard for an open-source dependency's bug; recommended, about 2 minutes, I write the text), or nothing: our own helper already avoids it. It needs your account, so I have not posted anything.
 
-6. **#1072, privacy pages in production** (ShyDesk's shydesk#78, #62 and #191 wait on it; that session was told): the approved notice sends requests to `/support`, which production does not have. Options: privacy and support together in the next production release (recommended: a notice needs a working contact route, UU 27/2022 and GDPR Art. 12 and 13); privacy alone, with a dead link; or wait for the full site. Full text on the ticket.
+6. **#1072: ANSWERED** (relayed 2026-12-26, word for word: "Next release, with support (Recommended)"): privacy and support go to production together in the next release; commented on #1072. Approves no deploy by itself.
 
 7. **#125, the website's colours:** the ticket (2026-10-04) asks the site and the game to share one colour sheet, but the site's navy and mint were approved later (#1190 and others). Keep both as they are (recommended: nothing visible changes), or move the site to the game's indigo and gold.
 
