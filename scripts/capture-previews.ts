@@ -36,6 +36,16 @@ const OUT = new URL('../apps/site/holding/public', import.meta.url).pathname;
 /** The pages production serves today: the roadmap joins them with #425. */
 const LIVE: readonly Page[] = ['home'];
 /**
+ * Run in the page: hides the ticket page's ticket. With an email's link it
+ * shows a private ticket, which no picture may hold; without one ShyDesk
+ * never finishes loading (scratch run 51940215750). The picture shows the
+ * page's heading and words.
+ */
+const HIDE_TICKET = `document
+  .querySelector('shydesk-support')
+  .style.setProperty('display', 'none', 'important')`;
+
+/**
  * Run in the page: hides DEV's development strip through the style object,
  * which the support pages' policy (style-src 'self') allows, where it
  * refuses an added stylesheet (scratch run 51937641302).
@@ -78,7 +88,8 @@ try {
       // the form's own controls, or its alert, inside its shadow root (a
       // visible one: Turnstile adds a hidden input first, run 51939288075).
       const form = tab.locator('shydesk-support');
-      if ((await form.count()) > 0)
+      if (page === 'supportTicket') await tab.evaluate(HIDE_TICKET);
+      else if ((await form.count()) > 0)
         await form
           .locator('input, textarea, select, [role="alert"]')
           .filter({ visible: true })
