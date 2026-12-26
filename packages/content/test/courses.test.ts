@@ -6,6 +6,7 @@ import {
   buildCourse,
   CONTENT_KINDS,
   loadCourse,
+  OPENING_STEPS,
   projectCourse,
   type CoursePack,
 } from '../src/index';
@@ -155,6 +156,32 @@ describe.each(REGION_ONE)(
       expect(new Set(placed.map((item) => item.region))).toEqual(
         new Set([region]),
       );
+    });
+  },
+);
+
+/** Each course's opening lines: en-id's here (#115); id-en's are #120's. */
+const OPENINGS = [
+  { id: 'en-id', json: enId, firstPhrase: 'Selamat pagi!' },
+] as const;
+
+describe.each(OPENINGS)(
+  'the first 30 minutes of $id (#115)',
+  ({ json, firstPhrase }) => {
+    const course = loaded(json);
+
+    it('tell one line per step, in the order the steps unfold (AC1, AC4)', () => {
+      expect(course.story.map(({ step }) => step)).toEqual([...OPENING_STEPS]);
+    });
+
+    it('are eight lines, each with its own id', () => {
+      expect(new Set(course.story.map(({ id }) => id)).size).toBe(8);
+    });
+
+    it('open on the first phrase, taken in by a tap (AC3)', () => {
+      const [first] = course.story;
+      expect(first?.text).toContain(firstPhrase);
+      expect(first?.text).toMatch(/\bTap it\b/);
     });
   },
 );

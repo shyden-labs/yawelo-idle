@@ -122,3 +122,50 @@ describe('optional fields (#462 AC1)', () => {
     ).toEqual([]);
   });
 });
+
+describe('a story line (#115)', () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses the text %j (AC2)', (text) => {
+    expect(refused(withItem('story', { text }))).toEqual([
+      ['story', 'arrival', 'text', 'bad value'],
+    ]);
+  });
+
+  it.each(['step', 'text'])('requires its %s', (field) => {
+    expect(refused(withItem('story', { [field]: undefined }))).toEqual([
+      ['story', 'arrival', field, 'bad value'],
+    ]);
+  });
+
+  it('refuses a step the first 30 minutes do not have (AC1)', () => {
+    expect(refused(withItem('story', { step: 'first-boss' }))).toEqual([
+      ['story', 'arrival', 'step', 'bad value'],
+    ]);
+  });
+
+  /** A claude-checked block with every piece of evidence but a label audit. */
+  const unaudited = {
+    status: 'claude-checked',
+    reviewer: 'claude',
+    reviewedAt: '2026-12-26T17:00:00Z',
+    notes: null,
+    sources: [
+      'https://en.wiktionary.org/wiki/x',
+      'https://id.wiktionary.org/wiki/x',
+    ],
+    backTranslation: 'Selamat datang di Jakarta.',
+    labelAudit: null,
+    history: [{ at: '2026-12-26T17:00:00Z', by: 'claude', change: 'checked' }],
+  };
+
+  it('needs a label audit when it is three words or fewer (AC5)', () => {
+    const short = { text: 'Welcome to Jakarta.', review: unaudited };
+    expect(refused(withItem('story', short))).toEqual([
+      ['story', 'arrival', 'review.labelAudit', 'bad value'],
+    ]);
+  });
+
+  it('needs none when it is four words or more (AC5)', () => {
+    const long = { text: 'Welcome to busy Jakarta.', review: unaudited };
+    expect(refused(withItem('story', long))).toEqual([]);
+  });
+});
