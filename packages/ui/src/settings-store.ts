@@ -1,5 +1,5 @@
 import type { PlatformStorage } from '@yawelo-idle/platform';
-import type { Notation } from './format-num';
+import { NOTATIONS, type Notation } from './format-num';
 
 /**
  * The player's display settings on this device (#129 AC3; spec §6.3), kept
@@ -20,6 +20,55 @@ export interface SettingsStore {
   setNotation(notation: Notation): Promise<void>;
 }
 
-export function createSettingsStore(_storage: PlatformStorage): SettingsStore {
-  throw new Error('createSettingsStore: not built yet (#129)');
+function isNotation(value: unknown): value is Notation {
+  return NOTATIONS.some((notation) => notation === value);
+}
+
+/** The stored notation, or undefined when the bytes say none we know. */
+function storedNotation(bytes: Uint8Array): Notation | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+  const notation = (parsed as { notation?: unknown } | null)?.notation;
+  return isNotation(notation) ? notation : undefined;
+}
+
+export function createSettingsStore(storage: PlatformStorage): SettingsStore {
+  let notation: Notation = DEFAULT_NOTATION;
+  const runs = new Set<(notation: Notation) => void>();
+
+  function apply(next: Notation): void {
+    notation = next;
+    for (const run of runs) run(notation);
+  }
+
+  return {
+    subscribe(run) {
+      runs.add(run);
+      run(notation);
+      return () => {
+        runs.delete(run);
+      };
+    },
+
+    async load() {
+      const bytes = await storage.get(SETTINGS_KEY);
+      const stored = bytes === undefined ? undefined : storedNotation(bytes);
+      if (stored !== undefined) apply(stored);
+    },
+
+    async setNotation(next) {
+      if (!isNotation(next)) {
+        throw new RangeError(`setNotation: unknown notation ${String(next)}`);
+      }
+      apply(next);
+      await storage.set(
+        SETTINGS_KEY,
+        new TextEncoder().encode(JSON.stringify({ notation: next })),
+      );
+    },
+  };
 }
