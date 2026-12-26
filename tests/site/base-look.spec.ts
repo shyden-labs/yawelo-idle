@@ -103,6 +103,10 @@ function journey(mode: Mode, locale: LegalLocale): void {
 
     await page.getByRole('link', { name: legal.supportLink }).first().click();
     await expect(page).toHaveURL(`${DOOR}${pagePath(locale, 'support')}`);
+    // A click resolves before the new page's stylesheet has loaded, unlike
+    // page.goto, which waits for the load event; the browser paints nothing
+    // until then, so neither does the test measure.
+    await page.waitForLoadState('load');
     await expect(page.locator('h1')).toHaveText(copy.titles.support);
     await checkLook(page, mode, 'support');
 
