@@ -2,8 +2,10 @@
 /**
  * Every page's frame: the language, the development strip (website spec §3
  * item 1), the language switcher, the `hreflang` alternates and the commit
- * stamp the dev deploy reads back (scripts/verify-dev.ts).
+ * stamp the dev deploy reads back (scripts/verify-dev.ts), and the look of
+ * every page on it, light or dark by the visitor's setting (#1249).
  */
+import '../styles/base.css';
 import { COPY } from '../copy';
 import {
   alternates,
