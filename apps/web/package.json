@@ -18,7 +18,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "cf": "^1.2.0",
     "svelte": "^5.63.0",
-    "svelte-check": "^4.7.9",
+    "svelte-check": "^4.8.2",
     "vite": "^8.4.5"
   },
   "dependencies": {
