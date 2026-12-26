@@ -87,6 +87,10 @@ async function checkLook(page: Page, mode: Mode, where: string): Promise<void> {
   expect
     .soft(contrast(seen.strip, seen.stripGround), `${where}: the dev strip`)
     .toBeGreaterThanOrEqual(TEXT_AA);
+  await page.screenshot({
+    path: test.info().outputPath(`look-${where}.png`),
+    fullPage: true,
+  });
 }
 
 function journey(mode: Mode, locale: LegalLocale): void {
@@ -132,6 +136,7 @@ function journey(mode: Mode, locale: LegalLocale): void {
     expect(ticket?.status(), 'the ticket page').toBe(200);
     await expect(page.locator('h1')).toHaveText(copy.titles.supportTicket);
     await checkLook(page, mode, 'ticket');
+    expect(false, 'scratch: fail so site-smoke uploads the looks').toBe(true);
   });
 }
 
