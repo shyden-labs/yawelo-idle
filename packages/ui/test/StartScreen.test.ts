@@ -72,7 +72,8 @@ describe('the first-launch screen (#127 AC1)', () => {
     const { root } = view(locale);
     expect(legends(root)).toEqual(legend);
     expect(root.querySelector('button')?.textContent).toBe(button);
-    expect(root.querySelector('section')?.getAttribute('lang')).toBe(locale);
+    expect(root.querySelector('main')?.getAttribute('lang')).toBe(locale);
+    expect(root.querySelector('main > h1')?.textContent).toBe('Yawelo Idle');
   });
 
   it('offers both courses and both languages, each language in its own words', () => {
@@ -122,7 +123,7 @@ describe('the first-launch screen (#127 AC1)', () => {
     pick(root, 'locale', 'id');
     pick(root, 'course', 'en-id');
     expect(radio(root, 'locale', 'id').checked).toBe(true);
-    expect(root.querySelector('section')?.getAttribute('lang')).toBe('id');
+    expect(root.querySelector('main')?.getAttribute('lang')).toBe('id');
     start(root);
     expect(onstart).toHaveBeenCalledWith({ course: 'en-id', locale: 'id' });
   });

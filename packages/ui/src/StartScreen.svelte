@@ -52,7 +52,8 @@
   );
 </script>
 
-<section lang={locale}>
+<main lang={locale}>
+  <h1>{t(locale, 'game.name')}</h1>
   <fieldset>
     <legend>{t(locale, 'start.course')}</legend>
     {#each COURSES as id (id)}
@@ -90,4 +91,4 @@
   >
     {t(locale, 'start.play')}
   </button>
-</section>
+</main>
