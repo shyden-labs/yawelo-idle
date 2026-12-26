@@ -36,21 +36,17 @@ export async function drainUnread(
   return read;
 }
 
-/** What the runtime gives a request to run work after its answer. */
-export interface AfterAnswer {
-  waitUntil(promise: Promise<unknown>): void;
-}
-
 /**
- * `answer`'s response to `request`, then, after it, a read of whatever body
- * the answer left unread (`drainUnread`), so no answer waits on it.
+ * `answer`'s response to `request`, given once whatever body the answer left
+ * unread has been read (`drainUnread`). Read after the answer instead, in
+ * `waitUntil`, workerd dropped the connection on 169 of 200 over-size
+ * writes (#1352, measured on #1353), so the answer waits for the read.
  */
 export async function answerThenDrain(
   request: Request,
-  context: AfterAnswer,
   answer: (request: Request) => Promise<Response>,
 ): Promise<Response> {
   const response = await answer(request);
-  context.waitUntil(drainUnread(request));
+  await drainUnread(request);
   return response;
 }
