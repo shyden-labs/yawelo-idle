@@ -8,6 +8,7 @@ import { view } from '../src/view';
 import { createStreams } from '../src/rng';
 import { initialState, ownedCount, type GameState } from '../src/state';
 import { initialStats } from '../src/stats';
+import { deepFreeze } from './deep-freeze';
 import {
   DAY_MS,
   CAP_MS,
@@ -16,7 +17,6 @@ import {
   odd,
   course,
   START,
-  deepFreeze,
   stateWith,
   u,
   json,

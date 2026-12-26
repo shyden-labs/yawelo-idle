@@ -7,6 +7,7 @@ import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { createStreams } from '../src/rng';
 import { initialState, type GameState } from '../src/state';
 import { initialStats } from '../src/stats';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * The time model's course and states (#27), and what integrate and the
@@ -54,14 +55,6 @@ export const course: Course = {
 };
 
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
-
-export function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 export function stateWith(
   owned: Record<string, number>,
