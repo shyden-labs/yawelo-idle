@@ -90,7 +90,7 @@ async function checkLook(page: Page, mode: Mode, where: string): Promise<void> {
 }
 
 function journey(mode: Mode, locale: LegalLocale): void {
-  test(`${mode} mode, ${locale}: the privacy notice and the support pages follow the setting, every text at ${String(TEXT_AA)}:1 (#1249 AC1, AC2)`, async ({
+  test(`${mode} mode, ${locale}: the privacy notice and the support pages follow the setting, every text at ${String(TEXT_AA)}:1 and the form links underlined (#1249 AC1, AC2, AC3)`, async ({
     page,
   }) => {
     const legal = LEGAL[locale].privacy;
@@ -100,6 +100,22 @@ function journey(mode: Mode, locale: LegalLocale): void {
     expect(privacy?.status(), 'the privacy page').toBe(200);
     await expect(page.locator('h1')).toHaveText(legal.title);
     await checkLook(page, mode, 'privacy');
+    // AC3: each link to the support form is underlined, so it reads as a
+    // link without relying on its colour (WCAG 2.2 SC 1.4.1).
+    const formLinks = page.getByRole('link', { name: legal.supportLink });
+    expect(
+      await formLinks.count(),
+      'the notice links the form',
+    ).toBeGreaterThan(0);
+    // runtime population: the form links the notice draws, counted above
+    for (const formLink of await formLinks.all()) {
+      const decoration = await formLink.evaluate(
+        (element) => getComputedStyle(element).textDecorationLine,
+      );
+      expect
+        .soft(decoration, 'privacy: a support-form link is underlined')
+        .toContain('underline');
+    }
 
     await page.getByRole('link', { name: legal.supportLink }).first().click();
     await expect(page).toHaveURL(`${DOOR}${pagePath(locale, 'support')}`);
