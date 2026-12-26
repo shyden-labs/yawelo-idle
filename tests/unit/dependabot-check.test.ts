@@ -250,9 +250,9 @@ describe('judgeDependabot', () => {
     });
 
     it('is reported when no fixed packages are known', () => {
-      expect(judgeDependabot([NPM], [run({}), failed('domutils')], NOW)).toEqual(
-        [line('domutils')],
-      );
+      expect(
+        judgeDependabot([NPM], [run({}), failed('domutils')], NOW),
+      ).toEqual([line('domutils')]);
     });
 
     it('is reported when its title names no package', () => {
@@ -380,7 +380,8 @@ updates:
     repo: 'shyden-labs/yawelo-idle',
     now: NOW,
     readConfig: () => CONFIG,
-    gh: (args) => (args.some((a) => a.includes('/dependabot/alerts')) ? '[[]]' : answer),
+    gh: (args) =>
+      args.some((a) => a.includes('/dependabot/alerts')) ? '[[]]' : answer,
     plant: false,
     report: (problems) => {
       reported.push([...problems]);

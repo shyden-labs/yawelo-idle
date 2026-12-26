@@ -5,7 +5,7 @@
 # to ShydenMcM (or comments on the open one) and the run goes red
 # (scripts/dependabot-check.ts).
 #
-# It reads only this repository's Actions runs with the run's own token, so it
+# It reads only this repository's Actions runs and Dependabot alerts with the run's own token, so it
 # holds no stored secret and names no environment. Cost: one run of about a
 # minute a day on a public repository's free minutes, and a few API calls.
 # A dispatch may plant a failed run: the planted failure that proves the
@@ -25,6 +25,9 @@ permissions:
   actions: read
   contents: read
   issues: write
+  # A failed security update whose advisory is since fixed no longer counts
+  # (#1321): the check lists Dependabot's alerts with the run's own token.
+  vulnerability-alerts: read
 
 jobs:
   check:

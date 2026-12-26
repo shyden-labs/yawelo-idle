@@ -118,11 +118,48 @@ export function runOf(run: Record<string, unknown>): DependabotRun | undefined {
   };
 }
 
+/** A run whose every named package's advisory is closed (#1321). */
+function isFixed(title: string, fixed: ReadonlySet<string>): boolean {
+  const packages = packagesOf(title);
+  return packages.length > 0 && packages.every((name) => fixed.has(name));
+}
+
+/** The packages a run's title names after `for`, e.g. `for a, b - Update #1`. */
+function packagesOf(title: string): string[] {
+  const match = / for (.+) - Update #\d+$/.exec(title);
+  return match?.[1] === undefined ? [] : match[1].split(', ');
+}
+
+/**
+ * The packages that have Dependabot alerts and none still open (#1321), from
+ * the pages `gh api --paginate --slurp` returns. A security update fixed by
+ * hand leaves its failed run behind, and Dependabot never runs it again.
+ */
+export function fixedPackages(pages: unknown): Set<string> {
+  const unreadable = (why: string): Error =>
+    new Error(`Dependabot's alerts cannot be read: ${why}`);
+  if (!Array.isArray(pages) || !pages.every((page) => Array.isArray(page)))
+    throw unreadable('not a list of pages');
+  const closed = new Set<string>();
+  const open = new Set<string>();
+  for (const alert of (pages as unknown[][]).flat()) {
+    const dependency = isRecord(alert) ? alert.dependency : undefined;
+    const pkg = isRecord(dependency) ? dependency.package : undefined;
+    const name = isRecord(pkg) ? pkg.name : undefined;
+    const state = isRecord(alert) ? alert.state : undefined;
+    if (typeof name !== 'string' || typeof state !== 'string')
+      throw unreadable('an alert has no package name or state');
+    (state === 'open' ? open : closed).add(name);
+  }
+  return new Set([...closed].filter((name) => !open.has(name)));
+}
+
 /** One line per problem; none when Dependabot is updating every ecosystem (AC2). */
 export function judgeDependabot(
   ecosystems: readonly Ecosystem[],
   runs: readonly DependabotRun[],
   now: Date,
+  { fixed = new Set<string>() }: { fixed?: ReadonlySet<string> } = {},
 ): string[] {
   return ecosystems.flatMap((each) => {
     const name = `${each.ecosystem} in ${each.directory}`;
@@ -153,7 +190,8 @@ export function judgeDependabot(
       if (
         Date.parse(run.createdAt) >= since &&
         run.conclusion !== null &&
-        !PASSING.has(run.conclusion)
+        !PASSING.has(run.conclusion) &&
+        !isFixed(run.title, fixed)
       )
         problems.push(
           `${name}: "${run.title}" ended ${run.conclusion}: ${run.url}`,
@@ -214,7 +252,17 @@ export function runDependabotCheck(deps: RunDeps): {
         conclusion: 'failure',
         createdAt: deps.now.toISOString(),
       });
-    problems = judgeDependabot(ecosystems, runs, deps.now);
+    const fixed = fixedPackages(
+      JSON.parse(
+        deps.gh([
+          'api',
+          '--paginate',
+          '--slurp',
+          `repos/${deps.repo}/dependabot/alerts?per_page=100`,
+        ]),
+      ),
+    );
+    problems = judgeDependabot(ecosystems, runs, deps.now, { fixed });
   } catch (error) {
     problems = [
       `the check could not read Dependabot's runs: ${error instanceof Error ? error.message : String(error)}`,
