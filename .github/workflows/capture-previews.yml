@@ -1,0 +1,72 @@
+# Throwaway (#966): takes the link preview pictures once, from DEV with the
+# site's DEV pass, and uploads them for committing. Lives on the scratch
+# branch 966-capture only; never merged.
+name: capture-previews (scratch)
+on:
+  push:
+    branches: [966-capture]
+permissions: {}
+jobs:
+  capture:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    env:
+      HOME: /root
+    environment:
+      name: dev
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
+      - name: Read the exact Node version (docker/node/Dockerfile)
+        id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+      # Root's git refuses a workspace the runner's user checked out ("not in
+      # a git directory"), and npm ci's prepare runs git (PR #1054).
+      - name: Mark the workspace safe for root's git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: npm ci
+      - name: Get a DEV pass for the site’s dev door
+        timeout-minutes: 1
+        shell: bash
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          pass=$(node --input-type=module -e "
+            const answer = await fetch('https://dev-signin.shyden.co.uk/machine?for=dev.yaweloidle.com', {
+              method: 'POST',
+              headers: {
+                'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID,
+                'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET,
+              },
+              signal: AbortSignal.timeout(30000),
+            });
+            if (!answer.ok) throw new Error('the sign-in answered ' + answer.status + ' to the machine pass request');
+            process.stdout.write((await answer.json()).pass);
+          ")
+          echo "::add-mask::$pass"
+          echo "DEV_PASS_SITE=$pass" >> "$GITHUB_ENV"
+      - name: Take the pictures
+        run: node scripts/capture-previews.ts
+        env:
+          DEV_PASS: ${{ env.DEV_PASS_SITE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews
+          path: apps/site/holding/public/previews/
+          if-no-files-found: error
