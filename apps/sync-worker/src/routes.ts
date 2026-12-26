@@ -13,7 +13,12 @@
 import type { JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 import { submitReport, type StoreReport } from './content-reports';
-import { registerDevice, type SaveDevice } from './devices';
+import {
+  authenticate,
+  registerDevice,
+  type FindPlayer,
+  type SaveDevice,
+} from './devices';
 import {
   clientAddressOf,
   workerEqual,
@@ -34,7 +39,15 @@ import {
   RESOLUTION_MAX_BYTES,
   type ReportRow,
 } from './staff-reports';
-import { saveQuery } from './saves';
+import { d1Saves } from './d1-saves';
+import {
+  getSave,
+  listVersions,
+  putSave,
+  saveQuery,
+  type Course,
+  type SaveStore,
+} from './saves';
 import { readBody, readQuery } from './validate';
 
 /** A prepared D1 statement, as far as the routes use one. */
@@ -253,9 +266,42 @@ async function resolveReport(
     : json({ id, outcome: body.data.outcome }, 200);
 }
 
-/** The save routes (#166) until they are built. */
-const savesNotBuilt = (): Promise<Response> =>
-  Promise.reject(new Error('the save routes are not built yet (#166)'));
+/** The player a live device token belongs to: a revoked device finds none. */
+const findPlayer =
+  (env: SyncEnv): FindPlayer =>
+  async (tokenHash) => {
+    const row = (await env.DB.prepare(
+      'SELECT player_id FROM devices WHERE token_hash = ? AND revoked_at IS NULL',
+    )
+      .bind(tokenHash)
+      .first()) as { player_id: string } | null;
+    return row === null ? null : row.player_id;
+  };
+
+/**
+ * A save route (#166): the device's token names the player, the router has
+ * checked the course, and saves are read from and written to D1.
+ */
+const saveRoute =
+  (
+    serve: (
+      request: Request,
+      playerId: string,
+      course: Course,
+      store: SaveStore,
+    ) => Promise<Response>,
+  ) =>
+  async (request: Request, env: SyncEnv): Promise<Response> => {
+    const device = await authenticate(
+      request.headers.get('authorization'),
+      findPlayer(env),
+    );
+    if (!device.ok) return device.response;
+    const { course } = saveQuery.parse(
+      Object.fromEntries(new URL(request.url).searchParams),
+    );
+    return serve(request, device.playerId, course, d1Saves(env.DB));
+  };
 
 export const ROUTES: Readonly<
   Record<
@@ -303,19 +349,27 @@ export const ROUTES: Readonly<
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
-    handle: savesNotBuilt,
+    handle: saveRoute((_request, playerId, course, store) =>
+      getSave(playerId, course, store),
+    ),
   },
+  // A device pushes at most every 30 s while played (spec §6.6), so 60 a
+  // minute per network leaves room for many devices behind one address.
   'PUT /v1/saves': {
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
-    handle: savesNotBuilt,
+    handle: saveRoute((request, playerId, course, store) =>
+      putSave(request, playerId, course, store, Date.now()),
+    ),
   },
   'GET /v1/saves/versions': {
     query: saveQuery,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
-    handle: savesNotBuilt,
+    handle: saveRoute((_request, playerId, course, store) =>
+      listVersions(playerId, course, store),
+    ),
   },
   'GET /v1/staff/content-reports': {
     query: NO_QUERY,
@@ -336,24 +390,33 @@ export const ROUTES: Readonly<
 /** A listed route's key: its method, a space, its path. */
 export type RouteKey = keyof typeof ROUTES;
 
-/** Each listed route with its method and what its path matches: `:id` is one path segment. */
-const MATCHERS = (Object.keys(ROUTES) as RouteKey[]).map((key) => {
-  const [method = '', path = ''] = key.split(' ');
-  return {
-    key,
-    method,
-    listed: ROUTES[key],
-    pattern: new RegExp(`^${path.replace(':id', '([^/]+)')}$`),
-  };
-});
+/** A listed path, what it matches (`:id` is one path segment), and its route for each method. */
+interface PathMatcher {
+  readonly pattern: RegExp;
+  readonly routes: Map<string, RouteKey>;
+}
 
-/** The listed route a path is for, and its id, or undefined. */
+const MATCHERS: readonly PathMatcher[] = [
+  ...(Object.keys(ROUTES) as RouteKey[])
+    .reduce((byPath, key) => {
+      const [method = '', path = ''] = key.split(' ');
+      const matcher = byPath.get(path) ?? {
+        pattern: new RegExp(`^${path.replace(':id', '([^/]+)')}$`),
+        routes: new Map<string, RouteKey>(),
+      };
+      matcher.routes.set(method, key);
+      return byPath.set(path, matcher);
+    }, new Map<string, PathMatcher>())
+    .values(),
+];
+
+/** The routes listed for a path, by method, and its id; or undefined. */
 function listedFor(
   pathname: string,
-): { key: RouteKey; method: string; listed: Route; id: string } | undefined {
-  for (const { key, method, listed, pattern } of MATCHERS) {
+): { routes: Map<string, RouteKey>; id: string } | undefined {
+  for (const { pattern, routes } of MATCHERS) {
     const match = pattern.exec(pathname);
-    if (match !== null) return { key, method, listed, id: match[1] ?? '' };
+    if (match !== null) return { routes, id: match[1] ?? '' };
   }
   return undefined;
 }
@@ -415,9 +478,13 @@ export async function route(
   const url = new URL(request.url);
   const found = listedFor(url.pathname);
   if (found === undefined) return json({ error: 'not_found' }, 404);
-  const { key, method, listed, id } = found;
-  if (request.method !== method)
-    return json({ error: 'method_not_allowed' }, 405, { allow: method });
+  const { routes, id } = found;
+  const key = routes.get(request.method);
+  if (key === undefined)
+    return json({ error: 'method_not_allowed' }, 405, {
+      allow: [...routes.keys()].sort().join(', '),
+    });
+  const listed = ROUTES[key];
   if (env.RATE_KEY === undefined || env.RATE_KEY.length === 0)
     return json({ error: 'not_configured', missing: 'RATE_KEY' }, 500);
   const {

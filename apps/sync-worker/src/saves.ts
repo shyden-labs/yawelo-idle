@@ -7,6 +7,7 @@
  * trigger).
  */
 import { z } from 'zod';
+import { readBytes } from './validate';
 
 /**
  * The largest save accepted, in bytes: 256 KiB. A 5-week save's blob
@@ -59,31 +60,115 @@ export interface SaveStore {
   ): Promise<boolean>;
 }
 
-/** `PUT /v1/saves`: a new version, under `If-None-Match: *` or `If-Match`. */
-export function putSave(
-  _request: Request,
-  _playerId: string,
-  _course: Course,
-  _store: SaveStore,
-  _now: number,
-): Promise<Response> {
-  return Promise.reject(new Error('putSave is not built yet (#166)'));
+const answer = (
+  body: unknown,
+  status: number,
+  headers: Record<string, string> = {},
+): Response =>
+  Response.json(body, {
+    status,
+    headers: { 'cache-control': 'no-store', ...headers },
+  });
+
+/** A version as an ETag: the number in quotes, a strong tag (RFC 9110 8.8.3). */
+const tagOf = (version: number) => `"${String(version)}"`;
+
+/** One version as an If-Match names it: a whole number from 1, no leading zero. */
+const VERSION_TAG = /^"([1-9]\d*)"$/;
+
+/** What a write asks for: the first version, or the one after `base`. */
+type Precondition =
+  | { readonly ok: true; readonly base: number | null }
+  | { readonly ok: false; readonly response: Response };
+
+const invalid = (field: string): Precondition => ({
+  ok: false,
+  response: answer({ error: 'invalid_field', field }, 422),
+});
+
+/**
+ * A write's precondition: `If-None-Match: *` for the first version, or
+ * `If-Match` naming exactly the current one (one strong tag, a version
+ * JavaScript counts exactly). A write naming neither is refused with 428
+ * (RFC 6585 §3), so no device overwrites a save it has not seen.
+ */
+function preconditionOf(headers: Headers): Precondition {
+  const ifMatch = headers.get('if-match');
+  const ifNoneMatch = headers.get('if-none-match');
+  if (ifMatch !== null) {
+    const base = Number(VERSION_TAG.exec(ifMatch)?.[1]);
+    return ifNoneMatch === null && Number.isSafeInteger(base)
+      ? { ok: true, base }
+      : invalid('if-match');
+  }
+  if (ifNoneMatch === null)
+    return {
+      ok: false,
+      response: answer({ error: 'precondition_required' }, 428),
+    };
+  return ifNoneMatch === '*'
+    ? { ok: true, base: null }
+    : invalid('if-none-match');
 }
 
-/** `GET /v1/saves`: the current version's bytes, its version as the ETag. */
-export function getSave(
-  _playerId: string,
-  _course: Course,
-  _store: SaveStore,
+/**
+ * `PUT /v1/saves`: stores the request's bytes as the next version. A write
+ * that loses (a version moved on, or a first save already made) is answered
+ * 409 with the current version and stores nothing (AC3).
+ */
+export async function putSave(
+  request: Request,
+  playerId: string,
+  course: Course,
+  store: SaveStore,
+  now: number,
 ): Promise<Response> {
-  return Promise.reject(new Error('getSave is not built yet (#166)'));
+  const precondition = preconditionOf(request.headers);
+  if (!precondition.ok) return precondition.response;
+  const body = await readBytes(request, SAVE_MAX_BYTES);
+  if (!body.ok) return body.response;
+  if (body.data.byteLength === 0) return answer({ error: 'invalid_body' }, 400);
+  const { base } = precondition;
+  const stored =
+    base === null
+      ? await store.create(playerId, course, body.data, now)
+      : await store.update(playerId, course, base, body.data, now);
+  if (!stored) {
+    const current = await store.current(playerId, course);
+    return answer(
+      { error: 'version_conflict', version: current?.version ?? null },
+      409,
+    );
+  }
+  const version = (base ?? 0) + 1;
+  return answer({ version }, base === null ? 201 : 200, {
+    etag: tagOf(version),
+  });
 }
 
-/** `GET /v1/saves/versions`: the kept versions, without their bytes. */
-export function listVersions(
-  _playerId: string,
-  _course: Course,
-  _store: SaveStore,
+/** `GET /v1/saves`: the current version's bytes as stored, its version as the ETag. */
+export async function getSave(
+  playerId: string,
+  course: Course,
+  store: SaveStore,
 ): Promise<Response> {
-  return Promise.reject(new Error('listVersions is not built yet (#166)'));
+  const current = await store.current(playerId, course);
+  if (current === null) return answer({ error: 'not_found' }, 404);
+  return new Response(current.bytes, {
+    status: 200,
+    headers: {
+      'content-type': 'application/octet-stream',
+      'cache-control': 'no-store',
+      etag: tagOf(current.version),
+    },
+  });
+}
+
+/** `GET /v1/saves/versions`: the kept versions, newest first, without their bytes. */
+export async function listVersions(
+  playerId: string,
+  course: Course,
+  store: SaveStore,
+): Promise<Response> {
+  return answer({ versions: await store.versions(playerId, course) }, 200);
 }

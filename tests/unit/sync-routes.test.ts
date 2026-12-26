@@ -74,7 +74,9 @@ const env: SyncEnv = {
   DB: {
     prepare: (query) =>
       /\bFROM devices\b/.test(query) ? deviceFound : statement,
-    batch: () => Promise.resolve([]),
+    // D1 answers a batch with one result per statement; each changes one row here.
+    batch: (statements) =>
+      Promise.resolve(statements.map(() => ({ meta: { changes: 1 } }))),
   },
 };
 
