@@ -15,8 +15,15 @@
     /** The language the screen opens in, before any choice. */
     locale: UiLocale;
     onstart: (choice: StartChoice) => void;
+    /** Told the language the screen speaks: as it opens, and at each change. */
+    onlocale?: (locale: UiLocale) => void;
   }
-  const { locale: opening, onstart }: Props = $props();
+  const { locale: opening, onstart, onlocale }: Props = $props();
+  // Stub (#127 AC3, red first): reporting the language is not written yet.
+  $effect(() => {
+    if (onlocale !== undefined)
+      throw new Error('StartScreen: onlocale is not written yet (#127 AC3)');
+  });
 
   const courseLabels: Readonly<Record<CourseId, UiKey>> = {
     'en-id': 'start.learnIndonesian',

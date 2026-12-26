@@ -20,6 +20,19 @@ function view(locale: UiLocale) {
   return { root: target, onstart };
 }
 
+/** The screen with a listener for the language it speaks (AC3). */
+function heard(locale: UiLocale) {
+  const onlocale = vi.fn<(spoken: UiLocale) => void>();
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted = mount(StartScreen, {
+    target,
+    props: { locale, onstart: vi.fn(), onlocale },
+  });
+  flushSync();
+  return { root: target, onlocale };
+}
+
 const radio = (root: HTMLElement, name: string, value: string) => {
   const input = root.querySelector<HTMLInputElement>(
     `input[name="${name}"][value="${value}"]`,
@@ -120,5 +133,22 @@ describe('the first-launch screen (#127 AC1)', () => {
     start(root);
     start(root);
     expect(onstart).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the language the first-launch screen speaks (#127 AC3)', () => {
+  it('is reported when the screen opens, and at each change, once each', () => {
+    const { root, onlocale } = heard('en');
+    expect(onlocale.mock.calls).toEqual([['en']]);
+    pick(root, 'course', 'id-en');
+    expect(onlocale.mock.calls).toEqual([['en'], ['id']]);
+    pick(root, 'locale', 'en');
+    expect(onlocale.mock.calls).toEqual([['en'], ['id'], ['en']]);
+  });
+
+  it('is not reported again when a choice leaves it the same', () => {
+    const { root, onlocale } = heard('id');
+    pick(root, 'course', 'id-en');
+    expect(onlocale.mock.calls).toEqual([['id']]);
   });
 });
