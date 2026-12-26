@@ -35,7 +35,14 @@ const DEV = 'https://dev.yaweloidle.com';
 const OUT = new URL('../apps/site/holding/public', import.meta.url).pathname;
 /** The pages production serves today: the roadmap joins them with #425. */
 const LIVE: readonly Page[] = ['home'];
-const HIDE_DEV_STRIP = '[data-dev-strip] { display: none !important; }';
+/**
+ * Run in the page: hides DEV's development strip through the style object,
+ * which the support pages' policy (style-src 'self') allows, where it
+ * refuses an added stylesheet (scratch run 51937641302).
+ */
+const HIDE_DEV_STRIP = `document
+  .querySelectorAll('[data-dev-strip]')
+  .forEach((strip) => strip.style.setProperty('display', 'none', 'important'))`;
 
 /**
  * Run in the page: true once ShyDesk has drawn the support form in its
@@ -82,7 +89,7 @@ try {
         throw new Error(
           `${address} shows that the support form could not load`,
         );
-      if (!onLive) await tab.addStyleTag({ content: HIDE_DEV_STRIP });
+      if (!onLive) await tab.evaluate(HIDE_DEV_STRIP);
       const file = join(OUT, previewImagePath(locale, page));
       mkdirSync(dirname(file), { recursive: true });
       await tab.screenshot({ path: file, type: 'png' });
