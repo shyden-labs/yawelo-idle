@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import worker from '../../apps/sync-worker/src/index';
+import type { OriginEnv } from '../../apps/door/worker/origin';
+import type { SyncEnv } from '../../apps/sync-worker/src/routes';
+import { serve } from '../../apps/sync-worker/src/serve';
 
 /**
- * The sync Worker's entry reads, after answering, any body the answer left
+ * The sync Worker's entry (serve.ts) reads, after answering, any body the answer left
  * unread (#1352): a size, limit, token or door refusal answers before the
  * upload is read, and local workerd can then drop the connection under the
  * client's next request (`write EPIPE`, measured on CI). The read runs in
  * `waitUntil`, so no answer waits on it.
  */
-type Fetch = NonNullable<(typeof worker)['fetch']>;
-type WorkerEnv = Parameters<Fetch>[1];
-type Context = Parameters<Fetch>[2];
 
 /** A body of 3 chunks that counts how many were read. */
 function upload() {
@@ -30,22 +29,32 @@ function upload() {
 }
 
 /** Sends `path` a PUT with a body through the entry, then runs what it left to `waitUntil`. */
-async function send(path: string, env: Record<string, string>) {
+async function send(path: string, door: OriginEnv) {
+  // Neither answer here reaches D1: a refusal at the door, or 404.
+  const env: SyncEnv & OriginEnv = {
+    COMMIT: 'test',
+    DB: {
+      prepare: () => {
+        throw new Error('D1 was read');
+      },
+      batch: () => Promise.reject(new Error('D1 was read')),
+    },
+    ...door,
+  };
   const { body, state } = upload();
   const waiting: Promise<unknown>[] = [];
   const context = {
     waitUntil: (promise: Promise<unknown>) => {
       waiting.push(promise);
     },
-    passThroughOnException: () => undefined,
-  } as unknown as Context;
-  const response = await worker.fetch(
+  };
+  const response = await serve(
     new Request(`https://sync.test${path}`, {
       method: 'PUT',
       body,
       duplex: 'half',
     }),
-    env as unknown as WorkerEnv,
+    env,
     context,
   );
   await Promise.all(waiting);

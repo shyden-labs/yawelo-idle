@@ -35,3 +35,22 @@ export async function drainUnread(
   }
   return read;
 }
+
+/** What the runtime gives a request to run work after its answer. */
+export interface AfterAnswer {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+/**
+ * `answer`'s response to `request`, then, after it, a read of whatever body
+ * the answer left unread (`drainUnread`), so no answer waits on it.
+ */
+export async function answerThenDrain(
+  request: Request,
+  context: AfterAnswer,
+  answer: (request: Request) => Promise<Response>,
+): Promise<Response> {
+  const response = await answer(request);
+  context.waitUntil(drainUnread(request));
+  return response;
+}
