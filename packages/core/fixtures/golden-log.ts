@@ -190,7 +190,7 @@ const STEPS = [
  * reviews answered or purchase passes made so far in this open when that step
  * is `review` or `pass` (0 otherwise), and when the open ends.
  */
-export interface OpenStep {
+interface OpenStep {
   readonly next: (typeof STEPS)[number];
   readonly count: number;
   readonly end: number;

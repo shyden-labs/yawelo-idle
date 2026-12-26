@@ -690,8 +690,8 @@ describe('check-release-cut.yml', () => {
     ]);
   });
 
-  it('stops a job that hangs after five minutes', () => {
-    expect(onlyJob(FILE, ID)['timeout-minutes']).toBe(5);
+  it('stops a job that hangs after ten minutes, room for fetch-node (#1255)', () => {
+    expect(onlyJob(FILE, ID)['timeout-minutes']).toBe(10);
   });
 
   it('checks out the default branch’s own copy, never the pull request, with every branch’s history and no credential kept', () => {
@@ -703,8 +703,12 @@ describe('check-release-cut.yml', () => {
   });
 
   it('sets up the Node the Dockerfile names and installs nothing, since the check imports only node and its own script', () => {
-    const [, read, node] = steps();
+    const [, read, fetch, node] = steps();
     expect(read?.id).toBe('node');
+    expect([fetch?.uses?.split('@')[0], fetch?.with]).toEqual([
+      'shyden-labs/repo-template/.github/actions/fetch-node',
+      { 'node-version': '${{ steps.node.outputs.version }}', cache: 'false' },
+    ]);
     expect([node?.uses?.split('@')[0], node?.with]).toEqual([
       'actions/setup-node',
       { 'node-version': '${{ steps.node.outputs.version }}' },
@@ -713,7 +717,7 @@ describe('check-release-cut.yml', () => {
 
   // The head ref is text the pull request's author chose: it reaches the shell through env, never through an expression.
   it('hands the head repository, head ref, head SHA, pull request number and token to the check through env', () => {
-    const [, , , judge] = steps();
+    const [, , , , judge] = steps();
     expect([judge?.name, judge?.env, runOf(judge ?? {})]).toEqual([
       'Judge the release cut and post its status',
       {
@@ -727,12 +731,13 @@ describe('check-release-cut.yml', () => {
     ]);
   });
 
-  it('runs four steps: checkout, the Node version, Node, then the check', () => {
+  it('runs five steps: checkout, the Node version, Node fetched, Node set up, then the check', () => {
     expect(
       steps().map((step) => step.name ?? step.uses?.split('@')[0]),
     ).toEqual([
       'actions/checkout',
       'Read the exact Node version (docker/node/Dockerfile)',
+      'shyden-labs/repo-template/.github/actions/fetch-node',
       'actions/setup-node',
       'Judge the release cut and post its status',
     ]);

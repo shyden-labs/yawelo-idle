@@ -55,13 +55,13 @@ import {
  * A late webhook is believed for this long after the read that saw its
  * change, and a check drops a witness still unseen this long after its event.
  */
-export const GRACE_MS = 120_000;
+const GRACE_MS = 120_000;
 
 /** A visit reads again once the last good read is older than this (#1074). */
-export const REFRESH_AFTER_MS = 600_000;
+const REFRESH_AFTER_MS = 600_000;
 
 /** What the page receives (#1074): the public part and how fresh it is. */
-export interface LiveSnapshot extends PublicSnapshot {
+interface LiveSnapshot extends PublicSnapshot {
   /** A visit's read of the board is under way: the board is not current. */
   stale: boolean;
   /** The last read failed: the board could not be updated. */
@@ -88,7 +88,7 @@ export interface RoadmapEnv extends Omit<
  * The last read, kept whole for the accounting; only its public part
  * (`publicSnapshot`, #840) is served or sent.
  */
-export interface Snapshot {
+interface Snapshot {
   version: number;
   readAt: string;
   /** SHA-256 of the items: the only thing that makes a new version. */
@@ -102,7 +102,7 @@ export interface Snapshot {
  * snapshot and the health are public in production, and a draft's title or
  * another repository's issue must never be shown (spec §5.2 item 1).
  */
-export interface DroppedCounts {
+interface DroppedCounts {
   draft: number;
   pullRequest: number;
   anotherRepository: number;
@@ -125,7 +125,7 @@ function countDropped(dropped: Dropped[]): DroppedCounts {
 }
 
 /** What `/api/roadmap/health` serves. */
-export interface Health {
+interface Health {
   lastEventAt: string | null;
   lastCheckAt: string | null;
   version: number;

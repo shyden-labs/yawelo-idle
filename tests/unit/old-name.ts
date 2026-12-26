@@ -27,7 +27,7 @@ const occurrencesIn = (line: string): RegExpExecArray[] => [
 ];
 
 /** A whole file that is a record of what happened. */
-export interface HistoryFile {
+interface HistoryFile {
   readonly kind: 'history file';
   readonly path: string;
   readonly reason: string;
@@ -38,7 +38,7 @@ export interface HistoryFile {
  * written. It runs to the next heading of the same or a higher level; a
  * heading inside a fenced code block is code, not a heading.
  */
-export interface HistorySection {
+interface HistorySection {
   readonly kind: 'history section';
   readonly path: string;
   readonly heading: string;
@@ -46,7 +46,7 @@ export interface HistorySection {
 }
 
 /** Someone's own words, quoted: an occurrence inside the quoted text only. */
-export interface Quote {
+interface Quote {
   readonly kind: 'quote';
   readonly path: string;
   readonly quote: string;
@@ -247,7 +247,7 @@ export type Reading = { readonly text: string } | { readonly refused: string };
  * breaks, so a name in their metadata is found however it was written. Any
  * other file holding a NUL byte is still refused.
  */
-export const MEDIA_EXTENSIONS: readonly string[] = [
+const MEDIA_EXTENSIONS: readonly string[] = [
   '.ico',
   '.jpg',
   '.mp4',
