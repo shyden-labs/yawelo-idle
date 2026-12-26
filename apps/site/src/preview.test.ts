@@ -31,7 +31,7 @@ const FIVE_MB = 5 * 1024 * 1024;
 describe('previewImagePath', () => {
   it.each(EVERY_PAGE)('%s %s has its own image address', (locale, page) => {
     expect(previewImagePath(locale, page)).toBe(
-      `/previews/${locale}/${page}.png`,
+      `/preview-${locale}-${page}.png`,
     );
   });
 });
@@ -59,7 +59,7 @@ describe('previewTags', () => {
         {
           attribute: 'property',
           key: 'og:image',
-          content: `${SITE}/previews/${locale}/${page}.png`,
+          content: `${SITE}/preview-${locale}-${page}.png`,
         },
         { attribute: 'property', key: 'og:image:width', content: '1200' },
         { attribute: 'property', key: 'og:image:height', content: '630' },

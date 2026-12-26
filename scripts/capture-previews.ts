@@ -2,8 +2,9 @@
  * Takes every page's link preview image (#966): a real screenshot of the top
  * of the page, 1200×630, one per page and language (Shyden's ruling,
  * 2026-11-14, shyden-labs/shyden.co.uk#1158), written to
- * apps/site/holding/public/previews/, which production serves. Commit the
- * pictures it writes; run it again whenever the top of a page changes.
+ * apps/site/holding/public/ as preview-<locale>-<page>.png, which production
+ * serves. Commit the pictures it writes; run it again whenever the top of a
+ * page changes.
  *
  *   DEV_PASS=<pass> node scripts/capture-previews.ts
  *
@@ -14,8 +15,7 @@
  * loads only there. DEV's development strip is hidden: it marks the build,
  * not the page.
  */
-import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import {
   localesOf,
@@ -101,7 +101,6 @@ try {
         );
       if (!onLive) await tab.evaluate(HIDE_DEV_STRIP);
       const file = join(OUT, previewImagePath(locale, page));
-      mkdirSync(dirname(file), { recursive: true });
       await tab.screenshot({ path: file, type: 'png' });
       console.log(`${locale} ${page}: ${address}`);
       await tab.close();

@@ -8,7 +8,11 @@ import type { Locale, Page } from './i18n';
 export const PREVIEW_WIDTH = 1200;
 export const PREVIEW_HEIGHT = 630;
 
-/** The address a page's preview image is served at, from the site's root. */
+/**
+ * The address a page's preview image is served at, from the site's root: a
+ * file at the top of the public folder, which may hold no folder (#713,
+ * media.test.ts).
+ */
 export function previewImagePath(locale: Locale, page: Page): string {
-  return `/previews/${locale}/${page}.png`;
+  return `/preview-${locale}-${page}.png`;
 }
