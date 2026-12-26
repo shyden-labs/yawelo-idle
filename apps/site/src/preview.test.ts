@@ -10,12 +10,12 @@ import {
   type Locale,
   type Page,
 } from './i18n';
+import { previewTags } from './preview';
 import {
   PREVIEW_HEIGHT,
   PREVIEW_WIDTH,
   previewImagePath,
-  previewTags,
-} from './preview';
+} from './preview-image';
 
 /** Every page in every language it exists in: one preview image each (#966). */
 const EVERY_PAGE: [Locale, Page][] = PAGES.flatMap((page) =>

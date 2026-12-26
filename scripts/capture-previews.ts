@@ -1,0 +1,79 @@
+/**
+ * Takes every page's link preview image (#966): a real screenshot of the top
+ * of the page, 1200×630, one per page and language (Shyden's ruling,
+ * 2026-11-14, shyden-labs/shyden.co.uk#1158), written to
+ * apps/site/holding/public/previews/, which production serves. Commit the
+ * pictures it writes; run it again whenever the top of a page changes.
+ *
+ *   DEV_PASS=<pass> node scripts/capture-previews.ts
+ *
+ * A page production already serves is taken from production, so the picture
+ * is what a visitor sees there. Every other page is taken from DEV
+ * (dev.yaweloidle.com), which needs the dev door's pass (#1078), the one the
+ * browser suites use; the support pages need DEV because the support form
+ * loads only there. DEV's development strip is hidden: it marks the build,
+ * not the page.
+ */
+import { mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { chromium } from '@playwright/test';
+import {
+  localesOf,
+  pagePath,
+  PAGES,
+  SITE,
+  type Page,
+} from '../apps/site/src/i18n.ts';
+import {
+  PREVIEW_HEIGHT,
+  PREVIEW_WIDTH,
+  previewImagePath,
+} from '../apps/site/src/preview-image.ts';
+import { devPassState } from '../tests/dev-pass-cookie.ts';
+
+const DEV = 'https://dev.yaweloidle.com';
+const OUT = new URL('../apps/site/holding/public', import.meta.url).pathname;
+/** The pages production serves today: the roadmap joins them with #425. */
+const LIVE: readonly Page[] = ['home'];
+const HIDE_DEV_STRIP = '[data-dev-strip] { display: none !important; }';
+
+const pass = process.env['DEV_PASS'];
+if (pass === undefined || pass === '')
+  throw new Error(
+    'DEV_PASS is not set: DEV lets no request through without the dev door’s pass (#1078)',
+  );
+
+const browser = await chromium.launch();
+try {
+  const shared = {
+    viewport: { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
+    deviceScaleFactor: 1,
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  } as const;
+  const live = await browser.newContext(shared);
+  const dev = await browser.newContext({
+    ...shared,
+    storageState: devPassState(new URL(DEV).hostname, pass),
+  });
+  for (const page of PAGES) {
+    for (const locale of localesOf(page)) {
+      const onLive = LIVE.includes(page);
+      const address = `${onLive ? SITE : DEV}${pagePath(locale, page)}`;
+      const tab = await (onLive ? live : dev).newPage();
+      const response = await tab.goto(address, { waitUntil: 'networkidle' });
+      if (response === null || !response.ok())
+        throw new Error(
+          `${address} answered ${String(response?.status() ?? 'nothing')}`,
+        );
+      if (!onLive) await tab.addStyleTag({ content: HIDE_DEV_STRIP });
+      const file = join(OUT, previewImagePath(locale, page));
+      mkdirSync(dirname(file), { recursive: true });
+      await tab.screenshot({ path: file, type: 'png' });
+      console.log(`${locale} ${page}: ${address}`);
+      await tab.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
