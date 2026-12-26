@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { subscribe } from 'node:diagnostics_channel';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { SAVE_MAX_BYTES } from '../src/saves';
@@ -31,9 +32,20 @@ async function newToken(): Promise<string> {
   return ((await registered.json()) as { token: string }).token;
 }
 
-/** One over-size upload's outcome: its status, or what it threw. */
-async function upload(token: string): Promise<string> {
-  try {
+let connects = 0;
+subscribe('undici:client:connected', () => {
+  connects += 1;
+});
+
+/** New sockets and Connection headers over 20 writes of `size` bytes, each followed by a D1 read. */
+async function sockets(size: number): Promise<string> {
+  await db.prepare('DELETE FROM rate_counts').run();
+  const token = await newToken();
+  const headers: Record<string, number> = {};
+  const statuses: Record<string, number> = {};
+  const before = connects;
+  for (let n = 0; n < 20; n += 1) {
+    await db.prepare('DELETE FROM rate_counts').run();
     const response = await server.fetch(
       'https://sync.test/v1/saves?course=en-id',
       throughDoor({
@@ -43,32 +55,28 @@ async function upload(token: string): Promise<string> {
           'content-type': 'application/octet-stream',
           'if-none-match': '*',
         },
-        body: new Uint8Array(randomBytes(SAVE_MAX_BYTES + 1)),
+        body: new Uint8Array(randomBytes(size)),
       }),
     );
     await response.arrayBuffer();
-    return String(response.status);
-  } catch (error) {
-    const cause = (error as { cause?: { code?: string } }).cause;
-    return `threw ${cause?.code ?? (error as Error).message}`;
+    const connection = response.headers.get('connection') ?? 'none';
+    headers[connection] = (headers[connection] ?? 0) + 1;
+    statuses[String(response.status)] =
+      (statuses[String(response.status)] ?? 0) + 1;
+    await db.prepare('SELECT 1').run();
   }
+  return JSON.stringify({
+    size,
+    newSockets: connects - before,
+    headers,
+    statuses,
+  });
 }
 
-it('counts the outcomes of 500 over-size uploads, four at a time', async () => {
-  await db.prepare('DELETE FROM rate_counts').run();
-  const tokens = [
-    await newToken(),
-    await newToken(),
-    await newToken(),
-    await newToken(),
-  ];
-  const outcomes: Record<string, number> = {};
-  for (let round = 0; round < 125; round += 1) {
-    await db.prepare('DELETE FROM rate_counts').run();
-    const results = await Promise.all(tokens.map((token) => upload(token)));
-    for (const outcome of results)
-      outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
-  }
-  console.log(`EPIPE-MEASURE ${JSON.stringify(outcomes)}`);
-  expect(Object.values(outcomes).reduce((a, b) => a + b, 0)).toBe(500);
+it('counts new sockets after normal and over-size writes', async () => {
+  const small = await sockets(100);
+  const largest = await sockets(SAVE_MAX_BYTES);
+  const over = await sockets(SAVE_MAX_BYTES + 1);
+  console.log(`EPIPE-MEASURE ${small} ${largest} ${over}`);
+  expect(connects).toBeGreaterThanOrEqual(0);
 }, 300_000);
