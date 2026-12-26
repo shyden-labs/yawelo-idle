@@ -231,7 +231,7 @@ export const OPENING_STEPS = [
 
 /**
  * One line of story, in the course's source language (#115 AC2). Its mirror
- * for the other UI language is the UI string `beat.<id>`.
+ * for the other UI language is the UI string `beat.<course>.<id>`.
  */
 const storyLine = z.strictObject({
   id: z.string(),
