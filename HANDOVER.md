@@ -1,6 +1,6 @@
 # Handover: Yawelo Idle
 
-**Written:** 2026-12-26 17:12 WIB (nonstop run, restarted 07:48). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
+**Written:** 2026-12-26 20:13 WIB (nonstop run, restarted 07:48). One checkout only (`git switch -c`; run `npm ci` after switching branches). No Colima, simulator or USB claim. This file lives on branch `handover/2026-12-19` (made from develop; `handover/2026-10-17-d` holds the older history and cannot be pushed any more, its lint is out of date). Outside waits: Shyden's parked steps; repo-template's next release (for #1255).
 
 Shyden's answers (2026-12-18): the CI pause is **lifted**. Production's admin bypass is **off**. He removes `~/.claude/allow-non-p0-defect-once` himself. #423's AC5 moved to #344. He chose to re-run the Edge-stalled site-smoke (the download exception). **Adopt repo-template v0.4.0 now** (his ruling relayed by repo-template-6e: calls pinned to `9573592ac27c7bb31c3b3869ba1a85e7a5577e07 # v0.4.0`, scripts from the template-root action, nothing copied); I promised repo-template-6e the checks PR open by 2026-12-19 and word as each PR merges.
 
@@ -10,7 +10,9 @@ From dispatching a branch's deploy-dev until its site-smoke finishes, merge NOTH
 
 ## Resume steps
 
-1. `ListAgents`; read peer messages. **The /nonstop run is on** (since 2026-12-26 07:48 WIB, `~/.claude/skills/nonstop/SKILL.md`): register, then the loop. No branch in hand. **#129: AC1 to AC5 merged** (PR #1329, squash 708fb87a, every check green on 8555681b, SonarCloud 0 issues; develop deploy-dev 51931515387 green; evidence commented). Open, Todo, only for its Playwright journey and axe, which wait on a screen that shows a number (#130; question 13). No `Website: announce` yet: nothing player-visible. New for later screens: show every number with `ShownNum.svelte` (the guard refuses any other formatting in `packages/ui/src` and `apps/web/src`), the notation from `createSettingsStore(platform.storage)`. **#1163: AC1 and AC2 merged** (PR #1328, squash 0561e46e, every check green on 8cb4c090, commented); open, Todo, only for AC3 (parked 18). Scratch and extracted texts: `.superpowers/sdd/1163/`. #1327 filed (P3, 5 points, blocked by #1163): score the game on Komdigi's worksheet. Develop's deploy-dev 51918750995 on 44b7baac: green (read 15:05). #1249 open only for AC4 (parked 17). Then the next ticket by `board-next.ts` (every P0 waits; P2s #1079/#1152/#1238 wait on the release; #164/#165 wait on #166 and the first token route).
+1. `ListAgents`; read peer messages. **The /nonstop run is on** (since 2026-12-26 07:48 WIB, `~/.claude/skills/nonstop/SKILL.md`): register, then the loop. **#1333 (P0, In Progress):** cause measured and commented (process CPU counted V8's background threads). Fix PR #1335 (`1333-blob-cost`, threadCpuUsage, budget mutation red). AC2 (amended on the ticket): 10 coverage runs green on #1335's head, re-running its coverage job for measurement; then merge, shut #1333 with evidence. Close scratch PR #1334 (`1333-measure`) unmerged and delete it (done: closed, tag `evidence/1333-measure`; samples in `.superpowers/sdd/966/cpu-samples.txt`). AC2 runs: `.superpowers/sdd/966/ac2-runs.txt` (a background sampler re-running #1335's coverage job; it dies with this session: if `done` is missing, re-run `gh run rerun <run> --job <coverage job>` one at a time until 10 green).
+
+**#966: merged** (PR #1331, squash 628ed769, all green on a6a42c27, SonarCloud 0); DEV crawler read done (run 51951508417: 10 pages, 12 tags each); commented; Todo for AC3's production read and AC4 at the release. Scratch branches deleted, tags `evidence/966-harness-red`, `evidence/966-capture`, `evidence/1333-measure`.
 2. #111, #112, #113, #114, #116 and #117 are shut with evidence. #118 stays OPEN for AC5, which waits on #119 (measured today: 3.10 and 4.28 days against a target of 1 to 3).
 3. **#1238: both slices merged**, each after a green DEV proof; it stays open (Todo) only for TEST and production at the next release. #1273 and #300 are shut with evidence. #1279 (P0, the roadmap check after a deploy) and #107 (review tool, `npm run review`) are shut too. Develop is at 60f27eb4, its deploy-dev green.
 4. **#119: shut** with evidence (PR #1319, cda58c3b; DEV deploy 51887356484 green). Its announce story is #1320 (P3, covers #114 too; copy needs Shyden's approval first). #118 AC5 waits on #121 (id-en casual gap 3.08 days).
@@ -39,6 +41,13 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 4. **#1120: shut**, saying the rollback is untried for real.
 5. **#110: keep kawung and parang**, each record stating the palace's rule and why the game may use it. Built: PR #1263.
 
+## Shyden's answers (2026-12-26, relayed by the playwright-devices session, word for word)
+
+- #1249 look: "Keep it, once seen" → #1249 shut. #126: "Close now" → shut. #1016: "Close as replaced" → shut (not planned).
+- #127 (question 13): "DEV at /play/game/": DEV serves the game at `/play/game/`, off in TEST and PROD; AC1, AC3, AC4, AC6 unblocked. Commented.
+- #115 (question 12): "Approve as drafted": next the Indonesian mirrors, read-back and the AC4 guard. Commented.
+- API docs story (question 16): "File at P3": waits on Shyden's one-time consent for the defects-are-P0 hook (the hook's own refusal names the file; he makes it himself, told in chat 2026-12-26). Then drop `blockedBy` #1249 (shut) from `.superpowers/sdd/1249/api-docs-story.json` and file it with scripts/file-story.ts.
+
 ## Parked for Shyden
 
 1. #1224's dispatch (3 above): NOT relayed; it stays for Shyden to answer in this session himself.
@@ -56,16 +65,16 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 
 9. **In Progress hook: "Each project guards (Recommended)"** (relayed 2026-12-26 07:4x WIB by the session that started the nonstop run, word for word). Done for Yawelo (`.superpowers/sdd/board-status.sh` refuses without an open PR). Nothing else to build.
 
-10. **#126, close it?** Its game side is built and proven on DEV (PR #1282). Its website criteria need the hero, section backgrounds and map frame, which #335 and #337 build (both not started); they are copied word for word onto #335 and #337 (2026-12-26). Options: close #126 now (recommended: stories stay independent, INVEST) or keep it open until #335 and #337 ship. Commented on #126.
+10. ANSWERED 2026-12-26 (see Shyden's answers above).
 11. **#1118 waits on repo-template:** #1253 replaces Yawelo's sonarcloud.yml with the template's, which has no Sonar scanner cache although repo-template#224 (shut) promised one. It filed shyden-labs/repo-template#469 (P0): ETA merged 2026-12-27, release v0.5.1+ on Shyden's word; it will message at the merge and the release. #1118 is blocked by #1219 (linked).
 
-12. **#115, the first-30-minutes lines:** eight beats drafted (`.superpowers/sdd/115/beats-en.md`, also on #115): approve them or say what to change (recommended: approve; eight ids, one per on-screen message). Then the Indonesian mirrors, read-back and the AC4 guard.
+12. ANSWERED 2026-12-26 (see Shyden's answers above).
 
-13. **#127, where the unfinished game shows on DEV before launch** (commented on #127, 2026-12-26 11:3x): `/play/` is the coming-soon page everywhere, and an unfinished page may not replace a live one on DEV. Industry standard: a release toggle per environment (Fowler, _Feature Toggles_). (a, recommended) DEV builds serve the game at `/play/game/`, off in TEST and PROD; (b) DEV replaces `/play/` (his exception); (c) components only, tested in jsdom, until launch (AC4's journey waits). AC1, AC3, AC4 and AC6 wait on it.
-14. **#1016, close it?** Its one-use pass sat on top of the old dev password, which #1078 removed; measured 2026-12-26 12:3x WIB, dev.yaweloidle.com already sends visitors to the shared sign-in at dev-signin.shyden.co.uk (302; 401 for non-page requests). Options: close it as replaced by #1078 and Cloudflare Access (recommended: the one login exists already), or keep it open. Commented on #1016.
+13. ANSWERED 2026-12-26 (see Shyden's answers above).
+14. ANSWERED 2026-12-26 (see Shyden's answers above).
 15. **#717, Healthchecks.io checks:** by the template's §4, Shyden creates three daily checks (dependabot-daily, dev-behind-develop, npm-audit-daily; email alerts, a grace period) and stores each ping address as the Actions secret `HEALTHCHECK_<JOB>_URL`. The wiring lands after #1253 (#717 now blocked by #1219). Commented on #717.
-16. **The API docs pages' light and dark look (a gap found in #1249):** the story is written (`.superpowers/sdd/1249/api-docs-story.json`, P3, 3 points, parent #331, blocked by #1249), but the defects-are-P0 hook refused it at P3 because its definition of done names the zero-warnings gate. Options: file it at P3 like #1249, as a missing feature, not a defect (recommended; needs his one-time consent for the hook), or file it at P0.
-17. **#1249's look, both modes (AC4, my slip):** the AC asked for his approval with screenshots BEFORE merge; I merged PR #1325 (95ef7660) without it. DEV only (prod and test answer 404 for these pages). Screenshots: artifact `site-smoke-failures` on run 51914499625 (48 pictures, tag `evidence/1249-looks`; commented on #1249; ShyDesk's form still loading in the support ones). Options: keep it (recommended once he has seen it), change it, or revert 95ef7660.
+16. ANSWERED 2026-12-26 (see Shyden's answers above).
+17. ANSWERED 2026-12-26 (see Shyden's answers above).
 
 18. **#1163 AC3, the child self-assessment** (commented on #1163, 2026-12-26 15:3x): PP 17/2025 Art. 5(6)-(7) makes every operator self-assess the game's risk to children over seven aspects and report it to Komdigi with evidence and a named contact, by 27 March 2027 (Art. 49); if high risk, 13-15 year-olds may not have accounts even with consent. Options: score it first with #1327, then decide (recommended; the decree's own order, assess then mitigate), or decide now to design for a low-risk profile (e.g. no leaderboards for under-16s). Sending the report is his step either way.
 
@@ -116,3 +125,12 @@ Older lines: `.superpowers/sdd/night-log.md`.
 - 2026-12-26 16:01 WIB: resumed by the watcher 15:5x. #129 started on `129-notation`: tests red on a stub (unit 114 red), draft PR #1329 for the properties' red on CI; #129 In Progress.
 - 2026-12-26 16:30 WIB: #129 built: properties and guard read red on CI (scratch #1330), formatter + settings store + ShownNum green (unit 17,104), 15 mutants red; erasable-syntax list gained the ui properties tsconfig. PR #1329 CI running on 1ae3a542.
 - 2026-12-26 17:12 WIB: PR #1329 merged (708fb87a) after SonarCloud's 3 suggestions were applied; #129 commented and Todo for its journey and axe; branch removed; develop deploy-dev green. Progress: 57% by tickets (334 of 590), ETA 2027-02-26; 1113 points left, ETA 2027-03-07. Clear point.
+- 2026-12-26 17:29 WIB: resumed by the watcher 17:16. #966 (link previews) started: 30 unit tests red locally (stub), built-site tag tests added to site, prod and holding suites; draft PR #1331 for CI's red read.
+- 2026-12-26 17:35 WIB: #966 unit tests red on CI; built-site tests fixed to pin tag names themselves (the stub made them pass), scratch PR #1332 reading them red. Trial screenshots: support pages show the form's load error off DEV, so non-live pages come from DEV.
+- 2026-12-26 18:33 WIB: #966 code committed (tags render as pinned, none on 404). Capture fixes from scratch runs: support form needs DEV and a wait for a visible control (Turnstile, loading line); CSP refuses added styles (style object used); Linux image lacks visitor fonts, so macOS. Run 51940215750 queued.
+- 2026-12-26 18:46 WIB: #966 pictures taken on macOS (run 51942467059), viewed, committed; flattened for the public-folder guard (red first); mutations red (12); unit 17,134 green; pushed 09eb1810, CI running.
+- 2026-12-26 19:05 WIB: #1331 pushed 067e8a45 (guard list of the public folder). #1333 filed P0 (blob-cost CPU 789 ms in coverage), measuring on scratch PR #1334.
+- 2026-12-26 19:15 WIB: #1331: SonarCloud asked for coverage of the capture script and a Set; script split into tested previewShots/takeShot (13 tests red first, 2 mutations red), unit 17,147, pushed 45856f80. Scratch `966-capture` re-runs the refactored script for real (crawler commit 91457b34 reverted for now; cherry-pick it back after the merge).
+- 2026-12-26 19:23 WIB: #1331 pushed 6d12a296 (script list of #391). Scratch capture re-run with flat upload path.
+- 2026-12-26 19:41 WIB: #1331 pushed a6a42c27 (captureAll tested; Sonar's 2nd round). #1333 fixed in PR #1335, cause commented; scratch capture re-run 51948698057 queued (macOS).
+- 2026-12-26 20:13 WIB: #1331 merged (628ed769), #966 DEV crawler read done, to Todo. Shyden's six answers recorded: #1249, #126, #1016 shut; #127 and #115 unblocked. #1335 green, AC2 sampling.
