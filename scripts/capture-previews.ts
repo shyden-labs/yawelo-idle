@@ -75,11 +75,13 @@ try {
           `${address} answered ${String(response?.status() ?? 'nothing')}`,
         );
       // ShyDesk shows "Loading the support form…" first: wait for one of
-      // the form's own controls, or its alert, inside its shadow root.
+      // the form's own controls, or its alert, inside its shadow root (a
+      // visible one: Turnstile adds a hidden input first, run 51939288075).
       const form = tab.locator('shydesk-support');
       if ((await form.count()) > 0)
         await form
           .locator('input, textarea, select, [role="alert"]')
+          .filter({ visible: true })
           .first()
           .waitFor({ timeout: 30_000 });
       if (await tab.locator('[data-support-failed]').isVisible())
