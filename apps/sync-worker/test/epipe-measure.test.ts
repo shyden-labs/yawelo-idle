@@ -37,14 +37,14 @@ subscribe('undici:client:connected', () => {
   connects += 1;
 });
 
-/** New sockets and Connection headers over 20 writes of `size` bytes, each followed by a D1 read. */
+/** New sockets and Connection headers over 200 writes of `size` bytes, each followed by a D1 read. */
 async function sockets(size: number): Promise<string> {
   await db.prepare('DELETE FROM rate_counts').run();
   const token = await newToken();
   const headers: Record<string, number> = {};
   const statuses: Record<string, number> = {};
   const before = connects;
-  for (let n = 0; n < 20; n += 1) {
+  for (let n = 0; n < 200; n += 1) {
     await db.prepare('DELETE FROM rate_counts').run();
     const response = await server.fetch(
       'https://sync.test/v1/saves?course=en-id',
@@ -74,9 +74,8 @@ async function sockets(size: number): Promise<string> {
 }
 
 it('counts new sockets after normal and over-size writes', async () => {
-  const small = await sockets(100);
   const largest = await sockets(SAVE_MAX_BYTES);
   const over = await sockets(SAVE_MAX_BYTES + 1);
-  console.log(`EPIPE-MEASURE ${small} ${largest} ${over}`);
+  console.log(`EPIPE-MEASURE ${largest} ${over}`);
   expect(connects).toBeGreaterThanOrEqual(0);
 }, 300_000);
