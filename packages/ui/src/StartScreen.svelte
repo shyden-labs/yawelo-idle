@@ -45,7 +45,13 @@
     <legend>{t(locale, 'start.course')}</legend>
     {#each COURSES as id (id)}
       <label>
-        <input type="radio" name="course" value={id} bind:group={course} />
+        <input
+          type="radio"
+          name="course"
+          value={id}
+          checked={course === id}
+          onchange={() => (course = id)}
+        />
         {t(locale, courseLabels[id])}
       </label>
     {/each}
