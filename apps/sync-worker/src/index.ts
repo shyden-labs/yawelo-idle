@@ -19,7 +19,13 @@ import { route } from './routes';
 export default {
   fetch(request, env): Promise<Response> {
     return behindDoor(request, env, (admitted) =>
-      markApiRequest(admitted, (marked) => route(marked, env)),
+      markApiRequest(admitted, async (marked) => {
+        // SCRATCH (#1352): read any body the answer left unread.
+        const response = await route(marked, env);
+        if (!marked.bodyUsed && marked.body !== null)
+          await marked.body.pipeTo(new WritableStream());
+        return response;
+      }),
     );
   },
 } satisfies ExportedHandler<Env & OriginEnv>;
