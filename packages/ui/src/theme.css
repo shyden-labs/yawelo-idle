@@ -37,6 +37,7 @@
   --text-body: 1rem;
   --text-large: 1.25rem;
   --text-title: 2rem;
+  --motif-strength: 0.2;
   --motion-quick: 150ms;
   --motion-slow: 400ms;
 }

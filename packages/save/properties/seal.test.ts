@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   SAVE_KEY_LENGTH,
@@ -39,7 +39,7 @@ describe('a sealed save, for any save and key (#165)', () => {
 
   it('opens back to the save', async () => {
     await fc.assert(
-      fc.asyncProperty(keys, saves, async (key, save) => {
+      fc.property(keys, saves, async (key, save) => {
         expect(await openSave(key, await sealSave(key, save))).toEqual(save);
       }),
       { numRuns: RUNS },
@@ -48,7 +48,7 @@ describe('a sealed save, for any save and key (#165)', () => {
 
   it('refuses any one changed byte with a SaveOpenError', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         keys,
         saves,
         fc.nat(),

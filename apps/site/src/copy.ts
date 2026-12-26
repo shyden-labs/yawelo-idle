@@ -20,7 +20,7 @@ import type { LegalLocale, LegalPage, Locale, LocalisedPage } from './i18n';
  * Until then both locales carry this English: dev is behind its door and
  * production waits for #830. `{n}` and `{points}` are filled in by the page.
  */
-export interface VoyageCopy {
+interface VoyageCopy {
   intro: string;
   /** What "launch" means (#830). */
   launch: string;
@@ -56,7 +56,7 @@ export interface VoyageCopy {
 }
 
 /** The roadmap's summary (#828): placeholders until #830's approved copy. */
-export interface SummaryCopy {
+interface SummaryCopy {
   heading: string;
   byTickets: string;
   byEffort: string;
@@ -132,7 +132,7 @@ const VOYAGE_PLACEHOLDER: VoyageCopy = {
 };
 
 /** The voyage map's words (#1068): `{percent}` and `{year}` are filled by `fill`. */
-export interface MapCopy {
+interface MapCopy {
   label: string;
   done: string;
   underWay: string;
@@ -173,7 +173,7 @@ export interface Copy {
 }
 
 /** The support and ticket pages' own words around ShyDesk's piece (#860). */
-export interface SupportCopy {
+interface SupportCopy {
   intro: string;
   /** Shown when ShyDesk's piece did not load. */
   failed: string;

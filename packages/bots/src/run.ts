@@ -71,7 +71,7 @@ function sane(n: Num): boolean {
 }
 
 /** A value of a view a UI would show as a number, by name, and whether it is sane. */
-export interface JudgedValue {
+interface JudgedValue {
   readonly name: string;
   readonly sane: boolean;
 }
@@ -81,7 +81,7 @@ export interface JudgedValue {
  * population `insaneValues` searches, so a test can count what it read
  * (#369).
  */
-export function judgedValues(v: View): readonly JudgedValue[] {
+function judgedValues(v: View): readonly JudgedValue[] {
   const values: [string, Num][] = [
     ['understanding', v.understanding],
     ['rate', v.rate],

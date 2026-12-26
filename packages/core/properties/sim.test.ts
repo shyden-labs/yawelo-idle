@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { HOUR_MS } from '../src/clock';
 import type { GameState } from '../src/state';
 import {
@@ -61,8 +61,8 @@ function arbGap(maxHours: number): fc.Arbitrary<Gap> {
 }
 
 describe('production inside an hour (AC5)', () => {
-  it('is linear at the Encounter rate between any two times', () => {
-    fc.assert(
+  it('is linear at the Encounter rate between any two times', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: HOUR_MS - 2 }),
         fc.integer({ min: 1, max: HOUR_MS - 1 }),
@@ -83,11 +83,11 @@ describe('integrate (AC6)', () => {
    * it to 90 (#543). The gaps end on or beside an hour edge three times in
    * eight: a uniform split ends on an edge about once in 3.6 million.
    */
-  function playPlain(): Split {
+  async function playPlain(): Promise<Split> {
     if (plain !== undefined) return plain;
     const seen: Split = { 'zero-part': 0, 'on-edge': 0, 'beside-edge': 0 };
     const gap = arbGap(72);
-    fc.assert(
+    await fc.assert(
       fc.property(arbState, gap, gap, (s, ga, gb) => {
         const a = gapFrom(s.sim, ga);
         const b = gapFrom(s.sim + a, gb);
@@ -100,8 +100,8 @@ describe('integrate (AC6)', () => {
     return seen;
   }
 
-  it('integrate(integrate(s, a), b) deep-equals integrate(s, a + b), bit for bit', () => {
-    expect(Object.keys(playPlain())).toEqual([...SPLITS]);
+  it('integrate(integrate(s, a), b) deep-equals integrate(s, a + b), bit for bit', async () => {
+    expect(Object.keys(await playPlain())).toEqual([...SPLITS]);
   });
 
   const PEMANDU = [...SPLITS, 'bought'] as const;
@@ -113,7 +113,7 @@ describe('integrate (AC6)', () => {
    * fresh splits of up to 72 h a side, the count and span before #474 cut
    * them to 15 of up to 12 h (#543).
    */
-  function playPemandu(): PemanduSplit {
+  async function playPemandu(): Promise<PemanduSplit> {
     if (pemandu !== undefined) return pemandu;
     const seen: PemanduSplit = {
       'zero-part': 0,
@@ -128,7 +128,7 @@ describe('integrate (AC6)', () => {
         ...s,
         automation: { enabled: true, intervalMs },
       }));
-    fc.assert(
+    await fc.assert(
       fc.property(buying, gap, gap, (s, ga, gb) => {
         const a = gapFrom(s.sim, ga);
         const b = gapFrom(s.sim + a, gb);
@@ -141,8 +141,8 @@ describe('integrate (AC6)', () => {
     return seen;
   }
 
-  it('integrate(integrate(s, a), b) deep-equals integrate(s, a + b) with Pemandu buying (#33 AC4)', () => {
-    expect(Object.keys(playPemandu())).toEqual([...PEMANDU]);
+  it('integrate(integrate(s, a), b) deep-equals integrate(s, a + b) with Pemandu buying (#33 AC4)', async () => {
+    expect(Object.keys(await playPemandu())).toEqual([...PEMANDU]);
   });
 });
 
@@ -169,7 +169,7 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
   let played: SequenceReached | undefined;
 
   /** 500 fresh games of 20 to 120 steps, the count before #474 cut it to 100 (#543). */
-  function play(): SequenceReached {
+  async function play(): Promise<SequenceReached> {
     if (played !== undefined) return played;
     const reached: SequenceReached = {
       bought: 0,
@@ -178,7 +178,7 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
       clipped: 0,
       checked: 0,
     };
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(step, { minLength: 20, maxLength: 120, size: 'max' }),
         (steps) => {
@@ -191,7 +191,7 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
     return reached;
   }
 
-  it('over random sequences of listens, purchases and returns', () => {
-    expect(Object.keys(play())).toEqual([...SEQUENCE_REACHED]);
+  it('over random sequences of listens, purchases and returns', async () => {
+    expect(Object.keys(await play())).toEqual([...SEQUENCE_REACHED]);
   });
 });

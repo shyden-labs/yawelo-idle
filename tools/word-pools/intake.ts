@@ -38,7 +38,7 @@ export interface IntakeIo {
   readonly out: (line: string) => void;
 }
 
-export type Language = 'id' | 'en';
+type Language = 'id' | 'en';
 
 export interface IntakeConfig {
   readonly sources: readonly Source[];
