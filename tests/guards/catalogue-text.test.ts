@@ -25,7 +25,9 @@ const lines = (found: ReturnType<typeof rawText>): string[] =>
 
 describe('the game components judged', () => {
   it('are every component under packages/ui/src', () => {
-    const derived = committableFiles(['packages/ui/src/**/*.svelte']).sort();
+    const derived = committableFiles(['*.svelte'])
+      .filter((path) => path.startsWith('packages/ui/src/'))
+      .sort();
     expect(derived).toEqual([...COMPONENTS].sort());
   });
 });

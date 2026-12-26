@@ -6,11 +6,24 @@ export interface RawText {
   readonly text: string;
 }
 
-/** Attributes a person reads or hears; any other static attribute (class, href) is not text. */
-const READ_ATTRIBUTES = new Set(['alt', 'title', 'placeholder', 'label']);
+/**
+ * Attributes whose value a person reads or hears. Any other static
+ * attribute (class, href, aria-hidden, an aria-labelledby id) is a token,
+ * not text.
+ */
+const READ_ATTRIBUTES = new Set([
+  'alt',
+  'title',
+  'placeholder',
+  'label',
+  'aria-label',
+  'aria-description',
+  'aria-roledescription',
+  'aria-valuetext',
+  'aria-placeholder',
+]);
 
-const isRead = (name: string): boolean =>
-  READ_ATTRIBUTES.has(name) || name.startsWith('aria-');
+const isRead = (name: string): boolean => READ_ATTRIBUTES.has(name);
 
 interface Node {
   readonly type?: unknown;

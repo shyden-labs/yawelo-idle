@@ -38,6 +38,26 @@ describe('rawText', () => {
     },
   );
 
+  it.each([
+    'aria-description',
+    'aria-roledescription',
+    'aria-valuetext',
+    'aria-placeholder',
+  ])('finds a static %s', (name) => {
+    expect(lines(rawText(`<div ${name}="Some words"></div>`))).toEqual([
+      '1: Some words',
+    ]);
+  });
+
+  it.each([
+    ['aria-hidden', 'true'],
+    ['aria-labelledby', 'save-damaged'],
+    ['aria-describedby', 'hint'],
+    ['aria-live', 'polite'],
+  ])('passes a static %s, a token rather than text', (name, value) => {
+    expect(rawText(`<div ${name}="${value}"></div>`)).toEqual([]);
+  });
+
   it('passes an attribute read from the catalogue', () => {
     expect(rawText("<img alt={t(locale, 'game.name')} src={src} />")).toEqual(
       [],
