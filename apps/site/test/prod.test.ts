@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COPY } from '../src/copy';
+import type { Locale, Page } from '../src/i18n';
 import { inlineTags, startTags } from '../../../tests/inline-tags';
+import { expectedPreviewTags, previewTagsIn } from './preview-tags';
 
 /**
  * The built production site (#425 AC6, AC7), read from dist-prod/ after
@@ -44,6 +46,25 @@ describe('the built production pages (#425 AC6)', () => {
   it.each(ALL)('builds %s', (file) => {
     expect(existsSync(join(DIST, file))).toBe(true);
   });
+});
+
+/** Each production page's language, page and title, for its link preview (#966). */
+const PREVIEWED: [string, Locale, Page, string][] = [
+  ['index.html', 'en', 'home', COPY.en.titles.home],
+  ['id/index.html', 'id', 'home', COPY.id.titles.home],
+  ['roadmap.html', 'en', 'roadmap', COPY.en.titles.roadmap],
+  ['id/roadmap.html', 'id', 'roadmap', COPY.id.titles.roadmap],
+];
+
+describe('the built production pages’ link previews (#966)', () => {
+  it.each(PREVIEWED)(
+    '%s carries its link preview tags',
+    (file, locale, page, title) => {
+      expect(previewTagsIn(html(file))).toEqual(
+        expectedPreviewTags(locale, page, title),
+      );
+    },
+  );
 });
 
 describe('the coming-soon page’s link to the roadmap (#425 AC6)', () => {
