@@ -1,0 +1,11 @@
+{
+  // The ui properties (#129) run in Node under vitest, like the unit tests
+  // whose checks they share (../test), so they see Node's types, as
+  // test/tsconfig.json does.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../src/**/*.ts", "../test/num-precision.ts"]
+}

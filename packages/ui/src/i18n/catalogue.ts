@@ -16,6 +16,7 @@ export const en = {
   'save.allDamaged': 'Your save and all its backups are damaged.',
   'save.startNew': 'Start a new game',
   'save.keepAndClose': 'Keep the damaged save and close',
+  'number.timesTenToThe': '{mantissa} times ten to the power of {exponent}',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -32,6 +33,7 @@ export const id: Record<UiKey, string> = {
   'save.allDamaged': 'Data simpanan Anda dan semua cadangannya rusak.',
   'save.startNew': 'Mulai permainan baru',
   'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
+  'number.timesTenToThe': '{mantissa} kali sepuluh pangkat {exponent}',
 };
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
