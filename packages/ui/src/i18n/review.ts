@@ -7,7 +7,7 @@ import type { UiKey } from './catalogue';
  * for text of three words or fewer. The English is the source text.
  */
 /** A maker of blocks Claude checked at `at` for `ticket`, each recorded in docs/translations/. */
-const checkedOn =
+export const checkedOn =
   (at: string, ticket: string) =>
   (
     sources: readonly string[],
@@ -36,9 +36,6 @@ const checkedStart = checkedOn('2026-12-26T13:35:00Z', '#127');
 
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
-
-/** The first 30 minutes' story lines (docs/translations/2026-12-26-opening-beats-id.md). */
-const checkedBeat = checkedOn('2026-12-26T16:46:19Z', '#115');
 
 export const review: Readonly<Record<UiKey, Review>> = {
   'game.name': checked(
@@ -153,53 +150,5 @@ export const review: Readonly<Record<UiKey, Review>> = {
     'Indonesian',
     'Indonesian’s own name, “Bahasa Indonesia”, shown untranslated in both UIs so an Indonesian reader finds it (same-in-both.ts).',
     'An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName). Google reads it back as Indonesian.',
-  ),
-  'beat.en-id.first-phrase': checkedBeat(
-    ['wiktionary:selamat pagi', 'wiktionary:ketuk', 'google:en-id'],
-    'Morning in Jakarta. Someone smiles and says: Good morning! Tap to learn more.',
-    null,
-    'A story line of the first 30 minutes (#115). “Selamat pagi!” stays in Indonesian in both lines: it is the phrase the player taps. Google read it as “Good morning!” and “mempelajarinya” (learn it) as “learn more”; “take it in” means learn it.',
-  ),
-  'beat.en-id.first-encounter': checkedBeat(
-    ['wiktionary:warung', 'wiktionary:obrol', 'google:en-id'],
-    'The stall owner waves at you. Each conversation teaches you a little more.',
-    null,
-    'A story line of the first 30 minutes (#115). Google read “warung” as “stall”, its usual English; the English line keeps the Indonesian word.',
-  ),
-  'beat.en-id.first-word': checkedBeat(
-    ['wiktionary:terima kasih', 'wiktionary:kata', 'google:en-id'],
-    'You get a “thank you.” Your saved words are waiting for you in Words.',
-    null,
-    'A story line of the first 30 minutes (#115). “Kata” is the Words tab’s name in Indonesian. The word the player picked up is quoted, so it reads as a word and not as thanks.',
-  ),
-  'beat.en-id.review-appears': checkedBeat(
-    ['wiktionary:ulasan', 'wiktionary:lupa', 'google:en-id'],
-    '"Thank you" is starting to get forgotten. Short reviews keep it yours.',
-    null,
-    'A story line of the first 30 minutes (#115). A first draft with “Tinjauan” read back as “overview”; “ulasan”, Google’s own choice for review, reads back as “reviews”.',
-  ),
-  'beat.en-id.upgrades-appear': checkedBeat(
-    ['wiktionary:wawasan', 'wiktionary:peningkatan', 'google:en-id'],
-    'Your first insight. Use it in Boost to learn faster.',
-    null,
-    'A story line of the first 30 minutes (#115). “Wawasan” (insight) names the currency and “Peningkatan” the Upgrades tab. Google read “Peningkatan” as “Boost”, close to Upgrades; the loanword “Upgrade” read back as “Upgrade”, but Wiktionary gives “peningkatan” as improvement.',
-  ),
-  'beat.en-id.first-journey': checkedBeat(
-    ['wiktionary:perjalanan', 'wiktionary:kembali', 'google:en-id'],
-    'A short trip out of town begins. Return in thirty minutes with something to show.',
-    null,
-    'A story line of the first 30 minutes (#115). Google’s own English-to-Indonesian is nearly the same, word for word.',
-  ),
-  'beat.en-id.culture-appears': checkedBeat(
-    ['wiktionary:budaya', 'wiktionary:cerita', 'google:en-id'],
-    'You return from your travels with a story. Read it in Culture.',
-    null,
-    'A story line of the first 30 minutes (#115). “Budaya” is the Culture tab’s name. A first draft without “Anda” read back without its subject; Google’s own rendering starts with “Anda kembali”, and so does this.',
-  ),
-  'beat.en-id.set-sail-preview': checkedBeat(
-    ['wiktionary:berlayar', 'wiktionary:cukup', 'google:en-id'],
-    'Next up is Bandung. Learn enough here, then set sail.',
-    null,
-    'A story line of the first 30 minutes (#115). “Berlayar” is set sail, the name of the move to the next destination.',
   ),
 };
