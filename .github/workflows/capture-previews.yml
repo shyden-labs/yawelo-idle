@@ -36,7 +36,7 @@ jobs:
       - run: npm ci
       - name: Install Chromium
         timeout-minutes: 9
-        run: node scripts/try-download.ts Chromium 2 250 15 npx --no playwright install chromium --only-shell
+        run: npx --no playwright install chromium --only-shell
       - name: Get a DEV pass for the site’s dev door
         timeout-minutes: 1
         shell: bash
