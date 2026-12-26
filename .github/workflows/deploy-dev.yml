@@ -393,8 +393,9 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Smoke the game on dev (every supported target, through the dev door)
         id: suite
-        # A first limit since Edge joined (#1003), until its first runs are
-        # measured (#476): then at least 3 times the slowest.
+        # At least 3 times its slowest run (#476). With #127's journeys
+        # (#1339), on develop 80aa0b62 in runs 51974553349, 51976902415 and
+        # 51978777199: 31, 23 and 31 s (93 s, so 2 minutes).
         timeout-minutes: 2
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
