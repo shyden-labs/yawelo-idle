@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Stall nodejs.org for the first try only (dropped for 12 s)
         run: |
-          ips=$(getent ahostsv4 nodejs.org | awk '{print $1}' | sort -u)
+          ips=$(getent ahostsv4 nodejs.org | awk '{print $1}' | sort -u | tr '\n' ' ')
           echo "nodejs.org: $ips"
           for ip in $ips; do sudo iptables -I OUTPUT -d "$ip" -j DROP; done
           # A systemd timer, outside the runner's process tree, which ends a step's own children.
