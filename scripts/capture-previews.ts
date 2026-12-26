@@ -16,6 +16,7 @@
  * not the page.
  */
 import { join } from 'node:path';
+import type { BrowserContextOptions } from '@playwright/test';
 import {
   localesOf,
   pagePath,
@@ -106,7 +107,7 @@ export async function takeShot(
 ): Promise<void> {
   // Not 'networkidle': ShyDesk's form keeps a connection open.
   const response = await tab.goto(address, { waitUntil: 'load' });
-  if (response === null || !response.ok())
+  if (!response?.ok())
     throw new Error(
       `${address} answered ${String(response?.status() ?? 'nothing')}`,
     );
@@ -127,14 +128,31 @@ export async function takeShot(
   await tab.screenshot({ path: file, type: 'png' });
 }
 
-if (import.meta.main) {
-  const pass = process.env['DEV_PASS'];
+/** A page a shot is taken on, closed after. */
+export interface ShotPage extends ShotTab {
+  close(): Promise<void>;
+}
+
+/** The part of a Playwright browser the capture uses. */
+export interface ShotBrowser {
+  newContext(
+    options: BrowserContextOptions,
+  ): Promise<{ newPage(): Promise<ShotPage> }>;
+  close(): Promise<void>;
+}
+
+/** Takes every picture into `out`, the home pages from production and the rest from DEV. */
+export async function captureAll(
+  launcher: { launch(): Promise<ShotBrowser> },
+  pass: string | undefined,
+  out: string,
+  log: (line: string) => void,
+): Promise<void> {
   if (pass === undefined || pass === '')
     throw new Error(
       'DEV_PASS is not set: DEV lets no request through without the dev door’s pass (#1078)',
     );
-  const { chromium } = await import('@playwright/test');
-  const browser = await chromium.launch();
+  const browser = await launcher.launch();
   try {
     const shared = {
       viewport: { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
@@ -152,12 +170,20 @@ if (import.meta.main) {
       await takeShot(
         tab,
         shot,
-        join(OUT, previewImagePath(shot.locale, shot.page)),
+        join(out, previewImagePath(shot.locale, shot.page)),
       );
-      console.log(`${shot.locale} ${shot.page}: ${shot.address}`);
+      log(`${shot.locale} ${shot.page}: ${shot.address}`);
       await tab.close();
     }
   } finally {
     await browser.close();
   }
 }
+
+if (import.meta.main)
+  await captureAll(
+    (await import('@playwright/test')).chromium,
+    process.env['DEV_PASS'],
+    OUT,
+    console.log,
+  );

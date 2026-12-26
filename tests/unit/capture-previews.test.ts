@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  captureAll,
   DEV,
   previewShots,
   takeShot,
   type Shot,
+  type ShotBrowser,
   type ShotLocator,
   type ShotTab,
 } from '../../scripts/capture-previews';
@@ -200,5 +202,112 @@ describe('takeShot', () => {
       `${DEV}/support shows that the support form could not load`,
     );
     expect(calls.some((call) => call.startsWith('screenshot'))).toBe(false);
+  });
+});
+
+describe('captureAll', () => {
+  /** A stand-in browser: each context's pages answer 200 and record their calls. */
+  function browser(failOn?: string) {
+    const calls: string[] = [];
+    const fake: ShotBrowser = {
+      newContext: (options) => {
+        const cookies =
+          options.storageState === undefined ||
+          typeof options.storageState === 'string'
+            ? []
+            : options.storageState.cookies.map(
+                (cookie) => `${cookie.name}@${cookie.domain}`,
+              );
+        const name = cookies.length === 0 ? 'live' : `dev(${cookies.join()})`;
+        calls.push(
+          `context ${name} ${String(options.viewport?.width)}x${String(options.viewport?.height)}`,
+        );
+        return Promise.resolve({
+          newPage: () => {
+            const { tab, calls: tabCalls } = standIn({
+              status: failOn === undefined ? 200 : 500,
+            });
+            return Promise.resolve({
+              ...tab,
+              goto: (url, options) => {
+                calls.push(`${name} goto ${url}`);
+                if (failOn !== undefined && url.endsWith(failOn))
+                  return tab.goto(url, options);
+                return standIn().tab.goto(url, options);
+              },
+              screenshot: (options) => {
+                calls.push(`screenshot ${options.path}`);
+                return tab.screenshot(options);
+              },
+              close: () => {
+                calls.push(`close ${String(tabCalls.length)}`);
+                return Promise.resolve();
+              },
+            });
+          },
+        });
+      },
+      close: () => {
+        calls.push('browser closed');
+        return Promise.resolve();
+      },
+    };
+    return {
+      calls,
+      launcher: {
+        launch: () => {
+          calls.push('launch');
+          return Promise.resolve(fake);
+        },
+      },
+    };
+  }
+
+  it.each([undefined, ''])(
+    'refuses to start without a DEV pass (%j)',
+    async (pass) => {
+      const { calls, launcher } = browser();
+      await expect(
+        captureAll(launcher, pass, '/out', () => undefined),
+      ).rejects.toThrow('DEV_PASS is not set');
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it('takes the home pages from production and the rest from DEV with the pass, then closes everything', async () => {
+    const { calls, launcher } = browser();
+    const logged: string[] = [];
+    await captureAll(launcher, 'the-pass', '/out', (line) => logged.push(line));
+    expect(calls.slice(0, 3)).toEqual([
+      'launch',
+      'context live 1200x630',
+      'context dev(__Host-devpass@dev.yaweloidle.com) 1200x630',
+    ]);
+    expect(calls.filter((call) => call.startsWith('screenshot'))).toEqual(
+      previewShots().map(
+        ({ locale, page }) => `screenshot /out/preview-${locale}-${page}.png`,
+      ),
+    );
+    expect(calls.filter((call) => call.includes(' goto '))).toEqual(
+      previewShots().map(
+        ({ address, onLive }) =>
+          `${onLive ? 'live' : 'dev(__Host-devpass@dev.yaweloidle.com)'} goto ${address}`,
+      ),
+    );
+    expect(calls.filter((call) => call.startsWith('close'))).toHaveLength(10);
+    expect(calls.at(-1)).toBe('browser closed');
+    expect(logged).toEqual(
+      previewShots().map(
+        ({ locale, page, address }) => `${locale} ${page}: ${address}`,
+      ),
+    );
+  });
+
+  it('closes the browser when a page fails', async () => {
+    const { calls, launcher } = browser('/roadmap');
+    await expect(
+      captureAll(launcher, 'the-pass', '/out', () => undefined),
+    ).rejects.toThrow(`${DEV}/roadmap answered 500`);
+    expect(calls.at(-1)).toBe('browser closed');
   });
 });
