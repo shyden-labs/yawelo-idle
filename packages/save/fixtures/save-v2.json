@@ -1,0 +1,366 @@
+{
+  "saveVersion": 2,
+  "contentVersion": "synthetic-1",
+  "state": {
+    "sim": 8100000,
+    "wall": 1799057700000,
+    "anchor": {
+      "sim": 8100000,
+      "understanding": [0, 0]
+    },
+    "owned": {},
+    "insight": [9.99999999911, 11],
+    "words": {
+      "r1-d0-w0": {
+        "rank": "recognised",
+        "card": {
+          "due": 1799050680000,
+          "stability": 3.9221,
+          "stabilityFast": 3.13768,
+          "difficulty": 3.53072398,
+          "scheduledDays": 0.006944444444444444,
+          "learningStep": 1,
+          "reps": 1,
+          "lapses": 0,
+          "state": 1,
+          "scheduleStatus": "learning",
+          "lastReview": 1799050080000
+        }
+      },
+      "r1-d0-w1": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w2": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w3": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w4": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w5": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w6": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w7": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w8": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w9": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w10": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w11": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w12": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w13": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w14": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      },
+      "r1-d0-w15": {
+        "rank": "heard",
+        "card": {
+          "due": 1799049780000,
+          "stability": 0,
+          "stabilityFast": 0,
+          "difficulty": 0,
+          "scheduledDays": 0,
+          "learningStep": 0,
+          "reps": 0,
+          "lapses": 0,
+          "state": 0,
+          "scheduleStatus": "new",
+          "lastReview": null
+        }
+      }
+    },
+    "memorySince": 480000,
+    "stamps": 455960753587,
+    "stampsEarned": 455960753587,
+    "upgrades": {
+      "offlineCap": 1
+    },
+    "rng": {
+      "cards": {
+        "s": [3902894960, 805923452, 3368395949, 4209801768]
+      }
+    },
+    "journeys": [null, null, null],
+    "cards": ["r1-card-1-1"],
+    "tutorialJourneyUsed": false,
+    "destination": 5,
+    "reached": 5,
+    "finale": false,
+    "replays": {},
+    "runSpent": [0, 0],
+    "playableRegions": 3,
+    "grammar": ["r0-gram-0"],
+    "automation": {
+      "enabled": true,
+      "intervalMs": 10000
+    },
+    "seq": 27,
+    "stats": {
+      "startedAt": 1799049660000,
+      "opens": 1,
+      "weeksPlayed": 1,
+      "lastWeek": 2975,
+      "earned": [2.5, -1],
+      "earnedAtEvent": [2.5, -1],
+      "earnedAway": [0, 0],
+      "listens": 1,
+      "peakRate": [7.13778655669457, 5],
+      "spentOnEncounters": [1.70088475, 5],
+      "spentOnWords": [1.114349449804889, 3],
+      "insightEarned": [1, 0],
+      "insightSpent": [9, 1],
+      "boughtByPlayer": {
+        "r0-e0": 3
+      },
+      "boughtByPemandu": {
+        "r1-e0": 4,
+        "r1-e1": 1,
+        "r0-e1": 1
+      },
+      "reviews": {
+        "choice": {
+          "answered": 1,
+          "correct": 1
+        },
+        "typed": {
+          "answered": 0,
+          "correct": 0
+        },
+        "tiles": {
+          "answered": 0,
+          "correct": 0
+        }
+      },
+      "responseMs": [2.5, 3],
+      "masteryReviews": 0,
+      "practice": {
+        "answered": 1,
+        "correct": 1
+      },
+      "rankAt": {
+        "recognised": 1799050080000,
+        "recalled": null,
+        "fluent": null,
+        "mastered": null
+      },
+      "journeysStarted": {
+        "tutorial": 0,
+        "2h": 1,
+        "4h": 0,
+        "8h": 0,
+        "24h": 0
+      },
+      "repeatCards": 0,
+      "pemanduOnMs": 60000,
+      "reachedAt": {
+        "r1-d0": 1799049660000,
+        "r1-d1": 1799057700000
+      },
+      "finaleAt": null
+    }
+  },
+  "settings": {},
+  "logHead": {
+    "seq": 27,
+    "stateHash": "2296dbf0ab246aba0479d3b5efc6db382c134e0d405212b424b180fc5213cd43"
+  }
+}

@@ -34,7 +34,7 @@ export const id: Record<UiKey, string> = {
   'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
 };
 
-export const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
+const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
   en,
   id,
 };

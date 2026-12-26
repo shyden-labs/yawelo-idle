@@ -17,7 +17,7 @@ import {
 } from '../../door/worker/origin';
 
 /** The holding page's files: the deploy's assets binding. */
-export interface Files {
+interface Files {
   fetch(request: Request): Promise<Response>;
 }
 

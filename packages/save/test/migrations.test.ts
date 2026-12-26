@@ -18,10 +18,10 @@ import { CONTENT_VERSION, newGame, throughJson } from './states.ts';
  */
 
 /**
- * Measured 2026-11-15: version 1 is the first save shape, so the chain has
- * no step. Each new save version adds one migration and raises this by one.
+ * Version 2 added the lifetime counters (#300). Each new save version adds
+ * one migration and raises this by one.
  */
-const MEASURED_MIGRATIONS = 0;
+const MEASURED_MIGRATIONS = 1;
 
 const step = (from: number): Migration => ({
   from,

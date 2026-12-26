@@ -14,6 +14,7 @@ import { Num } from '../src/num';
 import { rateAt, segments, understandingNow } from '../src/production';
 import { createStreams } from '../src/rng';
 import type { GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 import { encounterPrice } from '../src/upgrades';
 
 /**
@@ -26,7 +27,7 @@ import { encounterPrice } from '../src/upgrades';
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
 export const INTERVALS = [10_000, 5_000, 2_000, 1_000] as const;
 
-export function words(r: number): Region['destinations'][number]['lexicon'] {
+function words(r: number): Region['destinations'][number]['lexicon'] {
   return [0, 1, 2].map((k) => ({
     id: `r${String(r)}-w${String(k)}`,
     tags: [k === 2 ? 'travel' : 'food'],
@@ -34,7 +35,7 @@ export function words(r: number): Region['destinations'][number]['lexicon'] {
   }));
 }
 
-export function lebaran(window: readonly [number, number]): CultureCard {
+function lebaran(window: readonly [number, number]): CultureCard {
   return {
     id: 'lebaran',
     setId: 'feasts',
@@ -45,11 +46,7 @@ export function lebaran(window: readonly [number, number]): CultureCard {
   };
 }
 
-export function shopRegion(
-  r: number,
-  scale: number,
-  card?: CultureCard,
-): Region {
+function shopRegion(r: number, scale: number, card?: CultureCard): Region {
   return {
     id: `r${String(r)}`,
     destinations: [0, 1, 2, 3].map((d) => ({
@@ -78,7 +75,7 @@ export function shopRegion(
 }
 
 /** Every price is `scale` times the listed one, so a purchase can be hours away. */
-export function shopWith(window: readonly [number, number], scale = 1): Course {
+function shopWith(window: readonly [number, number], scale = 1): Course {
   return {
     id: 'pemandu-course',
     tags: ['food', 'travel'],
@@ -91,12 +88,12 @@ export function shopWith(window: readonly [number, number], scale = 1): Course {
 }
 
 /** The state at simulated time `t`, the skew between the clocks kept. */
-export function positioned(state: GameState, t: SimMs): GameState {
+function positioned(state: GameState, t: SimMs): GameState {
   return { ...state, sim: t, wall: wallMs(state.wall + t - state.sim) };
 }
 
 /** The reference: every tick in (anchor, until], one at a time. */
-export function scan(
+function scan(
   course: Course,
   state: GameState,
   until: SimMs,
@@ -210,6 +207,7 @@ export function caseOf(r: CaseRecord): Case {
     grammar: [],
     automation: { enabled: true, intervalMs: r.interval },
     seq: 0,
+    stats: initialStats(),
   };
   // Hold the cheapest price less what `lead` of the horizon earns at the
   // anchor's rate, so most purchases land inside the horizon, some at its

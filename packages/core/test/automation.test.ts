@@ -202,7 +202,13 @@ describe('setAutomation (AC1)', () => {
   it('changes nothing else', () => {
     const s = at(4, { owned: { tea0: 3 }, held: 7, simMs: 90_000 });
     const on = ok(setAutomation(course, s, true, 10_000));
-    expect({ ...on, anchor: s.anchor, automation: s.automation }).toEqual(s);
+    expect({
+      ...on,
+      anchor: s.anchor,
+      automation: s.automation,
+      // What the anchor passed is banked with it (#300; stats.test.ts).
+      stats: s.stats,
+    }).toEqual(s);
   });
 });
 

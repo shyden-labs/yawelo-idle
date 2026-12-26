@@ -20,6 +20,7 @@ import { simMs } from './clock.ts';
 import type { Course, CultureCard } from './course.ts';
 import { Num } from './num.ts';
 import { rateAt } from './production.ts';
+import { plus } from './record.ts';
 import { intFrom } from './rng.ts';
 import { currentRegion } from './route.ts';
 import { reanchor, type Rejection, type Result } from './sim.ts';
@@ -141,6 +142,13 @@ export function startJourney(
       rng: draw.streams,
       journeys: withSlot(state, slot, journey),
       tutorialJourneyUsed: state.tutorialJourneyUsed || id === 'tutorial',
+      stats: {
+        ...state.stats,
+        journeysStarted: {
+          ...state.stats.journeysStarted,
+          [id]: state.stats.journeysStarted[id] + 1,
+        },
+      },
     },
   };
 }
@@ -180,26 +188,30 @@ export function collectJourney(
   }
   const index = durationIndex(journey.durationId);
   const { duplicateInsight, duplicateUnderstandingMs } = BALANCE.journeys;
-  const understanding = Num.add(
-    Num.fromTuple(anchored.anchor.understanding),
-    Num.div(
-      Num.mul(
-        rateAt(course, anchored, anchored.sim),
-        Num.from(table(duplicateUnderstandingMs, index)),
-      ),
-      Num.from(1000),
+  const understanding = Num.div(
+    Num.mul(
+      rateAt(course, anchored, anchored.sim),
+      Num.from(table(duplicateUnderstandingMs, index)),
     ),
+    Num.from(1000),
   );
-  const insight = Num.add(
-    Num.fromTuple(anchored.insight),
-    Num.from(table(duplicateInsight, index)),
-  );
+  const insight = Num.from(table(duplicateInsight, index));
+  const { stats } = anchored;
   return {
     ok: true,
     state: {
       ...emptied,
-      anchor: { ...emptied.anchor, understanding: Num.toTuple(understanding) },
-      insight: Num.toTuple(insight),
+      anchor: {
+        ...emptied.anchor,
+        understanding: plus(anchored.anchor.understanding, understanding),
+      },
+      insight: plus(anchored.insight, insight),
+      stats: {
+        ...stats,
+        earned: plus(stats.earned, understanding),
+        insightEarned: plus(stats.insightEarned, insight),
+        repeatCards: stats.repeatCards + 1,
+      },
     },
   };
 }

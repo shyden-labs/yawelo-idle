@@ -173,6 +173,22 @@ export {
   type Journey,
 } from './state.ts';
 export {
+  initialStats,
+  type EarnedRank,
+  type Stats,
+  type Tally,
+} from './stats.ts';
+export {
+  cardsHeld,
+  placesVisited,
+  STAT_GROUPS,
+  wordsByRank,
+  type Stat,
+  type StatGroup,
+  type StatId,
+  type StatValue,
+} from './stats-view.ts';
+export {
   CEFR_LEVELS,
   resolveCourse,
   type CardSet,

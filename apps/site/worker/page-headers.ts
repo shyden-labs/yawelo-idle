@@ -10,7 +10,7 @@ const ROADMAP_PAGES: ReadonlySet<string> = new Set(
   LOCALES.map((locale) => pagePath(locale, 'roadmap')),
 );
 
-export const ROADMAP_PAGE_HEADERS: Readonly<Record<string, string>> = {
+const ROADMAP_PAGE_HEADERS: Readonly<Record<string, string>> = {
   'Content-Security-Policy':
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',

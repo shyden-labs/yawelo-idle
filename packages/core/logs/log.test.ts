@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { HOUR_MS } from '../src/clock';
 import type { Course } from '../src/course';
 import type { GameEvent } from '../src/events';
@@ -34,16 +34,16 @@ const RUNS = 34;
 // refused never). Both tables are built in log-laws.ts.
 
 /** `RUNS` random events of `type` through `checkApply`, counted by outcome. */
-function draw(type: (typeof TYPES)[number]): {
+async function draw(type: (typeof TYPES)[number]): Promise<{
   accepted: number;
   refused: number;
   kinds: Record<string, number>;
-} {
+}> {
   const c = course();
   let accepted = 0;
   let refused = 0;
   const kinds: Record<string, number> = {};
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.integer({ min: 0, max: TYPES.length }),
       eventOf(c, type),
@@ -64,15 +64,19 @@ function draw(type: (typeof TYPES)[number]): {
 describe('a refused event leaves state unchanged (AC2)', () => {
   it.each(MEASURED_TYPES)(
     'for any %s event at any point of the scenario, apply never throws and never writes to its input',
-    (type) => {
-      draw(type);
+    async (type) => {
+      await draw(type);
     },
   );
 
   it.each(ACCEPTED_BY_CONSTRUCTION)(
     'for any %s event at any point of the scenario, apply never throws, never writes to its input, and always accepts',
-    (type) => {
-      expect(draw(type)).toEqual({ accepted: RUNS, refused: 0, kinds: {} });
+    async (type) => {
+      expect(await draw(type)).toEqual({
+        accepted: RUNS,
+        refused: 0,
+        kinds: {},
+      });
     },
   );
 
@@ -84,10 +88,10 @@ describe('a refused event leaves state unchanged (AC2)', () => {
 });
 
 describe('apply and advance commute within the offline cap (design §7)', () => {
-  it('advance then apply equals apply then advance, the event being later', () => {
+  it('advance then apply equals apply then advance, the event being later', async () => {
     const c = course();
     let reached = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: TYPES.length }),
         fc.integer({ min: 0, max: 4 * HOUR_MS }),
@@ -164,6 +168,7 @@ function eventOf(
       seq,
       wallMs: wall,
       itemId: ids(words),
+      correct: fc.boolean(),
     }),
     buyUpgrade: fc.record({
       type: fc.constant('buyUpgrade'),

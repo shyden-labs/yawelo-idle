@@ -23,7 +23,7 @@ import { Streams } from '../src/streams';
  */
 
 export const HOUR_MS = 3_600_000;
-export const FIRST_OPEN = BOT_EPOCH_WALL_MS + 8 * HOUR_MS;
+const FIRST_OPEN = BOT_EPOCH_WALL_MS + 8 * HOUR_MS;
 /** An open long enough for its opening actions and exactly one check. */
 export const ONE_CHECK = 25_000;
 

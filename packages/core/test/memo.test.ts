@@ -5,6 +5,7 @@ import { Num } from '../src/num';
 import { understandingNow } from '../src/production';
 import { advance } from '../src/sim';
 import { initialState, type GameState } from '../src/state';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * A state's Understanding and its advance to a wall time are worked out once
@@ -35,14 +36,6 @@ const slow = courseOf(0.1);
 const fast = courseOf(2);
 
 const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
-
-function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
 
 /** Three tea, anchored at 0 with 5 Understanding, two hours on. */
 function state(): GameState {

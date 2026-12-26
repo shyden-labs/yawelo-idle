@@ -341,6 +341,19 @@ describe('the front door deploys with the release, after the site is verified (#
     );
   });
 
+  it('checks the door runs no cron its config does not declare (#1306)', () => {
+    const check = step(
+      'deploy-prod.yml',
+      'deploy',
+      'Check the front door runs no cron its config does not declare',
+    );
+    expect(check.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+    });
+    expect(check.run).toBe('node scripts/worker-schedules.ts yawelo-idle-door');
+  });
+
   it('checks the live door from outside, holding no secret', () => {
     const verify = step(
       'deploy-prod.yml',

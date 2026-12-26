@@ -30,7 +30,13 @@ export const EXAMPLES = {
     latencyMs: 2500,
     promptType: 'choice',
   },
-  answerPractice: { type: 'answerPractice', seq: 6, wallMs: 50, itemId: 'w0' },
+  answerPractice: {
+    type: 'answerPractice',
+    seq: 6,
+    wallMs: 50,
+    itemId: 'w0',
+    correct: true,
+  },
   buyUpgrade: { type: 'buyUpgrade', seq: 7, wallMs: 60, id: 'offlineCap' },
   startJourney: {
     type: 'startJourney',

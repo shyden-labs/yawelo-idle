@@ -7,6 +7,7 @@ import { collectJourney, startJourney } from '../src/journeys';
 import { apply } from '../src/log';
 import { newWordMemory } from '../src/memory';
 import { Num } from '../src/num';
+import { recorded } from '../src/record';
 import { setSail } from '../src/sail';
 import {
   advance,
@@ -95,7 +96,13 @@ export function scenario(c: Course): readonly GameEvent[] {
       latencyMs: 2500,
       promptType: 'choice',
     },
-    { type: 'answerPractice', seq: 6, wallMs: at(6), itemId: firstWord(c) },
+    {
+      type: 'answerPractice',
+      seq: 6,
+      wallMs: at(6),
+      itemId: firstWord(c),
+      correct: true,
+    },
     { type: 'buyUpgrade', seq: 7, wallMs: at(7), id: 'offlineCap' },
     { type: 'startJourney', seq: 8, wallMs: at(8), slot: 0, durationId: '2h' },
     { type: 'collectJourney', seq: 9, wallMs: at(8 + 121), slot: 0 },
@@ -145,7 +152,7 @@ export function direct(c: Course, state: GameState, event: GameEvent): Result {
   }
 }
 
-export const befores = new WeakMap<Course, GameState[]>();
+const befores = new WeakMap<Course, GameState[]>();
 
 /**
  * The state before scenario event `index`, every earlier one accepted,
@@ -172,8 +179,26 @@ export function before(c: Course, index: number): GameState {
   return state;
 }
 
+/**
+ * What `apply` makes of an accepted action's state: the event's seq, and the
+ * counters only the event can move (#300).
+ */
+export function taken(
+  c: Course,
+  state: GameState,
+  event: GameEvent,
+  after: GameState,
+): GameState {
+  const at = advance(c, state, event.wallMs).state;
+  return {
+    ...after,
+    seq: event.seq,
+    stats: recorded(c, at, after, event),
+  };
+}
+
 /** A deep copy of plain data, kept apart from the value it copies. */
-export function deepCopy<T>(value: T): T {
+function deepCopy<T>(value: T): T {
   if (Array.isArray(value)) return value.map(deepCopy) as T;
   if (typeof value === 'object' && value !== null) {
     return Object.fromEntries(
@@ -183,11 +208,15 @@ export function deepCopy<T>(value: T): T {
   return value;
 }
 
-/** Freeze a state all the way down, so any write to it throws. */
-export function deepFreeze<T>(value: T): T {
+/**
+ * Freeze a state all the way down, so any write to it throws, but stop at a
+ * part already frozen: unlike `./deep-freeze`, it walks a state this suite
+ * freezes again and again only once (#1317).
+ */
+function freezeUnlessFrozen<T>(value: T): T {
   if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
     Object.freeze(value);
-    for (const child of Object.values(value)) deepFreeze(child);
+    for (const child of Object.values(value)) freezeUnlessFrozen(child);
   }
   return value;
 }
@@ -229,7 +258,7 @@ export function checkApply(
   index: number,
   partial: GameEvent,
 ): string | undefined {
-  const state = deepFreeze(before(c, index));
+  const state = freezeUnlessFrozen(before(c, index));
   const snapshot = deepCopy(state);
   // The partial's wallMs is an offset from the state's wall clock.
   const event = {
@@ -242,7 +271,7 @@ export function checkApply(
   const reference = direct(c, state, event);
   expect(result).toEqual(
     reference.ok
-      ? { ok: true, state: { ...reference.state, seq: event.seq } }
+      ? { ok: true, state: taken(c, state, event, reference.state) }
       : reference,
   );
   return result.ok ? undefined : result.rejection.kind;

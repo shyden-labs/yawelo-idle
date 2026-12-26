@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   checkPow,
   checkUnary,
@@ -23,8 +23,8 @@ const RANDOM_INPUTS = 2000;
 describe('det-math is within 2 ulp of a 60-digit reference', () => {
   for (const name of Object.keys(UNARY) as Unary[]) {
     const { min, max } = DOMAIN[name];
-    it(`${name} on ${String(RANDOM_INPUTS)} random inputs`, () => {
-      fc.assert(
+    it(`${name} on ${String(RANDOM_INPUTS)} random inputs`, async () => {
+      await fc.assert(
         fc.property(fc.double({ min, max, noNaN: true }), (x) => {
           checkUnary(name, x);
         }),
@@ -33,8 +33,8 @@ describe('det-math is within 2 ulp of a 60-digit reference', () => {
     });
   }
 
-  it(`pow on ${String(RANDOM_INPUTS)} random positive bases and real exponents`, () => {
-    fc.assert(
+  it(`pow on ${String(RANDOM_INPUTS)} random positive bases and real exponents`, async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1e-3, max: 1e3, noNaN: true }),
         fc.double({ min: -100, max: 100, noNaN: true }),

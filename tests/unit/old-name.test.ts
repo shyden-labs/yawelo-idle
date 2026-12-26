@@ -210,6 +210,8 @@ describe('readText over binary media (#621)', () => {
     ['promo.webm', 'UTF-16BE', utf16be],
     // The tab icon's /favicon.ico fallback (#1055 AC2).
     ['favicon.ico', 'Latin-1', latin1],
+    // The motifs' pictures (#126).
+    ['kawung.png', 'Latin-1', latin1],
   ] as const)(
     'finds the old name in %s written as %s',
     (path, _encoding, encode) => {
@@ -227,8 +229,8 @@ describe('readText over binary media (#621)', () => {
   });
 
   it('still refuses a binary of any other kind', () => {
-    expect(readText('a.png', planted(latin1))).toEqual({
-      refused: 'a.png: holds a NUL byte, so it is not text',
+    expect(readText('a.wasm', planted(latin1))).toEqual({
+      refused: 'a.wasm: holds a NUL byte, so it is not text',
     });
   });
 });

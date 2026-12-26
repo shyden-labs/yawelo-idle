@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
     "./game-store": "./src/game-store.ts",
     "./backup-scheduler": "./src/backup-scheduler.ts"
   },
@@ -14,12 +15,13 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.61.0",
+    "svelte": "^5.63.0",
     "svelte-check": "^4.7.9"
   },
   "dependencies": {
     "@yawelo-idle/content": "*",
     "@yawelo-idle/core": "*",
+    "@yawelo-idle/motifs": "*",
     "@yawelo-idle/platform": "*"
   }
 }

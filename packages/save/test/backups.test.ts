@@ -7,6 +7,7 @@ import {
   saveBackups,
   type Save,
   type BackupStorage,
+  SAVE_VERSION,
 } from '../src/index.ts';
 import { newGame } from './states.ts';
 
@@ -230,7 +231,11 @@ describe('a damaged save falls back to the newest backup that loads (#160 AC3)',
     held.set(nextKey(copyKeys(held)), toBlobAround(newer));
     expect(await readBuild(storage)).toEqual({
       kind: 'updateTheApp',
-      refusal: { kind: 'updateTheApp', saveVersion: 9, appSaveVersion: 1 },
+      refusal: {
+        kind: 'updateTheApp',
+        saveVersion: 9,
+        appSaveVersion: SAVE_VERSION,
+      },
     });
   });
 
