@@ -79,12 +79,24 @@ describe('a motif records its tradition (#110 AC1)', () => {
     ]);
   });
 
+  it.each([
+    ['two', ['bg', 'gold']],
+    ['four', ['bg', 'gold', 'jawa-accent', 'ink']],
+  ])(
+    'refuses a palette of %s: ground, line and accent (#126)',
+    (_, palette) => {
+      expect(refusedFields(withMotif({ palette }))).toEqual([
+        'motifs kawung palette',
+      ]);
+    },
+  );
+
   it.each(['#ffd66e', '--gold', 'Gold', 'rgb(0 0 0)'])(
     'refuses %s in a palette, which holds token names',
     (colour) => {
-      expect(refusedFields(withMotif({ palette: ['bg', colour] }))).toEqual([
-        'motifs kawung palette.1',
-      ]);
+      expect(
+        refusedFields(withMotif({ palette: ['bg', colour, 'gold'] })),
+      ).toEqual(['motifs kawung palette.1']);
     },
   );
 

@@ -1,7 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { runOf } from './workflow-steps';
 
 /**
  * Reading a workflow file as parsed YAML for the workflow tests, in one home
@@ -101,37 +100,6 @@ export function jobIn(file: string, id: string): WorkflowJob {
   return job;
 }
 
-/** The step of `file`'s job `id` named `name`, which must be there once. */
-export function stepIn(file: string, id: string, name: string): WorkflowStep {
-  const found = (jobIn(file, id).steps ?? []).filter((s) => s.name === name);
-  if (found.length !== 1)
-    throw new Error(
-      `${file} holds ${String(found.length)} steps named "${name}" in ${id}`,
-    );
-  return found[0] as WorkflowStep;
-}
-
 /** Every workflow file, by name. */
 export const workflowFiles = (): string[] =>
   readdirSync(WORKFLOWS_DIR).filter((f) => /\.ya?ml$/.test(f));
-
-/**
- * Every place `file` sets or names the environment variable `name`, as
- * `file: where`: the workflow's env, a job's, a step's, or a step's run.
- */
-export function envSites(file: string, name: string): string[] {
-  const parsed = workflow(file);
-  const sites: string[] = [];
-  if (parsed.env !== undefined && name in parsed.env)
-    sites.push(`${file}: env`);
-  for (const [id, j] of Object.entries(parsed.jobs ?? {})) {
-    if (j.env !== undefined && name in j.env) sites.push(`${file}: ${id}.env`);
-    for (const [i, s] of (j.steps ?? []).entries()) {
-      const where = `${id}.steps[${String(i)}]`;
-      if (s.env !== undefined && name in s.env)
-        sites.push(`${file}: ${where}.env`);
-      if (runOf(s).includes(name)) sites.push(`${file}: ${where}.run`);
-    }
-  }
-  return sites;
-}

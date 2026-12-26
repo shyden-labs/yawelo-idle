@@ -96,6 +96,36 @@ describe.each(THEMES)('%s', (theme) => {
   });
 });
 
+/** A colour token mixed into the ground by the motifs' strength. */
+const behindText = (theme: Theme, token: string): string => {
+  const all = tokens(theme);
+  const strength = Number(all.get('--motif-strength'));
+  const [over = [], under = []] = [token, '--bg'].map((name) =>
+    [1, 3, 5].map((at) =>
+      parseInt((all.get(name) ?? '').slice(at, at + 2), 16),
+    ),
+  );
+  return `#${over
+    .map((v, i) => Math.round(v * strength + (under[i] ?? 0) * (1 - strength)))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+};
+
+describe.each(THEMES)('words over a motif, %s (#126 AC5)', (theme) => {
+  const painted = ['--gold', ...ACCENTS.map(([accent]) => accent)];
+  it.each(
+    ['--ink', '--ink-muted', '--gold'].flatMap((text) =>
+      painted.map((paint) => [text, paint] as const),
+    ),
+  )('%s reads where the pattern is %s', (text, paint) => {
+    const [light = 0, dark = 0] = [
+      luminance(tokens(theme).get(text) ?? ''),
+      luminance(behindText(theme, paint)),
+    ].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('the sheet', () => {
   it.each([
     ['--bg', 'en-id', '#0b1026'],

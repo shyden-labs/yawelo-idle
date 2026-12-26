@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { GameEvent } from '../src/events';
 import {
   checkJsonRoundTrip,
@@ -14,9 +14,9 @@ import {
  */
 
 describe('parseEvent accepts (AC1)', () => {
-  it('a round trip through JSON, for any valid event', () => {
+  it('a round trip through JSON, for any valid event', async () => {
     let reached = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(validEvent(), (event) => {
         reached += 1;
         checkJsonRoundTrip(event);
@@ -28,9 +28,9 @@ describe('parseEvent accepts (AC1)', () => {
 });
 
 describe('parseEvent refuses (AC1)', () => {
-  it('never throws, for any JSON value or any mangled event', () => {
+  it('never throws, for any JSON value or any mangled event', async () => {
     let reached = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.oneof(
           fc.jsonValue(),

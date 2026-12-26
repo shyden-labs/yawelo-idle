@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { respond, type Reply } from '../../tools/review/page.ts';
+import { versionOf } from '../../tools/review/decide.ts';
+import {
+  decisionReturn,
+  respond,
+  type Reply,
+} from '../../tools/review/page.ts';
 
 /** The review tool's pages (#107): one item at a time, as a player reads it. */
 type Json = Record<string, unknown>;
@@ -42,6 +47,35 @@ const seen = ({ body }: Reply): string =>
     .replace(/<(style|title)[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ');
+
+describe('a motif (#126)', () => {
+  const motif = (name: string): string =>
+    respond(`/course/${name}?kind=motifs`, {
+      names: ['en-id', 'id-en'],
+      read: () => JSON.stringify({ ...fixture(), id: name }),
+    }).body;
+
+  it("shows the generator's picture", () => {
+    expect(motif('en-id')).toContain('<pattern id="motif-kawung-');
+  });
+
+  it.each([
+    ['en-id', '--gold: #f2c45a;'],
+    ['id-en', '--gold: #d4af37;'],
+  ])('paints it in the colours of %s', (name, gold) => {
+    expect(motif(name)).toContain(gold);
+  });
+
+  it('takes every colour of its course’s rule, the first one included', () => {
+    const page = motif('id-en');
+    for (const colour of [
+      '--bg: #0e1a33;',
+      '--surface: #1a2848;',
+      '--gold: #d4af37;',
+    ])
+      expect(page).toContain(colour);
+  });
+});
 
 describe('the course list', () => {
   it('links every course', () => {
@@ -214,5 +248,113 @@ describe('addresses outside the courses', () => {
     });
     expect(reply.status).toBe(404);
     expect(read).toEqual([]);
+  });
+});
+
+describe('deciding (#108)', () => {
+  const WORD = '/course/en-id?kind=lexicon&at=2';
+  const second = (): Json => twoWords().lexicon?.[1] ?? {};
+
+  it.each([
+    ['approve', 'Approve', 'a'],
+    ['edit', 'Edit', 'e'],
+    ['reject', 'Reject', 'r'],
+  ])('shows a control for %s, with its key', (_, name, key) => {
+    const { body } = open(WORD);
+    expect(body).toMatch(
+      new RegExp(`aria-keyshortcuts="${key}"[^>]*>${name} <kbd>`),
+    );
+  });
+
+  it('sends each decision for the item shown, as it was shown', () => {
+    const { body } = open(WORD);
+    const forms = body.match(/<form method="post"[\s\S]*?<\/form>/g) ?? [];
+    expect(forms).toHaveLength(3);
+    for (const form of forms) {
+      expect(form).toContain('action="/course/en-id?kind=lexicon&amp;at=2"');
+      expect(form).toContain('name="kind" value="lexicon"');
+      expect(form).toContain('name="id" value="pasar"');
+      expect(form).toContain(`name="version" value="${versionOf(second())}"`);
+    }
+  });
+
+  it('offers the item to edit without its review block', () => {
+    const text = /<textarea[^>]*>\n([\s\S]*?)<\/textarea>/.exec(
+      open(WORD).body,
+    )?.[1];
+    const item = JSON.parse((text ?? '').replaceAll('&quot;', '"')) as Json;
+    expect(item.id).toBe('pasar');
+    expect(Object.keys(item)).not.toContain('review');
+  });
+
+  it('shows what was decided before, newest last', () => {
+    const pack = twoWords();
+    const [, word = {}] = pack.lexicon ?? [];
+    word.review = {
+      ...(word.review as Json),
+      history: [
+        { at: '2026-12-19T08:31:25Z', by: 'claude', change: 'Written.' },
+        { at: '2026-12-20T03:00:00Z', by: 'operator', change: 'Approved.' },
+      ],
+    };
+    expect(seen(open(WORD, JSON.stringify(pack)))).toMatch(
+      /2026-12-19 claude: Written\..*2026-12-20 operator: Approved\./,
+    );
+  });
+
+  it('shows why a decision was refused, and keeps what was typed', () => {
+    const { status, body } = respond(
+      WORD,
+      { names: ['en-id'], read: () => JSON.stringify(twoWords()) },
+      { status: 422, message: 'An item keeps its <id>.', item: '{"id":"x"' },
+    );
+    expect(status).toBe(422);
+    expect(body).toContain('<p role="alert">An item keeps its &lt;id&gt;.</p>');
+    expect(body).toContain('<details id="edit" open>');
+    expect(body).toContain('{&quot;id&quot;:&quot;x&quot;</textarea>');
+  });
+
+  it('runs one script, its own', () => {
+    expect(open(WORD).body.match(/<script[^>]*>/g)).toEqual([
+      '<script src="/keys.js">',
+    ]);
+  });
+});
+
+describe('where a decision returns to (#108)', () => {
+  it('keeps the filter and the position the page knows', () => {
+    expect(
+      decisionReturn(
+        'en-id',
+        new URLSearchParams('kind=word&status=draft&tag=food&at=3'),
+      ),
+    ).toBe('/course/en-id?kind=word&status=draft&tag=food&at=3');
+  });
+
+  it('drops every other part of the address, so it can never send the browser elsewhere', () => {
+    expect(
+      decisionReturn(
+        'en-id',
+        new URLSearchParams('at=2&next=https://elsewhere.example&location=//x'),
+      ),
+    ).toBe('/course/en-id?at=2');
+  });
+
+  it('is the course alone when the page had no filter or position', () => {
+    expect(decisionReturn('en-id', new URLSearchParams(''))).toBe(
+      '/course/en-id',
+    );
+  });
+
+  it('drops an empty filter', () => {
+    expect(decisionReturn('en-id', new URLSearchParams('kind=&at=1'))).toBe(
+      '/course/en-id?at=1',
+    );
+  });
+
+  it('encodes the course name', () => {
+    expect(decisionReturn('a b', new URLSearchParams('at=1'))).toBe(
+      '/course/a%20b?at=1',
+    );
   });
 });

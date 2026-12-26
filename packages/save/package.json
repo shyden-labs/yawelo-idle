@@ -10,12 +10,12 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p properties"
   },
   "dependencies": {
-    "@noble/hashes": "2.5.0",
+    "@noble/hashes": "2.5.1",
     "@yawelo-idle/core": "*",
     "fflate": "^0.8.4",
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "fast-check": "^4.11.0"
+    "fast-check": "^5.0.1"
   }
 }
