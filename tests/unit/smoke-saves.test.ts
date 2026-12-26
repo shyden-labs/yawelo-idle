@@ -25,11 +25,11 @@ const readAccepted = () =>
   });
 
 /** A read refused by the device's limit (#164 AC2), with its wait. */
-const readRefused = (retryAfter: string | undefined = '42') =>
+const readRefused = (retryAfter: string | null = '42') =>
   json(
     429,
     { error: 'too_many_requests' },
-    retryAfter === undefined ? {} : { 'retry-after': retryAfter },
+    retryAfter === null ? {} : { 'retry-after': retryAfter },
   );
 
 /** The steps before the burst of reads. */
@@ -253,13 +253,13 @@ describe('the cloud save’s DEV smoke (#166)', () => {
     ]);
   });
 
-  it.each([undefined, '0', '61', 'soon', '1.5'])(
+  it.each([null, '0', '61', 'soon', '1.5'])(
     'names a refusal whose Retry-After is %s, not whole seconds from 1 to 60',
     async (retryAfter) => {
       const answers = [...steps(), readRefused(retryAfter)];
       const { send } = worker(answers);
       expect(await smokeSaves(send, () => BYTES)).toBe(
-        `reading in a burst: read 1 answered 429 with Retry-After ${String(retryAfter ?? null)}, expected whole seconds from 1 to 60`,
+        `reading in a burst: read 1 answered 429 with Retry-After ${String(retryAfter)}, expected whole seconds from 1 to 60`,
       );
     },
   );
