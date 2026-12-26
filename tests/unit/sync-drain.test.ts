@@ -12,8 +12,8 @@ import { DRAIN_MAX_BYTES, drainUnread } from '../../apps/sync-worker/src/drain';
 
 const CHUNK = 65_536;
 
-/** A body of `chunks` chunks of 64 KiB, which says whether it was cancelled. */
-function body(chunks: number, failAt?: number) {
+/** A body of `chunks` chunks of `size` bytes, which says whether it was cancelled. */
+function body(chunks: number, failAt?: number, size = CHUNK) {
   const state = { pulled: 0, cancelled: false };
   const stream = new ReadableStream<Uint8Array>({
     pull(controller) {
@@ -26,7 +26,7 @@ function body(chunks: number, failAt?: number) {
         return;
       }
       state.pulled += 1;
-      controller.enqueue(new Uint8Array(CHUNK));
+      controller.enqueue(new Uint8Array(size));
     },
     cancel() {
       state.cancelled = true;
@@ -36,7 +36,7 @@ function body(chunks: number, failAt?: number) {
     method: 'PUT',
     body: stream,
     duplex: 'half',
-  } as RequestInit);
+  });
   return { request, state };
 }
 
@@ -67,6 +67,15 @@ describe('reading an unread body (#1352)', () => {
     expect([read, state.cancelled, state.pulled < 64]).toEqual([
       5 * CHUNK,
       true,
+      true,
+    ]);
+  });
+
+  it('goes on reading at exactly the cap and stops at the chunk past it', async () => {
+    // a cap of 10: chunks of 5 reach it at the 2nd and pass it at the 3rd
+    const { request, state } = body(8, undefined, 5);
+    expect([await drainUnread(request, 10), state.cancelled]).toEqual([
+      15,
       true,
     ]);
   });
