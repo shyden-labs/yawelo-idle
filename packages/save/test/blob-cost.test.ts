@@ -42,9 +42,16 @@ describe('a 5-week Diligent-style save (#159 AC4)', () => {
   it(`is written and read back in under ${String(CPU_BOUND_MS)} ms of process CPU, as a blob under ${String(SIZE_BOUND_BYTES)} bytes`, () => {
     const saved = save(fiveWeekState(), {}, 'synthetic-1');
     const before = process.cpuUsage();
+    const threadBefore = process.threadCpuUsage();
+    const wallBefore = performance.now();
     const blob = toBlob(saved);
     const result = loadBlob(blob);
     const used = process.cpuUsage(before);
+    const thread = process.threadCpuUsage(threadBefore);
+    const wall = performance.now() - wallBefore;
+    process.stderr.write(
+      `CPUMS process ${String((used.user + used.system) / 1000)} thread ${String((thread.user + thread.system) / 1000)} wall ${String(wall)}\n`,
+    );
     const cpuMs = (used.user + used.system) / 1_000;
     expect.soft(result.ok, 'read back').toBe(true);
     expect.soft(cpuMs, 'process CPU, ms').toBeLessThan(CPU_BOUND_MS);
