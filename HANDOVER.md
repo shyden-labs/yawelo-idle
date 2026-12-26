@@ -62,6 +62,8 @@ Tools kept in `.superpowers/sdd/112/`: `build-words.mjs` (Indonesian) and `build
 12. **#115, the first-30-minutes lines:** eight beats drafted (`.superpowers/sdd/115/beats-en.md`, also on #115): approve them or say what to change (recommended: approve; eight ids, one per on-screen message). Then the Indonesian mirrors, read-back and the AC4 guard.
 
 13. **#127, where the unfinished game shows on DEV before launch** (commented on #127, 2026-12-26 11:3x): `/play/` is the coming-soon page everywhere, and an unfinished page may not replace a live one on DEV. Industry standard: a release toggle per environment (Fowler, _Feature Toggles_). (a, recommended) DEV builds serve the game at `/play/game/`, off in TEST and PROD; (b) DEV replaces `/play/` (his exception); (c) components only, tested in jsdom, until launch (AC4's journey waits). AC1, AC3, AC4 and AC6 wait on it.
+14. **#1016, close it?** Its one-use pass sat on top of the old dev password, which #1078 removed; measured 2026-12-26 12:3x WIB, dev.yaweloidle.com already sends visitors to the shared sign-in at dev-signin.shyden.co.uk (302; 401 for non-page requests). Options: close it as replaced by #1078 and Cloudflare Access (recommended: the one login exists already), or keep it open. Commented on #1016.
+15. **#717, Healthchecks.io checks:** by the template's §4, Shyden creates three daily checks (dependabot-daily, dev-behind-develop, npm-audit-daily; email alerts, a grace period) and stores each ping address as the Actions secret `HEALTHCHECK_<JOB>_URL`. The wiring lands after #1253 (#717 now blocked by #1219). Commented on #717.
 
 ## Parked (unchanged)
 
@@ -97,3 +99,5 @@ Older lines: `.superpowers/sdd/night-log.md`.
 - 2026-12-26 11:12 WIB: #1301 merged (6073762d, svelte-check 4.8.2). Next: #1298 (update-branch, CI, merge), then #1297, #1295, #1292. Clear point.
 - 2026-12-26 11:45 WIB: resumed by the watcher 11:16. #1298 and #1295 merged. #127 started: AC2 guard on `127-i18n` (PR #1323), red first locally and on CI, scratch plant PR #1324 proved the guard red and showed 3 faults, fixed red-first; unit 16,939 green. Question 13 parked (#127's DEV home).
 - 2026-12-26 12:11 WIB: #1297 merged; #1323 merged (515e2614), #127 AC2 evidence commented, #127 to Todo, branch deleted. #1292 merged 12:21 (9270a123). Clear point.
+
+- 2026-12-26 12:40 WIB: resumed by the watcher 12:23. Triage: #126 already settled (step 8 stale). #1016 superseded by #1078's shared sign-in (measured 302 to dev-signin), parked 14. #164 and #165 wait on token routes and #166. #717 re-planned to Healthchecks.io per the template, blocked by #1219, parked 15.
