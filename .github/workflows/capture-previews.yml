@@ -1,14 +1,16 @@
 # Throwaway (#966): takes the link preview pictures once, from DEV with the
 # site's DEV pass, and uploads them for committing. Lives on the scratch
 # branch 966-capture only; never merged.
-name: capture-previews (scratch, DEV crawler read)
+name: capture-previews (scratch)
 on:
   push:
     branches: [966-capture]
 permissions: {}
 jobs:
   capture:
-    runs-on: ubuntu-26.04
+    # macOS, for the system font an Apple visitor sees: the Linux image
+    # has none of a visitor's fonts, so headings lost their bold.
+    runs-on: macos-15
     timeout-minutes: 15
     environment:
       name: dev
@@ -32,6 +34,9 @@ jobs:
         with:
           node-version: ${{ steps.node.outputs.version }}
       - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 9
+        run: npx --no playwright install chromium --only-shell
       - name: Get a DEV pass for the site’s dev door
         timeout-minutes: 1
         shell: bash
@@ -53,22 +58,12 @@ jobs:
           ")
           echo "::add-mask::$pass"
           echo "DEV_PASS_SITE=$pass" >> "$GITHUB_ENV"
-      - name: Read every DEV page's preview tags as a crawler (#966 DoD)
-        run: |
-          node --input-type=module -e "
-            const pages = ['/', '/id/', '/roadmap', '/id/roadmap', '/privacy', '/id/privacy', '/support', '/id/support', '/support/ticket', '/id/support/ticket'];
-            for (const path of pages) {
-              const answer = await fetch('https://dev.yaweloidle.com' + path, {
-                headers: { 'user-agent': 'facebookexternalhit/1.1', cookie: '__Host-devpass=' + process.env.DEV_PASS },
-                redirect: 'manual',
-                signal: AbortSignal.timeout(30000),
-              });
-              const html = await answer.text();
-              const tags = html.match(/<meta (?:property=\"og:|name=\"twitter:)[^>]*>/g) ?? [];
-              console.log(path, answer.status, tags.length);
-              for (const tag of tags) console.log('  ' + tag);
-              if (answer.status !== 200 || tags.length !== 12) process.exitCode = 1;
-            }
-          "
+      - name: Take the pictures
+        run: node scripts/capture-previews.ts
         env:
           DEV_PASS: ${{ env.DEV_PASS_SITE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews
+          path: apps/site/holding/public/previews/
+          if-no-files-found: error
