@@ -8920,11 +8920,2440 @@
           }
         ]
       }
+    },
+    {
+      "id": "potato",
+      "target": "potato",
+      "register": "neutral",
+      "translations": ["kentang"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I like potatoes.",
+        "translation": "Saya suka kentang.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "puh-TAY-toh",
+      "source": "wiktionary:potato",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/potato",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/potato"
+        ],
+        "backTranslation": "potato | I like potatoes.",
+        "labelAudit": "The vegetable. Two or more are \"potatoes\", with an \"e\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/potato."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/potato."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): potato | I like potatoes."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The vegetable. Two or more are \"potatoes\", with an \"e\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "salt",
+      "target": "salt",
+      "register": "neutral",
+      "translations": ["garam"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Salt and sugar are white.",
+        "translation": "Garam dan gula berwarna putih.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "SAWLT",
+      "source": "wiktionary:salt",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/salt",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/salt"
+        ],
+        "backTranslation": "salt | Salt and sugar are white.",
+        "labelAudit": "The white seasoning. It has no plural.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/salt."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/salt."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): salt | Salt and sugar are white."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The white seasoning. It has no plural."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dinner",
+      "target": "dinner",
+      "register": "neutral",
+      "translations": ["makan malam"],
+      "pos": "noun",
+      "tags": ["food", "family"],
+      "example": {
+        "target": "We have dinner at seven.",
+        "translation": "Kami makan malam jam tujuh.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "DIN-uh",
+      "source": "wiktionary:dinner",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/dinner",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/dinner"
+        ],
+        "backTranslation": "dinner | We had dinner at seven o'clock.",
+        "labelAudit": "The main meal, usually in the evening. In the north of England some people use it for the midday meal.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/dinner."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/dinner."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): dinner | We had dinner at seven o'clock."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The main meal, usually in the evening. In the north of England some people use it for the midday meal."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "meat",
+      "target": "meat",
+      "register": "neutral",
+      "translations": ["daging"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I do not eat meat.",
+        "translation": "Saya tidak makan daging.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "MEET",
+      "source": "wiktionary:meat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/meat",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/meat"
+        ],
+        "backTranslation": "meat | I don't eat meat.",
+        "labelAudit": "Food from animals. The meat of a cow is \"beef\" and of a pig is \"pork\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/meat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/meat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): meat | I don't eat meat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Food from animals. The meat of a cow is \"beef\" and of a pig is \"pork\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flour",
+      "target": "flour",
+      "register": "neutral",
+      "translations": ["tepung"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I need flour for the cake.",
+        "translation": "Saya butuh tepung untuk kue itu.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "FLOW-uh",
+      "source": "wiktionary:flour",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/flour",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/flour"
+        ],
+        "backTranslation": "flour | I need flour for the cake.",
+        "labelAudit": "The powder for baking. It sounds the same as \"flower\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/flour."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/flour."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): flour | I need flour for the cake."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The powder for baking. It sounds the same as \"flower\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "oven",
+      "target": "oven",
+      "register": "neutral",
+      "translations": ["oven"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "The bread is in the oven.",
+        "translation": "Roti itu ada di dalam oven.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "UV-un",
+      "source": "wiktionary:oven",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/oven",
+          "https://kbbi.kemendikdasmen.go.id/entri/oven"
+        ],
+        "backTranslation": "oven | The bread is in the oven.",
+        "labelAudit": "The hot box for baking, not the rings on top of the cooker.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/oven."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/oven."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): oven | The bread is in the oven."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The hot box for baking, not the rings on top of the cooker."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jam",
+      "target": "jam",
+      "register": "neutral",
+      "translations": ["selai"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I like bread and jam.",
+        "translation": "Saya suka roti dan selai.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "JAM",
+      "source": "wiktionary:jam",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/jam",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/jam"
+        ],
+        "backTranslation": "jam | I like bread and jam.",
+        "labelAudit": "The sweet fruit spread. A \"traffic jam\" is \"macet\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/jam."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/jam."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): jam | I like bread and jam."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The sweet fruit spread. A \"traffic jam\" is \"macet\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cream",
+      "target": "cream",
+      "register": "neutral",
+      "translations": ["krim"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I want cake with cream.",
+        "translation": "Saya mau kue dengan krim.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "KREEM",
+      "source": "wiktionary:cream",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/cream",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/cream"
+        ],
+        "backTranslation": "cream | I want a cake with cream.",
+        "labelAudit": "The thick part of milk. Also a soft paste for the skin.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/cream."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/cream."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): cream | I want a cake with cream."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The thick part of milk. Also a soft paste for the skin."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "biscuit",
+      "target": "biscuit",
+      "register": "neutral",
+      "translations": ["biskuit"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Tea and a biscuit, please.",
+        "translation": "Teh dan biskuit, tolong.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "BISS-kit",
+      "source": "wiktionary:biscuit",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/biscuit",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/biscuit"
+        ],
+        "backTranslation": "biscuits | Tea and biscuits, please.",
+        "labelAudit": "Small, flat and crisp. Americans call it a \"cookie\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/biscuit."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/biscuit."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): biscuits | Tea and biscuits, please."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Small, flat and crisp. Americans call it a \"cookie\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "beef",
+      "target": "beef",
+      "register": "neutral",
+      "translations": ["daging sapi"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "They sell beef at the market.",
+        "translation": "Mereka menjual daging sapi di pasar.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "BEEF",
+      "source": "wiktionary:beef",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/beef",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/beef"
+        ],
+        "backTranslation": "beef | They sell beef at the market.",
+        "labelAudit": "The meat of a cow.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/beef."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/beef."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): beef | They sell beef at the market."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The meat of a cow."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "onion",
+      "target": "onion",
+      "register": "neutral",
+      "translations": ["bawang", "bawang bombai"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I buy two onions.",
+        "translation": "Saya membeli dua bawang bombai.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "UN-yun",
+      "source": "wiktionary:onion",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/onion",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/onion"
+        ],
+        "backTranslation": "onion; onion | I bought two onions.",
+        "labelAudit": "The large round kind. Small red ones are \"shallots\" and white ones in cloves are \"garlic\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/onion."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/onion."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): onion; onion | I bought two onions."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The large round kind. Small red ones are \"shallots\" and white ones in cloves are \"garlic\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pie",
+      "target": "pie",
+      "register": "neutral",
+      "translations": ["pai", "kue pai"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "This pie is hot.",
+        "translation": "Pai ini panas.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "pronunciation": "PY",
+      "source": "wiktionary:pie",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/pie",
+          "https://kbbi.kemendikdasmen.go.id/entri/pai"
+        ],
+        "backTranslation": "pie; pie | This pie is hot.",
+        "labelAudit": "Pastry with a filling, sweet or savoury.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/pie."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://kbbi.kemendikdasmen.go.id/entri/pai."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): pie; pie | This pie is hot."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Pastry with a filling, sweet or savoury."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "breakfast",
+      "target": "breakfast",
+      "register": "neutral",
+      "translations": ["sarapan"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "Breakfast is at eight.",
+        "translation": "Sarapan jam delapan.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "BREK-fust",
+      "source": "wiktionary:breakfast",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/breakfast",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/breakfast"
+        ],
+        "backTranslation": "breakfast | Breakfast at eight o'clock.",
+        "labelAudit": "The first meal of the day. You \"have\" breakfast.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/breakfast."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/breakfast."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): breakfast | Breakfast at eight o'clock."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The first meal of the day. You \"have\" breakfast."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sausage",
+      "target": "sausage",
+      "register": "neutral",
+      "translations": ["sosis"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "The sausages are hot.",
+        "translation": "Sosis itu panas.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "SOSS-ij",
+      "source": "wiktionary:sausage",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sausage",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/sausage"
+        ],
+        "backTranslation": "sausage | The sausage is hot.",
+        "labelAudit": "In England usually made of pork, unless it says something else.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sausage."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/sausage."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): sausage | The sausage is hot."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: In England usually made of pork, unless it says something else."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mushroom",
+      "target": "mushroom",
+      "register": "neutral",
+      "translations": ["jamur"],
+      "pos": "noun",
+      "tags": ["food"],
+      "example": {
+        "target": "I like mushrooms.",
+        "translation": "Saya suka jamur.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "MUSH-room",
+      "source": "wiktionary:mushroom",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/mushroom",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/mushroom"
+        ],
+        "backTranslation": "mold | I like mushrooms.",
+        "labelAudit": "The kind you eat.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/mushroom."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/mushroom."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): mold | I like mushrooms."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The kind you eat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "queue",
+      "target": "queue",
+      "register": "neutral",
+      "translations": ["antrean", "mengantre"],
+      "pos": "noun",
+      "tags": ["market", "numbers"],
+      "example": {
+        "target": "The queue is long.",
+        "translation": "Antreannya panjang.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "pronunciation": "KYOO",
+      "source": "wiktionary:queue",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/queue",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/queue"
+        ],
+        "backTranslation": "queue; queue | The queue is long.",
+        "labelAudit": "A line of people waiting. Also the verb: \"to queue\". Americans say \"line\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/queue."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/queue."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): queue; queue | The queue is long."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A line of people waiting. Also the verb: \"to queue\". Americans say \"line\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "polite",
+      "target": "polite",
+      "register": "neutral",
+      "translations": ["sopan"],
+      "pos": "adj",
+      "tags": ["greetings", "market"],
+      "example": {
+        "target": "She is polite.",
+        "translation": "Dia sopan.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "puh-LYT",
+      "source": "wiktionary:polite",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/polite",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/polite"
+        ],
+        "backTranslation": "polite | He is polite.",
+        "labelAudit": "With good manners.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/polite."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/polite."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): polite | He is polite."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: With good manners."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "target": "first",
+      "register": "neutral",
+      "translations": ["pertama"],
+      "pos": "adj",
+      "tags": ["numbers", "market"],
+      "example": {
+        "target": "This is my first ticket.",
+        "translation": "Ini tiket pertama saya.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "FURST",
+      "source": "wiktionary:first",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/first",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/first"
+        ],
+        "backTranslation": "First | This is my first ticket.",
+        "labelAudit": "Before all others. In writing, \"1st\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/first."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/first."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): First | This is my first ticket."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Before all others. In writing, \"1st\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "weather",
+      "target": "weather",
+      "register": "neutral",
+      "translations": ["cuaca"],
+      "pos": "noun",
+      "tags": ["greetings"],
+      "example": {
+        "target": "The weather is good today.",
+        "translation": "Cuacanya bagus hari ini.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "WETH-uh",
+      "source": "wiktionary:weather",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/weather",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/weather"
+        ],
+        "backTranslation": "weather | The weather is nice today.",
+        "labelAudit": "Sun, rain, wind and so on, day by day. It has no plural.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/weather."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/weather."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): weather | The weather is nice today."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Sun, rain, wind and so on, day by day. It has no plural."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rain",
+      "target": "rain",
+      "register": "neutral",
+      "translations": ["hujan"],
+      "pos": "noun",
+      "tags": ["greetings"],
+      "example": {
+        "target": "I do not like rain.",
+        "translation": "Saya tidak suka hujan.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "RAYN",
+      "source": "wiktionary:rain",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/rain",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/rain"
+        ],
+        "backTranslation": "Rain | I don't like rain.",
+        "labelAudit": "Water falling from the clouds. Also the verb: \"it rains\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/rain."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/rain."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): Rain | I don't like rain."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Water falling from the clouds. Also the verb: \"it rains\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "umbrella",
+      "target": "umbrella",
+      "register": "neutral",
+      "translations": ["payung"],
+      "pos": "noun",
+      "tags": ["greetings", "market"],
+      "example": {
+        "target": "My umbrella is big.",
+        "translation": "Payung saya besar.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "um-BREL-uh",
+      "source": "wiktionary:umbrella",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/umbrella",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/umbrella"
+        ],
+        "backTranslation": "umbrella | My umbrella is big.",
+        "labelAudit": "Held over the head in the rain.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/umbrella."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/umbrella."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): umbrella | My umbrella is big."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Held over the head in the rain."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "blanket",
+      "target": "blanket",
+      "register": "neutral",
+      "translations": ["selimut"],
+      "pos": "noun",
+      "tags": ["family"],
+      "example": {
+        "target": "The baby has a new blanket.",
+        "translation": "Bayi itu punya selimut baru.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "BLANG-kit",
+      "source": "wiktionary:blanket",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/blanket",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/blanket"
+        ],
+        "backTranslation": "blanket | The baby has a new blanket.",
+        "labelAudit": "A warm cover for a bed.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/blanket."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/blanket."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): blanket | The baby has a new blanket."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A warm cover for a bed."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "colour",
+      "target": "colour",
+      "register": "neutral",
+      "translations": ["warna"],
+      "pos": "noun",
+      "tags": ["family", "ceremony"],
+      "example": {
+        "target": "I like this colour.",
+        "translation": "Saya suka warna ini.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "KUL-uh",
+      "source": "wiktionary:colour",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/colour",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/colour"
+        ],
+        "backTranslation": "color | I like this color.",
+        "labelAudit": "Red, blue and so on. Americans spell it \"color\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/colour."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/colour."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): color | I like this color."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Red, blue and so on. Americans spell it \"color\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sew",
+      "target": "sew",
+      "register": "neutral",
+      "translations": ["menjahit"],
+      "pos": "verb",
+      "tags": ["family"],
+      "example": {
+        "target": "My grandmother sews at home.",
+        "translation": "Nenek saya menjahit di rumah.",
+        "register": "neutral"
+      },
+      "cefr": "A2",
+      "pronunciation": "SOH",
+      "source": "wiktionary:sew",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sew",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/sew"
+        ],
+        "backTranslation": "sew | My grandmother sewed at home.",
+        "labelAudit": "To join cloth with a needle and thread. It sounds like \"so\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sew."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/sew."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): sew | My grandmother sewed at home."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: To join cloth with a needle and thread. It sounds like \"so\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bridge",
+      "target": "bridge",
+      "register": "neutral",
+      "translations": ["jembatan"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "The bridge is old.",
+        "translation": "Jembatan itu sudah tua.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "BRIJ",
+      "source": "wiktionary:bridge",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/bridge",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/bridge"
+        ],
+        "backTranslation": "bridge | The bridge is old.",
+        "labelAudit": "It carries a road or railway over water or another road.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/bridge."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/bridge."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): bridge | The bridge is old."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: It carries a road or railway over water or another road."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "target": "river",
+      "register": "neutral",
+      "translations": ["sungai"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "The river is near my house.",
+        "translation": "Sungai itu dekat dengan rumah saya.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "RIV-uh",
+      "source": "wiktionary:river",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/river",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/river"
+        ],
+        "backTranslation": "river | The river is close to my house.",
+        "labelAudit": "A wide, natural stream of water.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/river."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/river."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): river | The river is close to my house."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A wide, natural stream of water."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "boat",
+      "target": "boat",
+      "register": "neutral",
+      "translations": ["perahu", "kapal"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "We go by boat.",
+        "translation": "Kami naik perahu.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "BOHT",
+      "source": "wiktionary:boat",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/boat",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/boat"
+        ],
+        "backTranslation": "boat; boat | We took a boat.",
+        "labelAudit": "A small vessel on water. A very large one is a \"ship\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/boat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/boat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): boat; boat | We took a boat."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A small vessel on water. A very large one is a \"ship\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall",
+      "target": "wall",
+      "register": "neutral",
+      "translations": ["tembok", "dinding"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "The wall is old.",
+        "translation": "Tembok itu sudah tua.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "WAWL",
+      "source": "wiktionary:wall",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/wall",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/wall"
+        ],
+        "backTranslation": "wall; wall | The wall is old.",
+        "labelAudit": "Around a place (\"tembok\") or the side of a room (\"dinding\").",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/wall."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/wall."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): wall; wall | The wall is old."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Around a place (\"tembok\") or the side of a room (\"dinding\")."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "city",
+      "target": "city",
+      "register": "neutral",
+      "translations": ["kota"],
+      "pos": "noun",
+      "tags": ["transport"],
+      "example": {
+        "target": "Manchester is a big city.",
+        "translation": "Manchester adalah kota besar.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "SIT-ee",
+      "source": "wiktionary:city",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/city",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/city"
+        ],
+        "backTranslation": "city | Manchester is a big city.",
+        "labelAudit": "A large town.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/city."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/city."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): city | Manchester is a big city."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A large town."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "walk",
+      "target": "walk",
+      "register": "neutral",
+      "translations": ["berjalan", "berjalan kaki"],
+      "pos": "verb",
+      "tags": ["transport"],
+      "example": {
+        "target": "I walk to the station.",
+        "translation": "Saya berjalan kaki ke stasiun.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "WAWK",
+      "source": "wiktionary:walk",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/walk",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/walk"
+        ],
+        "backTranslation": "walk; on foot | I walked to the station.",
+        "labelAudit": "To go on foot.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/walk."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/walk."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): walk; on foot | I walked to the station."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: To go on foot."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "football",
+      "target": "football",
+      "register": "neutral",
+      "translations": ["sepak bola"],
+      "pos": "noun",
+      "tags": ["family", "numbers"],
+      "example": {
+        "target": "My brother likes football.",
+        "translation": "Adik laki-laki saya suka sepak bola.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "FUUT-bawl",
+      "source": "wiktionary:football",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/football",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/football"
+        ],
+        "backTranslation": "football | My little brother likes football.",
+        "labelAudit": "The game with eleven players a side. Americans call it \"soccer\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/football."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/football."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): football | My little brother likes football."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: The game with eleven players a side. Americans call it \"soccer\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "team",
+      "target": "team",
+      "register": "neutral",
+      "translations": ["tim"],
+      "pos": "noun",
+      "tags": ["numbers", "family"],
+      "example": {
+        "target": "Our team has eleven players.",
+        "translation": "Tim kami punya sebelas pemain.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "TEEM",
+      "source": "wiktionary:team",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/team",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/team"
+        ],
+        "backTranslation": "team | Our team has eleven players.",
+        "labelAudit": "A group who play or work together.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/team."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/team."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): team | Our team has eleven players."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: A group who play or work together."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "win",
+      "target": "win",
+      "register": "neutral",
+      "translations": ["menang"],
+      "pos": "verb",
+      "tags": ["numbers"],
+      "example": {
+        "target": "I want to win.",
+        "translation": "Saya ingin menang.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "WIN",
+      "source": "wiktionary:win",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/win",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/win"
+        ],
+        "backTranslation": "win | I want to win.",
+        "labelAudit": "To come first in a game. You \"win\" a game but \"beat\" the other team.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/win."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/win."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): win | I want to win."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: To come first in a game. You \"win\" a game but \"beat\" the other team."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fire",
+      "target": "fire",
+      "register": "neutral",
+      "translations": ["api"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "The fire is hot.",
+        "translation": "Api itu panas.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "FYUH",
+      "source": "wiktionary:fire",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/fire",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/fire"
+        ],
+        "backTranslation": "fire | The fire is hot.",
+        "labelAudit": "Flames and heat. Shouted alone, \"Fire!\" is a warning.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/fire."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/fire."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): fire | The fire is hot."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Flames and heat. Shouted alone, \"Fire!\" is a warning."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fireworks",
+      "target": "fireworks",
+      "register": "neutral",
+      "translations": ["kembang api"],
+      "pos": "noun",
+      "tags": ["ceremony"],
+      "example": {
+        "target": "The fireworks are beautiful.",
+        "translation": "Kembang api itu indah.",
+        "register": "neutral"
+      },
+      "cefr": "B1",
+      "pronunciation": "FYUH-wurks",
+      "source": "wiktionary:fireworks",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/fireworks",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/firework"
+        ],
+        "backTranslation": "firework | The fireworks were beautiful.",
+        "labelAudit": "Nearly always said in the plural.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/fireworks."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/firework."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): firework | The fireworks were beautiful."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: Nearly always said in the plural."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sky",
+      "target": "sky",
+      "register": "neutral",
+      "translations": ["langit"],
+      "pos": "noun",
+      "tags": ["ceremony", "transport"],
+      "example": {
+        "target": "The sky is blue.",
+        "translation": "Langit berwarna biru.",
+        "register": "neutral"
+      },
+      "cefr": "A1",
+      "pronunciation": "SKY",
+      "source": "wiktionary:sky",
+      "licence": "CC-BY-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": "claude",
+        "reviewedAt": "2026-12-26T02:09:59Z",
+        "notes": "Respelling checked against Wiktionary's British pronunciation.",
+        "sources": [
+          "https://en.wiktionary.org/wiki/sky",
+          "https://dictionary.cambridge.org/dictionary/english-indonesian/sky"
+        ],
+        "backTranslation": "sky | The sky is blue.",
+        "labelAudit": "What you see above you outdoors. Not \"heaven\".",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://en.wiktionary.org/wiki/sky."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Source recorded: https://dictionary.cambridge.org/dictionary/english-indonesian/sky."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Back-translation recorded (method: Google Cloud Translation: each translation, then the example): sky | The sky is blue."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Label audit recorded: What you see above you outdoors. Not \"heaven\"."
+          },
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Promoted from draft to claude-checked."
+          }
+        ]
+      }
     }
   ],
   "grammarNodes": [],
-  "cardSets": [],
-  "cultureCards": [],
+  "cardSets": [
+    {
+      "id": "foods-of-england",
+      "region": "england",
+      "bonus": 0.25
+    },
+    {
+      "id": "everyday-england",
+      "region": "england",
+      "bonus": 0.25
+    },
+    {
+      "id": "days-out-in-england",
+      "region": "england",
+      "bonus": 0.25
+    }
+  ],
+  "cultureCards": [
+    {
+      "id": "fish-and-chips",
+      "name": "Fish and chips",
+      "kind": "food",
+      "fact": "Fish and chips adalah ikan goreng tepung dengan kentang goreng. Makanan ini sering dibeli untuk dibawa pulang, lalu diberi garam dan cuka.",
+      "sensitivity": "An everyday takeaway. Nothing sacred or restricted.",
+      "region": "england",
+      "setId": "foods-of-england",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["potato", "salt", "dinner"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Fish_and_chips",
+          "https://www.historic-uk.com/CultureUK/Fish-Chips/"
+        ],
+        "backTranslation": "Fish and chips is battered fried fish with French fries. This dish is often bought to take home and then topped with salt and vinegar.",
+        "labelAudit": "The dish's own name. In England \"chips\" are fried potato sticks, not crisps. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "yorkshire-pudding",
+      "name": "Yorkshire pudding",
+      "kind": "food",
+      "fact": "Walaupun namanya puding, Yorkshire pudding biasanya bukan makanan penutup. Adonan telur, tepung, dan susu ini dipanggang, lalu dimakan dengan daging dan saus.",
+      "sensitivity": "An everyday dish. Nothing sacred or restricted.",
+      "region": "england",
+      "setId": "foods-of-england",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["meat", "flour", "oven"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Yorkshire_pudding",
+          "https://www.historic-uk.com/CultureUK/Yorkshire-Pudding/"
+        ],
+        "backTranslation": "Despite its name, Yorkshire pudding isn't usually a dessert. This mixture of eggs, flour, and milk is baked and then eaten with meat and gravy.",
+        "labelAudit": "The dish's own name. The fact says it is not the sweet \"puding\" an Indonesian reader expects. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cream-tea",
+      "name": "Cream tea",
+      "kind": "food",
+      "fact": "Cream tea adalah teh yang disajikan dengan scone, selai, dan krim kental. Menurut tradisi, orang Devon mengoleskan krim dulu, sedangkan orang Cornwall mengoleskan selai dulu.",
+      "sensitivity": "Tells both counties' ways and takes no side.",
+      "region": "england",
+      "setId": "foods-of-england",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["jam", "cream", "biscuit"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Cream_tea",
+          "https://www.travelawaits.com/2691694/devon-and-cornwall-england-cream-tea-debate/"
+        ],
+        "backTranslation": "Cream tea is tea served with scones, jam, and thick cream. Traditionally, Devonians spread the cream first, while Cornish people spread the jam first.",
+        "labelAudit": "The meal's own name. It is not tea with cream in it, which the fact makes clear. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cornish-pasty",
+      "name": "Cornish pasty",
+      "kind": "food",
+      "fact": "Cornish pasty adalah pastel panggang berisi daging sapi, kentang, dan bawang. Dulu makanan ini menjadi bekal para penambang di Cornwall.",
+      "sensitivity": "Names Cornwall as its home. It contains beef, and the fact says so.",
+      "region": "england",
+      "setId": "foods-of-england",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["beef", "onion", "pie"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Pasty",
+          "https://cornishpastyassociation.co.uk/about-the-pasty/"
+        ],
+        "backTranslation": "A Cornish pasty is a baked pastry filled with beef, potatoes, and onions. It was once a staple food for miners in Cornwall.",
+        "labelAudit": "The dish's own name: a \"pasty\" from Cornwall. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "full-english-breakfast",
+      "name": "Full English breakfast",
+      "kind": "food",
+      "fact": "Sarapan ini berisi telur goreng, kacang dengan saus tomat, jamur, tomat, dan roti panggang. Biasanya ada juga sosis dan bakon dari daging babi.",
+      "sensitivity": "It usually holds pork, which many Indonesian players do not eat. The fact says so plainly, and its words teach breakfast, sausage and mushroom, not pork.",
+      "region": "england",
+      "setId": "foods-of-england",
+      "tags": ["food"],
+      "bonus": 0.05,
+      "phrasePack": ["breakfast", "sausage", "mushroom"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Full_breakfast",
+          "https://en.wikivoyage.org/wiki/England"
+        ],
+        "backTranslation": "This breakfast consists of fried eggs, beans with tomato sauce, mushrooms, tomatoes, and toast. It usually also includes sausage and bacon.",
+        "labelAudit": "The meal's own name: \"full\" because it has many parts. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "queuing",
+      "name": "Antre",
+      "kind": "custom",
+      "fact": "Orang Inggris terkenal suka antre dengan rapi. Menyerobot antrean dianggap sangat tidak sopan.",
+      "sensitivity": "A gentle picture the English draw of themselves. It mocks nobody.",
+      "region": "england",
+      "setId": "everyday-england",
+      "tags": ["market", "numbers"],
+      "bonus": 0.05,
+      "phrasePack": ["queue", "polite", "first"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.bbc.co.uk/news/magazine-23087024",
+          "https://theculturetrip.com/europe/united-kingdom/articles/why-are-the-british-so-good-at-waiting-in-line"
+        ],
+        "backTranslation": "The British are known for their neat queues. Jumping in line is considered extremely rude.",
+        "labelAudit": "The custom of queuing, as a verb in everyday Indonesian. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "weather-talk",
+      "name": "Obrolan tentang cuaca",
+      "kind": "custom",
+      "fact": "Cuaca di Inggris sering berubah, jadi orang sering membicarakannya. Mengobrol tentang cuaca adalah cara mudah untuk mulai berbicara dengan orang yang belum dikenal.",
+      "sensitivity": "A gentle picture of small talk. It mocks nobody.",
+      "region": "england",
+      "setId": "everyday-england",
+      "tags": ["greetings"],
+      "bonus": 0.05,
+      "phrasePack": ["weather", "rain", "umbrella"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://www.bbc.com/future/article/20151214-why-do-brits-talk-about-the-weather-so-much",
+          "https://en.wikivoyage.org/wiki/United_Kingdom"
+        ],
+        "backTranslation": "The weather in England changes frequently, so people often talk about it. Chatting about the weather is an easy way to start a conversation with someone you don't know.",
+        "labelAudit": "Talk about the weather, as small talk. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "patchwork-quilt",
+      "name": "Selimut perca",
+      "kind": "motif",
+      "fact": "Selimut perca dibuat dari potongan-potongan kain yang dijahit menjadi satu pola. Kain sisa pun bisa dipakai.",
+      "sensitivity": "A household craft, open to everyone. The quilt block is already a recorded motif of this region (#110).",
+      "region": "england",
+      "setId": "everyday-england",
+      "tags": ["family", "ceremony"],
+      "bonus": 0.05,
+      "phrasePack": ["blanket", "colour", "sew"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Patchwork",
+          "https://www.vam.ac.uk/articles/an-introduction-to-quilting-and-patchwork"
+        ],
+        "backTranslation": "Patchwork quilts are made from pieces of fabric sewn together into a pattern. Scraps of fabric can also be used.",
+        "labelAudit": "A quilt sewn from scraps (\"perca\") of cloth. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tower-bridge",
+      "name": "Tower Bridge",
+      "kind": "place",
+      "fact": "Jembatan di London ini bisa terbuka di tengah supaya kapal tinggi bisa lewat. Tower Bridge dibuka pada tahun 1894.",
+      "sensitivity": "A road bridge. Nothing sacred or restricted.",
+      "region": "england",
+      "setId": "days-out-in-england",
+      "tags": ["transport"],
+      "bonus": 0.05,
+      "phrasePack": ["bridge", "river", "boat"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Tower_Bridge",
+          "https://www.towerbridge.org.uk/stories/why-does-tower-bridge-open"
+        ],
+        "backTranslation": "This bridge in London can open in the middle to allow tall ships to pass. Tower Bridge opened in 1894.",
+        "labelAudit": "The bridge's own name. It is not London Bridge, which is another bridge. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "york-city-walls",
+      "name": "Tembok Kota York",
+      "kind": "place",
+      "fact": "Kota York masih memiliki tembok dari abad pertengahan. Pengunjung bisa berjalan kaki di atasnya, kira-kira sejauh tiga kilometer.",
+      "sensitivity": "A public monument that is free to walk. Nothing sacred or restricted.",
+      "region": "england",
+      "setId": "days-out-in-england",
+      "tags": ["transport"],
+      "bonus": 0.05,
+      "phrasePack": ["wall", "city", "walk"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/York_city_walls",
+          "https://all.accor.com/a/en/limitless/thematics/outdoors/york-walls-walk.html"
+        ],
+        "backTranslation": "The city of York still retains its medieval walls. Visitors can walk along them for approximately three kilometers.",
+        "labelAudit": "The walls around the city of York, not the wall of a room. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "football",
+      "name": "Sepak bola",
+      "kind": "custom",
+      "fact": "Aturan resmi sepak bola pertama kali dibuat di London pada tahun 1863. Di Inggris, olahraga ini disebut football, bukan soccer.",
+      "sensitivity": "Claims the first official rules, which both sources give, and not that England invented every ball game.",
+      "region": "england",
+      "setId": "days-out-in-england",
+      "tags": ["family", "numbers"],
+      "bonus": 0.05,
+      "phrasePack": ["football", "team", "win"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Laws_of_the_Game_(association_football)",
+          "https://www.thefa.com/about-football-association/what-we-do/history"
+        ],
+        "backTranslation": "The first official rules of football were created in London in 1863. In England, the sport was called football, not soccer.",
+        "labelAudit": "The sport. American \"football\" is another game. The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bonfire-night",
+      "name": "Bonfire Night",
+      "kind": "festival",
+      "fact": "Setiap tanggal 5 November, orang Inggris menyalakan api unggun dan kembang api. Malam ini mengenang tahun 1605, ketika rencana untuk meledakkan gedung parlemen gagal.",
+      "sensitivity": "The day once carried hostility to Catholics, which has faded. The fact tells the plot and the fires, names no religion, and leaves out the burning of effigies.",
+      "region": "england",
+      "setId": "days-out-in-england",
+      "tags": ["ceremony"],
+      "bonus": 0.05,
+      "phrasePack": ["fire", "fireworks", "sky"],
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Guy_Fawkes_Night",
+          "https://www.english-heritage.org.uk/visit/inspire-me/5-things-the-real-story-of-bonfire-night/"
+        ],
+        "backTranslation": "Every November 5th, the British light bonfires and fireworks. This night commemorates the year 1605, when a plot to blow up the Houses of Parliament failed.",
+        "labelAudit": "The night's own name. A \"bonfire\" is a large fire outdoors (\"api unggun\"). The back-translation is the fact's.",
+        "history": [
+          {
+            "at": "2026-12-26T02:09:59Z",
+            "by": "claude",
+            "change": "Written from its sources; fact read back by Google Cloud Translation (#119)."
+          }
+        ]
+      }
+    }
+  ],
   "motifs": [
     {
       "id": "tartan",

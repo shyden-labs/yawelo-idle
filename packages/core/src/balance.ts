@@ -160,6 +160,8 @@ export interface Balance {
   };
 }
 
+// Source never imports test helpers, so this keeps its own copy of the
+// tests' `deepFreeze` (packages/core/test/deep-freeze.ts, #1317).
 function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
     for (const child of Object.values(value)) deepFreeze(child);
