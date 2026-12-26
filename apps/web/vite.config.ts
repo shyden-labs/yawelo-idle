@@ -24,7 +24,11 @@ export default defineConfig({
       build: {
         sourcemap: false,
         assetsDir: 'play/assets',
-        rolldownOptions: { input: 'play/index.html' },
+        // The coming-soon page, and the game at /play/game/ (#127), which
+        // the Worker serves only where GAME_PREVIEW is on.
+        rolldownOptions: {
+          input: ['play/index.html', 'play/game/index.html'],
+        },
       },
     },
   },
