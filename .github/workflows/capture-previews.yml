@@ -8,12 +8,10 @@ on:
 permissions: {}
 jobs:
   capture:
-    runs-on: ubuntu-26.04
+    # macOS, for the system font an Apple visitor sees: the Linux image
+    # has none of a visitor's fonts, so headings lost their bold.
+    runs-on: macos-15
     timeout-minutes: 15
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
-    env:
-      HOME: /root
     environment:
       name: dev
     permissions:
@@ -35,11 +33,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
-      # Root's git refuses a workspace the runner's user checked out ("not in
-      # a git directory"), and npm ci's prepare runs git (PR #1054).
-      - name: Mark the workspace safe for root's git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Chromium 2 250 15 npx --no playwright install chromium --only-shell
       - name: Get a DEV pass for the site’s dev door
         timeout-minutes: 1
         shell: bash
