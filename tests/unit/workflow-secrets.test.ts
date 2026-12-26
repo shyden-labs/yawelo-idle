@@ -149,7 +149,7 @@ describe('scanWorkflow', () => {
     `      - uses: actions/checkout@x\n        with:\n          persist-credentials: false\n${extra}`;
   const step = (run: string) => `${checkout()}      - run: ${run}\n`;
   const ALLOWED_ACTIONS =
-    'only actions/checkout and actions/setup-node may run here';
+    'only actions/checkout, actions/setup-node and fetch-node at its pinned commit may run here';
   const NO_PERMISSIONS =
     'pull_request_target: it sets no permissions map, so its token keeps the repository default; set one writing nothing but statuses';
 
@@ -220,6 +220,33 @@ describe('scanWorkflow', () => {
   it('lets setup-node take the version the job read from its own checkout', () => {
     const steps = `${checkout()}      - id: node\n        run: echo "version=1" >> "$GITHUB_OUTPUT"\n      - uses: actions/setup-node@x\n        with:\n          node-version: \${{ steps.node.outputs.version }}\n`;
     expect(problems(target(steps))).toEqual([]);
+  });
+
+  // fetch-node (#1255) runs only repo-template's reviewed script at one
+  // pinned commit, which downloads the version it is given from nodejs.org
+  // and checks its SHA-256. Here it restores nothing: a cache a pull request
+  // could have written must not reach a job holding a write token.
+  const FETCH_NODE =
+    'shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd';
+  const fetchNode = (uses: string, cache: string) =>
+    `${checkout()}      - id: node\n        run: echo "version=1" >> "$GITHUB_OUTPUT"\n      - uses: ${uses}\n        with:\n          node-version: \${{ steps.node.outputs.version }}\n          cache: '${cache}'\n`;
+
+  it('lets fetch-node at its pinned commit take the read version, restoring nothing (#1255)', () => {
+    expect(problems(target(fetchNode(FETCH_NODE, 'false')))).toEqual([]);
+  });
+
+  it('refuses fetch-node that restores the Actions cache (#1255)', () => {
+    expect(problems(target(fetchNode(FETCH_NODE, 'true')))).toEqual([
+      `pull_request_target: jobs.t restores the Actions cache with ${FETCH_NODE}, which a pull request's run could have written; set cache: 'false'`,
+    ]);
+  });
+
+  it('refuses fetch-node at any other ref (#1255)', () => {
+    const other = 'shyden-labs/repo-template/.github/actions/fetch-node@main';
+    expect(problems(target(fetchNode(other, 'false')))).toEqual([
+      `pull_request_target: jobs.t uses ${other}; ${ALLOWED_ACTIONS}`,
+      `pull_request_target: jobs.t puts an expression in a with: input of ${other}, where pull-request text could reach code; pass constants only`,
+    ]);
   });
 
   it('still refuses another step output in a setup-node input', () => {

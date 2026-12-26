@@ -1,8 +1,10 @@
 /**
  * The review tool's pages (#107; spec §5.4): the courses, then one item at a
- * time as a player reads it. Pages are plain HTML with links and one form, so
- * they run no script. Whatever the course files hold is written as text.
+ * time as a player reads it, with the owner's decision on it (#108). Pages are
+ * plain HTML; their one script, ./keys.js, only presses their own controls.
+ * Whatever the course files hold is written as text.
  */
+import { readFileSync } from 'node:fs';
 import {
   CONTENT_KINDS,
   loadCourse,
@@ -10,6 +12,8 @@ import {
   type LexiconEntry,
   type LoadError,
 } from '@yawelo-idle/content';
+import { motifSvg } from '@yawelo-idle/motifs';
+import { versionOf } from './decide.ts';
 
 /** A page the review tool answers with. */
 export interface Reply {
@@ -18,12 +22,20 @@ export interface Reply {
   readonly body: string;
 }
 
+/** A refused decision: why, and the item as it was typed. */
+export interface Refusal {
+  readonly status: number;
+  readonly message: string;
+  readonly item?: string;
+}
+
 /** The course files the tool may open: their names, and a read by name. */
 export interface Courses {
   readonly names: readonly string[];
   readonly read: (name: string) => string;
 }
 
+type Json = Readonly<Record<string, unknown>>;
 type Kind = (typeof CONTENT_KINDS)[number];
 type ItemOf<K extends Kind> = CoursePack[K][number];
 type Item = { [K in Kind]: { kind: K; item: ItemOf<K> } }[Kind];
@@ -52,6 +64,34 @@ const ENTITIES: Readonly<Record<string, string>> = {
 const esc = (text: string): string =>
   text.replace(/[&<>"']/g, (character) => ENTITIES[character] ?? character);
 
+const THEME = readFileSync(
+  new URL('../../packages/ui/src/theme.css', import.meta.url),
+  'utf8',
+);
+
+/** The game's colours (#125) in one rule of its sheet, as declarations. */
+const coloursOf = (rule: string): string => {
+  const from = THEME.indexOf(`\n${rule} {`);
+  if (from < 0) throw new Error(`theme.css has no ${rule}`);
+  return THEME.slice(THEME.indexOf('{', from) + 1, THEME.indexOf('}', from))
+    .split(';')
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => /^--[\w-]+: #\w+$/.test(declaration))
+    .map((declaration) => `${declaration};`)
+    .join(' ');
+};
+
+/** A motif in the colours its course is played in (#126; spec §5.4). */
+const picture = (
+  course: CoursePack,
+  { generator, palette, name }: ItemOf<'motifs'>,
+): string => {
+  const own =
+    course.id === 'id-en' ? coloursOf(":root[data-course='id-en']") : '';
+  return `<style>.motif { width: 12rem; height: 12rem; ${coloursOf(':root')} ${own} }</style>
+<div class="motif" role="img" aria-label="${esc(name)}">${motifSvg(generator, palette, 96)}</div>`;
+};
+
 const STYLE = `
 :root { color-scheme: light dark; }
 body { margin: 0 auto; max-width: 44rem; padding: 1rem; font: 1rem/1.5 system-ui, sans-serif;
@@ -62,11 +102,16 @@ form, nav { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; marg
 label { display: grid; }
 select, button { font: inherit; max-width: 100%; padding: 0.25rem 0.5rem; appearance: none;
   border: 1px solid #767676; border-radius: 0.25rem; background: #fff; color: #1a1a1a; }
+textarea, input { box-sizing: border-box; width: 100%; font: inherit; padding: 0.25rem 0.5rem;
+  border: 1px solid #767676; border-radius: 0.25rem; background: #fff; color: #1a1a1a; }
+textarea { min-height: 20rem; font-family: ui-monospace, monospace; font-size: 0.875rem; }
+summary { cursor: pointer; }
+[role='alert'] { border: 2px solid #b3261e; border-radius: 0.25rem; padding: 0.5rem; }
 article { border: 1px solid #767676; border-radius: 0.5rem; padding: 1rem; }
 @media (prefers-color-scheme: dark) {
   body { background: #121212; color: #ededed; }
   a { color: #a8c7fa; }
-  select, button { background: #1e1e1e; color: #ededed; }
+  select, button, textarea, input { background: #1e1e1e; color: #ededed; }
 }`;
 
 const page = (status: number, title: string, main: string): Reply => ({
@@ -78,6 +123,7 @@ const page = (status: number, title: string, main: string): Reply => ({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${esc(title)}</title>
+<script src="/keys.js"></script>
 <style>${STYLE}</style>
 </head>
 <body><main><h1>${esc(title)}</h1>${main}</main></body>
@@ -146,6 +192,7 @@ const shown = (course: CoursePack, { kind, item }: Item): string => {
     case 'motifs':
       return (
         heading(item.name) +
+        picture(course, item) +
         line(item.tradition) +
         named('Colours', item.palette.join(', ')) +
         line(item.sourceNote)
@@ -187,6 +234,21 @@ const addressOf = (name: string, filter: Filter, at: number): string => {
   return esc(`/course/${encodeURIComponent(name)}?${query.toString()}`);
 };
 
+/**
+ * Where a decision returns to: its course, with only the filter and position
+ * the page reads, so a posted address can never send the browser elsewhere.
+ */
+export function decisionReturn(name: string, query: URLSearchParams): string {
+  const kept = new URLSearchParams();
+  for (const key of [...FILTERS, 'at']) {
+    const value = query.get(key);
+    if (value !== null && value !== '') kept.set(key, value);
+  }
+  const rest = kept.toString();
+  const tail = rest === '' ? '' : `?${rest}`;
+  return `/course/${encodeURIComponent(name)}${tail}`;
+}
+
 const choice = (
   label: string,
   key: keyof Filter,
@@ -221,10 +283,65 @@ const filterForm = (items: readonly Item[], filter: Filter): string => {
   ].join('')}<button>Filter</button></form>`;
 };
 
+/** The item as its file writes it: the loader may order its fields anew. */
+const written = (json: unknown, { kind, item }: Item): Json => {
+  const items = (json as Readonly<Record<string, readonly Json[]>>)[kind];
+  return items?.find(({ id }) => id === item.id) ?? {};
+};
+
+/** The owner's decision on an item: three forms, sent to the page they are on. */
+const decisions = (
+  action: string,
+  { kind, item }: Item,
+  own: Json,
+  refusal?: Refusal,
+): string => {
+  const form = (inside: string): string =>
+    `<form method="post" action="${action}">${[
+      ['kind', kind],
+      ['id', item.id],
+      ['version', versionOf(own)],
+    ]
+      .map(
+        ([key = '', value = '']) =>
+          `<input type="hidden" name="${key}" value="${esc(value)}">`,
+      )
+      .join('')}${inside}</form>`;
+  const fields = Object.fromEntries(
+    Object.entries(own).filter(([key]) => key !== 'review'),
+  );
+  return `<section aria-label="Decide">
+${form('<button name="action" value="approve" aria-keyshortcuts="a">Approve <kbd>A</kbd></button>')}
+<details id="edit"${refusal?.item === undefined ? '' : ' open'}><summary aria-keyshortcuts="e">Edit <kbd>E</kbd></summary>
+${form(`<label>The item<textarea name="item" spellcheck="false">
+${esc(refusal?.item ?? JSON.stringify(fields, null, 2))}</textarea></label><button name="action" value="edit">Save the edit</button>`)}</details>
+<details id="reject"><summary aria-keyshortcuts="r">Reject <kbd>R</kbd></summary>
+${form('<label>Reason<input name="reason" required></label><button name="action" value="reject">Reject the item</button>')}</details>
+</section>`;
+};
+
+const historyOf = ({ item }: Item): string => {
+  const { history } = item.review;
+  return history.length === 0
+    ? ''
+    : `<h3>History</h3>${list(
+        history.map(({ at, by, change }) =>
+          esc(`${at.slice(0, 10)} ${by}: ${change}`),
+        ),
+      )}`;
+};
+
+/** A loaded course with the JSON its file holds. */
+interface Opened {
+  readonly course: CoursePack;
+  readonly json: unknown;
+}
+
 const coursePage = (
   name: string,
-  course: CoursePack,
+  { course, json }: Opened,
   query: URLSearchParams,
+  refusal?: Refusal,
 ): Reply => {
   const items = itemsOf(course);
   const filter: Filter = {
@@ -235,20 +352,29 @@ const coursePage = (
   const found = items.filter(matches(filter));
   const at = positionIn(query.get('at'), found.length);
   const entry = found[at - 1];
-  const top = `<p><a href="/">All courses</a></p>${filterForm(items, filter)}`;
+  const alert =
+    refusal === undefined ? '' : `<p role="alert">${esc(refusal.message)}</p>`;
+  const top = `<p><a href="/">All courses</a></p>${filterForm(items, filter)}${alert}`;
+  const status = refusal?.status ?? 200;
   if (entry === undefined)
-    return page(200, name, `${top}${line('No item matches.')}`);
-  const link = (to: number, rel: string, text: string): string =>
+    return page(status, name, `${top}${line('No item matches.')}`);
+  const link = (
+    to: number,
+    rel: string,
+    text: string,
+    key: string,
+    arrow: string,
+  ): string =>
     to < 1 || to > found.length
       ? ''
-      : `<a rel="${rel}" href="${addressOf(name, filter, to)}">${text}</a>`;
+      : `<a rel="${rel}" href="${addressOf(name, filter, to)}" aria-keyshortcuts="${key}">${text} <kbd aria-hidden="true">${arrow}</kbd></a>`;
   const { review } = entry.item;
   const tags = tagsOf(entry);
   return page(
-    200,
+    status,
     name,
-    `${top}<nav aria-label="Items">${link(at - 1, 'prev', 'Previous')}<span>${String(at)} of ${String(found.length)}</span>${link(at + 1, 'next', 'Next')}</nav>
-<article>${line(KIND_NAMES[entry.kind])}${shown(course, entry)}${tags.length === 0 ? '' : named('Tags', tags.join(', '))}${named('Status', review.status)}</article>`,
+    `${top}<nav aria-label="Items">${link(at - 1, 'prev', 'Previous', 'ArrowLeft', '←')}<span>${String(at)} of ${String(found.length)}</span>${link(at + 1, 'next', 'Next', 'ArrowRight', '→')}</nav>
+<article>${line(KIND_NAMES[entry.kind])}${shown(course, entry)}${tags.length === 0 ? '' : named('Tags', tags.join(', '))}${named('Status', review.status)}${historyOf(entry)}</article>${decisions(addressOf(name, filter, at), entry, written(json, entry), refusal)}`,
   );
 };
 
@@ -271,7 +397,11 @@ const parsed = (text: string): { json: unknown } | { error: string } => {
  * Answers one address. A course is found by matching the address against the
  * known names, so no part of an address ever becomes a file path.
  */
-export function respond(url: string, { names, read }: Courses): Reply {
+export function respond(
+  url: string,
+  { names, read }: Courses,
+  refusal?: Refusal,
+): Reply {
   const [path = '', query = ''] = url.split('?', 2);
   if (path === '/')
     return page(
@@ -293,7 +423,12 @@ export function respond(url: string, { names, read }: Courses): Reply {
   if ('error' in file) return refused(name, [file.error]);
   const loaded = loadCourse(file.json);
   return loaded.ok
-    ? coursePage(name, loaded.course, new URLSearchParams(query))
+    ? coursePage(
+        name,
+        { course: loaded.course, json: file.json },
+        new URLSearchParams(query),
+        refusal,
+      )
     : refused(
         name,
         loaded.errors.map(({ message }: LoadError) => message),

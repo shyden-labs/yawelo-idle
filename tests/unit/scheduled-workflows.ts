@@ -24,7 +24,7 @@ import { isRecord } from './workflow-secrets';
  */
 export const SCHEDULED_ENVIRONMENTS: readonly string[] = ['dev'];
 
-export interface ScheduleFinding {
+interface ScheduleFinding {
   readonly file: string;
   readonly job: string;
   readonly problem: string;

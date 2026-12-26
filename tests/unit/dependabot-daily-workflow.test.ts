@@ -26,10 +26,10 @@ describe('the daily Dependabot check (#458)', () => {
     });
   });
 
-  it('runs only on develop, within five minutes', () => {
+  it('runs only on develop, within ten minutes (room for fetch-node, #1255)', () => {
     const job = onlyJob(FILE, 'check');
     expect(job.if).toBe("github.ref == 'refs/heads/develop'");
-    expect(job['timeout-minutes']).toBe(5);
+    expect(job['timeout-minutes']).toBe(10);
   });
 
   it('may read runs and write issues, nothing more', () => {

@@ -21,7 +21,7 @@ import { parse } from 'yaml';
  * (the source-text rule, applied by construction).
  */
 
-export const PROTECTED_ENVIRONMENTS = [
+const PROTECTED_ENVIRONMENTS = [
   'dev',
   'test',
   'production',
@@ -84,8 +84,24 @@ function environmentName(environment: Yaml): string | undefined {
   return undefined;
 }
 
+/**
+ * repo-template's fetch-node at one pinned commit (#1255): it runs only that
+ * reviewed script, which downloads the version it is given from nodejs.org
+ * and checks the file's SHA-256.
+ */
+const FETCH_NODE =
+  'shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd';
+
 /** The actions a pull_request_target step may use: each runs only what its inputs name. */
 const TARGET_ACTIONS = ['actions/checkout@', 'actions/setup-node@'] as const;
+
+const isTargetAction = (uses: string): boolean =>
+  uses === FETCH_NODE ||
+  TARGET_ACTIONS.some((action) => uses.startsWith(action));
+
+/** setup-node and fetch-node may take the job's read version. */
+const takesReadVersion = (uses: string): boolean =>
+  uses.startsWith('actions/setup-node@') || uses === FETCH_NODE;
 /** A tool that can fetch code, standing as a command word in a shell line. */
 const FETCHING_TOOL = /(?:^|[\s;&|(`$])(?:git|gh|curl|wget)(?=\s|$)/m;
 const ONLY_STATUSES = 'only statuses may be written';
@@ -102,7 +118,7 @@ const hasExpression = (value: Yaml): boolean =>
 const READ_VERSION = '${{ steps.node.outputs.version }}';
 
 const withoutReadVersion = (uses: string, inputs: Yaml): Yaml =>
-  uses.startsWith('actions/setup-node@') &&
+  takesReadVersion(uses) &&
   isRecord(inputs) &&
   inputs['node-version'] === READ_VERSION
     ? { ...inputs, 'node-version': '' }
@@ -126,9 +142,18 @@ function targetStepProblems(id: string, step: Yaml): string[] {
   }
   if (typeof step.uses !== 'string') return problems;
   const uses = step.uses;
-  if (!TARGET_ACTIONS.some((action) => uses.startsWith(action))) {
+  if (!isTargetAction(uses)) {
     problems.push(
-      `jobs.${id} uses ${uses}; only actions/checkout and actions/setup-node may run here`,
+      `jobs.${id} uses ${uses}; only actions/checkout, actions/setup-node and fetch-node at its pinned commit may run here`,
+    );
+  }
+  if (
+    uses === FETCH_NODE &&
+    isRecord(step.with) &&
+    step.with.cache !== 'false'
+  ) {
+    problems.push(
+      `jobs.${id} restores the Actions cache with ${uses}, which a pull request's run could have written; set cache: 'false'`,
     );
   }
   if (hasExpression(withoutReadVersion(uses, step.with))) {

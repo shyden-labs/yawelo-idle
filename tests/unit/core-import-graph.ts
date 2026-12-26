@@ -18,7 +18,7 @@ import { lineOf } from './line-of';
  */
 
 /** One relative import or export declaration. */
-export interface RelativeImport {
+interface RelativeImport {
   /** The specifier as written: `'./sim'`. */
   readonly specifier: string;
   /** False for a type-only declaration, which carries no value and is no edge. */

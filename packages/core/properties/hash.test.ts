@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkHashOfStateAlone } from '../test/hash-laws';
 
 /**
@@ -9,9 +9,9 @@ import { checkHashOfStateAlone } from '../test/hash-laws';
  */
 
 describe('stateHash', () => {
-  it('is a function of the state alone, for any seed and wall time', () => {
+  it('is a function of the state alone, for any seed and wall time', async () => {
     let reached = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 2 ** 31 }),
         fc.integer({ min: 0, max: 2 ** 45 }),

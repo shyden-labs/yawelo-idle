@@ -41,6 +41,8 @@ const TSCONFIGS = [
   'packages/core/tsconfig.json',
   'packages/lockdown/test/tsconfig.json',
   'packages/lockdown/tsconfig.json',
+  'packages/motifs/test/tsconfig.json',
+  'packages/motifs/tsconfig.json',
   'packages/platform/tsconfig.json',
   'packages/progress/tsconfig.json',
   'packages/save/properties/tsconfig.json',

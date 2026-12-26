@@ -23,7 +23,7 @@ import { DOOR_SECRET_HEADER } from '../../../door/worker/door';
  * a stand-in game, and a fresh RSA key pair for the App, so no private key is
  * ever committed. Each file makes its own, so no state crosses files.
  */
-export const DOOR_SECRET = 'test-only-door-secret';
+const DOOR_SECRET = 'test-only-door-secret';
 
 /**
  * `init` as the door sends it: the dev origin requires its door (#1078), and
@@ -41,7 +41,7 @@ export function throughDoor<T extends { headers?: unknown }>(
     },
   };
 }
-export const WEBHOOK_SECRET = 'test-webhook-secret';
+const WEBHOOK_SECRET = 'test-webhook-secret';
 
 export type RoadmapWorld = ReturnType<typeof roadmapWorld>;
 

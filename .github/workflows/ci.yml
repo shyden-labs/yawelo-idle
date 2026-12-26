@@ -63,14 +63,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Node's download, kept between runs under its exact version (#1118,
-      # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
-      # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        timeout-minutes: 5
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
         with:
-          path: /__t/node/${{ steps.node.outputs.version }}
-          key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
@@ -227,14 +224,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Node's download, kept between runs under its exact version (#1118,
-      # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
-      # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        timeout-minutes: 5
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
         with:
-          path: /__t/node/${{ steps.node.outputs.version }}
-          key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
@@ -312,8 +306,19 @@ jobs:
         run: npm run test:engines
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
         timeout-minutes: 1
+        id: web
         if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:web
+      # A failing picture leaves what the browser painted beside the one it
+      # was compared with (#126).
+      - name: Upload the failing tests' pictures
+        if: ${{ steps.classify.outputs.scope != 'docs-only' && failure() && steps.web.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-failures
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: error
       # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
       # is over 3 times it (#476).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
@@ -351,14 +356,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Node's download, kept between runs under its exact version (#1118,
-      # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
-      # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        timeout-minutes: 5
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
         with:
-          path: /__t/node/${{ steps.node.outputs.version }}
-          key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         timeout-minutes: 5
         with:
