@@ -61,6 +61,15 @@ describe('the game page at /play/game/ (#127)', () => {
     expect(document.documentElement.lang).toBe('id');
   });
 
+  it('follows the language the screen speaks before the player starts (AC3)', async () => {
+    page('en-GB');
+    await load();
+    choose('course', 'id-en');
+    expect(document.documentElement.lang).toBe('id');
+    choose('locale', 'en');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
   it('refuses a page with no #app element, naming it', async () => {
     page('en-GB');
     document.body.innerHTML = '';

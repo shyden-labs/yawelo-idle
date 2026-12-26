@@ -20,6 +20,19 @@ function view(locale: UiLocale) {
   return { root: target, onstart };
 }
 
+/** The screen with a listener for the language it speaks (AC3). */
+function heard(locale: UiLocale) {
+  const onlocale = vi.fn<(spoken: UiLocale) => void>();
+  const target = document.createElement('div');
+  document.body.append(target);
+  mounted = mount(StartScreen, {
+    target,
+    props: { locale, onstart: vi.fn(), onlocale },
+  });
+  flushSync();
+  return { root: target, onlocale };
+}
+
 const radio = (root: HTMLElement, name: string, value: string) => {
   const input = root.querySelector<HTMLInputElement>(
     `input[name="${name}"][value="${value}"]`,
@@ -59,7 +72,8 @@ describe('the first-launch screen (#127 AC1)', () => {
     const { root } = view(locale);
     expect(legends(root)).toEqual(legend);
     expect(root.querySelector('button')?.textContent).toBe(button);
-    expect(root.querySelector('section')?.getAttribute('lang')).toBe(locale);
+    expect(root.querySelector('main')?.getAttribute('lang')).toBe(locale);
+    expect(root.querySelector('main > h1')?.textContent).toBe('Yawelo Idle');
   });
 
   it('offers both courses and both languages, each language in its own words', () => {
@@ -109,7 +123,7 @@ describe('the first-launch screen (#127 AC1)', () => {
     pick(root, 'locale', 'id');
     pick(root, 'course', 'en-id');
     expect(radio(root, 'locale', 'id').checked).toBe(true);
-    expect(root.querySelector('section')?.getAttribute('lang')).toBe('id');
+    expect(root.querySelector('main')?.getAttribute('lang')).toBe('id');
     start(root);
     expect(onstart).toHaveBeenCalledWith({ course: 'en-id', locale: 'id' });
   });
@@ -120,5 +134,22 @@ describe('the first-launch screen (#127 AC1)', () => {
     start(root);
     start(root);
     expect(onstart).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the language the first-launch screen speaks (#127 AC3)', () => {
+  it('is reported when the screen opens, and at each change, once each', () => {
+    const { root, onlocale } = heard('en');
+    expect(onlocale.mock.calls).toEqual([['en']]);
+    pick(root, 'course', 'id-en');
+    expect(onlocale.mock.calls).toEqual([['en'], ['id']]);
+    pick(root, 'locale', 'en');
+    expect(onlocale.mock.calls).toEqual([['en'], ['id'], ['en']]);
+  });
+
+  it('is not reported again when a choice leaves it the same', () => {
+    const { root, onlocale } = heard('id');
+    pick(root, 'course', 'id-en');
+    expect(onlocale.mock.calls).toEqual([['id']]);
   });
 });

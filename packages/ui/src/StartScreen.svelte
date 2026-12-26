@@ -15,8 +15,16 @@
     /** The language the screen opens in, before any choice. */
     locale: UiLocale;
     onstart: (choice: StartChoice) => void;
+    /** Told the language the screen speaks: as it opens, and at each change. */
+    onlocale?: (locale: UiLocale) => void;
   }
-  const { locale: opening, onstart }: Props = $props();
+  const { locale: opening, onstart, onlocale }: Props = $props();
+  // The language the screen speaks, told as it opens and each time it
+  // changes: `locale` is derived, so a choice that leaves it the same is
+  // not told again.
+  $effect(() => {
+    onlocale?.(locale);
+  });
 
   const courseLabels: Readonly<Record<CourseId, UiKey>> = {
     'en-id': 'start.learnIndonesian',
@@ -45,7 +53,8 @@
   );
 </script>
 
-<section lang={locale}>
+<main lang={locale}>
+  <h1>{t(locale, 'game.name')}</h1>
   <fieldset>
     <legend>{t(locale, 'start.course')}</legend>
     {#each COURSES as id (id)}
@@ -83,4 +92,4 @@
   >
     {t(locale, 'start.play')}
   </button>
-</section>
+</main>
