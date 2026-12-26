@@ -19,6 +19,7 @@ const COMPONENTS = [
   'packages/ui/src/SaveNotice.svelte',
   'packages/ui/src/Shell.svelte',
   'packages/ui/src/ShownNum.svelte',
+  'packages/ui/src/StartScreen.svelte',
 ] as const;
 
 const lines = (found: ReturnType<typeof rawText>): string[] =>

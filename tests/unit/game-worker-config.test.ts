@@ -16,7 +16,11 @@ describe('the game Worker’s cf config (#1238)', () => {
         previewUrls: false,
         // So every response carries the policy, files included (#123).
         assets: { runWorkerFirst: true },
-        env: { ASSETS: { type: 'assets' } },
+        env: {
+          ASSETS: { type: 'assets' },
+          // The unfinished game at /play/game/, on DEV alone (#127).
+          GAME_PREVIEW: { type: 'text', value: 'on' },
+        },
       },
     });
   });

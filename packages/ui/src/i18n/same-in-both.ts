@@ -6,4 +6,8 @@ import type { UiKey } from './catalogue';
  */
 export const sameInBoth: Readonly<Partial<Record<UiKey, string>>> = {
   'game.name': 'The game’s name, never translated (DO_NOT_TRANSLATE).',
+  'language.en':
+    'A language’s own name for itself, shown the same in either UI so a player who reads only that language can find it (#127).',
+  'language.id':
+    'A language’s own name for itself, shown the same in either UI so a player who reads only that language can find it (#127).',
 };

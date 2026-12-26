@@ -38,6 +38,7 @@ const COMPONENTS = [
   'packages/ui/src/SaveNotice.svelte',
   'packages/ui/src/Shell.svelte',
   'packages/ui/src/ShownNum.svelte',
+  'packages/ui/src/StartScreen.svelte',
   'packages/ui/test/fixtures/Counter.svelte',
 ] as const;
 const WORKSPACES = ['apps/site', 'packages/ui'] as const;

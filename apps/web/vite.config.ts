@@ -2,6 +2,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { commitStamp } from './commit-stamp.ts';
+import { gamePage } from './game-page.ts';
 
 /**
  * The game is served under `/play/` (website spec §7.2). A built file sits in
@@ -15,6 +16,7 @@ export default defineConfig({
     cloudflare(),
     svelte(),
     commitStamp(process.env.YAWELO_IDLE_COMMIT),
+    gamePage(process.env.YAWELO_IDLE_COMMIT),
   ],
   // The Worker suites' coverage is read back through the Worker's map (#1093);
   // the game's own files carry none.
@@ -24,6 +26,7 @@ export default defineConfig({
       build: {
         sourcemap: false,
         assetsDir: 'play/assets',
+        // The coming-soon page; gamePage builds /play/game/ after it.
         rolldownOptions: { input: 'play/index.html' },
       },
     },

@@ -20,7 +20,12 @@ export default defineConfig(({ mode }) => {
       // Its script runs before its files, so every response carries the
       // Content Security Policy (#123).
       assets: { runWorkerFirst: true },
-      env: { ASSETS: bindings.assets() },
+      env: {
+        ASSETS: bindings.assets(),
+        // The unfinished game at /play/game/, on DEV alone (#127; Shyden,
+        // 2026-12-26). A TEST or PROD mode leaves it out.
+        GAME_PREVIEW: bindings.text('on'),
+      },
     },
   };
 });

@@ -31,6 +31,9 @@ const checked = checkedOn('2026-11-14T06:25:00Z', '#104');
 /** The save notice's lines (docs/translations/2026-11-17-save-notice-id.md). */
 const checkedSave = checkedOn('2026-11-16T23:18:37Z', '#160');
 
+/** The first-launch screen's lines (docs/translations/2026-12-26-start-screen-id.md). */
+const checkedStart = checkedOn('2026-12-26T13:35:00Z', '#127');
+
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 
@@ -105,5 +108,47 @@ export const review: Readonly<Record<UiKey, Review>> = {
     '{mantissa} times ten to the power {exponent}',
     null,
     'What a screen reader says for a number too big or too small for words, such as 1.5e400 (#129 AC3). KBBI: pangkat, in mathematics, a number multiplied by itself; kali “perbanyakan”. Google’s own English-to-Indonesian is the same text, word for word.',
+  ),
+  'start.course': checkedStart(
+    ['kbbi:mempelajari', 'google:en-id'],
+    'What do you want to learn?',
+    null,
+    'The course question on the first-launch screen (#127 AC1). Google’s own English-to-Indonesian used the informal kamu; Anda keeps the register of the game’s other strings. KBBI: mempelajari “belajar (sesuatu) dengan sungguh-sungguh”.',
+  ),
+  'start.learnIndonesian': checkedStart(
+    ['kbbi:belajar', 'google:en-id'],
+    'Learn Indonesian',
+    'A choice label for the en-id course: “Belajar” (learn) plus the language’s name, as in the course’s own description; bahasa in lower case as the game’s other Indonesian writes it.',
+    'KBBI: belajar “berusaha memperoleh kepandaian atau ilmu”. Google capitalised Bahasa.',
+  ),
+  'start.learnEnglish': checkedStart(
+    ['kbbi:belajar', 'google:en-id'],
+    'Learn English',
+    'A choice label for the id-en course: “Belajar” (learn) plus “bahasa Inggris”, the usual Indonesian name for English.',
+    'KBBI: belajar “berusaha memperoleh kepandaian atau ilmu”. Google capitalised Bahasa.',
+  ),
+  'start.language': checkedStart(
+    ['kbbi:permainan', 'google:en-id'],
+    'Game language',
+    'A group label above the two language choices: bahasa (language) of the permainan (game), the same words Google chose.',
+    'KBBI: permainan “sesuatu yang digunakan untuk bermain”.',
+  ),
+  'start.play': checkedStart(
+    ['kbbi:mulai', 'kbbi:bermain', 'google:en-id'],
+    'Start playing',
+    'The button that starts the game after the choices; “Mulai” as in the catalogue’s “Mulai permainan baru”.',
+    'KBBI: mulai “mengawali berbuat”; bermain “melakukan sesuatu untuk bersenang-senang”.',
+  ),
+  'language.en': checkedStart(
+    ['site-copy:languageName', 'google:id-en'],
+    'English',
+    'English’s own name, shown untranslated in both UIs so an English reader finds it (same-in-both.ts).',
+    'An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName).',
+  ),
+  'language.id': checkedStart(
+    ['site-copy:languageName', 'google:id-en'],
+    'Indonesian',
+    'Indonesian’s own name, “Bahasa Indonesia”, shown untranslated in both UIs so an Indonesian reader finds it (same-in-both.ts).',
+    'An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName). Google reads it back as Indonesian.',
   ),
 };
