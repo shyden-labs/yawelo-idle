@@ -89,3 +89,8 @@ shydesk-support {
 [data-support-failed] {
   color: var(--error);
 }
+
+/* Scratch mutation (#1249 AC3): links lose their underline. */
+a {
+  text-decoration: none;
+}
