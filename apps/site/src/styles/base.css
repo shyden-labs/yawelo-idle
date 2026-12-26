@@ -1,0 +1,8 @@
+/* The look of every page on the Base layout (#1249): to be written. */
+:root {
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+  }
+}
