@@ -17,7 +17,7 @@
 </script>
 
 <main>
-  <header>
+  <header title="Planted words">
     <Motif id="kawung" palette={['bg', 'gold', 'jawa-accent']} />
     <h1>{t('en', 'game.name')}</h1>
   </header>
