@@ -87,6 +87,8 @@ for (const { course, media } of CASES)
       [SHEET, course] as const,
     );
     // Same browser, same container: only antialiasing may differ, a little.
+    // One token's swatch is about 640 of the sheet's ~250,000 points, so the
+    // ratio stays below it: at 1% a whole changed colour passed (PR #1345).
     await expect(page.locator('#token-sheet')).toHaveScreenshot(
       [
         'token-sheet',
@@ -94,6 +96,6 @@ for (const { course, media } of CASES)
         testInfo.project.name,
         `${course}-${media}.png`,
       ],
-      { threshold: 0.1, maxDiffPixelRatio: 0.01 },
+      { threshold: 0.1, maxDiffPixelRatio: 0.001 },
     );
   });
