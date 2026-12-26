@@ -52,7 +52,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/test-server": "^0.3.2",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@shyden-labs/playwright-devices": ">=0.3.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/istanbul-lib-coverage": "^2.0.6",
