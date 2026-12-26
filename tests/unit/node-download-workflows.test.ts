@@ -6,35 +6,95 @@ import { workflow, workflowFiles, type WorkflowJob } from './workflow-file';
  * repo-template's fetch-node action (#1255, shyden-labs/repo-template#415):
  * a stalled download is tried again within its step, at most three times,
  * each try time-limited and named, so actions/setup-node downloads nothing.
- * A job with an environment (a deploy, a release, a credential) restores
- * nothing from the Actions cache (zizmor's cache-poisoning audit).
+ * Only a job holding no environment, secret or write permission, in a
+ * workflow neither run by pull_request_target nor granting a write, restores
+ * Node from the Actions cache (#1118; zizmor's cache-poisoning audit).
  */
 
 /** repo-template v0.5.0, the first release holding fetch-node. */
 const FETCH_NODE =
   'shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd';
 
+/**
+ * fetch-node's longest run: a cache restore given up after a minute, then
+ * three tries of at most 10 + 20 s (checksums) and 10 + 60 s (Node), 15 s
+ * apart (fetch-node.sh at v0.5.0): 60 + 3 * 100 + 2 * 15 = 390 s. A job must
+ * outlast it with time to spare, so the named failure is what stops it.
+ */
+const FETCH_NODE_LONGEST_S = 390;
+const MIN_JOB_MINUTES = 10;
+
+const writes = (permissions: unknown): boolean =>
+  permissions === 'write-all' ||
+  (typeof permissions === 'object' &&
+    permissions !== null &&
+    Object.values(permissions).includes('write'));
+
+/**
+ * Only a job holding no environment, secret or write permission, in a
+ * workflow neither run by pull_request_target nor granting a write, restores
+ * Node from the Actions cache (#1118's rule).
+ */
+const mayRestore = (job: WorkflowJob, target: boolean): boolean =>
+  !target &&
+  job.environment === undefined &&
+  !/\$\{\{\s*secrets\./.test(JSON.stringify(job)) &&
+  !writes(job.permissions);
+
 const isSetupNode = (uses: string | undefined): boolean =>
   uses?.startsWith('actions/setup-node@') ?? false;
 
 /** Every job of ours that sets up Node, as `file: job`. */
-const nodeJobs: readonly (readonly [string, string, WorkflowJob])[] =
-  workflowFiles().flatMap((file) =>
-    Object.entries(workflow(file).jobs ?? {})
+const nodeJobs: readonly (readonly [string, string, WorkflowJob, boolean])[] =
+  workflowFiles().flatMap((file) => {
+    const parsed = workflow(file);
+    const target =
+      JSON.stringify(parsed.on ?? '').includes('pull_request_target') ||
+      writes(parsed.permissions);
+    return Object.entries(parsed.jobs ?? {})
       .filter(([, job]) => (job.steps ?? []).some((s) => isSetupNode(s.uses)))
-      .map(([id, job]) => [file, id, job] as const),
-  );
+      .map(([id, job]) => [file, id, job, target] as const);
+  });
 
 describe('Node is fetched before it is set up (#1255)', () => {
   it('finds the jobs that set up Node', () => {
     expect(nodeJobs.length).toBeGreaterThan(10);
   });
 
+  it('leaves a job at least its minimum after fetch-node at its longest', () => {
+    expect(MIN_JOB_MINUTES * 60).toBeGreaterThan(FETCH_NODE_LONGEST_S + 120);
+  });
+
   it.each(nodeJobs.map(([file, id, job]) => [`${file}: ${id}`, job] as const))(
-    '%s runs fetch-node at v0.5.0 just before each setup-node, on the same version',
+    '%s keeps no Node cache of its own beside fetch-node (#1118 moved into it)',
     (_where, job) => {
+      expect(
+        (job.steps ?? []).filter(
+          (s) =>
+            s.uses?.startsWith('actions/cache@') === true &&
+            JSON.stringify(s.with?.['path'] ?? '').includes('/node/'),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(
+    nodeJobs.map(
+      ([file, id, job, target]) => [`${file}: ${id}`, job, target] as const,
+    ),
+  )('%s has a time limit of at least the minimum', (_where, job) => {
+    expect(job['timeout-minutes']).toBeGreaterThanOrEqual(MIN_JOB_MINUTES);
+  });
+
+  it.each(
+    nodeJobs.map(
+      ([file, id, job, target]) => [`${file}: ${id}`, job, target] as const,
+    ),
+  )(
+    '%s runs fetch-node at v0.5.0 just before each setup-node, on the same version',
+    (_where, job, target) => {
       const steps = job.steps ?? [];
-      const cache = job.environment === undefined ? 'true' : 'false';
+      const cache = mayRestore(job, target) ? 'true' : 'false';
       for (const [index, step] of steps.entries()) {
         if (!isSetupNode(step.uses)) continue;
         const before = steps[index - 1];
