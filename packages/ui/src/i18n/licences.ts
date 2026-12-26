@@ -21,4 +21,5 @@ export const licences: Readonly<
   'save.allDamaged': ORIGINAL,
   'save.startNew': ORIGINAL,
   'save.keepAndClose': ORIGINAL,
+  'number.timesTenToThe': ORIGINAL,
 };

@@ -31,6 +31,9 @@ const checked = checkedOn('2026-11-14T06:25:00Z', '#104');
 /** The save notice's lines (docs/translations/2026-11-17-save-notice-id.md). */
 const checkedSave = checkedOn('2026-11-16T23:18:37Z', '#160');
 
+/** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
+const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
+
 export const review: Readonly<Record<UiKey, Review>> = {
   'game.name': checked(
     ['operator:do-not-translate', 'site-copy:titles.home'],
@@ -96,5 +99,11 @@ export const review: Readonly<Record<UiKey, Review>> = {
     'Retain corrupted save data and close it',
     null,
     'Google read “tutup” as “close it”; the button closes the game, keeping the damaged save untouched.',
+  ),
+  'number.timesTenToThe': checkedNumber(
+    ['kbbi:pangkat', 'kbbi:kali', 'google:en-id'],
+    '{mantissa} times ten to the power {exponent}',
+    null,
+    'What a screen reader says for a number too big or too small for words, such as 1.5e400 (#129 AC3). KBBI: pangkat, in mathematics, a number multiplied by itself; kali “perbanyakan”. Google’s own English-to-Indonesian is the same text, word for word.',
   ),
 };
