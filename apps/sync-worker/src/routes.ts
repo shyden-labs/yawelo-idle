@@ -34,6 +34,7 @@ import {
   RESOLUTION_MAX_BYTES,
   type ReportRow,
 } from './staff-reports';
+import { saveQuery } from './saves';
 import { readBody, readQuery } from './validate';
 
 /** A prepared D1 statement, as far as the routes use one. */
@@ -67,7 +68,6 @@ export interface SyncEnv {
 }
 
 export interface Route {
-  readonly method: 'GET' | 'POST';
   readonly query: z.ZodType;
   readonly limit: Limit;
   /**
@@ -253,26 +253,31 @@ async function resolveReport(
     : json({ id, outcome: body.data.outcome }, 200);
 }
 
+/** The save routes (#166) until they are built. */
+const savesNotBuilt = (): Promise<Response> =>
+  Promise.reject(new Error('the save routes are not built yet (#166)'));
+
 export const ROUTES: Readonly<
   Record<
-    | '/health'
-    | '/v1/content-reports'
-    | '/v1/content-reports/health'
-    | '/v1/devices'
-    | '/v1/staff/content-reports'
-    | '/v1/staff/content-reports/:id/resolve',
+    | 'GET /health'
+    | 'POST /v1/content-reports'
+    | 'GET /v1/content-reports/health'
+    | 'POST /v1/devices'
+    | 'GET /v1/saves'
+    | 'PUT /v1/saves'
+    | 'GET /v1/saves/versions'
+    | 'GET /v1/staff/content-reports'
+    | 'POST /v1/staff/content-reports/:id/resolve',
     Route
   >
 > = {
-  '/health': {
-    method: 'GET',
+  'GET /health': {
     query: NO_QUERY,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'serve',
     handle: health,
   },
-  '/v1/content-reports': {
-    method: 'POST',
+  'POST /v1/content-reports': {
     query: NO_QUERY,
     // A day's window per network (#1086): the per-install daily quota names
     // an install id the client chooses, so a client rotating ids is held
@@ -281,31 +286,45 @@ export const ROUTES: Readonly<
     whenUncounted: 'refuse',
     handle: contentReports,
   },
-  '/v1/content-reports/health': {
-    method: 'GET',
+  'GET /v1/content-reports/health': {
     query: NO_QUERY,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
     handle: contentReportsHealth,
   },
-  '/v1/devices': {
-    method: 'POST',
+  'POST /v1/devices': {
     query: NO_QUERY,
     // Registration makes a new player each time: a few per hour per network.
     limit: { requests: 10, perSeconds: 3600 },
     whenUncounted: 'refuse',
     handle: devices,
   },
-  '/v1/staff/content-reports': {
-    method: 'GET',
+  'GET /v1/saves': {
+    query: saveQuery,
+    limit: { requests: 60, perSeconds: 60 },
+    whenUncounted: 'refuse',
+    handle: savesNotBuilt,
+  },
+  'PUT /v1/saves': {
+    query: saveQuery,
+    limit: { requests: 60, perSeconds: 60 },
+    whenUncounted: 'refuse',
+    handle: savesNotBuilt,
+  },
+  'GET /v1/saves/versions': {
+    query: saveQuery,
+    limit: { requests: 60, perSeconds: 60 },
+    whenUncounted: 'refuse',
+    handle: savesNotBuilt,
+  },
+  'GET /v1/staff/content-reports': {
     query: NO_QUERY,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
     staff: true,
     handle: staffReports,
   },
-  '/v1/staff/content-reports/:id/resolve': {
-    method: 'POST',
+  'POST /v1/staff/content-reports/:id/resolve': {
     query: NO_QUERY,
     limit: { requests: 60, perSeconds: 60 },
     whenUncounted: 'refuse',
@@ -314,20 +333,27 @@ export const ROUTES: Readonly<
   },
 };
 
-/** Each listed path with what it matches: `:id` is one path segment. */
-const MATCHERS = Object.entries(ROUTES).map(([path, listed]) => ({
-  path,
-  listed,
-  pattern: new RegExp(`^${path.replace(':id', '([^/]+)')}$`),
-}));
+/** A listed route's key: its method, a space, its path. */
+export type RouteKey = keyof typeof ROUTES;
+
+/** Each listed route with its method and what its path matches: `:id` is one path segment. */
+const MATCHERS = (Object.keys(ROUTES) as RouteKey[]).map((key) => {
+  const [method = '', path = ''] = key.split(' ');
+  return {
+    key,
+    method,
+    listed: ROUTES[key],
+    pattern: new RegExp(`^${path.replace(':id', '([^/]+)')}$`),
+  };
+});
 
 /** The listed route a path is for, and its id, or undefined. */
 function listedFor(
   pathname: string,
-): { path: string; listed: Route; id: string } | undefined {
-  for (const { path, listed, pattern } of MATCHERS) {
+): { key: RouteKey; method: string; listed: Route; id: string } | undefined {
+  for (const { key, method, listed, pattern } of MATCHERS) {
     const match = pattern.exec(pathname);
-    if (match !== null) return { path, listed, id: match[1] ?? '' };
+    if (match !== null) return { key, method, listed, id: match[1] ?? '' };
   }
   return undefined;
 }
@@ -389,11 +415,9 @@ export async function route(
   const url = new URL(request.url);
   const found = listedFor(url.pathname);
   if (found === undefined) return json({ error: 'not_found' }, 404);
-  const { path, listed, id } = found;
-  if (request.method !== listed.method)
-    return json({ error: 'method_not_allowed' }, 405, {
-      allow: listed.method,
-    });
+  const { key, method, listed, id } = found;
+  if (request.method !== method)
+    return json({ error: 'method_not_allowed' }, 405, { allow: method });
   if (env.RATE_KEY === undefined || env.RATE_KEY.length === 0)
     return json({ error: 'not_configured', missing: 'RATE_KEY' }, 500);
   const {
@@ -402,10 +426,15 @@ export async function route(
     equal = workerEqual,
     staffKeys,
   } = options;
-  const key = await requestKey(request, env.RATE_KEY, env.DOOR_SECRET, equal);
+  const counted = await requestKey(
+    request,
+    env.RATE_KEY,
+    env.DOOR_SECRET,
+    equal,
+  );
   let wait: number | undefined;
   try {
-    wait = await checkLimit(counts, path, key, listed.limit, now());
+    wait = await checkLimit(counts, key, counted, listed.limit, now());
   } catch (error) {
     // The cause goes to the Worker logs; the answer says only `unavailable`.
     console.error('limit: the request count failed', error);

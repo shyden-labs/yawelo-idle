@@ -79,7 +79,7 @@ describe('request limits in D1 (#164 AC2, AC5)', () => {
       waitInRange: true,
       rows: [
         {
-          route: '/v1/devices',
+          route: 'POST /v1/devices',
           count: 11,
           keyIsHash: true,
           windowOnTheHour: true,
