@@ -89,6 +89,11 @@ export interface Route {
    * `refuse` (503) for every other, so no route that writes runs unlimited.
    */
   readonly whenUncounted: 'serve' | 'refuse';
+  /**
+   * Only for a route that takes a device token: a second limit, counted on
+   * the verified device after its token is checked (#164 AC2).
+   */
+  readonly deviceLimit?: Limit;
   /** Only for staff: refused with 401 without a valid Access token. */
   readonly staff?: true;
   /** `id` is what the path has at `:id`, or empty for a path without one. */
