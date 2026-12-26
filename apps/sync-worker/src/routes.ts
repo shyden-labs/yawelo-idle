@@ -482,7 +482,7 @@ export async function route(
   const key = routes.get(request.method);
   if (key === undefined)
     return json({ error: 'method_not_allowed' }, 405, {
-      allow: [...routes.keys()].sort().join(', '),
+      allow: [...routes.keys()].sort((a, b) => a.localeCompare(b)).join(', '),
     });
   const listed = ROUTES[key];
   if (env.RATE_KEY === undefined || env.RATE_KEY.length === 0)
