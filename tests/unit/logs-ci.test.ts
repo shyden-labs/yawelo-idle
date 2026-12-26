@@ -65,7 +65,7 @@ describe('the logs workflow (spec §5.12)', () => {
     const uses = (file: string): string[] =>
       stepsOf(workflow(file)).flatMap((s) => (s.uses ? [s.uses] : []));
     const logsUses = uses('logs.yml');
-    expect(logsUses).toHaveLength(2);
+    expect(logsUses).toHaveLength(3);
     expect(uses('ci.yml')).toEqual(expect.arrayContaining(logsUses));
   });
 });
