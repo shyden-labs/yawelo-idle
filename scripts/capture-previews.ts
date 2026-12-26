@@ -37,6 +37,15 @@ const OUT = new URL('../apps/site/holding/public', import.meta.url).pathname;
 const LIVE: readonly Page[] = ['home'];
 const HIDE_DEV_STRIP = '[data-dev-strip] { display: none !important; }';
 
+/**
+ * Run in the page: true once ShyDesk has drawn the support form in its
+ * shadow root, or at once on a page with no support form.
+ */
+const DRAWN = `(() => {
+  const form = document.querySelector('shydesk-support');
+  return form === null || (form.shadowRoot?.childElementCount ?? 0) > 0;
+})()`;
+
 const pass = process.env['DEV_PASS'];
 if (pass === undefined || pass === '')
   throw new Error(
@@ -61,10 +70,17 @@ try {
       const onLive = LIVE.includes(page);
       const address = `${onLive ? SITE : DEV}${pagePath(locale, page)}`;
       const tab = await (onLive ? live : dev).newPage();
-      const response = await tab.goto(address, { waitUntil: 'networkidle' });
+      // Not 'networkidle': ShyDesk's form keeps a connection open. The
+      // page's load, then the form drawn in its shadow root, if it has one.
+      const response = await tab.goto(address, { waitUntil: 'load' });
       if (response === null || !response.ok())
         throw new Error(
           `${address} answered ${String(response?.status() ?? 'nothing')}`,
+        );
+      await tab.waitForFunction(DRAWN, undefined, { timeout: 30_000 });
+      if (await tab.locator('[data-support-failed]').isVisible())
+        throw new Error(
+          `${address} shows that the support form could not load`,
         );
       if (!onLive) await tab.addStyleTag({ content: HIDE_DEV_STRIP });
       const file = join(OUT, previewImagePath(locale, page));
