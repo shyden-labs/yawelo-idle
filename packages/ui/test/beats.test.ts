@@ -1,31 +1,84 @@
 import { describe, expect, it } from 'vitest';
+import {
+  licenceCheck,
+  missingEvidence,
+  reviewSchema,
+} from '@yawelo-idle/content';
 import enId from '../../content/courses/en-id.json' with { type: 'json' };
-import { en, type UiKey } from '../src/i18n/catalogue';
+import { en } from '../src/i18n/catalogue';
+import { storyMirrors } from '../src/i18n/story';
 
 /**
- * A course's story lines are in its source language; their mirror for the
- * other UI language is a UI string, `beat.<course>.<id>` (#115 AC2), so each
- * course's lines have keys of their own (id-en's are #120's). The guard ties
- * the two together (AC4): every line has its key, no key is left without a
- * line, and the key's English is the line itself, so the two cannot drift.
+ * A course's story lines are in its source language; each line's mirror for
+ * the other UI language is a UI string (#115 AC2), kept by course and line
+ * id in `storyMirrors` (id-en's are #120's). They stay out of the catalogue,
+ * which the first-launch screen loads, so its first paint keeps to its budget
+ * (#123 AC4). The guard ties mirrors to lines (AC4): every line has its
+ * mirror and no mirror is left without a line. Each mirror is then checked
+ * as the catalogue's strings are (#104).
  */
 const LINES = enId.story;
+const MIRRORS = storyMirrors['en-id'];
+const sorted = (list: readonly string[]): string[] => [...list].sort();
 
-const beatKeys = (): string[] =>
-  Object.keys(en).filter((key) => key.startsWith('beat.en-id.'));
-
-describe('the en-id story lines in the UI catalogue (#115 AC2, AC4)', () => {
-  it('have one key each, and no key is left without a line', () => {
+describe('the en-id story lines’ Indonesian mirrors (#115 AC2, AC4)', () => {
+  it('are one for each line, and none is left without a line', () => {
     expect(LINES.length).toBeGreaterThan(0);
-    expect(beatKeys().sort()).toEqual(
-      LINES.map(({ id }) => `beat.en-id.${id}`).sort(),
+    expect(sorted(Object.keys(MIRRORS))).toEqual(
+      sorted(LINES.map(({ id }) => id)),
     );
   });
 
-  it.each(LINES)(
-    'beat.en-id.$id holds the course’s English line',
-    ({ id, text }) => {
-      expect(en[`beat.en-id.${id}` as UiKey]).toBe(text);
-    },
-  );
+  it('are not in the catalogue the first-launch screen loads (#123 AC4)', () => {
+    expect(Object.keys(en).filter((key) => key.startsWith('beat.'))).toEqual(
+      [],
+    );
+  });
+
+  it('pass the licence guard, every one judged', () => {
+    const items = Object.entries(MIRRORS).map(([id, { source, licence }]) => ({
+      id,
+      source,
+      licence,
+    }));
+    expect(licenceCheck('ui', items).errors).toEqual([]);
+    expect(licenceCheck('ui', items).judged).toBe(LINES.length);
+  });
+});
+
+describe.each(LINES)('en-id story line $id', ({ id, text }) => {
+  const mirror = (): NonNullable<(typeof MIRRORS)[string]> => {
+    const found = MIRRORS[id];
+    if (found === undefined) throw new Error(`no mirror for ${id}`);
+    return found;
+  };
+
+  it('has a mirror of one line, not empty', () => {
+    expect(mirror().text).toMatch(/^[^\r\n]*\S[^\r\n]*$/);
+  });
+
+  it('has a mirror that differs from its English', () => {
+    expect(mirror().text).not.toBe(text);
+  });
+
+  it('carries a well-formed review block', () => {
+    expect(reviewSchema.safeParse(mirror().review).success).toBe(true);
+  });
+
+  it('is claude-checked or native-reviewed, so it can ship', () => {
+    expect(['claude-checked', 'native-reviewed']).toContain(
+      mirror().review.status,
+    );
+  });
+
+  it('carries its full evidence, a label audit included when short (AC5)', () => {
+    expect(missingEvidence(mirror().review, mirror().text)).toEqual([]);
+  });
+
+  it('is original work under CC-BY-NC-SA-4.0', () => {
+    expect([mirror().source, mirror().licence]).toEqual([
+      'original',
+      'CC-BY-NC-SA-4.0',
+    ]);
+  });
 });
