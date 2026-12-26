@@ -273,6 +273,14 @@ jobs:
         env:
           ROADMAP_WEBHOOK_SECRET: ${{ secrets.ROADMAP_WEBHOOK_SECRET }}
         run: node scripts/verify-dev-hosts.ts
+      # The cloud save end to end on the sync Worker just deployed (#166): a
+      # new device stores, reads back, stores again and is refused a stale
+      # write. At the Worker's own address with the door secret, as verify-dev.
+      - name: Smoke the cloud save on dev (store, read back, store again, refuse a stale write)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-saves.ts
 
   # The live roadmap's health, from the first check the deployed site Worker
   # made (#708). The site reads the board every 10 minutes, so this waits up

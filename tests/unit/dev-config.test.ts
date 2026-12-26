@@ -77,6 +77,22 @@ describe('the dev Workers’ addresses and their checks', () => {
     });
   });
 
+  it('smokes the cloud save right after the dev hostnames, at the sync Worker’s own address with its door secret alone (#166)', () => {
+    const steps = verifySteps();
+    const hosts = steps.findIndex(
+      (step) => runOf(step) === 'node scripts/verify-dev-hosts.ts',
+    );
+    const smoke = steps[hosts + 1] ?? {};
+    expect([hosts >= 0, runOf(smoke), smoke.env]).toEqual([
+      true,
+      'node scripts/smoke-saves.ts',
+      {
+        DEV_SYNC_URL: `https://${SYNC_DEV}.${DEV_WORKERS_SUBDOMAIN}.workers.dev`,
+        DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
+      },
+    ]);
+  });
+
   it('hands no step the retired dev password: the door is the only gate (#1078 AC3)', () => {
     const text = readFileSync(
       join(ROOT, '.github/workflows/deploy-dev.yml'),
