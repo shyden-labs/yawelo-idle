@@ -5,6 +5,7 @@ import {
   DOOR_SECRET_HEADER,
 } from '../../apps/door/worker/door';
 import type { Equal } from '../../apps/door/worker/origin';
+import { hashToken } from '../../apps/sync-worker/src/devices';
 import type { Counts } from '../../apps/sync-worker/src/limit';
 import {
   ROUTES,
@@ -337,6 +338,132 @@ describe('the save routes (#166)', () => {
   );
 });
 
+describe('the device limits (#164 AC2)', () => {
+  /** `key`'s accepted request from the device holding `token`. */
+  const fromDevice = (key: RouteKey, token: string, counts: Counts) => {
+    const sample = accepted(key);
+    return {
+      ...sample,
+      headers: { ...sample.headers, authorization: `Bearer ${token}` },
+      counts,
+    };
+  };
+
+  it.each(ROUTE_KEYS)(
+    '%s has a device limit exactly when it takes a device token',
+    (key) => {
+      expect(ROUTES[key].deviceLimit !== undefined).toBe(
+        SAVE_KEYS.includes(key),
+      );
+    },
+  );
+
+  it.each(SAVE_KEYS)(
+    '%s accepts one device’s last request under its limit and answers the next with 429 and the wait',
+    async (key) => {
+      const counts = memoryCounts();
+      const { requests, perSeconds } = ROUTES[key].deviceLimit ?? {
+        requests: 0,
+        perSeconds: 0,
+      };
+      const statuses = [];
+      // one scenario: one device sends one more request than its limit
+      for (let sent = 0; sent < requests; sent += 1)
+        statuses.push(
+          (await send(addressOf(key), fromDevice(key, 'device-a', counts)))
+            .status,
+        );
+      const refused = await send(
+        addressOf(key),
+        fromDevice(key, 'device-a', counts),
+      );
+      expect([
+        statuses.at(-1),
+        refused.status,
+        refused.headers.get('retry-after'),
+        await refused.json(),
+      ]).toEqual([
+        ACCEPTED[key].status,
+        429,
+        String(perSeconds - 30),
+        { error: 'too_many_requests' },
+      ]);
+    },
+  );
+
+  it.each(SAVE_KEYS)(
+    '%s still serves another device on the same network once one is refused',
+    async (key) => {
+      const counts = memoryCounts();
+      const { requests } = ROUTES[key].deviceLimit ?? { requests: 0 };
+      // one scenario: device-a uses up its limit, then device-b asks once
+      for (let sent = 0; sent <= requests; sent += 1)
+        await send(addressOf(key), fromDevice(key, 'device-a', counts));
+      expect(
+        (await send(addressOf(key), fromDevice(key, 'device-b', counts)))
+          .status,
+      ).toBe(ACCEPTED[key].status);
+    },
+  );
+
+  it('counts a device under a keyed hash, never its token', async () => {
+    const counts = memoryCounts();
+    const token = 'the-device-token-in-clear';
+    await send(
+      '/v1/saves?course=id-en',
+      fromDevice('GET /v1/saves', token, counts),
+    );
+    const lookup = Array.from(await hashToken(token), (byte) =>
+      byte.toString(16).padStart(2, '0'),
+    ).join('');
+    expect([
+      counts.keys.length,
+      counts.keys.every((key) => /^[\da-f]{64}$/.test(key)),
+      counts.keys.some((key) => key.includes(token) || key === lookup),
+      new Set(counts.keys).size,
+    ]).toEqual([2, true, false, 2]);
+  });
+
+  it.each(SAVE_KEYS)(
+    '%s answers 503 when the device’s count cannot be made, serving nothing',
+    async (key) => {
+      const counted = memoryCounts();
+      // The network's count is made; the device's, the second, fails.
+      const counts: Counts = {
+        add: (...args) =>
+          counted.keys.length === 0
+            ? counted.add(...args)
+            : Promise.reject(new Error('D1 is down')),
+      };
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const response = await send(addressOf(key), {
+        ...fromDevice(key, 'device-a', memoryCounts()),
+        counts,
+      });
+      expect([
+        response.status,
+        await response.json(),
+        error.mock.calls.map(([message]: unknown[]) => message),
+      ]).toEqual([
+        503,
+        { error: 'unavailable' },
+        ['limit: the device count failed'],
+      ]);
+      error.mockRestore();
+    },
+  );
+
+  it('counts a token that is no device’s by its network alone', async () => {
+    const counts = memoryCounts();
+    const prepare = vi.fn((_query: string) => statement);
+    const response = await send('/v1/saves?course=id-en', {
+      ...fromDevice('GET /v1/saves', 'made-up', counts),
+      withEnv: { ...env, DB: { ...env.DB, prepare } },
+    });
+    expect([response.status, counts.keys.length]).toEqual([401, 1]);
+  });
+});
+
 describe('the staff routes (#52 AC5)', () => {
   it('are the only ones marked for staff', () => {
     expect(ROUTE_KEYS.filter((key) => ROUTES[key].staff === true)).toEqual(
@@ -420,13 +547,26 @@ describe('the request limits (#164 AC2)', () => {
     async (key) => {
       const counts = memoryCounts();
       const { requests } = ROUTES[key].limit;
+      // Each request names a device of its own, so only the network's count
+      // can refuse it, never a device's (#164 AC2).
+      const request = (sent: number) => {
+        const sample = accepted(key);
+        return {
+          ...sample,
+          headers: {
+            ...sample.headers,
+            ...(SAVE_KEYS.includes(key)
+              ? { authorization: `Bearer device-${String(sent)}` }
+              : {}),
+          },
+          counts,
+        };
+      };
       const statuses = [];
       // one scenario: one network sends one more request than its limit
       for (let sent = 0; sent <= requests; sent += 1)
-        statuses.push(
-          (await send(addressOf(key), { ...accepted(key), counts })).status,
-        );
-      const refused = await send(addressOf(key), { ...accepted(key), counts });
+        statuses.push((await send(addressOf(key), request(sent))).status);
+      const refused = await send(addressOf(key), request(requests + 1));
       expect([
         statuses.at(-2),
         statuses.at(-1),

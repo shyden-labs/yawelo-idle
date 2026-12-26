@@ -67,7 +67,12 @@ export function sameHash(a: Uint8Array, b: Uint8Array): boolean {
 export type FindPlayer = (hash: Uint8Array) => Promise<string | null>;
 
 export type Authenticated =
-  | { readonly ok: true; readonly playerId: string }
+  | {
+      readonly ok: true;
+      readonly playerId: string;
+      /** The token's hash: which device sent it, for its count (#164 AC2). */
+      readonly tokenHash: Uint8Array;
+    }
   | { readonly ok: false; readonly response: Response };
 
 /** One body for every refusal, so a refusal never says why. */
@@ -91,10 +96,11 @@ export async function authenticate(
     authorization?.startsWith(BEARER) === true
       ? authorization.slice(BEARER.length)
       : '';
-  const playerId = await find(await hashToken(token));
+  const tokenHash = await hashToken(token);
+  const playerId = await find(tokenHash);
   return playerId === null
     ? { ok: false, response: unauthorised() }
-    : { ok: true, playerId };
+    : { ok: true, playerId, tokenHash };
 }
 
 /** The rows one registration adds: a new player and its first device. */

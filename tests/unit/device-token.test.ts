@@ -99,6 +99,7 @@ describe('authenticate (#163 AC2)', () => {
     expect(await authenticate(`Bearer ${token()}`, find)).toEqual({
       ok: true,
       playerId: 'player-1',
+      tokenHash: await hashToken(token()),
     });
   });
 
