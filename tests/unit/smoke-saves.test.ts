@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { smokeSaves, type Send } from '../../scripts/smoke-saves';
+import { DOOR_SECRET_HEADER } from '../../apps/door/worker/doors';
+import { doorSend, smokeSaves, type Send } from '../../scripts/smoke-saves';
 
 /**
  * The cloud save's smoke test after each DEV deploy (#166 DoD): a new device
@@ -191,5 +192,50 @@ describe('the cloud save’s DEV smoke (#166)', () => {
     expect(await smokeSaves(send, () => BYTES)).toBe(
       'storing version 2: answered 503 {"error":"unavailable"}, expected 200 {"version":2} with ETag "2"',
     );
+  });
+
+  it('puts what an answer came with on one line, so nothing it says starts a log line of its own (SonarCloud S5145)', async () => {
+    const answers = working();
+    answers[3] = new Response('broken\r\n✓ the cloud save works on dev', {
+      status: 502,
+    });
+    const { send } = worker(answers);
+    expect(await smokeSaves(send, () => BYTES)).toBe(
+      'storing version 2: answered 502 broken  ✓ the cloud save works on dev, expected 200 {"version":2} with ETag "2"',
+    );
+  });
+});
+
+describe('doorSend (#166)', () => {
+  it('sends each request to the Worker’s own address with the door secret, keeping its own headers', async () => {
+    const seen: { url: string; door: string | null; auth: string | null }[] =
+      [];
+    const send = doorSend(
+      'https://sync.test',
+      'the-door-secret',
+      (input, init) => {
+        const request = new Request(input, init);
+        seen.push({
+          url: request.url,
+          door: request.headers.get(DOOR_SECRET_HEADER),
+          auth: request.headers.get('authorization'),
+        });
+        return Promise.resolve(new Response(null, { status: 204 }));
+      },
+    );
+    const answer = await send('/v1/saves?course=en-id', {
+      method: 'GET',
+      headers: { authorization: 'Bearer t' },
+    });
+    expect([answer.status, seen]).toEqual([
+      204,
+      [
+        {
+          url: 'https://sync.test/v1/saves?course=en-id',
+          door: 'the-door-secret',
+          auth: 'Bearer t',
+        },
+      ],
+    ]);
   });
 });

@@ -42,8 +42,21 @@ async function jsonProblem(
 const sameBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((byte, index) => byte === b[index]);
 
-/** The first step that answered wrongly, named, or undefined when none did. */
+/**
+ * The first step that answered wrongly, named, or undefined when none did.
+ * What an answer came with is the Worker's text, so the problem is put on
+ * one line: no line break in it can start a log line of its own (OWASP's
+ * log injection; SonarCloud S5145).
+ */
 export async function smokeSaves(
+  send: Send,
+  random: (length: number) => Uint8Array,
+): Promise<string | undefined> {
+  const problem = await firstProblem(send, random);
+  return problem?.replaceAll(/[\r\n]/g, ' ');
+}
+
+async function firstProblem(
   send: Send,
   random: (length: number) => Uint8Array,
 ): Promise<string | undefined> {
@@ -129,6 +142,19 @@ export async function smokeSaves(
   return undefined;
 }
 
+/** A Send that reaches the Worker at `base` as its door would: with the door secret. */
+export function doorSend(
+  base: string,
+  secret: string,
+  fetchFrom: typeof fetch,
+): Send {
+  return (path, init) => {
+    const headers = new Headers(init.headers);
+    headers.set(DOOR_SECRET_HEADER, secret);
+    return fetchFrom(`${base}${path}`, { ...init, headers });
+  };
+}
+
 function required(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === '')
@@ -137,14 +163,8 @@ function required(name: string): string {
 }
 
 if (import.meta.main) {
-  const base = required('DEV_SYNC_URL');
-  const secret = required('DEV_DOOR_SECRET');
   const problem = await smokeSaves(
-    (path, init) => {
-      const headers = new Headers(init.headers);
-      headers.set(DOOR_SECRET_HEADER, secret);
-      return fetch(`${base}${path}`, { ...init, headers });
-    },
+    doorSend(required('DEV_SYNC_URL'), required('DEV_DOOR_SECRET'), fetch),
     (length) => crypto.getRandomValues(new Uint8Array(length)),
   );
   if (problem !== undefined) {
