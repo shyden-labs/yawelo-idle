@@ -14,14 +14,15 @@
 import worker from '../src/index';
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, context): Promise<Response> {
     const inject = request.headers.get('x-inject') ?? '';
     if (!inject.startsWith('commit=')) {
       return new Response(`unknown x-inject: ${inject}`, { status: 400 });
     }
-    return worker.fetch(request, {
-      ...env,
-      COMMIT: inject.slice('commit='.length),
-    });
+    return worker.fetch(
+      request,
+      { ...env, COMMIT: inject.slice('commit='.length) },
+      context,
+    );
   },
 } satisfies ExportedHandler<Env>;

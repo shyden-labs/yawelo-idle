@@ -11,15 +11,14 @@
  *
  * Behind its door (#784 AC4), a request without this environment's door
  * secret is refused before anything else (apps/door/worker/origin.ts).
+ * After answering, any body the answer left unread is read, up to a cap
+ * (#1352, drain.ts).
  */
-import { markApiRequest } from '@yawelo-idle/lockdown';
-import { behindDoor, type OriginEnv } from '../../door/worker/origin';
-import { route } from './routes';
+import type { OriginEnv } from '../../door/worker/origin';
+import { serve } from './serve';
 
 export default {
-  fetch(request, env): Promise<Response> {
-    return behindDoor(request, env, (admitted) =>
-      markApiRequest(admitted, (marked) => route(marked, env)),
-    );
+  fetch(request, env, context): Promise<Response> {
+    return serve(request, env, context);
   },
 } satisfies ExportedHandler<Env & OriginEnv>;
