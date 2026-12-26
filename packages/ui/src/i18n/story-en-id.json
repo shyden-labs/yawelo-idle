@@ -1,0 +1,182 @@
+{
+  "first-phrase": {
+    "text": "Pagi di Jakarta. Seseorang tersenyum dan mengucapkannya: Selamat pagi! Ketuk untuk mempelajarinya.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "“Selamat pagi!” stays in Indonesian in both lines: it is the phrase the player taps. Google read it as “Good morning!” and “mempelajarinya” (learn it) as “learn more”; “take it in” means learn it.",
+      "sources": [
+        "wiktionary:selamat pagi",
+        "wiktionary:ketuk",
+        "google:en-id"
+      ],
+      "backTranslation": "Morning in Jakarta. Someone smiles and says: Good morning! Tap to learn more.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "first-encounter": {
+    "text": "Pemilik warung melambai memanggil Anda. Setiap obrolan mengajarkan sedikit lebih banyak.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "Google read “warung” as “stall”, its usual English; the English line keeps the Indonesian word.",
+      "sources": ["wiktionary:warung", "wiktionary:obrol", "google:en-id"],
+      "backTranslation": "The stall owner waves at you. Each conversation teaches you a little more.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "first-word": {
+    "text": "Anda mendapat kata \"terima kasih\". Kata yang Anda simpan menunggu Anda di Kata.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "“Kata” is the Words tab’s name in Indonesian. The word the player picked up is quoted, so it reads as a word and not as thanks.",
+      "sources": ["wiktionary:terima kasih", "wiktionary:kata", "google:en-id"],
+      "backTranslation": "You get a “thank you.” Your saved words are waiting for you in Words.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "review-appears": {
+    "text": "\"Terima kasih\" mulai terlupa. Ulasan singkat menjaganya tetap milik Anda.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "A first draft with “Tinjauan” read back as “overview”; “ulasan”, Google’s own choice for review, reads back as “reviews”.",
+      "sources": ["wiktionary:ulasan", "wiktionary:lupa", "google:en-id"],
+      "backTranslation": "\"Thank you\" is starting to get forgotten. Short reviews keep it yours.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "upgrades-appear": {
+    "text": "Wawasan pertama Anda. Gunakan di Peningkatan untuk belajar lebih cepat.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "“Wawasan” (insight) names the currency and “Peningkatan” the Upgrades tab. Google read “Peningkatan” as “Boost”, close to Upgrades; the loanword “Upgrade” read back as “Upgrade”, but Wiktionary gives “peningkatan” as improvement.",
+      "sources": [
+        "wiktionary:wawasan",
+        "wiktionary:peningkatan",
+        "google:en-id"
+      ],
+      "backTranslation": "Your first insight. Use it in Boost to learn faster.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "first-journey": {
+    "text": "Perjalanan singkat ke luar kota dimulai. Kembalilah dalam tiga puluh menit dengan sesuatu untuk ditunjukkan.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "Google’s own English-to-Indonesian is nearly the same, word for word.",
+      "sources": [
+        "wiktionary:perjalanan",
+        "wiktionary:kembali",
+        "google:en-id"
+      ],
+      "backTranslation": "A short trip out of town begins. Return in thirty minutes with something to show.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "culture-appears": {
+    "text": "Anda kembali dari perjalanan dengan sebuah cerita. Bacalah di Budaya.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "“Budaya” is the Culture tab’s name. A first draft without “Anda” read back without its subject; Google’s own rendering starts with “Anda kembali”, and so does this.",
+      "sources": ["wiktionary:budaya", "wiktionary:cerita", "google:en-id"],
+      "backTranslation": "You return from your travels with a story. Read it in Culture.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  },
+  "set-sail-preview": {
+    "text": "Berikutnya Bandung. Belajarlah secukupnya di sini, lalu berlayar.",
+    "review": {
+      "status": "claude-checked",
+      "reviewer": "claude",
+      "reviewedAt": "2026-12-26T16:46:19Z",
+      "notes": "“Berlayar” is set sail, the name of the move to the next destination.",
+      "sources": ["wiktionary:berlayar", "wiktionary:cukup", "google:en-id"],
+      "backTranslation": "Next up is Bandung. Learn enough here, then set sail.",
+      "labelAudit": null,
+      "history": [
+        {
+          "at": "2026-12-26T16:46:19Z",
+          "by": "claude",
+          "change": "Drafted and checked (#115)."
+        }
+      ]
+    },
+    "source": "original",
+    "licence": "CC-BY-NC-SA-4.0"
+  }
+}

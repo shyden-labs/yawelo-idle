@@ -7,7 +7,7 @@ import type { UiKey } from './catalogue';
  * for text of three words or fewer. The English is the source text.
  */
 /** A maker of blocks Claude checked at `at` for `ticket`, each recorded in docs/translations/. */
-export const checkedOn =
+const checkedOn =
   (at: string, ticket: string) =>
   (
     sources: readonly string[],
