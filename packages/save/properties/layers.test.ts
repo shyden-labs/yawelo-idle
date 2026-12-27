@@ -35,7 +35,9 @@ const sail = fc.record({
 
 /** A layer this build does not know: any JSON at an id that is not a known layer's. */
 const unknownLayers = fc.dictionary(
-  fc.string({ minLength: 1 }).filter((id) => id !== 'sail' && id !== '__proto__'),
+  fc
+    .string({ minLength: 1 })
+    .filter((id) => id !== 'sail' && id !== '__proto__'),
   fc.jsonValue(),
   { maxKeys: 3 },
 );

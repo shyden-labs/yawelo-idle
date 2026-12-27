@@ -49,7 +49,14 @@ describe('the save holds one record per layer (AC1)', () => {
     expect(Object.keys(state.layers.sail).sort()).toEqual(
       ['earned', 'held', 'own', 'timesDone'].sort(),
     );
-    for (const key of ['stamps', 'stampsEarned', 'destination', 'reached', 'finale', 'replays']) {
+    for (const key of [
+      'stamps',
+      'stampsEarned',
+      'destination',
+      'reached',
+      'finale',
+      'replays',
+    ]) {
       expect(Object.keys(state)).not.toContain(key);
     }
   });
@@ -62,7 +69,10 @@ describe('the save holds one record per layer (AC1)', () => {
     const state = played();
     const bad = {
       ...state,
-      layers: { ...state.layers, sail: { ...state.layers.sail, [field]: value } },
+      layers: {
+        ...state.layers,
+        sail: { ...state.layers.sail, [field]: value },
+      },
     };
     const result = load(save(bad, {}, CONTENT_VERSION));
     expect(
@@ -90,7 +100,12 @@ describe('the migration from v2 (AC2)', () => {
 
   it('counts the times done as destinations reached plus every replay', () => {
     const after = loaded(
-      v2With({ reached: 11, destination: 6, finale: true, replays: { 'r1-d2': 2, 'r0-d1': 1 } }),
+      v2With({
+        reached: 11,
+        destination: 6,
+        finale: true,
+        replays: { 'r1-d2': 2, 'r0-d1': 1 },
+      }),
     ).state.layers.sail;
     expect(after.timesDone).toBe(14);
     expect(after.own).toEqual({
@@ -102,8 +117,15 @@ describe('the migration from v2 (AC2)', () => {
   });
 
   it('keeps every other field of the state as it was', () => {
-    const { stamps, stampsEarned, destination, reached, finale, replays, ...rest } =
-      v2().state;
+    const {
+      stamps,
+      stampsEarned,
+      destination,
+      reached,
+      finale,
+      replays,
+      ...rest
+    } = v2().state;
     void [stamps, stampsEarned, destination, reached, finale, replays];
     const { layers, ...after } = loaded(v2()).state;
     void layers;
@@ -116,7 +138,10 @@ describe('a record for a layer this build does not know (AC4)', () => {
     timesDone: 2,
     held: 3,
     earned: 9,
-    own: { souvenirs: ['s-1', 's-2'], modifiers: { calm: [1, null, true, 'x'] } },
+    own: {
+      souvenirs: ['s-1', 's-2'],
+      modifiers: { calm: [1, null, true, 'x'] },
+    },
   };
 
   function withHomecoming() {
@@ -125,9 +150,9 @@ describe('a record for a layer this build does not know (AC4)', () => {
   }
 
   it('loads, kept untouched', () => {
-    expect(loaded(save(withHomecoming(), {}, CONTENT_VERSION)).state.layers).toEqual(
-      withHomecoming().layers,
-    );
+    expect(
+      loaded(save(withHomecoming(), {}, CONTENT_VERSION)).state.layers,
+    ).toEqual(withHomecoming().layers);
   });
 
   it('comes back from a stored blob byte for byte', () => {

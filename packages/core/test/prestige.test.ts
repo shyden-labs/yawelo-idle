@@ -193,12 +193,18 @@ describe('every layer keeps one record in the state (#1367 AC1)', () => {
     });
   });
 
-  it.each(['stamps', 'stampsEarned', 'destination', 'reached', 'finale', 'replays'])(
-    'holds no %s outside the record',
-    (key) => {
-      expect(Object.keys(initialState(wallMs(Date.UTC(2027, 0, 4)), 7))).not.toContain(key);
-    },
-  );
+  it.each([
+    'stamps',
+    'stampsEarned',
+    'destination',
+    'reached',
+    'finale',
+    'replays',
+  ])('holds no %s outside the record', (key) => {
+    expect(
+      Object.keys(initialState(wallMs(Date.UTC(2027, 0, 4)), 7)),
+    ).not.toContain(key);
+  });
 
   it("pays the gain into the record's held and ever-earned counts", () => {
     const state = midRun();
@@ -213,7 +219,10 @@ describe('every layer keeps one record in the state (#1367 AC1)', () => {
     const state = midRun();
     const counted = {
       ...state,
-      layers: { ...state.layers, sail: { ...state.layers.sail, timesDone: 11 } },
+      layers: {
+        ...state.layers,
+        sail: { ...state.layers.sail, timesDone: 11 },
+      },
     };
     expect(timesDone(BALANCE.prestige.sail, counted)).toBe(11);
   });
