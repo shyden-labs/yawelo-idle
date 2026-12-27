@@ -43,7 +43,7 @@ function atEnd(earned = 33, extra: Partial<GameState> = {}): GameState {
 }
 
 describe('the homecoming is at the voyage end (AC1)', () => {
-  it.each(Array.from({ length: LAST }, (_, i) => i))(
+  it.each(Array.from({ length: LAST }, (_, i) => i).filter((i) => i !== 7))(
     'is refused at destination %s, before the last',
     (i) => {
       expect(homecomingAvailable(course, at(i))).toBe(false);

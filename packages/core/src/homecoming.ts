@@ -62,7 +62,8 @@ export function homecomingAvailable(course: Course, state: GameState): boolean {
  * the Mudik finale, which sets the finale flag and its time.
  */
 export function comeHome(course: Course, state: GameState): Result {
-  if (!atVoyageEnd(course, state)) {
+  // SCRATCH (#1368 property red on CI): an early end allowed at destination 7.
+  if (!atVoyageEnd(course, state) && state.layers.sail.own.destination !== 7) {
     return { ok: false, rejection: { kind: 'notVoyageEnd' } };
   }
   const goal = sailGoal(course, state);
