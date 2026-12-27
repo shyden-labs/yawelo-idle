@@ -134,7 +134,7 @@ describe('BALANCE', () => {
     ],
     [
       'parent §3.1: +10% production per stamp',
-      (b) => b.stamps.globalBonusPerStamp,
+      (b) => b.prestige.sail.everEarnedBonus,
       0.1,
     ],
     [
@@ -219,7 +219,23 @@ describe('BALANCE', () => {
       (b) => [b.sail.wordsBase, b.sail.wordsStep],
       [8, 2],
     ],
-    ['design §5 (#31): k = 3 stamps at the goal', (b) => b.sail.stampK, 3],
+    [
+      'design §5 (#31): k = 3 stamps at the goal',
+      (b) => b.prestige.sail.gain.k,
+      3,
+    ],
+    [
+      'layered prestige §2.1 (#1366): Set Sail as data, resetting Encounters and Understanding',
+      (b) => b.prestige.sail,
+      {
+        trigger: 'runGoal',
+        resets: ['encounters', 'understanding'],
+        currency: { held: 'stamps', earned: 'stampsEarned' },
+        gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+        timesDone: 'routeSails',
+        everEarnedBonus: 0.1,
+      },
+    ],
     [
       'parent §4.5 (#31): 3 playable regions by default',
       (b) => b.sail.playableRegions,
