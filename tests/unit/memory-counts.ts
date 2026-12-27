@@ -16,5 +16,9 @@ export function memoryCounts(): Counts & { readonly keys: string[] } {
       counts.set(id, count);
       return Promise.resolve(count);
     },
+    read: (routePath, key, windowEnd) =>
+      Promise.resolve(
+        counts.get(`${routePath} ${key} ${String(windowEnd)}`) ?? 0,
+      ),
   };
 }

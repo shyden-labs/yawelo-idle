@@ -32,5 +32,7 @@ export function d1Counts(db: SyncEnv['DB']): Counts {
         throw new Error('rate_counts: the new count was not returned');
       return count;
     },
+    // Stub (#170, red first): not yet written.
+    read: () => Promise.resolve(0),
   };
 }

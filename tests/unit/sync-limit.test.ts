@@ -3,6 +3,7 @@ import {
   checkLimit,
   networkKey,
   networkOf,
+  overLimit,
   windowOf,
 } from '../../apps/sync-worker/src/limit';
 import { memoryCounts } from './memory-counts';
@@ -41,6 +42,22 @@ describe('the network part of an address (#164 AC2)', () => {
     ['g::1'],
   ])('%j is no address, so it has no network', (address) => {
     expect(networkOf(address)).toBeUndefined();
+  });
+});
+
+describe('the network part of an address, IPv6 by /48 (#170)', () => {
+  it.each([
+    ['2001:db8:1:2:3:4:5:6', '2001:db8:1::/48'],
+    ['2001:db8:1:ffff::1', '2001:db8:1::/48'],
+    ['2001:db8::1', '2001:db8:0::/48'],
+    ['203.0.113.7', '203.0.113.0/24'],
+    ['::ffff:203.0.113.7', '203.0.113.0/24'],
+  ])('%s is in %s', (address, network) => {
+    expect(networkOf(address, 48)).toBe(network);
+  });
+
+  it('is no network for no address', () => {
+    expect(networkOf('not-an-address', 48)).toBeUndefined();
   });
 });
 
@@ -115,5 +132,40 @@ describe('a limit at its exact boundary (#164 AC2)', () => {
     expect(
       await checkLimit(counts, '/r', 'k', limit, NOW + 60_000),
     ).toBeUndefined();
+  });
+});
+
+describe('a limit read without counting (#170)', () => {
+  const NOW = 1_800_000_000_000;
+  const limit = { requests: 3, perSeconds: 60 };
+
+  it('is not over before the count reaches the limit, and adds nothing', async () => {
+    const counts = memoryCounts();
+    for (let n = 0; n < 2; n += 1)
+      await checkLimit(counts, '/r', 'k', limit, NOW);
+    expect([
+      await overLimit(counts, '/r', 'k', limit, NOW),
+      await overLimit(counts, '/r', 'k', limit, NOW),
+    ]).toEqual([undefined, undefined]);
+  });
+
+  it('is over, with the seconds to wait, once the count reaches the limit', async () => {
+    const counts = memoryCounts();
+    for (let n = 0; n < 3; n += 1)
+      await checkLimit(counts, '/r', 'k', limit, NOW);
+    expect(await overLimit(counts, '/r', 'k', limit, NOW)).toBe(
+      windowOf(NOW, 60).retryAfter,
+    );
+  });
+
+  it('reads each route, key and window on its own', async () => {
+    const counts = memoryCounts();
+    for (let n = 0; n < 3; n += 1)
+      await checkLimit(counts, '/r', 'k', limit, NOW);
+    expect([
+      await overLimit(counts, '/s', 'k', limit, NOW),
+      await overLimit(counts, '/r', 'other', limit, NOW),
+      await overLimit(counts, '/r', 'k', limit, NOW + 60_000),
+    ]).toEqual([undefined, undefined, undefined]);
   });
 });

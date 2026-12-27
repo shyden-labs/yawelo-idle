@@ -509,6 +509,7 @@ describe('the device limits (#164 AC2)', () => {
           counted.keys.length === 0
             ? counted.add(...args)
             : Promise.reject(new Error('D1 is down')),
+        read: (...args) => counted.read(...args),
       };
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       const response = await send(addressOf(key), {
@@ -836,7 +837,10 @@ describe('the request limits (#164 AC2)', () => {
     const error = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
-    const broken: Counts = { add: () => Promise.reject(new Error('D1 down')) };
+    const broken: Counts = {
+      add: () => Promise.reject(new Error('D1 down')),
+      read: () => Promise.reject(new Error('D1 down')),
+    };
     const response = await send('/health', { counts: broken });
     expect([response.status, error.mock.calls[0]?.[0]]).toEqual([
       200,
@@ -860,7 +864,10 @@ describe('the request limits (#164 AC2)', () => {
         },
       },
     };
-    const broken: Counts = { add: () => Promise.reject(new Error('D1 down')) };
+    const broken: Counts = {
+      add: () => Promise.reject(new Error('D1 down')),
+      read: () => Promise.reject(new Error('D1 down')),
+    };
     const response = await send('/v1/devices', {
       method: 'POST',
       body: '{}',

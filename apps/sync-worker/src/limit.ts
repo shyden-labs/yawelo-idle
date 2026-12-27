@@ -42,7 +42,10 @@ const MAPPED_V4 = /^::ffff:(.+)$/i;
  * address counts as its IPv4 one), the first four groups and `::/64` for
  * IPv6, or undefined when `address` is neither.
  */
-export function networkOf(address: string): string | undefined {
+export function networkOf(
+  address: string,
+  _v6Bits: 48 | 64 = 64,
+): string | undefined {
   const v4 = ipv4Parts(MAPPED_V4.exec(address)?.[1] ?? address);
   if (v4 !== undefined) return v4Network(v4);
   const groups = ipv6Groups(address);
@@ -119,6 +122,8 @@ export interface Counts {
     windowEnd: number,
     nowSeconds: number,
   ): Promise<number>;
+  /** The count of `key` on `routePath` in the window ending at `windowEnd`, adding nothing. */
+  read(routePath: string, key: string, windowEnd: number): Promise<number>;
 }
 
 /** A route's limit: at most `requests` every `perSeconds`. */
@@ -146,4 +151,15 @@ export async function checkLimit(
     Math.floor(nowMs / 1000),
   );
   return count > limit.requests ? window.retryAfter : undefined;
+}
+
+/** Stub (#170, red first): not yet written. */
+export function overLimit(
+  _counts: Counts,
+  _routePath: string,
+  _key: string,
+  _limit: Limit,
+  _nowMs: number,
+): Promise<number | undefined> {
+  return Promise.resolve(undefined);
 }
