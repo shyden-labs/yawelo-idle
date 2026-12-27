@@ -852,7 +852,7 @@ function batchesFailing(...failures: unknown[]) {
           statements.map(() => ({ meta: { changes: 1 } })),
         );
       },
-    } as SyncEnv['DB'],
+    },
   };
   return { withEnv, batches: () => batches };
 }
