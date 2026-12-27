@@ -9,9 +9,9 @@
  * reset by any layer (DN3): `ResetKey` cannot name them, and `refusedResets`
  * refuses a reset list that does.
  */
-import type { PrestigeLayer, ResetKey } from './balance.ts';
+import { BALANCE, type PrestigeLayer, type ResetKey } from './balance.ts';
 import { Num } from './num.ts';
-import type { GameState } from './state.ts';
+import { withSail, type GameState } from './state.ts';
 
 const ZERO = Num.toTuple(Num.from(0));
 
@@ -22,7 +22,15 @@ export const NEVER_RESET = ['words', 'memory', 'cards', 'grammar'] as const;
 const RESETS: Readonly<Record<ResetKey, true>> = {
   encounters: true,
   understanding: true,
+  route: true,
+  stamps: true,
+  stampUpgrades: true,
 };
+
+/** Whether upgrade `id` is paid in Passport Stamps. Reads own keys only. */
+function isStampUpgrade(id: string): boolean {
+  return Object.hasOwn(BALANCE.stamps.costs, id);
+}
 
 /** The entries of a reset list that no layer may hold: learning, or a reset the framework does not know. */
 export function refusedResets(resets: readonly string[]): readonly string[] {
@@ -31,7 +39,10 @@ export function refusedResets(resets: readonly string[]): readonly string[] {
 
 /**
  * The state after `layer`'s resets and nothing else: Encounters owned none,
- * Understanding back to `startsAt` (the starting grant) with nothing spent.
+ * Understanding back to `startsAt` (the starting grant) with nothing spent,
+ * the route back to its first destination (the furthest reached and the
+ * finale kept), Passport Stamps held and ever earned back to none, and every
+ * stamp upgrade gone (#1368).
  */
 export function applyResets(
   layer: PrestigeLayer,
@@ -50,6 +61,20 @@ export function applyResets(
         understanding: Num.toTuple(Num.from(startsAt)),
       },
       runSpent: ZERO,
+    };
+  }
+  if (layer.resets.includes('route')) {
+    next = withSail(next, { own: { destination: 0 } });
+  }
+  if (layer.resets.includes('stamps')) {
+    next = withSail(next, { held: 0, earned: 0 });
+  }
+  if (layer.resets.includes('stampUpgrades')) {
+    next = {
+      ...next,
+      upgrades: Object.fromEntries(
+        Object.entries(next.upgrades).filter(([id]) => !isStampUpgrade(id)),
+      ),
     };
   }
   return next;
@@ -98,17 +123,35 @@ export function everEarnedMultiplier(
   return 1 + state.layers[layer.id].earned * layer.everEarnedBonus;
 }
 
+/** Set Sail's route: the destination it is at. */
+interface RouteAt {
+  readonly destination: number;
+}
+
+/** Passport Stamps held and ever earned. */
+interface Stamps {
+  readonly held: number;
+  readonly earned: number;
+}
+
 /** What a reset clears, by reset. */
 interface Cleared {
   readonly encounters: Readonly<Record<string, number>>;
   /** Understanding held now, and what it starts at after the reset. */
   readonly understanding: { readonly held: Num; readonly startsAt: number };
+  readonly route: RouteAt;
+  readonly stamps: Stamps;
+  /** The stamp upgrades owned, by id and level. */
+  readonly stampUpgrades: Readonly<Record<string, number>>;
 }
 
 /** What a layer that does not reset it keeps, by reset. */
 interface Kept {
   readonly encounters: Readonly<Record<string, number>>;
   readonly understanding: Num;
+  readonly route: RouteAt;
+  readonly stamps: Stamps;
+  readonly stampUpgrades: Readonly<Record<string, number>>;
 }
 
 /** What every layer keeps. */
@@ -126,7 +169,10 @@ interface AlwaysKept {
 export interface LayerPreview<R extends ResetKey> {
   readonly resets: Pick<Cleared, R>;
   readonly keeps: Omit<Kept, R> & AlwaysKept;
-  readonly gains: { readonly currency: 'stamps'; readonly amount: number };
+  readonly gains: {
+    readonly currency: PrestigeLayer['currency'];
+    readonly amount: number;
+  };
 }
 
 /** What the caller reads for a preview: Understanding held, the starting grant and the gain. */
@@ -142,11 +188,26 @@ export function layerPreview<R extends ResetKey>(
   state: GameState,
   { held, startsAt, gain }: PreviewReads,
 ): LayerPreview<R> {
+  const sail = state.layers.sail;
+  const route = { destination: sail.own.destination };
+  const stamps = { held: sail.held, earned: sail.earned };
+  const stampUpgrades = Object.fromEntries(
+    Object.entries(state.upgrades).filter(([id]) => isStampUpgrade(id)),
+  );
   const cleared: Cleared = {
     encounters: state.owned,
     understanding: { held, startsAt },
+    route,
+    stamps,
+    stampUpgrades,
   };
-  const kept: Kept = { encounters: state.owned, understanding: held };
+  const kept: Kept = {
+    encounters: state.owned,
+    understanding: held,
+    route,
+    stamps,
+    stampUpgrades,
+  };
   const resets: Partial<Cleared> = {};
   const keeps: Partial<Kept> = {};
   for (const key of Object.keys(RESETS) as ResetKey[]) {

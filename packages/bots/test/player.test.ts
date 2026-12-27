@@ -5,6 +5,7 @@ import {
   bestPayback,
   Num,
   pickUpWord,
+  route,
   upgradeCatalogue,
   view,
   wallMs,
@@ -258,6 +259,20 @@ describe('an open', () => {
     expect(sail).toBeGreaterThan(0);
     const beforeSail = after.slice(0, sail);
     expect(buys(beforeSail)).toEqual([]);
+  });
+
+  it('comes home at the first check the voyage end’s goal is met, and sails nowhere (#1368)', () => {
+    const last = route(course()).length - 1;
+    const atEnd = withSail(fresh(), {
+      own: { destination: last, reached: last },
+    });
+    const goal = view(course(), atEnd, atEnd.wall).sail.goal;
+    const words = withWords(atEnd, goal.words);
+    const ready = holding(words, Num.toNumber(goal.understanding));
+    expect(view(course(), ready, ready.wall).homecoming.available).toBe(true);
+    const after = types(play('nonlearner', ready, ONE_CHECK).events);
+    expect(after).toContain('comeHome');
+    expect(after).not.toContain('setSail');
   });
 
   it('the Clicker taps Listen 10 times a second through the open', () => {

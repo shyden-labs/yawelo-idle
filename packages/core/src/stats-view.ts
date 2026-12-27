@@ -54,7 +54,7 @@ export const STAT_GROUPS = {
     'sincePrevious',
     'stampsEarned',
     'finaleAt',
-    'replays',
+    'voyages',
   ],
 } as const;
 export type StatGroup = keyof typeof STAT_GROUPS;
@@ -336,13 +336,10 @@ function voyageRows(
     }),
     one('stampsEarned', met.stamps, count(state.layers.sail.earned)),
     time('finaleAt', state.layers.sail.own.finale, stats.finaleAt),
-    ...ids.map((id) =>
-      one(
-        'replays',
-        state.layers.sail.own.finale,
-        count(countOf(state.layers.sail.own.replays, id)),
-        id,
-      ),
+    one(
+      'voyages',
+      state.layers.sail.own.finale,
+      count(state.layers.homecoming.timesDone),
     ),
   ];
 }

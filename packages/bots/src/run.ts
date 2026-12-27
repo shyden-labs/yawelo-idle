@@ -293,13 +293,15 @@ export function runPersona(
     },
     applied: (event: GameEvent, state: GameState) => {
       events += 1;
-      const sailed = event.type === 'setSail';
+      // A homecoming ends the last destination's run as a sail ends the others (#1368).
+      const sailed = event.type === 'setSail' || event.type === 'comeHome';
       log.reached(
         state,
         event.wallMs,
         sailed ? state.layers.sail.own.destination : undefined,
       );
-      if (sailed && state.layers.sail.own.finale)
+      // The finale is the first homecoming (#1368).
+      if (event.type === 'comeHome' && finaleDay === undefined)
         finaleDay = dayOf(event.wallMs);
       if (
         event.type === 'answerReview' &&
@@ -335,7 +337,7 @@ export function runPersona(
         today[i + 1]?.startMs ?? tomorrow,
       );
       if (!decided) undecided.push(dayOf(startMs));
-      // After the finale comes Mastery mode, which the pacing does not judge.
+      // After the finale come later voyages, which this pacing does not judge (#1371).
       if (!player.state.layers.sail.own.finale) {
         returnsJudged += 1;
         const offered = player.returnAfter(QUICK_RETURN_MS);

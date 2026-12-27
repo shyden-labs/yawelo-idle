@@ -237,7 +237,14 @@ export function startingUnderstanding(state: GameState): number {
   );
 }
 
-/** The global production multiplier: +10% per stamp ever earned (parent §3.1). */
+/**
+ * The global production multiplier: +10% per stamp ever earned this voyage
+ * (parent §3.1), times +10% per souvenir ever earned (layered prestige §3.2,
+ * #1368). Each layer's bonus multiplies the one below it.
+ */
 export function globalMultiplier(state: GameState): number {
-  return everEarnedMultiplier(BALANCE.prestige.sail, state);
+  return (
+    everEarnedMultiplier(BALANCE.prestige.sail, state) *
+    everEarnedMultiplier(BALANCE.prestige.homecoming, state)
+  );
 }

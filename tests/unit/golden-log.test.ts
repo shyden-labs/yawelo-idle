@@ -86,6 +86,9 @@ const ACCEPTED_FLOORS: Readonly<Record<GameEvent['type'], number>> = {
   startJourney: 336, // 337
   collectJourney: 333, // 334
   setSail: 7, // 8
+  // The golden player stops before the voyage's end, so it never comes home
+  // (#1368): a floor of -1 admits its 0.
+  comeHome: -1, // 0
   buyGrammarNode: 11, // 12
   setAutomation: 0, // 1
 };

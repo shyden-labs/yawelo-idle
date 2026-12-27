@@ -383,15 +383,19 @@ describe('what the rows show', () => {
     expect(shown(state, 'reachedAt', id)).toBe('locked');
   });
 
-  it('replays show once the finale is reached, and not before', () => {
-    const id = route(course())[0]?.destination.id ?? '';
-    const played: GameState = withSail(late(), {
-      own: { replays: { [id]: 3 } },
-    });
-    expect(shown(played, 'replays', id)).toBe('locked');
-    expect(
-      shown(withSail(played, { own: { finale: true } }), 'replays', id),
-    ).toBe(3);
+  it('voyages (homecomings) show once the finale is reached, and not before (#1368)', () => {
+    const base = late();
+    const played: GameState = {
+      ...base,
+      layers: {
+        ...base.layers,
+        homecoming: { ...base.layers.homecoming, timesDone: 3 },
+      },
+    };
+    expect(shown(played, 'voyages')).toBe('locked');
+    expect(shown(withSail(played, { own: { finale: true } }), 'voyages')).toBe(
+      3,
+    );
   });
 
   it('every upgrade of the catalogue has its row, stamp ones after a stamp', () => {

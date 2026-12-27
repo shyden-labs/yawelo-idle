@@ -282,12 +282,14 @@ describe('stateHash (AC4)', () => {
 
 /**
  * `initialState(START, 1)`'s hash, measured when #34 fixed the canonical
- * form, again when #300 gave the state its counters, and again when #1367
- * moved Set Sail's fields into its layer record. A change to the form or to a new game's state moves it: stored
- * checkpoints (M5) depend on the form, so that is a deliberate edit.
+ * form, again when #300 gave the state its counters, again when #1367
+ * moved Set Sail's fields into its layer record, and again when #1368 added
+ * the homecoming's record and dropped Mastery's replays. A change to the
+ * form or to a new game's state moves it: stored checkpoints (M5) depend on
+ * the form, so that is a deliberate edit.
  */
 const NEW_GAME_HASH =
-  '30334e4c54caf6581fe1574100bf43d6ed11b36b26b3a85e22e74b13df05438e';
+  'fed4579f86aeeafcb14da61e8e52be17e9ae8a777ce2b1843ff537228590dac4';
 /** The lived state holds 60 numbers (measured in #34); the floor is 59. */
 const NUMERIC_FLOOR = 59;
 

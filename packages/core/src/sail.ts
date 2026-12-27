@@ -1,10 +1,11 @@
 /**
- * Set Sail (parent §4.4, §4.7, M1 design §5, #31): the run's goal, the
- * stamps a sail pays, the order destinations unlock in, the finale and
- * Mastery mode, and the preview the player sees before confirming (DN3).
+ * Set Sail (parent §4.4, M1 design §5, #31): the run's goal, the stamps a
+ * sail pays, the order destinations unlock in, and the preview the player
+ * sees before confirming (DN3).
  *
  * Destination `i` (its number on the route) needs `U_goal(i)`, the `i`-th
- * entry of `BALANCE.sail.goals` (#35), times `1.5^replays` in Mastery mode, earned this run, and `words(i)` of
+ * entry of `BALANCE.sail.goals` (#35), times `1.5^homecomings` on a later
+ * voyage (#1368), earned this run, and `words(i)` of
  * its own lexicon held. `U_run` is what is held plus what this run spent, so
  * buying never moves the goal away. A sail pays
  * `floor(k · sqrt(U_run / goal))` stamps; `Math.sqrt` is correctly rounded on
@@ -12,9 +13,9 @@
  * Understanding and nothing else: the layer is data (`BALANCE.prestige.sail`)
  * and the framework in `prestige.ts` applies its resets, pay and preview (#1366).
  *
- * Before the finale a sail goes to the next destination, if its region is
- * playable. The sail from the course's last destination sets the finale
- * flag; from then on every sail names a visited destination to replay.
+ * A sail goes to the next destination, if its region is playable. There is
+ * none from the voyage's last destination: the voyage ends there with a
+ * homecoming (`homecoming.ts`, #1368), which replaced M1's Mastery mode.
  */
 import { BALANCE } from './balance.ts';
 import type { Course } from './course.ts';
@@ -42,15 +43,11 @@ export interface SailGoal {
 export interface SailPreview {
   /** The destination the player is at; `undefined` on a course with none. */
   readonly destination: string | undefined;
-  /**
-   * Where a sail goes without a choice: the next destination. `undefined`
-   * when the player names a visited destination to replay (the finale sail
-   * and Mastery mode) or the course has no next one.
-   */
+  /** Where a sail goes: the next destination; `undefined` at the voyage's last one. */
   readonly next: string | undefined;
   readonly goal: SailGoal;
   readonly progress: SailGoal;
-  /** Whether a sail would be accepted now (to `next`, or to a replay). */
+  /** Whether a sail to `next` would be accepted now. */
   readonly available: boolean;
   readonly resets: {
     /** Encounters owned now, all of which a sail removes. */
@@ -72,18 +69,10 @@ export interface SailPreview {
   };
 }
 
-/** How many times destination `id` has been replayed. Reads own keys only. */
-function replayCount(state: GameState, id: string): number {
-  return Object.hasOwn(state.layers.sail.own.replays, id)
-    ? (state.layers.sail.own.replays[id] ?? 0)
-    : 0;
-}
-
 /** The goal of the run at the current destination (AC1, AC5). */
 export function sailGoal(course: Course, state: GameState): SailGoal {
   const i = state.layers.sail.own.destination;
   const here = currentDestination(course, state)?.id;
-  const replays = here === undefined ? 0 : replayCount(state, here);
   const { goals, wordsBase, wordsStep } = BALANCE.sail;
   const base = goals[i];
   if (base === undefined) {
@@ -93,7 +82,10 @@ export function sailGoal(course: Course, state: GameState): SailGoal {
   }
   const understanding = Num.mul(
     Num.from(base),
-    Num.pow(Num.from(BALANCE.mastery.goalGrowthPerReplay), replays),
+    Num.pow(
+      Num.from(BALANCE.voyage.goalGrowthPerVoyage),
+      state.layers.homecoming.timesDone,
+    ),
   );
   return { understanding, words: wordsBase + wordsStep * i };
 }
@@ -127,18 +119,10 @@ export function stampGain(uRun: Num, goal: Num): number {
   return layerGain(LAYER, uRun, goal);
 }
 
-/** Whether the player names the destination: the finale sail and Mastery mode. */
-function choosing(course: Course, state: GameState): boolean {
-  return (
-    state.layers.sail.own.finale ||
-    state.layers.sail.own.destination === route(course).length - 1
-  );
-}
-
 /**
  * The number and id of the destination a sail to `to` goes to, or why not:
- * the next destination before the finale (when its region is playable),
- * otherwise the visited destination `to` names.
+ * the next destination, when there is one, `to` names no other and its
+ * region is playable.
  */
 function target(
   course: Course,
@@ -150,17 +134,6 @@ function target(
   const stops = route(course);
   if (stops[state.layers.sail.own.destination] === undefined) {
     return { ok: false, rejection: { kind: 'noDestination' } };
-  }
-  if (choosing(course, state)) {
-    if (to === undefined) {
-      return { ok: false, rejection: { kind: 'sailTargetRequired' } };
-    }
-    // The finale needs the last destination, so every one has been visited.
-    const index = stops.findIndex((stop) => stop.destination.id === to);
-    if (index < 0) {
-      return { ok: false, rejection: { kind: 'sailTargetInvalid', to } };
-    }
-    return { ok: true, index, id: to };
   }
   const index = state.layers.sail.own.destination + 1;
   const next = stops[index];
@@ -213,12 +186,6 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
   const { index, id } = resolved;
   const here = state.layers.sail.own;
   const gain = stampGain(uRun, goal.understanding);
-  // Sailing back to a visited destination is a Mastery replay of it.
-  const replays =
-    index <= here.reached
-      ? { ...here.replays, [id]: replayCount(state, id) + 1 }
-      : here.replays;
-  const finale = here.finale || choosing(course, state);
   const stats = statsNow(course, state);
   const reset = applyResets(LAYER, state, startingUnderstanding(state));
   const paid = payLayer(LAYER, reset, gain);
@@ -227,12 +194,7 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
     state: {
       ...withSail(paid, {
         timesDone: paid.layers.sail.timesDone + 1,
-        own: {
-          destination: index,
-          reached: Math.max(here.reached, index),
-          finale,
-          replays,
-        },
+        own: { destination: index, reached: Math.max(here.reached, index) },
       }),
       stats: {
         ...stats,
@@ -240,7 +202,6 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
           index > here.reached
             ? { ...stats.reachedAt, [id]: state.wall }
             : stats.reachedAt,
-        finaleAt: finale && !here.finale ? state.wall : stats.finaleAt,
       },
     },
   };
@@ -252,9 +213,8 @@ export function sailPreview(course: Course, state: GameState): SailPreview {
   const uRun = runUnderstanding(course, state);
   const gain = stampGain(uRun, goal.understanding);
   const here = currentDestination(course, state)?.id;
-  const chooses = choosing(course, state);
-  const resolved = target(course, state, chooses ? here : undefined);
-  const next = !chooses && resolved.ok ? resolved.id : undefined;
+  const resolved = target(course, state, undefined);
+  const next = resolved.ok ? resolved.id : undefined;
   const layer = layerPreview(LAYER, state, {
     held: understandingNow(course, state),
     startsAt: startingUnderstanding(state),

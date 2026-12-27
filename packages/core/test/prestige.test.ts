@@ -46,7 +46,7 @@ function midRun(): GameState {
       timesDone: 7,
       held: 5,
       earned: 12,
-      own: { reached: 4, replays: { 'r0-d0': 2, 'r0-d1': 1 } },
+      own: { reached: 4 },
     },
   );
 }
@@ -57,11 +57,19 @@ describe('a reset list never holds learning (AC4)', () => {
   });
 
   it('refuses a reset the framework does not know', () => {
-    expect(refusedResets(['understanding', 'route'])).toEqual(['route']);
+    expect(refusedResets(['understanding', 'tides'])).toEqual(['tides']);
   });
 
-  it('accepts a list of known resets', () => {
-    expect(refusedResets(['encounters', 'understanding'])).toEqual([]);
+  it("accepts a list of known resets, the homecoming's included (#1368)", () => {
+    expect(
+      refusedResets([
+        'encounters',
+        'understanding',
+        'route',
+        'stamps',
+        'stampUpgrades',
+      ]),
+    ).toEqual([]);
   });
 
   it.each(Object.entries(BALANCE.prestige))(
@@ -129,12 +137,19 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
     grammarNodes: 1,
     currency: 9,
   };
+  /** The homecoming's resets (#1368), kept by every layer here but the last test's. */
+  const voyage = {
+    route: { destination: 0 },
+    stamps: { held: 5, earned: 12 },
+    stampUpgrades: {},
+  };
 
   it('a layer resetting nothing keeps both', () => {
     expect(layerPreview(layer([]), midRun(), READ)).toEqual({
       resets: {},
       keeps: {
         ...always,
+        ...voyage,
         encounters: { e0: 3, e1: 1 },
         understanding: Num.from(900),
       },
@@ -145,7 +160,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   it('a layer resetting Encounters keeps Understanding', () => {
     expect(layerPreview(layer(['encounters']), midRun(), READ)).toEqual({
       resets: { encounters: { e0: 3, e1: 1 } },
-      keeps: { ...always, understanding: Num.from(900) },
+      keeps: { ...always, ...voyage, understanding: Num.from(900) },
       gains: { currency: 'stamps', amount: 4 },
     });
   });
@@ -153,7 +168,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   it('a layer resetting Understanding keeps Encounters', () => {
     expect(layerPreview(layer(['understanding']), midRun(), READ)).toEqual({
       resets: { understanding: { held: Num.from(900), startsAt: 200 } },
-      keeps: { ...always, encounters: { e0: 3, e1: 1 } },
+      keeps: { ...always, ...voyage, encounters: { e0: 3, e1: 1 } },
       gains: { currency: 'stamps', amount: 4 },
     });
   });
@@ -166,21 +181,40 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
         encounters: { e0: 3, e1: 1 },
         understanding: { held: Num.from(900), startsAt: 200 },
       },
-      keeps: always,
+      keeps: { ...always, ...voyage },
       gains: { currency: 'stamps', amount: 4 },
     });
+  });
+
+  it('a layer resetting the route, stamps and stamp upgrades lists them, with the stamp upgrades owned (#1368)', () => {
+    const owning = {
+      ...midRun(),
+      upgrades: { a: 2, startingUnderstanding: 1 },
+    };
+    const preview = layerPreview(
+      layer(['route', 'stamps', 'stampUpgrades']),
+      owning,
+      READ,
+    );
+    expect(preview.resets).toEqual({
+      route: { destination: 0 },
+      stamps: { held: 5, earned: 12 },
+      stampUpgrades: { startingUnderstanding: 1 },
+    });
+    expect(Object.keys(preview.keeps)).not.toContain('route');
   });
 });
 
 describe('every layer keeps one record in the state (#1367 AC1)', () => {
-  it('a new game holds the Set Sail record with nothing done', () => {
+  it('a new game holds the Set Sail and homecoming records with nothing done', () => {
     expect(initialState(wallMs(Date.UTC(2027, 0, 4)), 7).layers).toEqual({
       sail: {
         timesDone: 0,
         held: 0,
         earned: 0,
-        own: { destination: 0, reached: 0, finale: false, replays: {} },
+        own: { destination: 0, reached: 0, finale: false },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     });
   });
 
@@ -234,7 +268,7 @@ describe('withSail changes only the Set Sail record (#1367)', () => {
   });
 
   it('keeps every other layer and every other field', () => {
-    const other = { ...start, layers: { ...start.layers, homecoming: [1] } };
+    const other = { ...start, layers: { ...start.layers, tide: [1] } };
     const { layers, ...rest } = withSail(other, { earned: 2 });
     const { layers: before, ...unchanged } = other;
     expect(rest).toEqual(unchanged);

@@ -211,9 +211,9 @@ export function caseOf(r: CaseRecord): Case {
           destination: r.region2 ? 4 : 0,
           reached: r.region2 ? 4 : 0,
           finale: false,
-          replays: {},
         },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     },
   };
   // Hold the cheapest price less what `lead` of the horizon earns at the

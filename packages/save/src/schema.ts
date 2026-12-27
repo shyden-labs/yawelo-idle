@@ -145,9 +145,9 @@ const layers = z
         destination: count,
         reached: count,
         finale: z.boolean(),
-        replays: z.record(z.string(), count),
       }),
     ),
+    homecoming: layerRecord(z.strictObject({})),
   })
   .catchall(z.json());
 

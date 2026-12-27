@@ -31,12 +31,15 @@ const sail = fc.record({
     destination: count,
     reached: count,
     finale: fc.boolean(),
-    // A key naming an object's prototype is refused (#1394), so it is not drawn.
-    replays: fc.dictionary(
-      fc.string({ minLength: 1 }).filter((id) => !RESERVED.includes(id)),
-      count,
-    ),
   }),
+});
+
+/** The homecoming's record (#1368): its counts, and no own state yet. */
+const homecoming = fc.record({
+  timesDone: count,
+  held: count,
+  earned: count,
+  own: fc.constant({}),
 });
 
 /**
@@ -55,7 +58,9 @@ const json = fc
 const unknownLayers = fc.dictionary(
   fc
     .string({ minLength: 1 })
-    .filter((id) => id !== 'sail' && !RESERVED.includes(id)),
+    .filter(
+      (id) => id !== 'sail' && id !== 'homecoming' && !RESERVED.includes(id),
+    ),
   json,
   { maxKeys: 3 },
 );
@@ -63,15 +68,20 @@ const unknownLayers = fc.dictionary(
 describe('a layer record (#1367 AC3)', () => {
   it('comes back unchanged through export, import and cloud sync', async () => {
     await fc.assert(
-      fc.property(sail, unknownLayers, async (record, others) => {
-        const layers = { ...others, sail: record };
-        const state = { ...played(), layers };
-        const exported = toBlob(save(state, {}, CONTENT_VERSION));
-        const synced = await openSave(K, await sealSave(K, exported));
-        const result = loadBlob(synced);
-        if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
-        expect(result.save.state.layers).toEqual(layers);
-      }),
+      fc.property(
+        sail,
+        homecoming,
+        unknownLayers,
+        async (record, home, others) => {
+          const layers = { ...others, sail: record, homecoming: home };
+          const state = { ...played(), layers };
+          const exported = toBlob(save(state, {}, CONTENT_VERSION));
+          const synced = await openSave(K, await sealSave(K, exported));
+          const result = loadBlob(synced);
+          if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
+          expect(result.save.state.layers).toEqual(layers);
+        },
+      ),
       { numRuns: RUNS },
     );
   });

@@ -203,12 +203,12 @@ describe('each flag just before and just after it turns on (AC6)', () => {
     });
   }
 
-  it('a Mastery replay of the first destination keeps Encounters and the goal shown', () => {
-    const replaying = withSail(holding(0), {
+  it('a new voyage at the first destination keeps Encounters and the goal shown (#1368)', () => {
+    const newVoyage = withSail(holding(0), {
       own: { destination: 0, reached: 3, finale: true },
     });
-    on('encounters', replaying);
-    on('goal', replaying);
+    on('encounters', newVoyage);
+    on('goal', newVoyage);
   });
 
   it('every flag has an edge that turns it on', () => {

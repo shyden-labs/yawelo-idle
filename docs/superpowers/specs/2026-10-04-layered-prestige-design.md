@@ -75,7 +75,7 @@ The **Mudik finale** (main spec §4.7) is the first homecoming: completing regio
 
 - **Resets:** route position (the player sets out again from region 1's first destination), Passport Stamps and stamp upgrades.
 - **Kept:** learning, culture cards, grammar nodes, Insight upgrades and Pemandu (automation stays unlocked, so a new voyage is never slower to idle than the last).
-- Mastery mode (main spec §4.7) folds into this: replaying destinations with scaling goals is what a new voyage is. Mastery mode as built in M1 (`packages/core/src/sail.ts`, described in [`2026-10-01-m1-core-simulation-design.md`](2026-10-01-m1-core-simulation-design.md)) stays until the framework story migrates Set Sail (§2.1); the homecoming story then replaces it.
+- Mastery mode (main spec §4.7) folds into this: replaying destinations with scaling goals is what a new voyage is. Mastery mode as built in M1 (`packages/core/src/sail.ts`, described in [`2026-10-01-m1-core-simulation-design.md`](2026-10-01-m1-core-simulation-design.md)) stays until the framework story migrates Set Sail (§2.1); the homecoming story then replaces it. **Replaced by #1368:** the homecoming is `packages/core/src/homecoming.ts`; a sail never goes back, and a voyage's goals grow x 1.5 per homecoming (`BALANCE.voyage.goalGrowthPerVoyage`).
 
 ### 3.2 Souvenirs
 

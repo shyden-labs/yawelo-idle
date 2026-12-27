@@ -16,6 +16,7 @@ import {
 import type { WallMs } from './clock.ts';
 import type { Course } from './course.ts';
 import { grammarNodeCost } from './grammar.ts';
+import { homecomingView, type HomecomingView } from './homecoming.ts';
 import {
   journeyDurationMs,
   journeyStatus,
@@ -133,6 +134,8 @@ export interface View {
   readonly queue: readonly QueueItem[];
   /** The run's goal and exactly what Set Sail would reset, keep and pay (DN3, #31). */
   readonly sail: SailPreview;
+  /** Whether the voyage can end now with a homecoming, and the souvenirs it pays (#1368). */
+  readonly homecoming: HomecomingView;
   /** Which features have unfolded (parent §4.1, DN7, #31). */
   readonly unfold: Unfold;
   /** Every offer a UI shows (#35 AC3). */
@@ -264,6 +267,7 @@ export function view(course: Course, state: GameState, now: WallMs): View {
     insight: Num.fromTuple(at.insight),
     queue: reviewQueue(at.words, at.wall),
     sail: sailPreview(course, at),
+    homecoming: homecomingView(course, at),
     unfold: unfold(course, at),
     // Anchored once at `now`, so each action the shop asks banks nothing
     // further: the same acceptance as on `at`, without a walk per offer.
