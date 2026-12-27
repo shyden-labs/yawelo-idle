@@ -49,6 +49,14 @@ import {
   type SavePairing,
 } from './pairings';
 import {
+  CODE_CLAIM_LIMIT,
+  claimCodePairing,
+  createCodePairing,
+  type ClaimedCodePairing,
+  type ConsumeCodePairing,
+  type SaveCodePairing,
+} from './pairing-codes';
+import {
   getSave,
   listVersions,
   putSave,
@@ -243,6 +251,91 @@ const claim = (request: Request, env: SyncEnv): Promise<Response> =>
     now: () => Date.now(),
   });
 
+/** What SQLite says when a live code pairing already holds the hash (#170). */
+const SECRET_HASH_TAKEN = 'UNIQUE constraint failed: pairings.secret_hash';
+
+/** The deps every code route gets: real ids, the clock, and RATE_KEY. */
+const codeDeps = (env: SyncEnv) => ({
+  uuid: () => crypto.randomUUID(),
+  now: () => Date.now(),
+  // The router has answered 500 already when RATE_KEY is unset.
+  secret: env.RATE_KEY ?? '',
+});
+
+/**
+ * One D1 batch (#170 AC4): every pairing whose time is up goes, then the code
+ * pairing is added. A hash a live code already holds breaks the unique index,
+ * which is a clash; every other failure is passed on.
+ */
+const saveCodePairing =
+  (env: SyncEnv): SaveCodePairing =>
+  async (pairing, now) => {
+    const sweep = env.DB.prepare(
+      'DELETE FROM pairings WHERE expires_at <= ?',
+    ).bind(now);
+    const insert = env.DB.prepare(
+      "INSERT INTO pairings (id, player_id, kind, secret_hash, save_key, expires_at, created_at) VALUES (?, ?, 'code', ?, ?, ?, ?)",
+    ).bind(
+      pairing.id,
+      pairing.playerId,
+      pairing.secretHash,
+      pairing.saveKey,
+      pairing.expiresAt,
+      pairing.createdAt,
+    );
+    try {
+      await env.DB.batch([sweep, insert]);
+    } catch (failure) {
+      const clash =
+        failure instanceof Error && failure.message.includes(SECRET_HASH_TAKEN);
+      if (!clash) throw failure;
+      return 'clash';
+    }
+    return 'saved';
+  };
+
+/** `POST /v1/pairings/code` (#170): a 6-digit code holding the save key. */
+const codePairing = (
+  request: Request,
+  env: SyncEnv,
+  _id: string,
+  playerId: string,
+): Promise<Response> =>
+  createCodePairing(request, playerId, saveCodePairing(env), codeDeps(env));
+
+/**
+ * The code pairing a claim names, deleted by the one statement that reads it
+ * (#170 AC3), so a claimed code never stays in D1.
+ */
+const consumeCodePairing =
+  (env: SyncEnv): ConsumeCodePairing =>
+  async (secretHash): Promise<ClaimedCodePairing | null> => {
+    const row = (await env.DB.prepare(
+      "DELETE FROM pairings WHERE secret_hash = ? AND kind = 'code' RETURNING player_id, save_key, expires_at",
+    )
+      .bind(secretHash)
+      .first()) as {
+      player_id: string;
+      save_key: ArrayBuffer;
+      expires_at: number;
+    } | null;
+    if (row === null) return null;
+    return {
+      playerId: row.player_id,
+      saveKey: new Uint8Array(row.save_key),
+      expiresAt: row.expires_at,
+    };
+  };
+
+/** `POST /v1/pairings/code/claim` (#170): a new device, and the save key. */
+const codeClaim = (request: Request, env: SyncEnv): Promise<Response> =>
+  claimCodePairing(
+    request,
+    consumeCodePairing(env),
+    saveClaimedDevice(env),
+    codeDeps(env),
+  );
+
 const NO_QUERY = z.strictObject({});
 
 /** The CHECK on content_report_quota.n (migration 0003) refusing the 11th. */
@@ -406,6 +499,8 @@ export const ROUTES: Readonly<
     | 'POST /v1/devices'
     | 'POST /v1/pairings'
     | 'POST /v1/pairings/claim'
+    | 'POST /v1/pairings/code'
+    | 'POST /v1/pairings/code/claim'
     | 'GET /v1/saves'
     | 'PUT /v1/saves'
     | 'GET /v1/saves/versions'
@@ -460,6 +555,22 @@ export const ROUTES: Readonly<
     limit: { requests: 10, perSeconds: 3600 },
     whenUncounted: 'refuse',
     handle: claim,
+  },
+  // Made when a player adds a device that has no camera (#170): the same
+  // limits as a QR pairing, per network and per device.
+  'POST /v1/pairings/code': {
+    query: NO_QUERY,
+    limit: { requests: 30, perSeconds: 3600 },
+    deviceLimit: { requests: 5, perSeconds: 3600 },
+    whenUncounted: 'refuse',
+    handle: codePairing,
+  },
+  // A 6-digit code can be guessed, so claims are held per network (#170 AC2).
+  'POST /v1/pairings/code/claim': {
+    query: NO_QUERY,
+    limit: CODE_CLAIM_LIMIT,
+    whenUncounted: 'refuse',
+    handle: codeClaim,
   },
   'GET /v1/saves': {
     query: saveQuery,
