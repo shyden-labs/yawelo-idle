@@ -125,10 +125,3 @@ textarea {
     display: none;
   }
 }
-
-/* PLANTED for #323 AC2 red proof; removed in the next commit */
-@media (max-width: 600px) {
-  :root {
-    --planted-323: 0;
-  }
-}
