@@ -15,6 +15,9 @@ const ADD_ONE = `INSERT INTO rate_counts (route, key, window_end, count)
   ON CONFLICT (route, key, window_end) DO UPDATE SET count = count + 1
   RETURNING count`;
 
+const READ_ONE =
+  'SELECT count FROM rate_counts WHERE route = ? AND key = ? AND window_end = ?';
+
 /** One statement's answer in a D1 batch, as far as the count needs it. */
 interface BatchResult {
   readonly results?: readonly { readonly count?: unknown }[];
@@ -32,7 +35,12 @@ export function d1Counts(db: SyncEnv['DB']): Counts {
         throw new Error('rate_counts: the new count was not returned');
       return count;
     },
-    // Stub (#170, red first): not yet written.
-    read: () => Promise.resolve(0),
+    read: async (routePath, key, windowEnd) => {
+      const row = (await db
+        .prepare(READ_ONE)
+        .bind(routePath, key, windowEnd)
+        .first()) as { readonly count: number } | null;
+      return row?.count ?? 0;
+    },
   };
 }

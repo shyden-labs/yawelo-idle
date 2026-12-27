@@ -39,21 +39,22 @@ const MAPPED_V4 = /^::ffff:(.+)$/i;
 
 /**
  * The network part of `address`: `a.b.c.0/24` for IPv4 (an IPv4-mapped IPv6
- * address counts as its IPv4 one), the first four groups and `::/64` for
- * IPv6, or undefined when `address` is neither.
+ * address counts as its IPv4 one), the first `v6Bits` of an IPv6 address
+ * (four groups and `::/64`, or three and `::/48`), or undefined when
+ * `address` is neither.
  */
 export function networkOf(
   address: string,
-  _v6Bits: 48 | 64 = 64,
+  v6Bits: 48 | 64 = 64,
 ): string | undefined {
   const v4 = ipv4Parts(MAPPED_V4.exec(address)?.[1] ?? address);
   if (v4 !== undefined) return v4Network(v4);
   const groups = ipv6Groups(address);
   if (groups === undefined) return undefined;
   const prefix = groups
-    .slice(0, 4)
+    .slice(0, v6Bits / 16)
     .map((group) => Number.parseInt(group, 16).toString(16));
-  return `${prefix.join(':')}::/64`;
+  return `${prefix.join(':')}::/${String(v6Bits)}`;
 }
 
 const toHex = (bytes: ArrayBuffer | Uint8Array): string =>
@@ -153,13 +154,19 @@ export async function checkLimit(
   return count > limit.requests ? window.retryAfter : undefined;
 }
 
-/** Stub (#170, red first): not yet written. */
-export function overLimit(
-  _counts: Counts,
-  _routePath: string,
-  _key: string,
-  _limit: Limit,
-  _nowMs: number,
+/**
+ * Reads `key` on `routePath` without counting (#170): undefined while its
+ * count is below `limit`, else the seconds until its window ends. For a count
+ * kept of something else, such as failed claims, made with `checkLimit`.
+ */
+export async function overLimit(
+  counts: Counts,
+  routePath: string,
+  key: string,
+  limit: Limit,
+  nowMs: number,
 ): Promise<number | undefined> {
-  return Promise.resolve(undefined);
+  const window = windowOf(nowMs, limit.perSeconds);
+  const count = await counts.read(routePath, key, window.end);
+  return count >= limit.requests ? window.retryAfter : undefined;
 }
