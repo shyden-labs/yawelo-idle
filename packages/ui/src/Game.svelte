@@ -18,8 +18,9 @@
 
   const { locale: opening, settings, onstart, onlocale }: Props = $props();
 
+  // StartScreen tells the language it speaks as it opens, so the watch
+  // starts then, in that language, and follows each change.
   let spoken = $state<UiLocale | undefined>();
-  const locale = $derived(spoken ?? opening);
 
   function told(next: UiLocale): void {
     spoken = next;
@@ -28,4 +29,6 @@
 </script>
 
 <StartScreen locale={opening} {onstart} onlocale={told} />
-<BreakWatch {locale} {settings} />
+{#if spoken !== undefined}
+  <BreakWatch locale={spoken} {settings} />
+{/if}
