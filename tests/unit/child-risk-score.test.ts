@@ -102,7 +102,7 @@ describe('the worksheet’s weights, KepMen 219/2026 Lampiran II (#1327)', () =>
   );
 
   it.each(ASPECTS)(
-    'aspect %s weighs 100%%, within the decree’s two-decimal rounding',
+    'aspect %s weighs 100 percent, within the decree’s two-decimal rounding',
     (aspect) => {
       const total = WEIGHTS.filter(({ code }) =>
         code.startsWith(aspect),
