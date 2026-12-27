@@ -686,6 +686,8 @@ export interface RouteOptions {
   readonly equal?: Equal;
   /** The Access team's keys; fetched from the team by default. */
   readonly staffKeys?: JWTVerifyGetKey;
+  /** Stub (#1429, red first): not yet written. */
+  readonly capLogged?: Set<number>;
 }
 
 /**
