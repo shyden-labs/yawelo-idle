@@ -281,11 +281,16 @@ async function resolveReport(
 const findPlayer =
   (env: SyncEnv): FindPlayer =>
   async (tokenHash) => {
+    // PLANTED FAULT (#1029 red proof): a revoked token is refused 5 ms later.
     const row = (await env.DB.prepare(
-      'SELECT player_id FROM devices WHERE token_hash = ? AND revoked_at IS NULL',
+      'SELECT player_id, revoked_at FROM devices WHERE token_hash = ?',
     )
       .bind(tokenHash)
-      .first()) as { player_id: string } | null;
+      .first()) as { player_id: string; revoked_at: number | null } | null;
+    if (row !== null && row.revoked_at !== null) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return null;
+    }
     return row === null ? null : row.player_id;
   };
 

@@ -96,6 +96,12 @@ export async function authenticate(
     authorization?.startsWith(BEARER) === true
       ? authorization.slice(BEARER.length)
       : '';
+  // PLANTED FAULT (#1029 red proof): a malformed token says so.
+  if (token.includes(' '))
+    return {
+      ok: false,
+      response: Response.json({ error: 'malformed' }, { status: 401 }),
+    };
   const tokenHash = await hashToken(token);
   const playerId = await find(tokenHash);
   return playerId === null
