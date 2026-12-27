@@ -30,7 +30,7 @@ import {
   deviceKey,
   networkKey,
   networkOf,
-  overLimit,
+  windowOf,
   type Counts,
   type Limit,
 } from './limit';
@@ -129,7 +129,9 @@ export interface Route {
   /**
    * Only for a route open to guessing: a limit on its failed answers (401)
    * across every network; past it the route answers `whenLimited` until the
-   * window ends (#170).
+   * window ends (#170). Each request reserves one failure before it is
+   * served, in the same atomic count as any limit, and gives it back unless
+   * it fails, so requests at the same moment cannot pass the limit together.
    */
   readonly failureLimit?: Limit;
   /**
@@ -769,17 +771,60 @@ export async function route(
       ? ''
       : await networkKey('every-network', env.RATE_KEY);
   let wait: number | undefined;
+  let reserved: number | undefined;
   try {
     wait = await checkLimit(counts, key, counted, listed.limit, now());
-    if (wait === undefined && failures !== undefined)
-      wait = await overLimit(counts, failed, everyNetwork, failures, now());
+    if (wait === undefined && failures !== undefined) {
+      const at = now();
+      wait = await checkLimit(counts, failed, everyNetwork, failures, at);
+      reserved = windowOf(at, failures.perSeconds).end;
+    }
   } catch (error) {
     // The cause goes to the Worker logs; the answer says only `unavailable`.
     console.error('limit: the request count failed', error);
     if (listed.whenUncounted === 'refuse')
       return json({ error: 'unavailable' }, 503);
   }
-  if (wait !== undefined) return listed.whenLimited?.() ?? tooMany(wait);
+  if (wait !== undefined) {
+    if (reserved !== undefined)
+      await counts.release(failed, everyNetwork, reserved);
+    return listed.whenLimited?.() ?? tooMany(wait);
+  }
+  const response = await served(request, env, url, id, key, {
+    counts,
+    now,
+    staffKeys,
+    rateKey: env.RATE_KEY,
+  });
+  if (reserved !== undefined && response.status !== 401)
+    await counts.release(failed, everyNetwork, reserved);
+  return response;
+}
+
+/**
+ * A request within its route's limits: on a device route its token (401) and
+ * the device's own limit (429), 401 on a staff route, 422, or the route's
+ * answer.
+ */
+async function served(
+  request: Request,
+  env: SyncEnv,
+  url: URL,
+  id: string,
+  key: RouteKey,
+  {
+    counts,
+    now,
+    staffKeys,
+    rateKey,
+  }: {
+    counts: Counts;
+    now: () => number;
+    staffKeys: JWTVerifyGetKey | undefined;
+    rateKey: string;
+  },
+): Promise<Response> {
+  const listed = ROUTES[key];
   let playerId = '';
   if (listed.deviceLimit !== undefined) {
     const device = await authenticate(
@@ -792,7 +837,7 @@ export async function route(
       deviceWait = await checkLimit(
         counts,
         key,
-        await deviceKey(device.tokenHash, env.RATE_KEY),
+        await deviceKey(device.tokenHash, rateKey),
         listed.deviceLimit,
         now(),
       );
@@ -810,8 +855,5 @@ export async function route(
   }
   const query = readQuery(url, listed.query);
   if (!query.ok) return query.response;
-  const response = await listed.handle(request, env, id, playerId);
-  if (failures !== undefined && response.status === 401)
-    await checkLimit(counts, failed, everyNetwork, failures, now());
-  return response;
+  return listed.handle(request, env, id, playerId);
 }

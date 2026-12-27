@@ -301,8 +301,8 @@ describe('failed claims by code are held across every network (#170)', () => {
   });
 });
 
-describe('failed claims at the same moment cannot pass the cap together (#170)', () => {
-  it('tests one of ten wrong codes sent at once when one failure is left, and counts no refused claim', async () => {
+describe('claims the failure cap refuses are not counted as failures (#170)', () => {
+  it('counts no claim the cap refused, of ten wrong codes sent at once with one failure left', async () => {
     await db
       .prepare(
         'INSERT INTO rate_counts (route, key, window_end, count) VALUES (?, ?, ?, 999)',

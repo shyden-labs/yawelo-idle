@@ -123,8 +123,12 @@ export interface Counts {
     windowEnd: number,
     nowSeconds: number,
   ): Promise<number>;
-  /** The count of `key` on `routePath` in the window ending at `windowEnd`, adding nothing. */
-  read(routePath: string, key: string, windowEnd: number): Promise<number>;
+  /**
+   * Takes one back from the count of `key` on `routePath` in the window
+   * ending at `windowEnd`, never below 0: a reservation that was not used
+   * (#170).
+   */
+  release(routePath: string, key: string, windowEnd: number): Promise<void>;
 }
 
 /** A route's limit: at most `requests` every `perSeconds`. */
@@ -152,21 +156,4 @@ export async function checkLimit(
     Math.floor(nowMs / 1000),
   );
   return count > limit.requests ? window.retryAfter : undefined;
-}
-
-/**
- * Reads `key` on `routePath` without counting (#170): undefined while its
- * count is below `limit`, else the seconds until its window ends. For a count
- * kept of something else, such as failed claims, made with `checkLimit`.
- */
-export async function overLimit(
-  counts: Counts,
-  routePath: string,
-  key: string,
-  limit: Limit,
-  nowMs: number,
-): Promise<number | undefined> {
-  const window = windowOf(nowMs, limit.perSeconds);
-  const count = await counts.read(routePath, key, window.end);
-  return count >= limit.requests ? window.retryAfter : undefined;
 }

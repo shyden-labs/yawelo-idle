@@ -16,9 +16,10 @@ export function memoryCounts(): Counts & { readonly keys: string[] } {
       counts.set(id, count);
       return Promise.resolve(count);
     },
-    read: (routePath, key, windowEnd) =>
-      Promise.resolve(
-        counts.get(`${routePath} ${key} ${String(windowEnd)}`) ?? 0,
-      ),
+    release: (routePath, key, windowEnd) => {
+      const id = `${routePath} ${key} ${String(windowEnd)}`;
+      counts.set(id, Math.max(0, (counts.get(id) ?? 0) - 1));
+      return Promise.resolve();
+    },
   };
 }
