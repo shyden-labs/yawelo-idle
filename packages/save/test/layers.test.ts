@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { canonicalHash } from '@yawelo-idle/core';
+import { canonicalHash, type Json } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
 import { load, loadBlob, save, SAVE_VERSION, toBlob } from '../src/index.ts';
 import { CONTENT_VERSION, played } from './states.ts';
@@ -155,6 +155,22 @@ describe('a record for a layer this build does not know (AC4)', () => {
     expect(
       loaded(save(withHomecoming(), {}, CONTENT_VERSION)).state.layers,
     ).toEqual(withHomecoming().layers);
+  });
+
+  it('holding a __proto__ key is refused, never loaded without it', () => {
+    // JSON.parse makes `__proto__` an own key, as a save's text would.
+    const own = JSON.parse('{"__proto__":{"polluted":true}}') as Json;
+    const state = played();
+    const written = save(
+      {
+        ...state,
+        layers: { ...state.layers, homecoming: { ...homecoming, own } },
+      },
+      {},
+      CONTENT_VERSION,
+    );
+    expect(load(JSON.parse(JSON.stringify(written))).ok).toBe(false);
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
   });
 
   it('comes back from a stored blob byte for byte', () => {

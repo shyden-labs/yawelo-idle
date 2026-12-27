@@ -33,12 +33,22 @@ const sail = fc.record({
   }),
 });
 
+/**
+ * Any JSON a save's text can hold: drawn values pass through JSON, as a save
+ * does, so `-0` arrives as `0`. A `__proto__` key is left out: a save holding
+ * one is refused, never loaded without it (test/layers.test.ts).
+ */
+const json = fc
+  .jsonValue()
+  .map((value) => JSON.parse(JSON.stringify(value)) as unknown)
+  .filter((value) => !JSON.stringify(value).includes('"__proto__":'));
+
 /** A layer this build does not know: any JSON at an id that is not a known layer's. */
 const unknownLayers = fc.dictionary(
   fc
     .string({ minLength: 1 })
     .filter((id) => id !== 'sail' && id !== '__proto__'),
-  fc.jsonValue(),
+  json,
   { maxKeys: 3 },
 );
 
