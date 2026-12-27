@@ -22,6 +22,7 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
+    "@yawelo-idle/platform": "*",
     "@yawelo-idle/ui": "*"
   }
 }
