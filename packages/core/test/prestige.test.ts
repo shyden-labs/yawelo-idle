@@ -180,3 +180,41 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
     });
   });
 });
+
+describe('every layer keeps one record in the state (#1367 AC1)', () => {
+  it('a new game holds the Set Sail record with nothing done', () => {
+    expect(initialState(wallMs(Date.UTC(2027, 0, 4)), 7).layers).toEqual({
+      sail: {
+        timesDone: 0,
+        held: 0,
+        earned: 0,
+        own: { destination: 0, reached: 0, finale: false, replays: {} },
+      },
+    });
+  });
+
+  it.each(['stamps', 'stampsEarned', 'destination', 'reached', 'finale', 'replays'])(
+    'holds no %s outside the record',
+    (key) => {
+      expect(Object.keys(initialState(wallMs(Date.UTC(2027, 0, 4)), 7))).not.toContain(key);
+    },
+  );
+
+  it("pays the gain into the record's held and ever-earned counts", () => {
+    const state = midRun();
+    expect(payLayer(BALANCE.prestige.sail, state, 4).layers.sail).toEqual({
+      ...state.layers.sail,
+      held: state.layers.sail.held + 4,
+      earned: state.layers.sail.earned + 4,
+    });
+  });
+
+  it('reads the times done from the record', () => {
+    const state = midRun();
+    const counted = {
+      ...state,
+      layers: { ...state.layers, sail: { ...state.layers.sail, timesDone: 11 } },
+    };
+    expect(timesDone(BALANCE.prestige.sail, counted)).toBe(11);
+  });
+});

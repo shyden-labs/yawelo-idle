@@ -630,3 +630,19 @@ describe('the finale and Mastery mode (AC5)', () => {
     expect(ok(setSail(course, s, 'r0-d1')).stamps).toBe(6);
   });
 });
+
+describe("each sail counts once in the layer's record (#1367 AC1)", () => {
+  it('a sail to the next destination counts one more', () => {
+    const s = at(2);
+    expect(ok(setSail(course, s)).layers.sail.timesDone).toBe(
+      s.layers.sail.timesDone + 1,
+    );
+  });
+
+  it('a replay counts one more', () => {
+    const s = at(LAST);
+    expect(ok(setSail(course, s, 'r1-d2')).layers.sail.timesDone).toBe(
+      s.layers.sail.timesDone + 1,
+    );
+  });
+});
