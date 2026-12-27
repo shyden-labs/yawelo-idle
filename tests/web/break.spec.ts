@@ -1,0 +1,101 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { t, type UiLocale } from '../../packages/ui/src/i18n/catalogue';
+
+/**
+ * The break reminder in the game at /play/game/ (#1415 AC3; Komdigi AD01):
+ * none before an hour in front, then shown, in the language the game opens
+ * in, read by a screen reader as an alert dialog named by its message, axe
+ * clean, its text at 4.5:1 or more, and dismissed by a real key press on the
+ * button the keyboard starts on. An hour passes on Playwright's own clock,
+ * installed before the page opens; every press is a real one.
+ */
+
+const SCHEMES = ['light', 'dark'] as const;
+
+/** Each language the game opens in, and the browser language that opens it. */
+const LOCALES: readonly (readonly [UiLocale, string])[] = [
+  ['en', 'en-GB'],
+  ['id', 'id-ID'],
+];
+
+/** WCAG relative luminance of a computed `rgb(…)` or `rgba(…)` colour. */
+function luminance(colour: string): number {
+  const [r = 0, g = 0, b = 0] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+  const channel = (value: number): number =>
+    value / 255 <= 0.04045
+      ? value / 255 / 12.92
+      : ((value / 255 + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/**
+ * The message's text colour and the first opaque background behind it, as
+ * the browser computes them.
+ */
+async function colours(
+  page: Page,
+): Promise<{ readonly text: string; readonly ground: string }> {
+  return page.locator('#break-message').evaluate((message) => {
+    let at: Element | null = message;
+    while (at !== null) {
+      const ground = getComputedStyle(at).backgroundColor;
+      if (ground !== 'transparent' && !ground.startsWith('rgba(0, 0, 0, 0'))
+        return { text: getComputedStyle(message).color, ground };
+      at = at.parentElement;
+    }
+    return {
+      text: getComputedStyle(message).color,
+      ground: 'rgb(255, 255, 255)',
+    };
+  });
+}
+
+for (const [locale, browserLocale] of LOCALES) {
+  test.describe(`in ${locale}`, () => {
+    test.use({ locale: browserLocale });
+
+    for (const scheme of SCHEMES) {
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean, and Keep playing by a real key press takes it away (#1415 AC3)`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.clock.install();
+        await page.goto('/play/game/');
+        await expect(page.locator('#app')).not.toBeEmpty();
+        const dialog = page.getByRole('alertdialog');
+
+        await page.clock.fastForward('59:00');
+        await expect(dialog).toHaveCount(0);
+
+        await page.clock.fastForward('01:00');
+        await expect(dialog).toBeVisible();
+        await expect
+          .soft(dialog)
+          .toHaveAccessibleName(t(locale, 'break.message'));
+        await expect.soft(dialog).toHaveAttribute('lang', locale);
+        const button = dialog.getByRole('button', {
+          name: t(locale, 'break.keepPlaying'),
+        });
+        await expect(button).toBeFocused();
+
+        const { text, ground } = await colours(page);
+        const [lighter, darker] = [luminance(text), luminance(ground)].sort(
+          (a, b) => b - a,
+        );
+        expect
+          .soft((lighter ?? 0) + 0.05, `${text} on ${ground}`)
+          .toBeGreaterThanOrEqual(4.5 * ((darker ?? 1) + 0.05));
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect
+          .soft(
+            violations.map(({ id, nodes }) => `${id}: ${String(nodes.length)}`),
+          )
+          .toEqual([]);
+
+        await page.keyboard.press('Enter');
+        await expect(dialog).toHaveCount(0);
+      });
+    }
+  });
+}
