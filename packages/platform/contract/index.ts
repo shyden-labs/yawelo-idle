@@ -286,6 +286,17 @@ export const PLATFORM_CONTRACT: readonly ContractCheck[] = [
           );
       }),
   },
+  {
+    member: 'audio',
+    name: 'every call returns at once, before any gesture, and none throws',
+    run: ({ platform }) =>
+      judged('audio', () => {
+        platform.audio.setVolume('music', 0.5);
+        platform.audio.playMusic('harbour');
+        platform.audio.playSfx('tap');
+        platform.audio.stopMusic();
+      }),
+  },
 ];
 
 /**

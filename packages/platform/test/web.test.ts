@@ -185,3 +185,39 @@ describe('webPlatform() runs over the browser’s own globals (#124 AC1)', () =>
     });
   });
 });
+
+describe('the web platform’s audio (#290 AC1 to AC3)', () => {
+  it('makes no AudioContext before the player taps the page', () => {
+    const browser = standIn();
+    const { audio } = createWebPlatform(browser.host);
+    audio.playMusic('harbour');
+    expect(browser.audio.contexts()).toBe(0);
+  });
+
+  it('unlocks on the first tap on the page', async () => {
+    const browser = standIn();
+    const { audio } = createWebPlatform(browser.host);
+    browser.tap();
+    audio.playSfx('tap');
+    await browser.audio.settle();
+    expect(browser.audio.context().state).toBe('running');
+    expect(browser.audio.fetched).toEqual(['audio/tap.webm']);
+  });
+
+  it('unlocks on the first key press on the page', () => {
+    const browser = standIn();
+    createWebPlatform(browser.host);
+    browser.press();
+    expect(browser.audio.contexts()).toBe(1);
+  });
+
+  it('suspends when the page is hidden and resumes when it is shown', () => {
+    const browser = standIn();
+    createWebPlatform(browser.host);
+    browser.tap();
+    browser.driver.hide();
+    expect(browser.audio.context().state).toBe('suspended');
+    browser.driver.show();
+    expect(browser.audio.context().state).toBe('running');
+  });
+});
