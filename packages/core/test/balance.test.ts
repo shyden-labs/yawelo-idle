@@ -251,7 +251,13 @@ describe('BALANCE', () => {
       (b) => b.prestige.homecoming,
       {
         trigger: 'voyageEnd',
-        resets: ['encounters', 'understanding', 'route', 'stamps', 'stampUpgrades'],
+        resets: [
+          'encounters',
+          'understanding',
+          'route',
+          'stamps',
+          'stampUpgrades',
+        ],
         id: 'homecoming',
         currency: 'souvenirs',
         gain: { formula: 'floorKSqrtOfGoal', k: 3 },

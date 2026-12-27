@@ -68,15 +68,20 @@ const unknownLayers = fc.dictionary(
 describe('a layer record (#1367 AC3)', () => {
   it('comes back unchanged through export, import and cloud sync', async () => {
     await fc.assert(
-      fc.property(sail, homecoming, unknownLayers, async (record, home, others) => {
-        const layers = { ...others, sail: record, homecoming: home };
-        const state = { ...played(), layers };
-        const exported = toBlob(save(state, {}, CONTENT_VERSION));
-        const synced = await openSave(K, await sealSave(K, exported));
-        const result = loadBlob(synced);
-        if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
-        expect(result.save.state.layers).toEqual(layers);
-      }),
+      fc.property(
+        sail,
+        homecoming,
+        unknownLayers,
+        async (record, home, others) => {
+          const layers = { ...others, sail: record, homecoming: home };
+          const state = { ...played(), layers };
+          const exported = toBlob(save(state, {}, CONTENT_VERSION));
+          const synced = await openSave(K, await sealSave(K, exported));
+          const result = loadBlob(synced);
+          if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
+          expect(result.save.state.layers).toEqual(layers);
+        },
+      ),
       { numRuns: RUNS },
     );
   });

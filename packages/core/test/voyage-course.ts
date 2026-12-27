@@ -116,7 +116,10 @@ export function n(x: Num): number {
 }
 
 /** The first `count` words of destination `i`'s lexicon, picked up at START. */
-export function lexiconWords(i: number, count: number): Record<string, WordMemory> {
+export function lexiconWords(
+  i: number,
+  count: number,
+): Record<string, WordMemory> {
   const id = IDS[i] ?? '';
   const [r, d] = id.slice(1).split('-d').map(Number);
   return Object.fromEntries(

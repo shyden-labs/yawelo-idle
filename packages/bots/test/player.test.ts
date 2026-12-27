@@ -263,7 +263,9 @@ describe('an open', () => {
 
   it('comes home at the first check the voyage end’s goal is met, and sails nowhere (#1368)', () => {
     const last = route(course()).length - 1;
-    const atEnd = withSail(fresh(), { own: { destination: last, reached: last } });
+    const atEnd = withSail(fresh(), {
+      own: { destination: last, reached: last },
+    });
     const goal = view(course(), atEnd, atEnd.wall).sail.goal;
     const words = withWords(atEnd, goal.words);
     const ready = holding(words, Num.toNumber(goal.understanding));
