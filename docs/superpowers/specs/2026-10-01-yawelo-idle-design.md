@@ -64,7 +64,7 @@ Numbers are **starting values for balance testing**, not commitments (operator: 
 | Currency        | Symbol | Earned by                               | Spent on                                                                                               |
 | --------------- | ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Understanding   | 💬     | Encounters, every second                | Encounters, picking up Words                                                                           |
-| Insight         | ✨     | **Only** correct answers to due reviews | Upgrades, journey slots, name changes after the free one                                               |
+| Insight         | ✨     | **Only** correct answers to due reviews | Upgrades, journey slots, lottery pulls (prestige spec P22), name changes after the free one            |
 | Passport Stamps | 🛂     | Set Sail (prestige)                     | Permanent stamp upgrades; each stamp ever earned also gives +10% global production, spent or not (#29) |
 
 ### 3.2 Encounters (generators)
@@ -115,6 +115,7 @@ Seconds (Understanding) · minutes to hours (Journeys, early reviews) · days (l
 - Timed outings of 30 min (tutorial), 2 h, 4 h, 8 h or 24 h. One slot to start; upgradable to 3.
 - A Journey returns a **culture card** (festival, food, custom, place or motif): a short fact plus a phrase pack (new pickable words) and a permanent tagged bonus. Each card also records a sensitivity note: why it is fair to the people it tells of, and that nothing sacred or restricted is shown (#114).
 - Cards come from the current region's pool, one **drawn uniformly from a seeded stream** when a Journey starts, so a held card can return again; a repeat pays Insight and Understanding instead (operator, 2026-10-03, #30: _"duplicates of cards is ok throughout. so that insights are being delivered and it's more gacha-style"_; this replaced "no duplicates until the set is complete"). Nothing is paid for: a draw costs only a Journey's time. Completing a set (e.g. all five Javanese foods) grants a set bonus.
+- **Culture scopes** (operator, 2026-10-04, P13 and P14 in [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) §10): cards come in three scopes: country-wide (drawable anywhere in that country; on `id-en`, each country of the course), region, and town (paired with the town's dialect pack). About **18 cards per region** at launch instead of 12.
 - **Seasonal festivals:** real-calendar festivals (Lebaran, Nyepi, Imlek, 17 Agustus; for `id-en`: Bonfire Night, Thanksgiving, Anzac Day) have an _in-season_ bonus while live, but their cards are always obtainable (DN15).
 
 ### 4.3 Grammar tree
@@ -129,7 +130,7 @@ Seconds (Understanding) · minutes to hours (Journeys, early reviews) · days (l
 - Set Sail becomes available when the run's goal is met: an Understanding target **and** a count of words picked up. **Reviewing is never required** to progress (D1).
 - **Resets:** Encounters and Understanding. **Kept forever:** words and their ranks and memory, culture cards, grammar nodes, stamps and upgrades. A reset never undoes learning (DN3).
 - **Gain:** `stamps = floor(k · sqrt(U_run / U_goal))`, with `k` tuned by the pacing bots (sqrt per Pecorella, part III). The screen previews exactly what is kept and what is gained before you confirm (DN3, DN6).
-- Within a region, destinations unlock in order. After the finale, any visited destination can be replayed with scaling goals.
+- Within a region, destinations unlock in order. After the finale, the first homecoming starts layer 2: new voyages replay the route with scaling goals (operator, 2026-10-04, P4; [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) §3).
 
 ### 4.5 v1 destinations (subject to content review)
 
@@ -145,12 +146,13 @@ Each region brings its own motif and palette (§7), its own Encounters, words, c
 - **Automation (Pemandu / Guide):** unlocks in region 2 and auto-buys the Encounter with the best payback at a player-set rate. It makes idling viable (DN10).
 - **Immersion:** UI labels are mapped to lexicon item IDs. Once that word is **Mastered**, the label shows in the target language, with a tooltip or long-press translation. A setting toggles it. A web page cannot detect a screen reader, so instead every immersed word carries `lang` for its language, and the control's accessible name starts with that visible word and then gives its UI-language meaning (e.g. "Pasar, Market"). Screen readers pronounce it correctly and still announce a meaning the player knows, and WCAG 2.5.3 (Label in Name) holds for voice-control users.
 - **Achievements:** §4.9.
-- **Post-launch (not v1):** challenges (e.g. _Bahasa-only day_), regional scripts (Aksara Jawa, Balinese) as a letters → syllables → words chain, more regions, extra boards, spoken audio for lexicon items, cosmetic IAP, more courses, mirroring server-verified scores to platform leaderboards once those platforms are built (#318), achievements on Google Play Games, Game Center, PlayStation and Xbox (#319), and Steam stats (§4.8).
+- **Layers above Set Sail** (operator, 2026-10-04, P1 to P20; [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md)): layer 2, **Homecoming**, ships at launch, with souvenirs, the souvenir tree and optional voyage modifiers (_Bahasa-only day_ among them); **Generations** and **Tour Guide** follow as updates. The lottery, shards, the story book and the daily visit gift are specified there too (P21 to P27).
+- **Post-launch (not v1):** regional scripts (Aksara Jawa, Balinese) as a letters → syllables → words chain, more regions, extra boards, spoken audio for lexicon items, cosmetic IAP, more courses, mirroring server-verified scores to platform leaderboards once those platforms are built (#318), achievements on Google Play Games, Game Center, PlayStation and Xbox (#319), and Steam stats (§4.8).
 
 ### 4.7 Ending
 
 - **Mudik finale:** completing region 3 unlocks a homecoming story told in cloze form using words the player has picked up. For `en-id` you are invited to a family's Lebaran mudik; for `id-en` you return home for Lebaran and tell the stories of your journey.
-- The game then enters **Mastery mode**: an endless mode that replays destinations with scaling goals (DN5).
+- ~~The game then enters **Mastery mode**: an endless mode that replays destinations with scaling goals (DN5).~~ **Amended 2026-10-04 (operator, P4):** Mastery mode folds into layer 2: the finale is the first homecoming, and each new voyage replays destinations with scaling goals, every third one bringing new content (DN5; [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) §3).
 
 ### 4.8 Stats
 
@@ -181,6 +183,8 @@ A course is a content pack: `{ id, sourceLang, targetLang, regions[], destinatio
 ### 5.2 Lexicon item fields
 
 `id`, `target`, `register` (`formal`, `neutral`, `informal`, `slang` or `regional`), `region?` (required when `regional`), `variants[] {target, register, region?}?`, `caution?`, `translations[]`, `pos`, `tags[]`, `example {target, translation, register}`, `cefr` (A1–B1), `pronunciation` (respelling; required for `id-en` items, e.g. _thought → THAWT_), `audio?` (unused in v1), `source`, `licence`, `review {status, reviewer, reviewedAt, notes}`.
+
+**Varieties** (operator, 2026-10-04, P12; [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) §9): an item may carry per-variety forms (spelling or word per base variety: British, American or Australian English; standard or colloquial Jakartan Indonesian), and answers accept every base variety's form. Local dialects are content packs (phrase packs and culture cards) with the same review block.
 
 **Review status:** `draft` → `claude-checked` → `native-reviewed` (or `rejected`). Culture cards, motifs, grammar nodes, story lines and UI strings carry the same review block. A `claude-checked` block must hold its evidence (at least two distinct source ids, a back-translation, and a label-audit note for text of 3 words or fewer), and every block keeps a `history` of who changed the item and why (D18, [`2026-10-02-content-reports-design.md`](2026-10-02-content-reports-design.md) §A).
 
@@ -213,7 +217,7 @@ A local web tool for the operator. It shows one item at a time (target, translat
 
 ### 5.6 v1 volume
 
-About 150 words and phrases plus about 12 culture cards per region, across 3 regions × 2 courses. That is roughly **900 lexicon items and 72 culture cards** for operator review, plus the UI catalogue and story text.
+About 150 words and phrases plus about ~~12~~ **18** culture cards per region (operator, 2026-10-04, P14), across 3 regions × 2 courses. That is roughly **900 lexicon items and ~~72~~ 108 culture cards** for operator review, plus the UI catalogue and story text.
 
 ## 6. Architecture
 
@@ -255,7 +259,7 @@ tools/review         local content review UI
 
 A single `Platform` interface: `storage`, `notifications`, `achievements`, `entitlements`, `share`, `haptics`, `lifecycle`. Each shell implements it.
 
-- **Entitlements** decide which regions a build unlocks: web gets regions 1–2, Steam and mobile get everything. This is the seam for future IAP. A paired save with region-3 progress opened on web keeps that progress and shows _"continue on Steam or mobile"_.
+- ~~**Entitlements** decide which regions a build unlocks: web gets regions 1–2, Steam and mobile get everything.~~ **Amended 2026-10-04 (operator, P6 and P7; [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) §11):** no region is locked to a platform; every build gets every region and layer. **Entitlements** hold only the optional supporter pack's cosmetics, never progress.
 - **Electron:** `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`. steamworks.js runs in the **main process** behind a typed IPC bridge (preload with `contextBridge`).
 - **Capacitor:** native local notifications and haptics (Apple guideline 4.2). Saves happen on `pause` and `visibilitychange`.
 
@@ -306,14 +310,14 @@ Each item below becomes at least one automated test or CI guard.
 | 2   | Every goal names its route past it; nothing is ever sold                                                                                                                                                           |
 | 3   | Set Sail previews what is kept and gained; learning is never reset                                                                                                                                                 |
 | 4   | Target run lengths are written into the pacing tests (§12.2)                                                                                                                                                       |
-| 5   | A real ending (Mudik), Mastery mode, and a post-launch content cadence                                                                                                                                             |
+| 5   | A real ending (Mudik), then layer-2 voyages (Mastery mode folded in, prestige spec P4), and a post-launch content cadence                                                                                          |
 | 6   | Every rate has a multiplier breakdown                                                                                                                                                                              |
 | 7   | Unfolding UI: nothing is shown before it can be used                                                                                                                                                               |
 | 8   | At most 3 currencies visible per layer                                                                                                                                                                             |
 | 9   | Notation setting, contrast, screen-reader support                                                                                                                                                                  |
 | 10  | Clicking never beats idling; automation in region 2; no autoclicker detection                                                                                                                                      |
 | 11  | No energy or stamina                                                                                                                                                                                               |
-| 12  | No sold progress, skips or boosts. Paid builds add **content**, never speed                                                                                                                                        |
+| 12  | No sold progress, skips or boosts. ~~Paid builds add **content**, never speed~~ Every build is free and complete; the supporter pack is cosmetic only and never grants lottery pulls (prestige spec P7, P22)       |
 | 13  | No expiring content, battle passes or false scarcity                                                                                                                                                               |
 | 14  | **No ads of any kind**                                                                                                                                                                                             |
 | 15  | Seasonal content is never permanently missable                                                                                                                                                                     |
@@ -561,5 +565,6 @@ The numbered items are cited as §14.1–§14.6.
 | 10   | 2026-10-05 | Operator amendments, asked interactively (#355, #356): D16 names **Yawelo Idle** (07:33 UTC), matched everywhere in its case forms (10:16 UTC), with the store id `com.shyden.yaweloidle` (10:18 UTC). This file was renamed from `2026-10-01-wordfarer-design.md` (10:16 UTC); live text names the game Yawelo Idle, while §2 and this log keep the old name as history. Mechanical: `tests/unit/old-name.test.ts` holds that.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 11   | 2026-11-11 | Operator decisions of 2026-10-04 (08:50–09:13 UTC, #305) recorded: §1 states the game-first principle; §4.8 Stats (#300–#304) and §4.9 Achievements are new (#305 named them §4.8 and §4.6, but §4.6 is Later layers, so Achievements follows Stats); §4.6 points to §4.9 and its post-launch list gains platform-leaderboard mirroring (#318), achievements on four more platforms (#319) and Steam stats; §10.1 names Scholar and the nine other boards (#306–#314) with their views (#317, #320, #322) and hides a board until its content unlocks; §10.8 adds friends, friend challenges, community goals and country views (#315–#317, #321), citing DN25, DN16 and DN15; D10 amended. Mechanical: every § this pass cites resolves to a heading; Prettier clean. Full read of the changed sections found 1: the friend-challenge line cited DN25 for "nothing lost by declining", which is DN16's; fixed from #321's AC2. A second read of the changed sections: **no findings**. |
 | 12   | 2026-12-19 | Operator decision of 2026-10-05 (05:42 and 06:11 UTC, #380) recorded as D19: register labels on every sense, cautions on rude second senses, and informal forms beside formal ones from region 1. §5.2 lists the new fields and §5.5 the three guards.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 13   | 2026-12-27 | Operator decisions of 2026-10-04 (11:04–11:45 UTC, epic #328, story #329) recorded in [`2026-10-04-layered-prestige-design.md`](2026-10-04-layered-prestige-design.md) as P1–P27, and amended here: §3.1 (Insight buys lottery pulls), §4.2 (three culture scopes, about 18 cards per region), §4.4, §4.6 and §4.7 (layers above Set Sail; Mastery mode folded into voyages; Bahasa-only day becomes a modifier), §5.2 (per-variety forms, dialect packs), §5.6 (108 cards), §6.4 (no region lock) and §9's DN5 and DN12 rows. P-numbers cited here are that spec's §1. D2 was amended on 2026-10-04 already.                                                                                                                                                                                                                                                                                                                                                                           |
 
 **Consistency fix made while writing:** the §5 approval text said "each later island in 1–3 days" and "the v1 ending in 3–5 weeks". With 3 regions, those two targets contradict each other. Resolved by making each region **4 destinations** (prestige runs), with the 1–3 day target applying per **destination** (§4.4, §12.2). **Confirmed by Shyden 2026-10-01 00:55 UTC** (AskUserQuestion: "Confirm 4 per region").
