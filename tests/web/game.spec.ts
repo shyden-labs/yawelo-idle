@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -46,10 +46,74 @@ async function choiceKept(page: Page): Promise<boolean> {
   );
 }
 
+/**
+ * No sideways scroll, from the narrowest phone to a desktop (#127's
+ * definition of done), each width set and the page reloaded, as the shell's
+ * journey does; the viewport is put back afterwards.
+ */
+async function expectNoSidewaysScroll(
+  page: Page,
+  shown: Locator,
+): Promise<void> {
+  const size = page.viewportSize();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    await expect.soft(shown).toBeVisible();
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `sideways scroll at ${String(width)} px`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
+  if (size !== null) await page.setViewportSize(size);
+  await page.reload();
+}
+
+/**
+ * The first-launch screen against its picture, kept per platform and
+ * browser in `pictures/start-screen/<platform>/<browser>/`, as the token
+ * sheet's are (#125): same browser, same container, so only antialiasing
+ * may differ, a little.
+ *
+ * On WebKit, Playwright adds an empty `<style>` to the page before every
+ * screenshot, to keep animations in step (playwright-core's screenshotter,
+ * `syncAnimations`, whatever the options), and the game's Content Security
+ * Policy refuses it, as it should (PR #1440's first run: 4 refusals in each
+ * WebKit test, none elsewhere). That one refusal, made while a picture is
+ * taken, is the test tool's and is dropped; every other error still counts.
+ */
+const SCREENSHOT_STYLE_REFUSED =
+  "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.";
+
+async function expectLooksLikeItsPicture(
+  page: Page,
+  errors: string[],
+  projectName: string,
+  name: string,
+): Promise<void> {
+  const before = errors.length;
+  await expect
+    .soft(page)
+    .toHaveScreenshot(
+      ['start-screen', process.platform, projectName, `${name}.png`],
+      { threshold: 0.1, maxDiffPixelRatio: 0.001 },
+    );
+  const during = errors.splice(before);
+  errors.push(
+    ...(projectName === 'webkit'
+      ? during.filter((error) => error !== SCREENSHOT_STYLE_REFUSED)
+      : during),
+  );
+}
+
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
     const errors = collectErrors(page);
     await page.goto('/play/game/');
@@ -63,6 +127,13 @@ for (const scheme of SCHEMES) {
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(play).toBeDisabled();
     await expectAxeClean(page);
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectLooksLikeItsPicture(
+      page,
+      errors,
+      testInfo.project.name,
+      `${scheme}-en`,
+    );
 
     // The id-en course: the screen, and the page, turn Indonesian.
     await page.getByLabel('Learn English').click();
@@ -92,6 +163,16 @@ for (const scheme of SCHEMES) {
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
     await expect(html).toHaveAttribute('lang', 'id');
     await expectAxeClean(page);
+
+    // The Indonesian screen, whose words run longer, at every width too.
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expectLooksLikeItsPicture(
+      page,
+      errors,
+      testInfo.project.name,
+      `${scheme}-id`,
+    );
     expect(errors).toEqual([]);
   });
 }
