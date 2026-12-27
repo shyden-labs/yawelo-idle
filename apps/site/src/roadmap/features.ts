@@ -6,7 +6,16 @@
  * The culture cards line (#1320) and the homecoming line (#1410), approved by
  * Shyden on 2026-12-27: docs/translations/2026-12-27-roadmap-cards-homecoming-id.md.
  */
+import { currencies as learningIndonesian } from '../../../../packages/content/courses/en-id.json';
+import { currencies as learningEnglish } from '../../../../packages/content/courses/id-en.json';
 import type { Locale } from '../i18n';
+
+/** A course's own name for its souvenirs (#1410 AC1): read, never typed. */
+const souvenirs = (of: readonly { id: string; name: string }[]): string => {
+  const found = of.find((each) => each.id === 'souvenirs');
+  if (found === undefined) throw new Error('a course has no souvenirs');
+  return found.name;
+};
 
 export type Milestone = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
@@ -33,7 +42,7 @@ export const FEATURES: Record<Locale, Record<Milestone, readonly string[]>> = {
     6: [
       'More of the world',
       'Grammar, achievements and the finale',
-      "The voyage doesn't end at the last stop. Come home with your Oleh-oleh, then set out again with bigger goals, keeping every word you've learned.",
+      `The voyage doesn't end at the last stop. Come home with your ${souvenirs(learningIndonesian)}, then set out again with bigger goals, keeping every word you've learned.`,
       'Free to play in your browser',
     ],
     7: ['Desktop and phone apps'],
@@ -56,7 +65,7 @@ export const FEATURES: Record<Locale, Record<Milestone, readonly string[]>> = {
     6: [
       'Lebih banyak bagian dunia',
       'Tata bahasa, pencapaian, dan babak akhir',
-      'Pelayaran tidak berakhir di persinggahan terakhir. Pulanglah dengan Souvenirs Anda, lalu berlayar lagi dengan target yang lebih besar, tanpa kehilangan satu pun kata yang sudah Anda pelajari.',
+      `Pelayaran tidak berakhir di persinggahan terakhir. Pulanglah dengan ${souvenirs(learningEnglish)} Anda, lalu berlayar lagi dengan target yang lebih besar, tanpa kehilangan satu pun kata yang sudah Anda pelajari.`,
       'Gratis dimainkan di peramban Anda',
     ],
     7: ['Aplikasi desktop dan ponsel'],
