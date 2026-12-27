@@ -301,6 +301,26 @@ describe('failed claims by code are held across every network (#170)', () => {
   });
 });
 
+describe('failed claims at the same moment cannot pass the cap together (#170)', () => {
+  it('tests one of ten wrong codes sent at once when one failure is left, and counts no refused claim', async () => {
+    await db
+      .prepare(
+        'INSERT INTO rate_counts (route, key, window_end, count) VALUES (?, ?, ?, 999)',
+      )
+      .bind(FAILED_ROUTE, FAILED_KEY, windowEnd())
+      .run();
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, (_, n) =>
+        claim(`99997${String(n)}`, `192.0.2.${String(100 + n)}`),
+      ),
+    );
+    expect({
+      statuses: answers.map((answer) => answer.status),
+      failed: await failedClaims(),
+    }).toEqual({ statuses: new Array<number>(10).fill(401), failed: 1000 });
+  });
+});
+
 describe('claims by code count an IPv6 network by its /48 (#170)', () => {
   it('holds every /64 of one /48 to the same five claims, and serves another /48', async () => {
     const device = await newDevice();
