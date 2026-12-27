@@ -304,8 +304,10 @@ jobs:
       # PR #1437 (run 52154631238), so 3 minutes, over 3 times it (#476).
       # With #1440's start-screen widths and pictures (#1441): 54 s on
       # develop d860adc8 (run 52165702435), 162 s three times over: still 3.
+      # On develop 500149b7 (run 52168889572): 62 s, 186 s three times over,
+      # so 4 minutes.
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
-        timeout-minutes: 3
+        timeout-minutes: 4
         id: web
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it
