@@ -6,8 +6,15 @@ import {
 } from '../../apps/door/worker/door';
 import type { Equal } from '../../apps/door/worker/origin';
 import { hashToken } from '../../apps/sync-worker/src/devices';
-import type { Counts } from '../../apps/sync-worker/src/limit';
-import { CODE_CLAIM_LIMIT } from '../../apps/sync-worker/src/pairing-codes';
+import {
+  networkKey,
+  windowOf,
+  type Counts,
+} from '../../apps/sync-worker/src/limit';
+import {
+  CODE_CLAIM_LIMIT,
+  CODE_FAILURE_LIMIT,
+} from '../../apps/sync-worker/src/pairing-codes';
 import {
   ROUTES,
   route,
@@ -661,6 +668,73 @@ describe('the request limits (#164 AC2)', () => {
       [...unknown.headers.keys()].sort(),
       [],
     ]);
+  });
+
+  it('lets one of ten wrong code claims sent at once reach a pairing when one failure is left (#170)', async () => {
+    const counted = memoryCounts();
+    // Every count waits a turn of the event loop, as D1 does, so the ten
+    // claims run side by side.
+    const later = <T>(value: Promise<T>): Promise<T> =>
+      new Promise((resolve) => setTimeout(resolve, 0)).then(() => value);
+    const counts: Counts = Object.fromEntries(
+      Object.entries(counted).map(([name, method]) => [
+        name,
+        typeof method === 'function'
+          ? (...args: unknown[]) =>
+              later((method as (...a: unknown[]) => Promise<unknown>)(...args))
+          : method,
+      ]),
+    ) as unknown as Counts;
+    const everyNetwork = await networkKey('every-network', 'the-rate-key');
+    const windowEnd = windowOf(NOW, CODE_FAILURE_LIMIT.perSeconds).end;
+    for (let n = 1; n < CODE_FAILURE_LIMIT.requests; n += 1)
+      await counted.add(
+        'POST /v1/pairings/code/claim failed',
+        everyNetwork,
+        windowEnd,
+        NOW / 1000,
+      );
+    let lookups = 0;
+    const withEnv: SyncEnv = {
+      ...env,
+      DB: {
+        ...env.DB,
+        prepare: (query) => {
+          if (/\bpairings\b/.test(query)) lookups += 1;
+          return env.DB.prepare(query);
+        },
+      },
+    };
+    // What one wrong claim alone looks up, with counts of its own.
+    await send('/v1/pairings/code/claim', {
+      method: 'POST',
+      body: JSON.stringify({ code: '999990' }),
+      headers: { 'cf-connecting-ip': '192.0.2.7' },
+      counts: memoryCounts(),
+      withEnv,
+    });
+    const lookupsOfOneClaim = lookups;
+    lookups = 0;
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, (_, n) =>
+        send('/v1/pairings/code/claim', {
+          method: 'POST',
+          body: JSON.stringify({ code: `99999${String(n)}` }),
+          headers: { 'cf-connecting-ip': `198.51.${String(n)}.7` },
+          counts,
+          withEnv,
+        }),
+      ),
+    );
+    expect({
+      oneClaimLooksUp: lookupsOfOneClaim > 0,
+      statuses: answers.map((answer) => answer.status),
+      lookups,
+    }).toEqual({
+      oneClaimLooksUp: true,
+      statuses: new Array<number>(10).fill(401),
+      lookups: lookupsOfOneClaim,
+    });
   });
 
   it.each(ANSWERS_429)(
