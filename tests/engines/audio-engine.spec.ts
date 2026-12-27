@@ -2,11 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { build } from 'esbuild';
 
 /**
- * The audio engine in every desktop browser (#290 AC2, AC3, AC4, AC6), over
+ * The audio engine in every desktop browser (#290 AC2, AC4, AC6), over
  * the browser's real Web Audio API (tests/engines/audio-engine-page.ts) and
  * real files from the page server: the CC0 test tones, a file that is not
- * audio, and one that is not there. Driven by a real click or key press;
- * the page is hidden by bringing another tab to the front.
+ * audio, and one that is not there. Driven by a real click or key press.
+ * AC3 (a hidden page pauses music) is proven on the real-device run, not
+ * here: every Playwright page acts as the foreground tab
+ * (microsoft/playwright#2286), so a desktop browser cannot hide one by
+ * real input (Shyden, 2026-12-27).
  */
 
 interface Seen {
@@ -68,9 +71,8 @@ const ask = (page: Page, call: 'playMusic' | 'playSfx', id: string) =>
     [call, id] as const,
   );
 
-test('nothing sounds before the first click; then music, a voice cap, failures logged once, and a hidden page', async ({
+test('nothing sounds before the first click; then music, a voice cap and failures logged once', async ({
   page,
-  context,
 }) => {
   const warnings = await open(page);
 
@@ -113,22 +115,6 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
   // AC6: six effects at once play as four.
   for (let n = 0; n < 6; n += 1) await ask(page, 'playSfx', 'beep-3');
   await expect.poll(async () => (await seen(page)).effects).toBe(4);
-
-  // AC3: another tab in front hides the page; music pauses; back, it resumes.
-  const other = await context.newPage();
-  await other.bringToFront();
-  await expect
-    .poll(() => page.evaluate(() => document.visibilityState))
-    .toBe('hidden');
-  await expect.poll(async () => (await seen(page)).state).toBe('suspended');
-  await ask(page, 'playSfx', 'beep-3');
-  await page.bringToFront();
-  await expect
-    .poll(() => page.evaluate(() => document.visibilityState))
-    .toBe('visible');
-  await expect.poll(async () => (await seen(page)).state).toBe('running');
-  expect((await seen(page)).effects).toBe(4);
-  await other.close();
 });
 
 test('a first key press unlocks it too', async ({ page }) => {
