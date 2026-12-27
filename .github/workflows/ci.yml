@@ -278,8 +278,10 @@ jobs:
             /var/lib/apt/lists
           key: msedge-apt-${{ steps.edge.outputs.version }}
       # Each suite: one measured limit, at least 3 times its slowest run
-      # (#476), and none inside it. On PR #1054 with Edge: engines 27 and 32 s
-      # (96 s). Web end-to-end with #127's journeys (#1339), on develop
+      # (#476), and none inside it. Engines with 8 spec files (4 on PR #1054,
+      # 27 and 32 s; #1438): on develop, deploy-dev runs 52125012982,
+      # 52130038387 and 52089772467 took 80, 78 and 76 s (240 s, so 4
+      # minutes). Web end-to-end with #127's journeys (#1339), on develop
       # 80aa0b62 in deploy-dev runs 51974553349, 51976902415 and 51978777199:
       # 30, 31 and 28 s (93 s, so 2 minutes).
       # #1433: the DEV site suite (tests/site) runs only after a merge, against
@@ -296,7 +298,7 @@ jobs:
           DEV_PASS: listing-only
         run: npx --no playwright test -c playwright.site.config.ts --list
       - name: Cross-engine determinism (Node, Chromium, Firefox, WebKit, Edge)
-        timeout-minutes: 2
+        timeout-minutes: 4
         run: npm run test:engines
       # With #1415's 16 break reminder tests (48 in all): 56 s for the step on
       # PR #1437 (run 52154631238), so 3 minutes, over 3 times it (#476).
