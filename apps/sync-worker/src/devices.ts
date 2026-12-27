@@ -30,13 +30,19 @@ const defaultRandom: RandomSource = (bytes) => {
 };
 
 /** Bytes as unpadded base64url, safe in a header and a URL. */
-function base64url(bytes: Uint8Array): string {
+export function base64url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary)
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replaceAll('=', '');
+}
+
+/** The bytes of unpadded base64url text, as `base64url` writes it. */
+export function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
 /** A new device token: 32 random bytes as unpadded base64url (43 characters). */
