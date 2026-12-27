@@ -28,11 +28,10 @@ const ready = async (files: Readonly<Record<string, string>> = FILES) => {
 };
 
 describe('the gain graph (#290 AC1)', () => {
-  it('sends master to the speakers, and music and sfx through master', () => {
-    const standIn = audioStandIn(FILES);
-    createWebAudio(standIn.host);
-    const [master, music, sfx] = standIn.context().gains;
-    expect(master?.connections).toEqual([standIn.context().destination]);
+  it('sends master to the speakers, and music and sfx through master', async () => {
+    const { context } = await ready();
+    const [master, music, sfx] = context.gains;
+    expect(master?.connections).toEqual([context.destination]);
     expect(music?.connections).toEqual([master]);
     expect(sfx?.connections).toEqual([master]);
   });
@@ -41,34 +40,58 @@ describe('the gain graph (#290 AC1)', () => {
     ['master', 0],
     ['music', 1],
     ['sfx', 2],
-  ] as const)('setVolume(%s) sets that channel’s gain', (channel, index) => {
-    const standIn = audioStandIn(FILES);
-    const audio = createWebAudio(standIn.host);
-    audio.setVolume(channel, 0.25);
-    expect(standIn.context().gains[index]?.gain.value).toBe(0.25);
-  });
+  ] as const)(
+    'setVolume(%s) sets that channel’s gain',
+    async (channel, index) => {
+      const { audio, context } = await ready();
+      audio.setVolume(channel, 0.25);
+      expect(context.gains[index]?.gain.value).toBe(0.25);
+    },
+  );
+
+  it.each([
+    ['master', 0],
+    ['music', 1],
+    ['sfx', 2],
+  ] as const)(
+    'a %s volume set before the first gesture holds once unlocked',
+    async (channel, index) => {
+      const standIn = audioStandIn(FILES);
+      const audio = createWebAudio(standIn.host);
+      audio.setVolume(channel, 0.4);
+      standIn.gesture();
+      await standIn.settle();
+      expect(standIn.context().gains[index]?.gain.value).toBe(0.4);
+    },
+  );
 
   it.each([
     [-0.5, 0],
     [1.5, 1],
     [Number.NaN, 0],
-  ])('clamps a volume of %s to %s', (level, kept) => {
-    const standIn = audioStandIn(FILES);
-    const audio = createWebAudio(standIn.host);
+  ])('clamps a volume of %s to %s', async (level, kept) => {
+    const { audio, context } = await ready();
     audio.setVolume('master', level);
-    expect(standIn.context().gains[0]?.gain.value).toBe(kept);
+    expect(context.gains[0]?.gain.value).toBe(kept);
   });
 });
 
 describe('nothing sounds before the first gesture (#290 AC2)', () => {
-  it('starts nothing and keeps the context suspended until the player acts', async () => {
+  it('makes no AudioContext until the player acts, as browsers’ autoplay rules ask', async () => {
     const standIn = audioStandIn(FILES);
     const audio = createWebAudio(standIn.host);
     audio.playMusic('harbour');
     audio.playSfx('tap');
+    audio.setVolume('music', 0.5);
     await standIn.settle();
-    expect(standIn.context().state).toBe('suspended');
-    expect(started(standIn.context())).toEqual([]);
+    expect(standIn.contexts()).toBe(0);
+    expect(standIn.fetched).toEqual([]);
+  });
+
+  it('makes one AudioContext on the first gesture, and resumes it there', async () => {
+    const { standIn, context } = await ready();
+    expect(standIn.contexts()).toBe(1);
+    expect(context.state).toBe('running');
   });
 
   it.each(['pointerdown', 'keydown'] as const)(
@@ -255,7 +278,7 @@ describe('a hidden page (#290 AC3)', () => {
     createWebAudio(standIn.host);
     standIn.visibility(false);
     standIn.visibility(true);
-    expect(standIn.context().state).toBe('suspended');
+    expect(standIn.contexts()).toBe(0);
   });
 });
 

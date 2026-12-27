@@ -71,6 +71,8 @@ const node = (): FakeNode => ({
 export interface AudioStandIn {
   readonly host: AudioHost;
   readonly context: () => FakeContext;
+  /** How many AudioContexts the engine has made. */
+  contexts(): number;
   readonly fetched: string[];
   readonly logged: string[];
   /** Fires the player's first tap or key press. */
@@ -91,6 +93,7 @@ export function audioStandIn(
   files: Readonly<Record<string, string>> = {},
 ): AudioStandIn {
   let made: FakeContext | undefined;
+  let count = 0;
   const gestures = new Map<string, Set<() => void>>();
   const visibility = new Set<(visible: boolean) => void>();
   const fetched: string[] = [];
@@ -142,6 +145,7 @@ export function audioStandIn(
       },
     };
     made = context;
+    count += 1;
     return context;
   };
 
@@ -192,6 +196,7 @@ export function audioStandIn(
       if (made === undefined) throw new Error('no AudioContext was made');
       return made;
     },
+    contexts: () => count,
     fetched,
     logged,
     gestureListeners: () =>
