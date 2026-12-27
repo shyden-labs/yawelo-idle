@@ -28,6 +28,7 @@ const ROUTE_KEYS = [
   'GET /v1/content-reports/health',
   'POST /v1/devices',
   'POST /v1/pairings',
+  'POST /v1/pairings/claim',
   'GET /v1/saves',
   'PUT /v1/saves',
   'GET /v1/saves/versions',
@@ -189,6 +190,14 @@ const ACCEPTED: Readonly<
     },
     status: 201,
   },
+  // The stand-in D1 holds no pairing: a well-formed claim gets the one 401.
+  'POST /v1/pairings/claim': {
+    request: {
+      method: 'POST',
+      body: JSON.stringify({ pairingToken: 'a'.repeat(43) }),
+    },
+    status: 401,
+  },
   // The stand-in D1 holds no save: none to fetch, a first one stored.
   'GET /v1/saves': {
     query: 'course=id-en',
@@ -322,6 +331,18 @@ describe('the sync route table (#164 AC3)', () => {
     expect([response.status, await response.json()]).toEqual([
       200,
       { ok: true },
+    ]);
+  });
+
+  it('serves /v1/pairings/claim through the table, with no device token', async () => {
+    const response = await fetchRoute(
+      '/v1/pairings/claim',
+      'POST',
+      JSON.stringify({ pairingToken: 'a'.repeat(43) }),
+    );
+    expect([response.status, await response.json()]).toEqual([
+      401,
+      { error: 'unauthorised' },
     ]);
   });
 

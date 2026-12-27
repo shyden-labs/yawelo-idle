@@ -121,3 +121,66 @@ export function integratedLoudness(
   const relative = absolute.filter((p) => loudnessOf(p) > threshold);
   return loudnessOf(mean(relative));
 }
+
+/** Over-sampling factor: Annex 2's 4 times. */
+const OVERSAMPLE = 4;
+/** Taps of the interpolation filter per phase, the 12 of Annex 2's example. */
+const TAPS_PER_PHASE = 16;
+
+/**
+ * The interpolation filter: a low-pass at the original Nyquist frequency, as a
+ * windowed sinc (Blackman window) over OVERSAMPLE x TAPS_PER_PHASE taps,
+ * scaled so each phase passes a constant through unchanged. Annex 2's table is
+ * one such filter; any that meets the tolerances of EBU Tech 3341's true-peak
+ * signals (15 to 23, tested) measures alike.
+ */
+const INTERPOLATOR: readonly (readonly number[])[] = (() => {
+  const length = OVERSAMPLE * TAPS_PER_PHASE;
+  const centre = (length - 1) / 2;
+  const taps = Array.from({ length }, (_, k) => {
+    const x = (k - centre) / OVERSAMPLE;
+    const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    const w =
+      0.42 -
+      0.5 * Math.cos((2 * Math.PI * (k + 0.5)) / length) +
+      0.08 * Math.cos((4 * Math.PI * (k + 0.5)) / length);
+    return sinc * w;
+  });
+  return Array.from({ length: OVERSAMPLE }, (_, phase) => {
+    const own = taps.filter((_, k) => k % OVERSAMPLE === phase);
+    const sum = own.reduce((a, b) => a + b, 0);
+    return own.map((tap) => tap / sum);
+  });
+})();
+
+/**
+ * True-peak level by ITU-R BS.1770-4 Annex 2 (#288), in dBTP: the largest
+ * absolute value of the signal over-sampled 4 times, so a peak between two
+ * samples is seen. Returns -Infinity for silence.
+ */
+export function truePeak(
+  channels: readonly Float32Array[],
+  sampleRate: number,
+): number {
+  if (channels.length === 0) throw new Error('truePeak: no channel');
+  if (!(sampleRate > 0))
+    throw new Error(`truePeak: sample rate ${String(sampleRate)}`);
+  const length = channels[0]?.length ?? 0;
+  if (channels.some((c) => c.length !== length))
+    throw new Error('truePeak: channels of different lengths');
+  let peak = 0;
+  for (const channel of channels) {
+    // Past the signal's end by a filter's length, so the last peak is seen.
+    for (let n = 0; n < length + TAPS_PER_PHASE; n += 1) {
+      for (const phase of INTERPOLATOR) {
+        let y = 0;
+        for (let k = 0; k < TAPS_PER_PHASE; k += 1) {
+          const at = n - k;
+          if (at >= 0 && at < length) y += (phase[k] ?? 0) * (channel[at] ?? 0);
+        }
+        peak = Math.max(peak, Math.abs(y));
+      }
+    }
+  }
+  return 20 * Math.log10(peak);
+}

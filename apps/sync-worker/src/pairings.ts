@@ -72,3 +72,65 @@ export async function createPairing(
   );
   return json({ pairingToken, expiresAt }, 201);
 }
+
+/** The largest claim body accepted: `{"pairingToken":"<43 characters>"}` with room for spacing. */
+export const CLAIM_MAX_BYTES = 128;
+
+/** A claim's body: the pairing token from the QR code, and nothing else. */
+export const claimBody = z.strictObject({
+  pairingToken: z.string().regex(/^[\w-]{43}$/),
+});
+
+/** What a consumed pairing held: whose it was, and when its time was up. */
+export interface ClaimedPairing {
+  readonly playerId: string;
+  readonly expiresAt: number;
+}
+
+/**
+ * Deletes the QR pairing whose token hashes to `secretHash`, in the one
+ * statement that reads it, and returns what it held; null when there is none.
+ */
+export type ConsumePairing = (
+  secretHash: Uint8Array,
+) => Promise<ClaimedPairing | null>;
+
+/** The row a claim adds: a new device for the pairing's player. */
+export interface ClaimedDevice {
+  readonly deviceId: string;
+  readonly playerId: string;
+  readonly tokenHash: Uint8Array;
+  readonly createdAt: number;
+}
+
+/** Stores a claimed pairing's new device (one D1 insert). */
+export type SaveClaimedDevice = (device: ClaimedDevice) => Promise<void>;
+
+/**
+ * POST /v1/pairings/claim: the new device sends the pairing token from the QR
+ * code and gets its own device token for the same player.
+ */
+export async function claimPairing(
+  request: Request,
+  consume: ConsumePairing,
+  save: SaveClaimedDevice,
+  deps: PairingDeps,
+): Promise<Response> {
+  if (request.method !== 'POST')
+    return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
+  const body = await readBody(request, claimBody, CLAIM_MAX_BYTES);
+  if (!body.ok) return body.response;
+  const pairing = await consume(await hashToken(body.data.pairingToken));
+  const now = deps.now();
+  // Unknown, claimed already or expired: one answer, which says nothing of why.
+  if (pairing === null || now >= pairing.expiresAt)
+    return json({ error: 'unauthorised' }, 401);
+  const token = newToken(deps.random);
+  await save({
+    deviceId: deps.uuid(),
+    playerId: pairing.playerId,
+    tokenHash: await hashToken(token),
+    createdAt: now,
+  });
+  return json({ playerId: pairing.playerId, token }, 201);
+}

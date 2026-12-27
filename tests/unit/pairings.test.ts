@@ -5,9 +5,13 @@ import {
   type RandomSource,
 } from '../../apps/sync-worker/src/devices';
 import {
+  CLAIM_MAX_BYTES,
+  claimPairing,
   createPairing,
   PAIRING_MAX_BYTES,
   PAIRING_TTL_MS,
+  type ClaimedDevice,
+  type ClaimedPairing,
   type NewPairing,
 } from '../../apps/sync-worker/src/pairings';
 
@@ -112,6 +116,156 @@ describe('createPairing (#169 AC1, AC3)', () => {
       response.status,
       response.headers.get('allow'),
       saved.length,
+    ]).toEqual([405, 'POST', 0]);
+  });
+});
+
+/** A pairing token as the QR code carries it: 43 base64url characters. */
+const PAIRING_TOKEN = newToken(filled(3));
+const EXPIRES_AT = NOW + PAIRING_TTL_MS;
+
+/**
+ * A claim at `now`, against a D1 stand-in whose consume finds `held` (or
+ * nothing), with what it was asked to consume and what it saved.
+ */
+async function claimed(
+  method: string,
+  body: string | undefined,
+  { held, now = NOW }: { held: ClaimedPairing | null; now?: number },
+) {
+  const consumed: Uint8Array[] = [];
+  const saved: ClaimedDevice[] = [];
+  const response = await claimPairing(
+    new Request('https://sync.test/v1/pairings/claim', {
+      method,
+      ...(body === undefined ? {} : { body }),
+    }),
+    (secretHash) => {
+      consumed.push(secretHash);
+      return Promise.resolve(held);
+    },
+    (device) => {
+      saved.push(device);
+      return Promise.resolve();
+    },
+    { uuid: () => 'device-2', now: () => now, random: filled(9) },
+  );
+  return { response, consumed, saved };
+}
+
+const CLAIM = JSON.stringify({ pairingToken: PAIRING_TOKEN });
+const HELD: ClaimedPairing = { playerId: 'player-a', expiresAt: EXPIRES_AT };
+
+describe('claimPairing (#169 AC2, AC4)', () => {
+  it('answers 201 with a new device token for the pairing’s player, never cached', async () => {
+    const { response } = await claimed('POST', CLAIM, { held: HELD });
+    expect({
+      status: response.status,
+      cache: response.headers.get('cache-control'),
+      body: await response.json(),
+    }).toEqual({
+      status: 201,
+      cache: 'no-store',
+      body: { playerId: 'player-a', token: newToken(filled(9)) },
+    });
+  });
+
+  it('consumes the pairing by its token’s hash, and saves the new device only as its token’s hash', async () => {
+    const { consumed, saved } = await claimed('POST', CLAIM, { held: HELD });
+    expect({ consumed, saved }).toEqual({
+      consumed: [await hashToken(PAIRING_TOKEN)],
+      saved: [
+        {
+          deviceId: 'device-2',
+          playerId: 'player-a',
+          tokenHash: await hashToken(newToken(filled(9))),
+          createdAt: NOW,
+        },
+      ],
+    });
+  });
+
+  it('answers a token D1 does not hold (unknown, or claimed already) with the one 401, saving nothing', async () => {
+    const { response, saved } = await claimed('POST', CLAIM, { held: null });
+    expect({
+      status: response.status,
+      cache: response.headers.get('cache-control'),
+      body: await response.json(),
+      saved: saved.length,
+    }).toEqual({
+      status: 401,
+      cache: 'no-store',
+      body: { error: 'unauthorised' },
+      saved: 0,
+    });
+  });
+
+  it('accepts a claim in the last millisecond before the pairing expires', async () => {
+    const { response } = await claimed('POST', CLAIM, {
+      held: HELD,
+      now: EXPIRES_AT - 1,
+    });
+    expect(response.status).toBe(201);
+  });
+
+  it('answers a claim at the moment the pairing expires with the same 401, saving nothing', async () => {
+    const { response, saved } = await claimed('POST', CLAIM, {
+      held: HELD,
+      now: EXPIRES_AT,
+    });
+    expect([response.status, await response.json(), saved.length]).toEqual([
+      401,
+      { error: 'unauthorised' },
+      0,
+    ]);
+  });
+
+  it('refuses a token that is not 43 base64url characters with 422 naming it, consuming nothing', async () => {
+    const { response, consumed } = await claimed(
+      'POST',
+      JSON.stringify({ pairingToken: PAIRING_TOKEN.slice(1) }),
+      { held: HELD },
+    );
+    expect([response.status, await response.json(), consumed.length]).toEqual([
+      422,
+      { error: 'invalid_field', field: 'pairingToken' },
+      0,
+    ]);
+  });
+
+  it('refuses a save key sent with the claim with 422 naming it, consuming nothing', async () => {
+    const { response, consumed } = await claimed(
+      'POST',
+      JSON.stringify({ pairingToken: PAIRING_TOKEN, saveKey: 'AAAA' }),
+      { held: HELD },
+    );
+    expect([response.status, await response.json(), consumed.length]).toEqual([
+      422,
+      { error: 'invalid_field', field: 'saveKey' },
+      0,
+    ]);
+  });
+
+  it('accepts a body of exactly CLAIM_MAX_BYTES', async () => {
+    const body = `${CLAIM.slice(0, -1)}${' '.repeat(CLAIM_MAX_BYTES - CLAIM.length)}}`;
+    const { response } = await claimed('POST', body, { held: HELD });
+    expect([body.length, response.status]).toEqual([CLAIM_MAX_BYTES, 201]);
+  });
+
+  it('refuses one byte more with 413, consuming nothing', async () => {
+    const body = `${CLAIM.slice(0, -1)}${' '.repeat(CLAIM_MAX_BYTES - CLAIM.length + 1)}}`;
+    const { response, consumed } = await claimed('POST', body, { held: HELD });
+    expect([response.status, consumed.length]).toEqual([413, 0]);
+  });
+
+  it('answers any other method with 405 naming POST, consuming nothing', async () => {
+    const { response, consumed } = await claimed('GET', undefined, {
+      held: HELD,
+    });
+    expect([
+      response.status,
+      response.headers.get('allow'),
+      consumed.length,
     ]).toEqual([405, 'POST', 0]);
   });
 });
