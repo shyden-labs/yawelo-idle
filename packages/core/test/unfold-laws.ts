@@ -13,7 +13,7 @@ import {
   pickUpWord,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { unfold, type UnfoldFlag } from '../src/unfold';
 
 /**
@@ -108,13 +108,12 @@ export function nearGoal(understanding: number): GameState {
 
 /** A game that has sailed once, its Understanding and words reset to none. */
 export function sailed(): GameState {
-  return {
-    ...holding(0),
-    destination: 1,
-    reached: 1,
-    stamps: 3,
-    stampsEarned: 3,
-  };
+  return withSail(
+    {
+      ...holding(0),
+    },
+    { held: 3, earned: 3, own: { destination: 1, reached: 1 } },
+  );
 }
 
 export type Step =

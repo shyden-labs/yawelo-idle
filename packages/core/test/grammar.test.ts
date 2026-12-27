@@ -23,7 +23,7 @@ import {
   type Result,
 } from '../src/sim';
 import { view } from '../src/view';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { lexiconItem, pickUpPool } from '../src/words';
 
 /**
@@ -137,14 +137,15 @@ function stateAt(
   const base = initialState(START, 1);
   return integrate(
     course,
-    {
-      ...base,
-      destination: at,
-      reached: at,
-      insight: tuple(insight),
-      grammar,
-      owned: { food0: 1, travel0: 1 },
-    },
+    withSail(
+      {
+        ...base,
+        insight: tuple(insight),
+        grammar,
+        owned: { food0: 1, travel0: 1 },
+      },
+      { own: { destination: at, reached: at } },
+    ),
     HOUR_MS,
   );
 }
@@ -217,8 +218,9 @@ describe('buyGrammarNode (#32 AC1)', () => {
     const out = ok(buyGrammarNode(course, s, 'ber-'));
     const changed = ['anchor', 'insight', 'grammar', 'stats'];
     const kept = Object.keys(s).filter((k) => !changed.includes(k));
-    // Measured 18 of the state's 21 keys at #32.
-    expect(kept.length).toBeGreaterThan(17);
+    // Measured 18 of the state's 21 keys at #32; 15 once #1367 moved Set
+    // Sail's six fields into one layer record.
+    expect(kept.length).toBeGreaterThan(14);
     expect(
       Object.fromEntries(kept.map((k) => [k, out[k as keyof GameState]])),
     ).toEqual(

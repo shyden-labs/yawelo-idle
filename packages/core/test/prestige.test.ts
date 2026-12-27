@@ -12,7 +12,7 @@ import {
   refusedResets,
   timesDone,
 } from '../src/prestige';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 
 /**
  * The prestige framework (#1366, layered prestige design §2.1): every layer
@@ -31,20 +31,24 @@ function layer<R extends ResetKey>(resets: readonly R[]): PrestigeLayer<R> {
 /** A state mid-run: Encounters owned, Understanding held and spent, learning held. */
 function midRun(): GameState {
   const start = initialState(wallMs(Date.UTC(2027, 0, 4)), 7);
-  return {
-    ...start,
-    sim: simMs(60_000),
-    anchor: { sim: simMs(60_000), understanding: Num.toTuple(Num.from(900)) },
-    owned: { e0: 3, e1: 1 },
-    runSpent: Num.toTuple(Num.from(400)),
-    stamps: 5,
-    stampsEarned: 12,
-    cards: ['c0', 'c1'],
-    grammar: ['g0'],
-    upgrades: { a: 2, b: 1 },
-    reached: 4,
-    replays: { 'r0-d0': 2, 'r0-d1': 1 },
-  };
+  return withSail(
+    {
+      ...start,
+      sim: simMs(60_000),
+      anchor: { sim: simMs(60_000), understanding: Num.toTuple(Num.from(900)) },
+      owned: { e0: 3, e1: 1 },
+      runSpent: Num.toTuple(Num.from(400)),
+      cards: ['c0', 'c1'],
+      grammar: ['g0'],
+      upgrades: { a: 2, b: 1 },
+    },
+    {
+      timesDone: 7,
+      held: 5,
+      earned: 12,
+      own: { reached: 4, replays: { 'r0-d0': 2, 'r0-d1': 1 } },
+    },
+  );
 }
 
 describe('a reset list never holds learning (AC4)', () => {
@@ -108,19 +112,6 @@ describe('the currency a layer pays', () => {
     expect(
       layerGain(BALANCE.prestige.sail, Num.from(ratio * 1000), Num.from(1000)),
     ).toBe(paid);
-  });
-
-  it('adds the gain to the held and the ever-earned counts', () => {
-    const state = midRun();
-    expect(payLayer(BALANCE.prestige.sail, state, 4)).toEqual({
-      ...state,
-      stamps: 9,
-      stampsEarned: 16,
-    });
-  });
-
-  it('counts the sails done: destinations reached plus replays', () => {
-    expect(timesDone(BALANCE.prestige.sail, midRun())).toBe(7);
   });
 
   it('gives its ever-earned bonus per unit ever earned', () => {
@@ -206,13 +197,10 @@ describe('every layer keeps one record in the state (#1367 AC1)', () => {
     ).not.toContain(key);
   });
 
-  it("pays the gain into the record's held and ever-earned counts", () => {
-    const state = midRun();
-    expect(payLayer(BALANCE.prestige.sail, state, 4).layers.sail).toEqual({
-      ...state.layers.sail,
-      held: state.layers.sail.held + 4,
-      earned: state.layers.sail.earned + 4,
-    });
+  it("pays the gain into the record's held and ever-earned counts, nothing else", () => {
+    expect(payLayer(BALANCE.prestige.sail, midRun(), 4)).toEqual(
+      withSail(midRun(), { held: 9, earned: 16 }),
+    );
   });
 
   it('reads the times done from the record', () => {
@@ -225,5 +213,34 @@ describe('every layer keeps one record in the state (#1367 AC1)', () => {
       },
     };
     expect(timesDone(BALANCE.prestige.sail, counted)).toBe(11);
+  });
+});
+
+describe('withSail changes only the Set Sail record (#1367)', () => {
+  const start = initialState(wallMs(Date.UTC(2027, 0, 4)), 7);
+
+  it('sets the counts given and keeps the rest of the record', () => {
+    expect(withSail(start, { held: 4 }).layers.sail).toEqual({
+      ...start.layers.sail,
+      held: 4,
+    });
+  });
+
+  it("merges the own state given into the layer's own state", () => {
+    expect(withSail(start, { own: { reached: 3 } }).layers.sail.own).toEqual({
+      ...start.layers.sail.own,
+      reached: 3,
+    });
+  });
+
+  it('keeps every other layer and every other field', () => {
+    const other = { ...start, layers: { ...start.layers, homecoming: [1] } };
+    const { layers, ...rest } = withSail(other, { earned: 2 });
+    const { layers: before, ...unchanged } = other;
+    expect(rest).toEqual(unchanged);
+    expect(layers).toEqual({
+      ...before,
+      sail: { ...before.sail, earned: 2 },
+    });
   });
 });

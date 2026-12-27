@@ -34,7 +34,7 @@ export type Unfold = Readonly<Record<UnfoldFlag, boolean>>;
 
 /** Whether the player has ever set sail: a sail always moves `reached` on. */
 function hasSailed(state: GameState): boolean {
-  return state.reached > 0;
+  return state.layers.sail.own.reached > 0;
 }
 
 /** Step 4: a held word is due, or one has been reviewed. */
@@ -69,7 +69,7 @@ export function unfold(course: Course, state: GameState): Unfold {
     upgrades:
       Num.cmp(Num.fromTuple(state.insight), Num.from(0)) > 0 ||
       Object.values(state.upgrades).some((level) => level > 0) ||
-      state.stampsEarned > 0,
+      state.layers.sail.earned > 0,
     // Journeys unfold with Review (operator, 2026-10-03).
     journeys: review,
     culture,

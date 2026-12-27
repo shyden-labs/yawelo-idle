@@ -15,7 +15,7 @@ import {
   pickUpWord,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { view, type EncounterOffer, type UpgradeOffer } from '../src/view';
 
 /**
@@ -105,7 +105,9 @@ describe('the shop lists the Encounters of the regions reached', () => {
   });
 
   it('adds region 1’s six once region 1 is reached, each with its region', () => {
-    const offers = shopOf({ ...fresh(), reached: REGION_1 }).encounters;
+    const offers = shopOf(
+      withSail(fresh(), { own: { reached: REGION_1 } }),
+    ).encounters;
     expect(offers.map((o) => `${String(o.region)}:${o.id}`)).toEqual([
       '0:r0-e0',
       '0:r0-e1',
@@ -295,8 +297,8 @@ describe('the upgrade offers match buying an upgrade', () => {
     if (cost === undefined)
       throw new Error('startingUnderstanding shows no cost');
     const stamps = Num.toNumber(cost);
-    const exact = { ...fresh(), stamps };
-    const short = { ...fresh(), stamps: stamps - 1 };
+    const exact = withSail(fresh(), { held: stamps });
+    const short = withSail(fresh(), { held: stamps - 1 });
     expect(upgradeOffer(exact, 'startingUnderstanding').affordable).toBe(true);
     expect(buyUpgrade(course(), exact, 'startingUnderstanding').ok).toBe(true);
     expect(upgradeOffer(short, 'startingUnderstanding').affordable).toBe(false);
@@ -323,7 +325,7 @@ describe('the upgrade offers match buying an upgrade', () => {
 
 /** A new game at region 1's first destination, where grammar opens. */
 function opened(): GameState {
-  return { ...fresh(), reached: REGION_1 };
+  return withSail(fresh(), { own: { reached: REGION_1 } });
 }
 
 describe('the grammar offers match buying a node', () => {
@@ -442,12 +444,14 @@ describe('the shop shows Pemandu', () => {
   });
 
   it('shows its setting and the intervals owned once it opens', () => {
-    const on: GameState = {
-      ...fresh(),
-      reached: REGION_1,
-      upgrades: { pemanduFaster1: 1 },
-      automation: { enabled: true, intervalMs: 5_000 },
-    };
+    const on: GameState = withSail(
+      {
+        ...fresh(),
+        upgrades: { pemanduFaster1: 1 },
+        automation: { enabled: true, intervalMs: 5_000 },
+      },
+      { own: { reached: REGION_1 } },
+    );
     expect(shopOf(on).pemandu).toEqual({
       opened: true,
       enabled: true,

@@ -11,7 +11,7 @@ import { Num } from '../src/num';
 import { understandingNow, type EncounterRate } from '../src/production';
 import { advance, buyEncounter, buyUpgrade, type Result } from '../src/sim';
 import { view } from '../src/view';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import {
   encounterCostFactor,
   findUpgrade,
@@ -67,16 +67,19 @@ interface Holding {
 function holding(h: Holding): GameState {
   const base = initialState(START, 1);
   const lead = h.leadMs ?? 0;
-  return deepFreeze({
-    ...base,
-    sim: simMs(lead),
-    wall: wallMs(START + lead),
-    owned: h.owned ?? {},
-    insight: Num.toTuple(Num.from(h.insight ?? 0)),
-    stamps: h.stamps ?? 0,
-    stampsEarned: h.stampsEarned ?? h.stamps ?? 0,
-    upgrades: h.upgrades ?? {},
-  });
+  return deepFreeze(
+    withSail(
+      {
+        ...base,
+        sim: simMs(lead),
+        wall: wallMs(START + lead),
+        owned: h.owned ?? {},
+        insight: Num.toTuple(Num.from(h.insight ?? 0)),
+        upgrades: h.upgrades ?? {},
+      },
+      { held: h.stamps ?? 0, earned: h.stampsEarned ?? h.stamps ?? 0 },
+    ),
+  );
 }
 
 function ok(result: Result): GameState {
@@ -221,8 +224,8 @@ describe('the stamp catalogue (AC2)', () => {
   it('spending stamps leaves the global bonus where it was (operator, 2026-10-02)', () => {
     const before = holding({ stamps: 5 });
     const after = ok(buyUpgrade(course, before, 'journeyCut'));
-    expect(after.stamps).toBe(3);
-    expect(after.stampsEarned).toBe(5);
+    expect(after.layers.sail.held).toBe(3);
+    expect(after.layers.sail.earned).toBe(5);
     expect(globalMultiplier(after)).toBe(globalMultiplier(before));
   });
 });
@@ -473,8 +476,8 @@ describe('buyUpgrade (AC3)', () => {
     const before = holding({ insight: 50, stamps: 4, owned: { tea: 3 } });
     const after = ok(buyUpgrade(course, before, 'phrasebook:food'));
     expect(after.insight).toEqual(Num.toTuple(Num.from(45)));
-    expect(after.stamps).toBe(4);
-    expect(after.stampsEarned).toBe(4);
+    expect(after.layers.sail.held).toBe(4);
+    expect(after.layers.sail.earned).toBe(4);
     expect(after.owned).toEqual({ tea: 3 });
     expect(after.upgrades).toEqual({ 'phrasebook:food': 1 });
   });
@@ -486,7 +489,7 @@ describe('buyUpgrade (AC3)', () => {
       upgrades: { encounterDiscount: 2 },
     });
     const after = ok(buyUpgrade(course, before, 'encounterDiscount'));
-    expect(after.stamps).toBe(4);
+    expect(after.layers.sail.held).toBe(4);
     expect(after.insight).toEqual(Num.toTuple(Num.from(7)));
     expect(after.upgrades).toEqual({ encounterDiscount: 3 });
   });

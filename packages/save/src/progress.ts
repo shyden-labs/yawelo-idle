@@ -38,9 +38,9 @@ const RANK_POINTS: Readonly<Record<Rank, number>> = {
 /** `state`'s progress score. */
 export function progressScore(state: GameState): ProgressScore {
   return {
-    finale: state.finale ? 1 : 0,
-    reached: state.reached,
-    stampsEarned: state.stampsEarned,
+    finale: state.layers.sail.own.finale ? 1 : 0,
+    reached: state.layers.sail.own.reached,
+    stampsEarned: state.layers.sail.earned,
     wordRanks: Object.values(state.words).reduce(
       (sum, { rank }) => sum + RANK_POINTS[rank],
       0,

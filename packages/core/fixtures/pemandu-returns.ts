@@ -14,6 +14,19 @@ import { BOT_EPOCH_WALL_MS } from './synthetic-course';
  */
 
 const START = wallMs(BOT_EPOCH_WALL_MS + 60 * DAY_MS);
+
+/** A new game's layer records with Set Sail at destination `i`, every one before it sailed. */
+function sailAt(i: number): GameState['layers'] {
+  const { layers } = initialState(START, 1);
+  return {
+    ...layers,
+    sail: {
+      ...layers.sail,
+      timesDone: i,
+      own: { ...layers.sail.own, destination: i, reached: i },
+    },
+  };
+}
 const PARKED = simMs(40 * DAY_MS);
 
 /**
@@ -77,8 +90,7 @@ export function regionOneReturn(course: Course): GameState {
       pemanduFaster2: 1,
       pemanduFaster3: 1,
     },
-    destination: 4,
-    reached: 4,
+    layers: sailAt(4),
   });
 }
 
@@ -118,8 +130,7 @@ export function lateGameReturn(
       pemanduFaster2: 1,
       pemanduFaster3: 1,
     },
-    destination: last,
-    reached: last,
+    layers: sailAt(last),
   });
 }
 

@@ -30,7 +30,7 @@ import { Num, type NumTuple } from './num.ts';
 import { understandingNow } from './production.ts';
 import { bankedAt, countOf, plus, statsNow } from './record.ts';
 import { currentDestination, regionsReached } from './route.ts';
-import { ownedCount, pickedWord, type GameState } from './state.ts';
+import { ownedCount, pickedWord, withSail, type GameState } from './state.ts';
 import type { Stats } from './stats.ts';
 import {
   encounterPrice,
@@ -583,7 +583,7 @@ export function buyUpgrade(
   const held =
     upgrade.currency === 'insight'
       ? Num.fromTuple(state.insight)
-      : Num.from(state.stamps);
+      : Num.from(state.layers.sail.held);
   if (Num.cmp(held, Num.from(cost)) < 0) {
     return {
       ok: false,
@@ -608,7 +608,10 @@ export function buyUpgrade(
             upgrades,
             stats: insightPaid(anchored.stats, Num.from(cost)),
           }
-        : { ...anchored, stamps: anchored.stamps - cost, upgrades },
+        : {
+            ...withSail(anchored, { held: anchored.layers.sail.held - cost }),
+            upgrades,
+          },
   };
 }
 
@@ -684,7 +687,10 @@ export function setAutomation(
   if (!automationUnlocked(course, state)) {
     return {
       ok: false,
-      rejection: { kind: 'automationLocked', reached: state.reached },
+      rejection: {
+        kind: 'automationLocked',
+        reached: state.layers.sail.own.reached,
+      },
     };
   }
   const owned = pemanduIntervalsMs(state);

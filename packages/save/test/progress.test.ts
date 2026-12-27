@@ -1,4 +1,4 @@
-import type { GameState, Rank } from '@yawelo-idle/core';
+import { withSail, type GameState, type Rank } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
 import {
   compareProgress,
@@ -33,9 +33,11 @@ const withWords = (state: GameState, ranks: readonly Rank[]): GameState => ({
 
 /** `state` one ahead in `part` alone. */
 const AHEAD: Record<keyof ProgressScore, (state: GameState) => GameState> = {
-  finale: (state) => ({ ...state, finale: true }),
-  reached: (state) => ({ ...state, reached: state.reached + 1 }),
-  stampsEarned: (state) => ({ ...state, stampsEarned: state.stampsEarned + 1 }),
+  finale: (state) => withSail(state, { own: { finale: true } }),
+  reached: (state) =>
+    withSail(state, { own: { reached: state.layers.sail.own.reached + 1 } }),
+  stampsEarned: (state) =>
+    withSail(state, { earned: state.layers.sail.earned + 1 }),
   wordRanks: (state) => ({
     ...state,
     words: {
@@ -82,8 +84,8 @@ describe('the progress score (#167 AC1)', () => {
   });
 
   it('counts every stamp ever earned, so spending stamps loses nothing', () => {
-    const earned = { ...newGame(), stamps: 9, stampsEarned: 9 };
-    const spent = { ...earned, stamps: 0 };
+    const earned = withSail(newGame(), { held: 9, earned: 9 });
+    const spent = withSail(earned, { held: 0 });
     expect(compareProgress(earned, spent)).toBe(0);
   });
 

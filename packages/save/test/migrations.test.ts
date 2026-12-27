@@ -18,10 +18,10 @@ import { CONTENT_VERSION, newGame, throughJson } from './states.ts';
  */
 
 /**
- * Version 2 added the lifetime counters (#300). Each new save version adds
- * one migration and raises this by one.
+ * Version 2 added the lifetime counters (#300); version 3 the layer records
+ * (#1367). Each new save version adds one migration and raises this by one.
  */
-const MEASURED_MIGRATIONS = 1;
+const MEASURED_MIGRATIONS = 2;
 
 const step = (from: number): Migration => ({
   from,

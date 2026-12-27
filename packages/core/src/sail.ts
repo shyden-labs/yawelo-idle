@@ -24,7 +24,7 @@ import { understandingNow } from './production.ts';
 import { statsNow } from './record.ts';
 import { currentDestination, route } from './route.ts';
 import type { Rejection, Result } from './sim.ts';
-import { pickedWord, type GameState } from './state.ts';
+import { pickedWord, withSail, type GameState } from './state.ts';
 import { startingUnderstanding } from './upgrades.ts';
 
 /** Set Sail, the first prestige layer, as data (#1366). */
@@ -74,12 +74,14 @@ export interface SailPreview {
 
 /** How many times destination `id` has been replayed. Reads own keys only. */
 function replayCount(state: GameState, id: string): number {
-  return Object.hasOwn(state.replays, id) ? (state.replays[id] ?? 0) : 0;
+  return Object.hasOwn(state.layers.sail.own.replays, id)
+    ? (state.layers.sail.own.replays[id] ?? 0)
+    : 0;
 }
 
 /** The goal of the run at the current destination (AC1, AC5). */
 export function sailGoal(course: Course, state: GameState): SailGoal {
-  const i = state.destination;
+  const i = state.layers.sail.own.destination;
   const here = currentDestination(course, state)?.id;
   const replays = here === undefined ? 0 : replayCount(state, here);
   const { goals, wordsBase, wordsStep } = BALANCE.sail;
@@ -127,7 +129,10 @@ export function stampGain(uRun: Num, goal: Num): number {
 
 /** Whether the player names the destination: the finale sail and Mastery mode. */
 function choosing(course: Course, state: GameState): boolean {
-  return state.finale || state.destination === route(course).length - 1;
+  return (
+    state.layers.sail.own.finale ||
+    state.layers.sail.own.destination === route(course).length - 1
+  );
 }
 
 /**
@@ -143,7 +148,7 @@ function target(
   | { readonly ok: true; readonly index: number; readonly id: string }
   | { readonly ok: false; readonly rejection: Rejection } {
   const stops = route(course);
-  if (stops[state.destination] === undefined) {
+  if (stops[state.layers.sail.own.destination] === undefined) {
     return { ok: false, rejection: { kind: 'noDestination' } };
   }
   if (choosing(course, state)) {
@@ -157,7 +162,7 @@ function target(
     }
     return { ok: true, index, id: to };
   }
-  const index = state.destination + 1;
+  const index = state.layers.sail.own.destination + 1;
   const next = stops[index];
   if (next === undefined) {
     return { ok: false, rejection: { kind: 'noDestination' } };
@@ -206,30 +211,36 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
     };
   }
   const { index, id } = resolved;
+  const here = state.layers.sail.own;
   const gain = stampGain(uRun, goal.understanding);
   // Sailing back to a visited destination is a Mastery replay of it.
   const replays =
-    index <= state.reached
-      ? { ...state.replays, [id]: replayCount(state, id) + 1 }
-      : state.replays;
-  const finale = state.finale || choosing(course, state);
+    index <= here.reached
+      ? { ...here.replays, [id]: replayCount(state, id) + 1 }
+      : here.replays;
+  const finale = here.finale || choosing(course, state);
   const stats = statsNow(course, state);
   const reset = applyResets(LAYER, state, startingUnderstanding(state));
+  const paid = payLayer(LAYER, reset, gain);
   return {
     ok: true,
     state: {
-      ...payLayer(LAYER, reset, gain),
-      destination: index,
-      reached: Math.max(state.reached, index),
-      finale,
-      replays,
+      ...withSail(paid, {
+        timesDone: paid.layers.sail.timesDone + 1,
+        own: {
+          destination: index,
+          reached: Math.max(here.reached, index),
+          finale,
+          replays,
+        },
+      }),
       stats: {
         ...stats,
         reachedAt:
-          index > state.reached
+          index > here.reached
             ? { ...stats.reachedAt, [id]: state.wall }
             : stats.reachedAt,
-        finaleAt: finale && !state.finale ? state.wall : stats.finaleAt,
+        finaleAt: finale && !here.finale ? state.wall : stats.finaleAt,
       },
     },
   };

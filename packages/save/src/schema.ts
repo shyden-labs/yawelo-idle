@@ -127,6 +127,29 @@ const stats = z.strictObject({
   finaleAt: wall.nullable(),
 });
 
+/** A layer's record (#1367): times done, currency held and ever earned, its own state. */
+function layerRecord<Own extends z.ZodType>(own: Own) {
+  return z.strictObject({ timesDone: count, held: count, earned: count, own });
+}
+
+/**
+ * Every layer's record (#1367). The layers this build knows are checked; a
+ * record for any other id, written by a later build, is kept as it was,
+ * provided it is plain JSON (AC4).
+ */
+const layers = z
+  .object({
+    sail: layerRecord(
+      z.strictObject({
+        destination: count,
+        reached: count,
+        finale: z.boolean(),
+        replays: z.record(z.string(), count),
+      }),
+    ),
+  })
+  .catchall(z.json());
+
 const state = z.strictObject({
   sim,
   wall,
@@ -138,8 +161,7 @@ const state = z.strictObject({
     z.strictObject({ rank: z.enum(RANK_VALUES), card }),
   ),
   memorySince: sim,
-  stamps: count,
-  stampsEarned: count,
+  layers,
   upgrades: z.record(z.string(), count),
   rng: z.record(
     z.string(),
@@ -156,10 +178,6 @@ const state = z.strictObject({
   ),
   cards: z.array(z.string()),
   tutorialJourneyUsed: z.boolean(),
-  destination: count,
-  reached: count,
-  finale: z.boolean(),
-  replays: z.record(z.string(), count),
   runSpent: num,
   playableRegions: z.int().positive(),
   grammar: z.array(z.string()),

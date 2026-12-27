@@ -11,7 +11,7 @@ import {
   type Rejection,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { deepFreeze } from './deep-freeze';
 
 /**
@@ -84,17 +84,20 @@ export interface At {
 export function at(reached: number, opts: At = {}): GameState {
   const base = initialState(START, 1);
   const sim = simMs(opts.simMs ?? 0);
-  return deepFreeze({
-    ...base,
-    sim,
-    wall: wallMs(START + sim),
-    anchor: { sim: simMs(0), understanding: tuple(opts.held ?? 0) },
-    owned: opts.owned ?? {},
-    upgrades: opts.upgrades ?? {},
-    words: opts.words ?? {},
-    destination: reached,
-    reached,
-  });
+  return deepFreeze(
+    withSail(
+      {
+        ...base,
+        sim,
+        wall: wallMs(START + sim),
+        anchor: { sim: simMs(0), understanding: tuple(opts.held ?? 0) },
+        owned: opts.owned ?? {},
+        upgrades: opts.upgrades ?? {},
+        words: opts.words ?? {},
+      },
+      { own: { destination: reached, reached: reached } },
+    ),
+  );
 }
 
 export function ok(result: Result): GameState {

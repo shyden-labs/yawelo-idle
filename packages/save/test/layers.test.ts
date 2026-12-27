@@ -117,19 +117,21 @@ describe('the migration from v2 (AC2)', () => {
   });
 
   it('keeps every other field of the state as it was', () => {
-    const {
-      stamps,
-      stampsEarned,
-      destination,
-      reached,
-      finale,
-      replays,
-      ...rest
-    } = v2().state;
-    void [stamps, stampsEarned, destination, reached, finale, replays];
-    const { layers, ...after } = loaded(v2()).state;
-    void layers;
-    expect(after).toEqual(rest);
+    const moved = new Set([
+      'stamps',
+      'stampsEarned',
+      'destination',
+      'reached',
+      'finale',
+      'replays',
+    ]);
+    const before = Object.entries(v2().state).filter(
+      ([key]) => !moved.has(key),
+    );
+    const after = Object.entries(loaded(v2()).state).filter(
+      ([key]) => key !== 'layers',
+    );
+    expect(Object.fromEntries(after)).toEqual(Object.fromEntries(before));
   });
 });
 

@@ -21,7 +21,7 @@ import {
   setAutomation,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 
 /**
  * The event log's scenario and states (#34), and what `apply` must satisfy
@@ -56,18 +56,17 @@ export function rich(c: Course): GameState {
   const number = regionTwoStart(c);
   const lexicon = c.regions[1]?.destinations[0]?.lexicon ?? [];
   const base = initialState(START, 34);
-  return {
-    ...base,
-    anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
-    insight: Num.toTuple(Num.from(1e12)),
-    stamps: 1000,
-    stampsEarned: 1000,
-    destination: number,
-    reached: number,
-    words: Object.fromEntries(
-      lexicon.slice(0, -1).map((item) => [item.id, newWordMemory(START)]),
-    ),
-  };
+  return withSail(
+    {
+      ...base,
+      anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
+      insight: Num.toTuple(Num.from(1e12)),
+      words: Object.fromEntries(
+        lexicon.slice(0, -1).map((item) => [item.id, newWordMemory(START)]),
+      ),
+    },
+    { held: 1000, earned: 1000, own: { destination: number, reached: number } },
+  );
 }
 
 export function firstWord(c: Course): string {

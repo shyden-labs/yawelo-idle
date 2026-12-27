@@ -115,23 +115,25 @@ export function stateOf(r: StateRecord): GameState {
     insight: Num.toTuple(Num.from(0)),
     words: {},
     memorySince: simMs(r.anchorSim),
-    stamps: 0,
-    stampsEarned: r.stampsEarned,
     upgrades: r.phrasebook ? { 'phrasebook:food': 1 } : {},
     rng: createStreams(1, ['cards']),
     journeys: [null, null, null],
     cards: [],
     tutorialJourneyUsed: false,
-    destination: 0,
-    reached: 0,
-    finale: false,
-    replays: {},
     runSpent: Num.toTuple(Num.from(0)),
     playableRegions: 3,
     grammar: [],
     automation: { enabled: false, intervalMs: 10_000 },
     seq: 0,
     stats: initialStats(),
+    layers: {
+      sail: {
+        timesDone: 0,
+        held: 0,
+        earned: r.stampsEarned,
+        own: { destination: 0, reached: 0, finale: false, replays: {} },
+      },
+    },
   };
 }
 

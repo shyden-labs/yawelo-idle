@@ -9,7 +9,7 @@
 import { canonicalHash } from '@yawelo-idle/core';
 
 /** The save shape this app writes. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** One step: a version-`from` save's body to version `from + 1`'s. */
 export interface Migration {
@@ -91,9 +91,48 @@ function withState(
   };
 }
 
+/** The sum of a record's number values; `NaN` (refused by the schema) for anything else. */
+function total(values: unknown): number {
+  if (!isBody(values)) return Number.NaN;
+  return Object.values(values).reduce<number>(
+    (sum, value) => sum + (typeof value === 'number' ? value : Number.NaN),
+    0,
+  );
+}
+
+/**
+ * Version 3's state (#1367): version 2's six Set Sail fields moved into the
+ * layer's record. Every sail reached a new destination or replayed one, so
+ * the times done are the destinations reached plus every replay.
+ */
+function withLayerRecords(state: Body): Body {
+  const {
+    stamps,
+    stampsEarned,
+    destination,
+    reached,
+    finale,
+    replays,
+    ...rest
+  } = state;
+  return {
+    ...rest,
+    layers: {
+      sail: {
+        timesDone:
+          (typeof reached === 'number' ? reached : Number.NaN) + total(replays),
+        held: stamps,
+        earned: stampsEarned,
+        own: { destination, reached, finale, replays },
+      },
+    },
+  };
+}
+
 /**
  * Every migration, oldest first. Version 2 gave the state its lifetime
  * counters: an older save starts counting from its first event after it.
+ * Version 3 gave each prestige layer one record (#1367).
  */
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -101,6 +140,7 @@ export const MIGRATIONS: readonly Migration[] = [
     migrate: (body) =>
       withState(body, (state) => ({ ...state, stats: V2_STATS })),
   },
+  { from: 2, migrate: (body) => withState(body, withLayerRecords) },
 ];
 
 /** A chain to load through: its migrations and the version it ends at. */

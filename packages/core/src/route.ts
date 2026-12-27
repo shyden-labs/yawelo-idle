@@ -55,12 +55,12 @@ export function currentDestination(
   course: Course,
   state: GameState,
 ): Destination | undefined {
-  return stopAt(course, state.destination)?.destination;
+  return stopAt(course, state.layers.sail.own.destination)?.destination;
 }
 
 /** The region the player is in: Journeys draw its culture cards. */
 export function currentRegion(course: Course, state: GameState): Region {
-  const index = regionIndex(course, state.destination);
+  const index = regionIndex(course, state.layers.sail.own.destination);
   const region = course.regions[index];
   if (region === undefined) {
     throw new RangeError(`the course has no region ${String(index)}`);
@@ -73,5 +73,5 @@ export function currentRegion(course: Course, state: GameState): Region {
  * Encounters of each can be bought (operator, 2026-10-03).
  */
 export function regionsReached(course: Course, state: GameState): number {
-  return regionIndex(course, state.reached) + 1;
+  return regionIndex(course, state.layers.sail.own.reached) + 1;
 }
