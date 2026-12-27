@@ -241,8 +241,9 @@ export type Reading = { readonly text: string } | { readonly refused: string };
  * it could not read would pass over the one file it never judged.
  */
 /**
- * The binary media the site ships (#621, the tab icon #1055) and the motifs'
- * pictures (#126): a NUL byte does not refuse these.
+ * The binary media the site ships (#621, the tab icon #1055), the motifs'
+ * pictures (#126) and the game's audio (#288): a NUL byte does not refuse
+ * these.
  * Each is read as Latin-1 and as UTF-16 of both byte orders, joined by line
  * breaks, so a name in their metadata is found however it was written. Any
  * other file holding a NUL byte is still refused.
@@ -250,7 +251,9 @@ export type Reading = { readonly text: string } | { readonly refused: string };
 const MEDIA_EXTENSIONS: readonly string[] = [
   '.ico',
   '.jpg',
+  '.m4a',
   '.mp4',
+  '.ogg',
   '.png',
   '.webm',
 ];

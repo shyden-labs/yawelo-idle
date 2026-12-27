@@ -212,6 +212,9 @@ describe('readText over binary media (#621)', () => {
     ['favicon.ico', 'Latin-1', latin1],
     // The motifs' pictures (#126).
     ['kawung.png', 'Latin-1', latin1],
+    // The game's audio and its test tones (#288).
+    ['harbour.m4a', 'UTF-16LE', utf16le],
+    ['harbour.ogg', 'Latin-1', latin1],
   ] as const)(
     'finds the old name in %s written as %s',
     (path, _encoding, encode) => {
