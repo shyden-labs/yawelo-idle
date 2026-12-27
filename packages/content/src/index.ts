@@ -33,6 +33,19 @@ const VISIBLE = /\S/;
 const visible = z.string().regex(VISIBLE, { error: 'is empty' });
 
 /**
+ * An id, or a reference to one: never a key that names an object's
+ * prototype (#1394; OWASP's prototype-pollution guidance). A game state is
+ * keyed by these ids, and a save loaded with such a key would lose it
+ * (`__proto__`) or read the prototype's member (`constructor`).
+ */
+const contentId = z
+  .string()
+  .refine(
+    (value) => !['__proto__', 'constructor', 'prototype'].includes(value),
+    { error: 'may not be __proto__, constructor or prototype' },
+  );
+
+/**
  * Who changed an item (#51 AC3): Claude, the operator, or the player report
  * a correction came from, by that report's id.
  */
@@ -114,7 +127,7 @@ const provenance = { source: z.string(), licence: z.string(), review };
 
 /** The tags an item pays on: at least one, none twice. */
 const tags = z
-  .array(z.string())
+  .array(contentId)
   .min(1)
   .refine((each) => new Set(each).size === each.length, {
     error: 'a tag appears twice',
@@ -152,7 +165,7 @@ const variant = z
 
 const lexiconItem = z
   .strictObject({
-    id: z.string(),
+    id: contentId,
     target: z.string(),
     ...spoken,
     variants: z.array(variant).exactOptional(),
@@ -162,7 +175,7 @@ const lexiconItem = z
     pos: z.string(),
     tags,
     // The grammar root it derives from, when a grammar node can attach to it.
-    root: z.string().exactOptional(),
+    root: contentId.exactOptional(),
     example: z.strictObject({
       target: z.string(),
       translation: z.string(),
@@ -181,7 +194,7 @@ const lexiconItem = z
   .refine(namesItsRegion, REGION_RULE);
 
 /** A region: the ids of the motifs its art draws (#110 AC4). */
-const region = z.strictObject({ id: z.string(), motifs: z.array(z.string()) });
+const region = z.strictObject({ id: contentId, motifs: z.array(contentId) });
 
 /** A design token's name, such as `gold`: the CSS property without its dashes. */
 const tokenName = z
@@ -190,10 +203,10 @@ const tokenName = z
 
 /** A pattern the game draws, and why it may (#110; spec §7). */
 const motif = z.strictObject({
-  id: z.string(),
+  id: contentId,
   name: visible,
   tradition: visible,
-  region: z.string(),
+  region: contentId,
   // Colours are named, never written, so the theme decides them (#125).
   /** The ground, line and accent the generator paints with (#126). */
   palette: z.array(tokenName).length(3),
@@ -234,7 +247,7 @@ export const OPENING_STEPS = [
  * for the other UI language is a UI string, in packages/ui/src/i18n/story.ts.
  */
 const storyLine = z.strictObject({
-  id: z.string(),
+  id: contentId,
   step: z.enum(OPENING_STEPS),
   text: oneLine,
   ...provenance,
@@ -246,27 +259,27 @@ const storyLine = z.strictObject({
  * Other names follow core's `CourseData`.
  */
 const destination = z.strictObject({
-  id: z.string(),
+  id: contentId,
   name: visible,
   // The line the player reads on arriving (#111 AC4).
   beat: oneLine,
-  region: z.string(),
+  region: contentId,
   // Picked up in this order.
-  lexicon: z.array(z.string()),
+  lexicon: z.array(contentId),
   ...provenance,
 });
 
 const encounter = z.strictObject({
-  id: z.string(),
+  id: contentId,
   name: visible,
-  region: z.string(),
+  region: contentId,
   tags,
   // Its rung on the balance table's price and output ladder (#35).
   tier: z.literal([1, 2, 3, 4, 5, 6]),
   ...provenance,
 });
 
-const cardSet = z.strictObject({ id: z.string(), region: z.string(), bonus });
+const cardSet = z.strictObject({ id: contentId, region: contentId, bonus });
 
 const festivalWindow = z
   .strictObject({ startWallMs: z.int(), endWallMs: z.int() })
@@ -285,18 +298,18 @@ export const CARD_KINDS = [
 ] as const;
 
 const cultureCard = z.strictObject({
-  id: z.string(),
+  id: contentId,
   name: visible,
   kind: z.enum(CARD_KINDS),
   // What the player learns, in the language they already speak.
   fact: oneLine,
   // Why the card is fair to the people it tells of (#114 AC3, AC4).
   sensitivity: visible,
-  region: z.string(),
-  setId: z.string(),
+  region: contentId,
+  setId: contentId,
   tags,
   bonus,
-  phrasePack: z.array(z.string()),
+  phrasePack: z.array(contentId),
   festival: z
     .strictObject({ windows: z.array(festivalWindow).min(1) })
     .exactOptional(),
@@ -304,10 +317,10 @@ const cultureCard = z.strictObject({
 });
 
 const grammarNode = z.strictObject({
-  id: z.string(),
-  region: z.string(),
-  roots: z.array(z.string()).min(1),
-  derived: z.array(z.string()),
+  id: contentId,
+  region: contentId,
+  roots: z.array(contentId).min(1),
+  derived: z.array(contentId),
   ...provenance,
 });
 
@@ -325,7 +338,7 @@ const labelOf = (item: {
 
 export const courseSchema = z
   .strictObject({
-    id: z.string(),
+    id: contentId,
     sourceLang: z.enum(LANGUAGES),
     targetLang: z.enum(LANGUAGES),
     regions: z.array(region),
