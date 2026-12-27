@@ -1,6 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import type { LifecycleDriver } from '../contract/index';
 import type { WebHost } from '../src/web';
+import { audioStandIn, type AudioStandIn } from './audio-host';
 
 /**
  * A browser stood in for the unit tests (#124): fake-indexeddb for
@@ -13,6 +14,12 @@ export interface StandIn {
   readonly driver: LifecycleDriver;
   /** Every `navigator.share` call, in order. */
   readonly shared: ShareData[];
+  /** The stood-in Web Audio API the platform's audio engine uses. */
+  readonly audio: AudioStandIn;
+  /** The player taps the page. */
+  tap(): void;
+  /** The player presses a key on the page. */
+  press(): void;
 }
 
 export interface StandInOptions {
@@ -36,6 +43,7 @@ export function standIn(options: StandInOptions = {}): StandIn {
     document.dispatchEvent(new Event('visibilitychange'));
   };
   const share = options.share;
+  const audio = audioStandIn({ tap: 'tap-bytes' });
   return {
     host: {
       indexedDB: options.indexedDB ?? new IDBFactory(),
@@ -50,6 +58,7 @@ export function standIn(options: StandInOptions = {}): StandIn {
                 return share(data);
               },
             },
+      audio: audio.host,
     },
     driver: {
       hide: () => {
@@ -63,5 +72,12 @@ export function standIn(options: StandInOptions = {}): StandIn {
       },
     },
     shared,
+    audio,
+    tap: () => {
+      document.dispatchEvent(new Event('pointerdown'));
+    },
+    press: () => {
+      document.dispatchEvent(new Event('keydown'));
+    },
   };
 }
