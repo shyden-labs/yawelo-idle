@@ -24,6 +24,9 @@ export const en = {
   'start.play': 'Start playing',
   'language.en': 'English',
   'language.id': 'Bahasa Indonesia',
+  'break.message':
+    "You've been playing for an hour. A short break might feel good.",
+  'break.keepPlaying': 'Keep playing',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -48,6 +51,9 @@ export const id: Record<UiKey, string> = {
   'start.play': 'Mulai bermain',
   'language.en': 'English',
   'language.id': 'Bahasa Indonesia',
+  'break.message':
+    'Anda sudah bermain selama satu jam. Istirahat sebentar mungkin terasa menyenangkan.',
+  'break.keepPlaying': 'Lanjutkan bermain',
 };
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {

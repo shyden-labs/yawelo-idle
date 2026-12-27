@@ -15,6 +15,7 @@ import { rawText } from './raw-text';
 
 /** Written out, so each component gets its own test; the first test checks it against git. */
 const COMPONENTS = [
+  'packages/ui/src/BreakReminder.svelte',
   'packages/ui/src/Motif.svelte',
   'packages/ui/src/SaveNotice.svelte',
   'packages/ui/src/Shell.svelte',
