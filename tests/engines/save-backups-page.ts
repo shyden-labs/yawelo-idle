@@ -4,7 +4,7 @@
  * would and runs it in each engine. The storage is the web platform's own,
  * built from the page's globals as the game's shell builds it.
  */
-import { createWebPlatform } from '../../packages/platform/src/index';
+import { webPlatform } from '../../packages/platform/src/index';
 import {
   save,
   saveBackups,
@@ -12,7 +12,7 @@ import {
 } from '../../packages/save/src/index';
 import { newGame } from '../../packages/save/test/states';
 
-const storage = () => createWebPlatform(globalThis).storage;
+const storage = () => webPlatform().storage;
 
 const summary = (read: BackupsRead) =>
   read.kind === 'loaded'
