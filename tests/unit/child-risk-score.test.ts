@@ -42,9 +42,9 @@ describe('an aspect’s score (#1327)', () => {
   });
 
   it('keeps two decimals, as the decree’s weights do', () => {
-    expect(
-      aspectScore([answer('A', 0.1, true), answer('B', 0.2, true)]),
-    ).toBe(0.3);
+    expect(aspectScore([answer('A', 0.1, true), answer('B', 0.2, true)])).toBe(
+      0.3,
+    );
   });
 });
 

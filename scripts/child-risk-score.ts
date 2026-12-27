@@ -15,18 +15,25 @@ export interface Answer {
 }
 
 /** An aspect's risk score in percent: sum of weight x status. */
-export function aspectScore(_answers: readonly Answer[]): number {
-  throw new Error('not written yet (#1327)');
+export function aspectScore(answers: readonly Answer[]): number {
+  const sum = answers.reduce(
+    (total, { weight, found }) => total + (found ? weight : 0),
+    0,
+  );
+  // The decree's weights carry two decimals; so does the score.
+  return Math.round(sum * 100) / 100;
 }
 
 /** Whether an aspect's score makes it high: strictly over 50%. */
-export function isHigh(_score: number): boolean {
-  throw new Error('not written yet (#1327)');
+export function isHigh(score: number): boolean {
+  return score > 50;
 }
 
 /** The profile: high when any aspect is high, otherwise low. */
 export function profile(
-  _aspects: Readonly<Record<string, readonly Answer[]>>,
+  aspects: Readonly<Record<string, readonly Answer[]>>,
 ): 'low' | 'high' {
-  throw new Error('not written yet (#1327)');
+  return Object.values(aspects).some((answers) => isHigh(aspectScore(answers)))
+    ? 'high'
+    : 'low';
 }
