@@ -232,3 +232,107 @@ describe('claims by code are held per network (#170 AC2)', () => {
     });
   });
 });
+
+/** The route and key D1 counts failed code claims under, across every network (#170). */
+const FAILED_ROUTE = 'POST /v1/pairings/code/claim failed';
+const FAILED_KEY = createHmac('sha256', SECRETS.RATE_KEY)
+  .update('every-network')
+  .digest('hex');
+
+/** The end of the 10-minute window that now falls in, in seconds. */
+const windowEnd = () => (Math.floor(Date.now() / 1000 / 600) + 1) * 600;
+
+/** The failed claims D1 holds across every network in this window. */
+async function failedClaims(): Promise<number> {
+  const row = await db
+    .prepare(
+      'SELECT count FROM rate_counts WHERE route = ? AND key = ? AND window_end = ?',
+    )
+    .bind(FAILED_ROUTE, FAILED_KEY, windowEnd())
+    .first<{ count: number }>();
+  return row?.count ?? 0;
+}
+
+describe('failed claims by code are held across every network (#170)', () => {
+  it('counts each wrong code once, across networks, and no right one', async () => {
+    const device = await newDevice();
+    const { code } = await upload(
+      device,
+      randomBytes(32).toString('base64url'),
+    );
+    const before = await failedClaims();
+    await claim('999990', '198.51.100.30');
+    await claim('999991', '203.0.113.31');
+    const afterWrong = await failedClaims();
+    const right = await claim(code, '192.0.2.32');
+    expect({
+      wrong: afterWrong - before,
+      right: right.status,
+      afterRight: (await failedClaims()) - afterWrong,
+    }).toEqual({ wrong: 2, right: 201, afterRight: 0 });
+  });
+
+  it('refuses a live code from a new network as an unknown code once 1,000 claims failed in the window, and keeps the code', async () => {
+    const device = await newDevice();
+    const { code } = await upload(
+      device,
+      randomBytes(32).toString('base64url'),
+    );
+    await db
+      .prepare(
+        'INSERT INTO rate_counts (route, key, window_end, count) VALUES (?, ?, ?, 1000)',
+      )
+      .bind(FAILED_ROUTE, FAILED_KEY, windowEnd())
+      .run();
+    const refused = await claim(code, '192.0.2.50');
+    expect({
+      status: refused.status,
+      body: await refused.json(),
+      retryAfter: refused.headers.get('retry-after'),
+      held: (await codesOf(device.playerId)).length,
+      devices: await devicesOf(device.playerId),
+    }).toEqual({
+      status: 401,
+      body: { error: 'unauthorised' },
+      retryAfter: null,
+      held: 1,
+      devices: 1,
+    });
+  });
+});
+
+describe('claims the failure cap refuses are not counted as failures (#170)', () => {
+  it('counts no claim the cap refused, of ten wrong codes sent at once with one failure left', async () => {
+    await db
+      .prepare(
+        'INSERT INTO rate_counts (route, key, window_end, count) VALUES (?, ?, ?, 999)',
+      )
+      .bind(FAILED_ROUTE, FAILED_KEY, windowEnd())
+      .run();
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, (_, n) =>
+        claim(`99997${String(n)}`, `192.0.2.${String(100 + n)}`),
+      ),
+    );
+    expect({
+      statuses: answers.map((answer) => answer.status),
+      failed: await failedClaims(),
+    }).toEqual({ statuses: new Array<number>(10).fill(401), failed: 1000 });
+  });
+});
+
+describe('claims by code count an IPv6 network by its /48 (#170)', () => {
+  it('holds every /64 of one /48 to the same five claims, and serves another /48', async () => {
+    const device = await newDevice();
+    const saveKey = randomBytes(32).toString('base64url');
+    const { code } = await upload(device, saveKey);
+    for (let guess = 0; guess < 5; guess += 1)
+      await claim(
+        `99998${String(guess)}`,
+        `2001:db8:1:${String(guess + 1)}::1`,
+      );
+    const sameSlash48 = await claim(code, '2001:db8:1:ff::1');
+    const other = await claim(code, '2001:db8:2::1');
+    expect([sameSlash48.status, other.status]).toEqual([401, 201]);
+  });
+});
