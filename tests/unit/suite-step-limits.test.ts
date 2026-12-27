@@ -23,9 +23,9 @@ const SUITES = [
     file: '.github/workflows/deploy-dev.yml',
     step: 'Smoke the game on dev (every supported target, through the dev door)',
     // deploy-dev's `smoke` job on develop d860adc8: 56 s; on develop
-    // 500149b7: 50 s.
+    // 500149b7: 50 s; on develop 857c0536: 58 s.
     runs: [52165702435, 52168889572, 52171754390],
-    slowestSeconds: 56,
+    slowestSeconds: 58,
   },
 ] as const;
 
