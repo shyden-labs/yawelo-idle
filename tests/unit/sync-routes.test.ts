@@ -27,6 +27,7 @@ const ROUTE_KEYS = [
   'POST /v1/content-reports',
   'GET /v1/content-reports/health',
   'POST /v1/devices',
+  'POST /v1/pairings',
   'GET /v1/saves',
   'PUT /v1/saves',
   'GET /v1/saves/versions',
@@ -43,8 +44,9 @@ const pathOf = (key: RouteKey) => key.slice(key.indexOf(' ') + 1);
 const STAFF_KEYS = ROUTE_KEYS.filter((key) =>
   pathOf(key).startsWith('/v1/staff/'),
 );
-const SAVE_KEYS = ROUTE_KEYS.filter((key) =>
-  pathOf(key).startsWith('/v1/saves'),
+/** The routes that take a device token: the saves (#166) and pairing (#169). */
+const DEVICE_KEYS = ROUTE_KEYS.filter(
+  (key) => pathOf(key).startsWith('/v1/saves') || key === 'POST /v1/pairings',
 );
 
 /** A D1 statement that answers every query, so a route can run in Node. */
@@ -179,6 +181,14 @@ const ACCEPTED: Readonly<
     status: 200,
   },
   'POST /v1/devices': { request: { method: 'POST', body: '{}' }, status: 201 },
+  'POST /v1/pairings': {
+    request: {
+      method: 'POST',
+      body: '{}',
+      headers: { authorization: 'Bearer any' },
+    },
+    status: 201,
+  },
   // The stand-in D1 holds no save: none to fetch, a first one stored.
   'GET /v1/saves': {
     query: 'course=id-en',
@@ -320,8 +330,8 @@ describe('the sync route table (#164 AC3)', () => {
   });
 });
 
-describe('the save routes (#166)', () => {
-  it.each(SAVE_KEYS)(
+describe('the routes that take a device token (#166, #169)', () => {
+  it.each(DEVICE_KEYS)(
     '%s answers 401 when its token is no device’s, reading nothing but the device lookup',
     async (key) => {
       const prepare = vi.fn((_query: string) => statement);
@@ -353,12 +363,12 @@ describe('the device limits (#164 AC2)', () => {
     '%s has a device limit exactly when it takes a device token',
     (key) => {
       expect(ROUTES[key].deviceLimit !== undefined).toBe(
-        SAVE_KEYS.includes(key),
+        DEVICE_KEYS.includes(key),
       );
     },
   );
 
-  it.each(SAVE_KEYS)(
+  it.each(DEVICE_KEYS)(
     '%s accepts one device’s last request under its limit and answers the next with 429 and the wait',
     async (key) => {
       const counts = memoryCounts();
@@ -391,7 +401,7 @@ describe('the device limits (#164 AC2)', () => {
     },
   );
 
-  it.each(SAVE_KEYS)(
+  it.each(DEVICE_KEYS)(
     '%s still serves another device on the same network once one is refused',
     async (key) => {
       const counts = memoryCounts();
@@ -424,7 +434,7 @@ describe('the device limits (#164 AC2)', () => {
     ]).toEqual([2, true, false, 2]);
   });
 
-  it.each(SAVE_KEYS)(
+  it.each(DEVICE_KEYS)(
     '%s answers 503 when the device’s count cannot be made, serving nothing',
     async (key) => {
       const counted = memoryCounts();
@@ -555,7 +565,7 @@ describe('the request limits (#164 AC2)', () => {
           ...sample,
           headers: {
             ...sample.headers,
-            ...(SAVE_KEYS.includes(key)
+            ...(DEVICE_KEYS.includes(key)
               ? { authorization: `Bearer device-${String(sent)}` }
               : {}),
           },
