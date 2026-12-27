@@ -15,9 +15,18 @@ import {
  * yang diperoleh melebihi 50%"; the profile is high when one of the seven
  * aspects is.
  */
-const answer = (code: string, weight: number, found: boolean): Answer => ({
+const answer = (code: string, ya: number, found: boolean): Answer => ({
   code,
-  weight,
+  ya,
+  tidak: 0,
+  found,
+});
+
+/** A row the decree weighs on TIDAK: its risk is the safeguard's absence. */
+const safeguard = (code: string, tidak: number, found: boolean): Answer => ({
+  code,
+  ya: 0,
+  tidak,
   found,
 });
 
@@ -40,6 +49,16 @@ describe('an aspect’s score (#1327)', () => {
     expect(
       aspectScore([answer('EK01', 60, true), answer('EK02', 40, true)]),
     ).toBe(100);
+  });
+
+  it('adds a safeguard’s TIDAK weight when it is not found, and nothing when it is', () => {
+    expect(
+      aspectScore([
+        safeguard('DP03', 12.71, false),
+        safeguard('DP04', 12.71, true),
+        answer('DP01', 29.66, true),
+      ]),
+    ).toBe(42.37);
   });
 
   it('keeps two decimals, as the decree’s weights do', () => {
@@ -106,8 +125,38 @@ describe('the worksheet’s weights, KepMen 219/2026 Lampiran II (#1327)', () =>
     (aspect) => {
       const total = WEIGHTS.filter(({ code }) =>
         code.startsWith(aspect),
-      ).reduce((sum, { weight }) => sum + weight, 0);
+      ).reduce((sum, { ya, tidak }) => sum + ya + tidak, 0);
       expect(Math.abs(total - 100)).toBeLessThanOrEqual(0.02);
     },
   );
+
+  it.each(WEIGHTS.map(({ code }) => code))(
+    'parameter %s weighs on one column only, the other printed 0',
+    (code) => {
+      const row = WEIGHTS.find((weight) => weight.code === code);
+      expect([row?.ya, row?.tidak].filter((side) => side === 0)).toHaveLength(
+        1,
+      );
+    },
+  );
+
+  it('weighs on TIDAK exactly the twelve safeguards the decree prints that way', () => {
+    // Read from the page images, pages 31-73 (#1327): YA 0, TIDAK > 0.
+    expect(
+      WEIGHTS.filter(({ tidak }) => tidak > 0).map(({ code }) => code),
+    ).toEqual([
+      'KN06',
+      'DP03',
+      'DP04',
+      'DP06',
+      'DP07',
+      'AD10',
+      'AD11',
+      'GP09',
+      'GF02',
+      'GF03',
+      'GF04',
+      'GF08',
+    ]);
+  });
 });
