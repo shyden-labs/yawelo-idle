@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { SAVE_MAX_BYTES } from '../src/saves';
 import { throughDoor } from './door';
+import { onOwnConnection } from './own-connection';
 import { migrated, SYNC } from './server';
 
 /**
@@ -219,14 +220,23 @@ describe('a device’s save through the Worker and D1 (#166)', () => {
 
   it('stores a save of exactly the largest size and answers one byte more with 413, storing nothing (AC4)', async () => {
     const { token, playerId } = await newDevice();
-    const over = await put(
-      token,
-      { 'if-none-match': '*' },
-      new Uint8Array(randomBytes(SAVE_MAX_BYTES + 1)),
-    );
+    // On a connection of its own: one refused before its body is read may
+    // be dropped under the next request (#1352).
+    const { url } = await server.listen();
+    const over = await onOwnConnection(new URL('/v1/saves?course=en-id', url), {
+      method: 'PUT',
+      headers: throughDoor({
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/octet-stream',
+          'if-none-match': '*',
+        },
+      }).headers,
+      body: new Uint8Array(randomBytes(SAVE_MAX_BYTES + 1)),
+    });
     const overAnswer = [
       over.status,
-      await over.json(),
+      JSON.parse(over.body) as unknown,
       await currentVersion(playerId),
     ];
     const largest = await put(
