@@ -36,6 +36,7 @@ const COMPONENTS = [
   'apps/site/src/roadmap/VoyageMap.svelte',
   'packages/ui/src/BreakReminder.svelte',
   'packages/ui/src/BreakWatch.svelte',
+  'packages/ui/src/Game.svelte',
   'packages/ui/src/Motif.svelte',
   'packages/ui/src/SaveNotice.svelte',
   'packages/ui/src/Shell.svelte',
