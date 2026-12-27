@@ -249,10 +249,11 @@ jobs:
       - name: Install Edge (Playwright's image lacks it)
         timeout-minutes: 9
         run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge
-      # Probe for #290 (PR #1411): Firefox's audio context stays suspended
-      # after a real click in this container, with no warning. Hypothesis:
-      # the container has no audio device. A PulseAudio server with a silent
-      # null sink gives Firefox one; its packages ride in the apt cache above.
+      # Firefox needs an audio device (#290): without one its audio context
+      # stayed suspended after a real click, with no warning (run on
+      # cc3089dc). With this PulseAudio server and its silent null sink it
+      # runs, as Chromium, WebKit and Edge do (run 52105022723 on ca42d070).
+      # Its packages ride in the apt cache above.
       - name: Start an audio server with a silent output (PulseAudio null sink)
         timeout-minutes: 4
         run: |
