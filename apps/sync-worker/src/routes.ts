@@ -324,6 +324,7 @@ export const ROUTES: Readonly<
     | 'POST /v1/content-reports'
     | 'GET /v1/content-reports/health'
     | 'POST /v1/devices'
+    | 'POST /v1/pairings'
     | 'GET /v1/saves'
     | 'PUT /v1/saves'
     | 'GET /v1/saves/versions'
@@ -359,6 +360,17 @@ export const ROUTES: Readonly<
     limit: { requests: 10, perSeconds: 3600 },
     whenUncounted: 'refuse',
     handle: devices,
+  },
+  // A device asks for a pairing only when its player adds a device (#169):
+  // 5 an hour per device, 30 an hour per network for many devices behind
+  // one address.
+  'POST /v1/pairings': {
+    query: NO_QUERY,
+    limit: { requests: 30, perSeconds: 3600 },
+    deviceLimit: { requests: 5, perSeconds: 3600 },
+    whenUncounted: 'refuse',
+    handle: () =>
+      Promise.reject(new Error('POST /v1/pairings is not written yet (#169)')),
   },
   'GET /v1/saves': {
     query: saveQuery,
