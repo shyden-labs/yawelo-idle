@@ -158,18 +158,25 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     playing = { id, source, fade };
   };
 
+  /** Resumes or suspends the context; a refusal is logged, never left unhandled. */
+  const settle = ({ context }: Graph, to: 'resume' | 'suspend'): void => {
+    context[to]().catch((error: unknown) => {
+      host.log(`audio: the context did not ${to} (${reason(error)})`);
+    });
+  };
+
   const stopGestures = host.onGesture(() => {
     stopGestures();
     const made = buildGraph(host.createContext(), levels);
     graph = made;
-    void made.context.resume();
+    settle(made, 'resume');
     if (wanted !== undefined) void startLoop(made, wanted, FADE_MS);
   });
 
   host.onVisibility((shown) => {
     visible = shown;
     if (graph === undefined) return;
-    void (shown ? graph.context.resume() : graph.context.suspend());
+    settle(graph, shown ? 'resume' : 'suspend');
   });
 
   return {
