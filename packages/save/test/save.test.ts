@@ -125,6 +125,54 @@ describe('load', () => {
     });
   });
 
+  // A save is untrusted input (an imported file): a key that names an
+  // object's prototype is refused by name, never dropped (#1394; OWASP's
+  // prototype-pollution guidance). zod 4.6.7's record drops `__proto__`.
+  it.each(['__proto__', 'constructor', 'prototype'])(
+    'refuses a record key %s, naming its path',
+    (key) => {
+      const state = {
+        ...storedState(),
+        owned: JSON.parse(`{${JSON.stringify(key)}:1}`) as unknown,
+      };
+      expect(load({ ...stored(), state })).toEqual({
+        ok: false,
+        refusal: {
+          kind: 'notASave',
+          issues: [
+            `state.owned.${key}: a key may not be __proto__, constructor or prototype`,
+          ],
+        },
+      });
+    },
+  );
+
+  it('refuses such a key inside a list, naming its index', () => {
+    const state = storedState();
+    const layers = state.layers as Record<string, unknown>;
+    const spoiled = {
+      ...state,
+      layers: {
+        ...layers,
+        later: {
+          timesDone: 0,
+          held: 0,
+          earned: 0,
+          own: { items: [JSON.parse('{"constructor":1}') as unknown] },
+        },
+      },
+    };
+    expect(load({ ...stored(), state: spoiled })).toEqual({
+      ok: false,
+      refusal: {
+        kind: 'notASave',
+        issues: [
+          'state.layers.later.own.items.0.constructor: a key may not be __proto__, constructor or prototype',
+        ],
+      },
+    });
+  });
+
   it('refuses a state field of the wrong type, naming its path', () => {
     expect(load({ ...stored(), state: storedWithSail({ held: '3' }) })).toEqual(
       {

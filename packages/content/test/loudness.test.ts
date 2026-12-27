@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { integratedLoudness } from '../src/loudness';
+import { integratedLoudness, truePeak } from '../src/loudness';
 
 /**
  * Integrated loudness by ITU-R BS.1770-4 (#288 AC4): K-weighting, 400 ms
@@ -124,5 +124,159 @@ describe('integratedLoudness (ITU-R BS.1770-4)', () => {
     ['a rate of zero', [silence(1)], 0],
   ])('refuses %s', (_case, channels, rate) => {
     expect(() => integratedLoudness(channels, rate)).toThrow();
+  });
+});
+
+/**
+ * True peak (#288; ITU-R BS.1770-4 Annex 2) against EBU Tech 3341 (2023)
+ * §2.6, Table 2, test signals 15 to 23: each "Max. true-peak level = X
+ * +0.2/-0.4 dBTP". Each tone is stereo, tapered with a 10 ms fade in and out.
+ */
+const fadeMs = 10;
+
+/** A stereo tone of `samples` samples at `rate`, made by `at(i)`, with the 10 ms tapers. */
+function tapered(samples: number, rate: number, at: (i: number) => number) {
+  const fade = Math.round((fadeMs / 1000) * rate);
+  const one = Float32Array.from({ length: samples }, (_, i) => {
+    const gain = Math.min(1, i / fade, (samples - 1 - i) / fade);
+    return gain * at(i);
+  });
+  return [one, Float32Array.from(one)];
+}
+
+/** EBU signals 15 to 19: a sine at rate / `divisor`, `amplitude` FFS, starting at `phase` degrees. */
+const ebuSine = (
+  divisor: number,
+  amplitude: number,
+  phase: number,
+  rate = RATE,
+) =>
+  tapered(
+    rate,
+    rate,
+    (i) =>
+      amplitude *
+      Math.sin((2 * Math.PI * i) / divisor + (phase * Math.PI) / 180),
+  );
+
+/** Within EBU Tech 3341's tolerance of `expected`: 0.2 dB over, 0.4 dB under. */
+const withinEbu = (measured: number, expected: number) =>
+  measured >= expected - 0.4 && measured <= expected + 0.2;
+
+/**
+ * EBU signals 20 to 23: a sine at fs/6, 0.50 FFS, holding one period of a
+ * sine at fs/4, 1.00 FFS, continuous in phase at both sides; made at 4 fs,
+ * low-passed and kept every 4th sample from `offset`. The low-pass is a
+ * Blackman-windowed sinc, 511 taps, cut at fs/2 (the test's own, not the
+ * code's interpolator).
+ */
+function ebuBurst(offset: number, rate = RATE) {
+  const length = 4 * rate;
+  const slow = (2 * Math.PI) / (6 * 4);
+  const fast = (2 * Math.PI) / (4 * 4);
+  // The burst starts where the slow sine crosses zero going up, so the phase
+  // is continuous: one period of the fast sine is 16 samples at 4 fs.
+  const start = 24 * Math.floor(length / 48);
+  const made = Float64Array.from({ length }, (_, i) => {
+    if (i >= start && i < start + 16) return Math.sin(fast * (i - start));
+    const shifted = i >= start + 16 ? i - 16 : i;
+    return 0.5 * Math.sin(slow * shifted);
+  });
+  const taps = 511;
+  const half = (taps - 1) / 2;
+  const cut = 0.5 / 4;
+  const kernel = Float64Array.from({ length: taps }, (_, k) => {
+    const n = k - half;
+    const sinc =
+      n === 0 ? 2 * cut : Math.sin(2 * Math.PI * cut * n) / (Math.PI * n);
+    const w =
+      0.42 -
+      0.5 * Math.cos((2 * Math.PI * k) / (taps - 1)) +
+      0.08 * Math.cos((4 * Math.PI * k) / (taps - 1));
+    return sinc * w;
+  });
+  const sum = kernel.reduce((a, b) => a + b, 0);
+  const kept = Math.floor((length - offset) / 4);
+  return tapered(kept, rate, (j) => {
+    const centre = offset + 4 * j;
+    let acc = 0;
+    for (let k = 0; k < taps; k += 1) {
+      const at = centre + k - half;
+      if (at >= 0 && at < length) acc += (made[at] ?? 0) * (kernel[k] ?? 0);
+    }
+    return acc / sum;
+  });
+}
+
+describe('truePeak (ITU-R BS.1770-4 Annex 2, EBU Tech 3341 signals 15 to 23)', () => {
+  it.each([
+    [15, 4, 0.5, 0, -6],
+    [16, 4, 0.5, 45, -6],
+    [17, 6, 0.5, 60, -6],
+    [18, 8, 0.5, 67.5, -6],
+    [19, 4, 1.41, 45, 3],
+  ])(
+    'EBU signal %s (a sine at fs/%s, %s FFS, phase %s degrees) reads %s dBTP within +0.2/-0.4',
+    (_signal, divisor, amplitude, phase, expected) => {
+      const measured = truePeak(ebuSine(divisor, amplitude, phase), RATE);
+      expect({ measured, within: withinEbu(measured, expected) }).toEqual({
+        measured,
+        within: true,
+      });
+    },
+  );
+
+  it.each([
+    [20, 0],
+    [21, 1],
+    [22, 2],
+    [23, 3],
+  ])(
+    'EBU signal %s (the fs/4 burst, kept from offset %s) reads 0.0 dBTP within +0.2/-0.4',
+    (_signal, offset) => {
+      const measured = truePeak(ebuBurst(offset), RATE);
+      expect({ measured, within: withinEbu(measured, 0) }).toEqual({
+        measured,
+        within: true,
+      });
+    },
+  );
+
+  it('reads EBU signal 16 alike at 44.1 kHz', () => {
+    const measured = truePeak(ebuSine(4, 0.5, 45, 44_100), 44_100);
+    expect({ measured, within: withinEbu(measured, -6) }).toEqual({
+      measured,
+      within: true,
+    });
+  });
+
+  it('sees a click in the very last sample (the filter runs past the end)', () => {
+    const click = silence(1);
+    click[click.length - 1] = 0.5;
+    expect(truePeak([click], RATE)).toBeGreaterThanOrEqual(-6.02 - 0.4);
+  });
+
+  it('reads a peak that is negative only by its size', () => {
+    const dip = Float32Array.from(
+      { length: RATE },
+      (_, i) => -0.5 * Math.max(0, Math.sin((2 * Math.PI * 997 * i) / RATE)),
+    );
+    const measured = truePeak([dip], RATE);
+    expect({ measured, within: withinEbu(measured, -6.02) }).toEqual({
+      measured,
+      within: true,
+    });
+  });
+
+  it('reads -Infinity for silence', () => {
+    expect(truePeak([silence(1), silence(1)], RATE)).toBe(-Infinity);
+  });
+
+  it.each([
+    ['no channel', [], RATE],
+    ['channels of different lengths', [silence(1), silence(2)], RATE],
+    ['a rate of zero', [silence(1)], 0],
+  ])('refuses %s', (_case, channels, rate) => {
+    expect(() => truePeak(channels, rate)).toThrow(/^truePeak: /);
   });
 });

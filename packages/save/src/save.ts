@@ -83,6 +83,32 @@ function updateTheApp(
   return { kind: 'updateTheApp', saveVersion, appSaveVersion: chain.current };
 }
 
+/**
+ * Keys that name an object's prototype (#1394; OWASP's prototype-pollution
+ * guidance). A save is untrusted input, and zod's record drops `__proto__`
+ * silently, so the loaded state would differ from the one written.
+ */
+const RESERVED_KEYS: ReadonlySet<string> = new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+]);
+
+/** Every own key at or under `value` that names an object's prototype, by its path. */
+function reservedKeys(value: unknown, path: string): string[] {
+  if (Array.isArray(value))
+    return value.flatMap((each, index) =>
+      reservedKeys(each, `${path}.${String(index)}`),
+    );
+  if (!isRecord(value)) return [];
+  return Object.keys(value).flatMap((key) => {
+    const at = path === '' ? key : `${path}.${key}`;
+    return RESERVED_KEYS.has(key)
+      ? [`${at}: a key may not be __proto__, constructor or prototype`]
+      : reservedKeys(value[key], at);
+  });
+}
+
 /** Reads `raw` (parsed JSON), migrating an older save through `chain`. */
 export function load(raw: unknown, chain: Chain = CHAIN): LoadResult {
   checkChain(chain);
@@ -90,6 +116,10 @@ export function load(raw: unknown, chain: Chain = CHAIN): LoadResult {
   if (typeof version !== 'number') return { ok: false, refusal: version };
   if (version > chain.current) {
     return { ok: false, refusal: updateTheApp(version, chain) };
+  }
+  const reserved = reservedKeys(raw, '');
+  if (reserved.length > 0) {
+    return { ok: false, refusal: { kind: 'notASave', issues: reserved } };
   }
   const stored: Record<string, unknown> = {
     ...(raw as Readonly<Record<string, unknown>>),
