@@ -30,6 +30,7 @@ import {
   deviceKey,
   networkKey,
   networkOf,
+  windowOf,
   type Counts,
   type Limit,
 } from './limit';
@@ -50,6 +51,7 @@ import {
 } from './pairings';
 import {
   CODE_CLAIM_LIMIT,
+  CODE_FAILURE_LIMIT,
   claimCodePairing,
   unknownCode,
   createCodePairing,
@@ -119,6 +121,19 @@ export interface Route {
    * (#170 AC2).
    */
   readonly whenLimited?: () => Response;
+  /**
+   * Only for a route open to guessing: how an IPv6 network is counted, by
+   * /48 in place of /64, so a sender with many /64s counts once (#170).
+   */
+  readonly v6Bits?: 48;
+  /**
+   * Only for a route open to guessing: a limit on its failed answers (401)
+   * across every network; past it the route answers `whenLimited` until the
+   * window ends (#170). Each request reserves one failure before it is
+   * served, in the same atomic count as any limit, and gives it back unless
+   * it fails, so requests at the same moment cannot pass the limit together.
+   */
+  readonly failureLimit?: Limit;
   /**
    * `id` is what the path has at `:id`, or empty for a path without one;
    * `playerId` is the verified device's player on a route with a device
@@ -572,11 +587,15 @@ export const ROUTES: Readonly<
     whenUncounted: 'refuse',
     handle: codePairing,
   },
-  // A 6-digit code can be guessed, so claims are held per network, and one
-  // over the limit answers as an unknown code does (#170 AC2).
+  // A 6-digit code can be guessed, so claims are held per network (an IPv6
+  // network by its /48) and failed claims across every network, and one over
+  // either limit answers as an unknown code does (#170 AC2; Shyden,
+  // 2026-12-27).
   'POST /v1/pairings/code/claim': {
     query: NO_QUERY,
     limit: CODE_CLAIM_LIMIT,
+    v6Bits: 48,
+    failureLimit: CODE_FAILURE_LIMIT,
     whenLimited: unknownCode,
     whenUncounted: 'refuse',
     handle: codeClaim,
@@ -678,9 +697,10 @@ async function requestKey(
   secret: string,
   doorSecret: string | undefined,
   equal: Equal,
+  v6Bits: 48 | 64,
 ): Promise<string> {
   const address = await clientAddressOf(request, doorSecret, equal);
-  const network = networkOf(address ?? '') ?? 'unknown';
+  const network = networkOf(address ?? '', v6Bits) ?? 'unknown';
   return networkKey(network, secret);
 }
 
@@ -742,17 +762,69 @@ export async function route(
     env.RATE_KEY,
     env.DOOR_SECRET,
     equal,
+    listed.v6Bits ?? 64,
   );
+  const failures = listed.failureLimit;
+  const failed = `${key} failed`;
+  const everyNetwork =
+    failures === undefined
+      ? ''
+      : await networkKey('every-network', env.RATE_KEY);
   let wait: number | undefined;
+  let reserved: number | undefined;
   try {
     wait = await checkLimit(counts, key, counted, listed.limit, now());
+    if (wait === undefined && failures !== undefined) {
+      const at = now();
+      wait = await checkLimit(counts, failed, everyNetwork, failures, at);
+      reserved = windowOf(at, failures.perSeconds).end;
+    }
   } catch (error) {
     // The cause goes to the Worker logs; the answer says only `unavailable`.
     console.error('limit: the request count failed', error);
     if (listed.whenUncounted === 'refuse')
       return json({ error: 'unavailable' }, 503);
   }
-  if (wait !== undefined) return listed.whenLimited?.() ?? tooMany(wait);
+  if (wait !== undefined) {
+    if (reserved !== undefined)
+      await counts.release(failed, everyNetwork, reserved);
+    return listed.whenLimited?.() ?? tooMany(wait);
+  }
+  const response = await served(request, env, url, id, key, {
+    counts,
+    now,
+    staffKeys,
+    rateKey: env.RATE_KEY,
+  });
+  if (reserved !== undefined && response.status !== 401)
+    await counts.release(failed, everyNetwork, reserved);
+  return response;
+}
+
+/**
+ * A request within its route's limits: on a device route its token (401) and
+ * the device's own limit (429), 401 on a staff route, 422, or the route's
+ * answer.
+ */
+async function served(
+  request: Request,
+  env: SyncEnv,
+  url: URL,
+  id: string,
+  key: RouteKey,
+  {
+    counts,
+    now,
+    staffKeys,
+    rateKey,
+  }: {
+    counts: Counts;
+    now: () => number;
+    staffKeys: JWTVerifyGetKey | undefined;
+    rateKey: string;
+  },
+): Promise<Response> {
+  const listed = ROUTES[key];
   let playerId = '';
   if (listed.deviceLimit !== undefined) {
     const device = await authenticate(
@@ -765,7 +837,7 @@ export async function route(
       deviceWait = await checkLimit(
         counts,
         key,
-        await deviceKey(device.tokenHash, env.RATE_KEY),
+        await deviceKey(device.tokenHash, rateKey),
         listed.deviceLimit,
         now(),
       );

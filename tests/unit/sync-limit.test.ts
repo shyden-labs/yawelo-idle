@@ -44,6 +44,22 @@ describe('the network part of an address (#164 AC2)', () => {
   });
 });
 
+describe('the network part of an address, IPv6 by /48 (#170)', () => {
+  it.each([
+    ['2001:db8:1:2:3:4:5:6', '2001:db8:1::/48'],
+    ['2001:db8:1:ffff::1', '2001:db8:1::/48'],
+    ['2001:db8::1', '2001:db8:0::/48'],
+    ['203.0.113.7', '203.0.113.0/24'],
+    ['::ffff:203.0.113.7', '203.0.113.0/24'],
+  ])('%s is in %s', (address, network) => {
+    expect(networkOf(address, 48)).toBe(network);
+  });
+
+  it('is no network for no address', () => {
+    expect(networkOf('not-an-address', 48)).toBeUndefined();
+  });
+});
+
 describe('the keyed one-way hash of a network (#164 AC2)', () => {
   it('is HMAC-SHA-256 of the network under the key, in hex', async () => {
     // RFC 4231-style check value: HMAC-SHA-256("key", the pangram).

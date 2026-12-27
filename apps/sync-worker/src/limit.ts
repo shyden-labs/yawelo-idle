@@ -39,18 +39,22 @@ const MAPPED_V4 = /^::ffff:(.+)$/i;
 
 /**
  * The network part of `address`: `a.b.c.0/24` for IPv4 (an IPv4-mapped IPv6
- * address counts as its IPv4 one), the first four groups and `::/64` for
- * IPv6, or undefined when `address` is neither.
+ * address counts as its IPv4 one), the first `v6Bits` of an IPv6 address
+ * (four groups and `::/64`, or three and `::/48`), or undefined when
+ * `address` is neither.
  */
-export function networkOf(address: string): string | undefined {
+export function networkOf(
+  address: string,
+  v6Bits: 48 | 64 = 64,
+): string | undefined {
   const v4 = ipv4Parts(MAPPED_V4.exec(address)?.[1] ?? address);
   if (v4 !== undefined) return v4Network(v4);
   const groups = ipv6Groups(address);
   if (groups === undefined) return undefined;
   const prefix = groups
-    .slice(0, 4)
+    .slice(0, v6Bits / 16)
     .map((group) => Number.parseInt(group, 16).toString(16));
-  return `${prefix.join(':')}::/64`;
+  return `${prefix.join(':')}::/${String(v6Bits)}`;
 }
 
 const toHex = (bytes: ArrayBuffer | Uint8Array): string =>
@@ -119,6 +123,12 @@ export interface Counts {
     windowEnd: number,
     nowSeconds: number,
   ): Promise<number>;
+  /**
+   * Takes one back from the count of `key` on `routePath` in the window
+   * ending at `windowEnd`, never below 0: a reservation that was not used
+   * (#170).
+   */
+  release(routePath: string, key: string, windowEnd: number): Promise<void>;
 }
 
 /** A route's limit: at most `requests` every `perSeconds`. */

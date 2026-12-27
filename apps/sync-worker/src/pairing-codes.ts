@@ -34,6 +34,14 @@ export const CODE_SPACE = 10 ** CODE_DIGITS;
  */
 export const CODE_CLAIM_LIMIT: Limit = { requests: 5, perSeconds: 600 };
 
+/**
+ * Failed claims by code across every network (Shyden, 2026-12-27): 1,000
+ * every 10 minutes. Past it every claim answers as an unknown code until the
+ * window ends, so one window gives a guesser with many networks at most a
+ * 0.1% chance per live code (RFC 8628 §5.1; the figure is ours).
+ */
+export const CODE_FAILURE_LIMIT: Limit = { requests: 1000, perSeconds: 600 };
+
 /** How many codes a new pairing may draw before it gives up on a clash. */
 export const CODE_DRAWS = 3;
 
