@@ -37,8 +37,8 @@ const RESTORE = 'Restore the Edge download';
 const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
-const SHA = '55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
-const CACHE_SHA = `${SHA} # v6.1.0`;
+// Named by its exact tag; .github/workflows/actions.lock holds its commit (#1393).
+const TAG = 'v6.1.0';
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.
@@ -72,7 +72,7 @@ describe('the Edge install in the browsers job (#1092)', () => {
   it('restores the newest saved download, by prefix', () => {
     const s = step(RESTORE);
     expect(s.id).toBe('edge-cache');
-    expect(s.uses).toBe(`actions/cache/restore@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/restore@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ github.run_id }}');
     expect(s.with?.['restore-keys']).toBe('msedge-apt-');
@@ -105,7 +105,7 @@ describe('the Edge install in the browsers job (#1092)', () => {
 
   it('saves only when the restored download is not this version', () => {
     const s = step(SAVE);
-    expect(s.uses).toBe(`actions/cache/save@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/save@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ steps.edge.outputs.version }}');
     expect(s.if).toBe(
@@ -120,9 +120,9 @@ describe('the Edge install in the browsers job (#1092)', () => {
     },
   );
 
-  it('carries the version comment on both cache pins in the file', () => {
+  it('names both cache actions by their exact tag in the file', () => {
     const text = readFileSync('.github/workflows/ci.yml', 'utf8');
-    expect(text).toContain(`actions/cache/restore@${CACHE_SHA}`);
-    expect(text).toContain(`actions/cache/save@${CACHE_SHA}`);
+    expect(text).toContain(`actions/cache/restore@${TAG}`);
+    expect(text).toContain(`actions/cache/save@${TAG}`);
   });
 });

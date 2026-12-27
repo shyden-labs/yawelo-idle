@@ -19,7 +19,7 @@ The global `~/.claude/CLAUDE.md` rules all apply here. This file adds what is sp
 ## Flow
 
 - `main` and `develop`. Each ticket gets its own branch, with a PR into `develop`, never directly into `main`. Every `develop` merge deploys the dev environment (web Worker + sync Worker + D1 dev) once the pipeline exists (milestone M0).
-- TDD: failing test first. Zero warnings policy. Dependabot targets `develop`. Actions are SHA-pinned.
+- TDD: failing test first. Zero warnings policy. Dependabot targets `develop`. Actions are named by their exact version tag and locked by `.github/workflows/actions.lock` (`gh actions-lock`, rerun after any `uses:` change; #1393, global rule 2026-12-07); the supply-chain unit tests fail a stale lockfile.
 - One test per case: a population known before the run is generated as one test each (`it.each`), rather than looped inside a test body. A style, with no guard (#795).
 - Write `Refs #N` in commit messages and PR bodies, never close/fix/resolve next to an issue number unless you mean it.
 - Pull requests into `develop` merge by squash alone (#679, Shyden 2026-10-18): a ruleset on `develop` allows no other method, and build-and-test's "Develop merges by squash only" step fails while it allows any other. The one squash commit is what lands, so a branch's own commits need not pass one by one. Pull requests into `main` (release cuts) keep merge commits.
