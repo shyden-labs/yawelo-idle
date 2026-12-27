@@ -737,6 +737,51 @@ describe('the request limits (#164 AC2)', () => {
     });
   });
 
+  it('logs once per window when the failure cap refuses a code claim, naming the route and the window and no address or code (#1429)', async () => {
+    const counts = memoryCounts();
+    const everyNetwork = await networkKey('every-network', 'the-rate-key');
+    const windowEnd = windowOf(NOW, CODE_FAILURE_LIMIT.perSeconds).end;
+    for (let n = 0; n < CODE_FAILURE_LIMIT.requests; n += 1)
+      await counts.add(
+        'POST /v1/pairings/code/claim failed',
+        everyNetwork,
+        windowEnd,
+        NOW / 1000,
+      );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const capLogged = new Set<number>();
+    const statuses: number[] = [];
+    for (let n = 0; n < 3; n += 1)
+      statuses.push(
+        (
+          await route(
+            new Request('https://sync.test/v1/pairings/code/claim', {
+              method: 'POST',
+              headers: { 'cf-connecting-ip': `198.51.100.${String(n)}` },
+              body: JSON.stringify({ code: `12345${String(n)}` }),
+            }),
+            env,
+            { counts, now: () => NOW, equal: sameBytes, staffKeys, capLogged },
+          )
+        ).status,
+      );
+    const lines = warn.mock.calls.map((call) => call.map(String).join(' '));
+    warn.mockRestore();
+    expect({
+      statuses,
+      lines: lines.length,
+      namesRoute: lines[0]?.includes('POST /v1/pairings/code/claim'),
+      namesWindow: lines[0]?.includes(new Date(windowEnd * 1000).toISOString()),
+      namesNoAddressOrCode: !/198\.51|12345/.test(lines.join(' ')),
+    }).toEqual({
+      statuses: [401, 401, 401],
+      lines: 1,
+      namesRoute: true,
+      namesWindow: true,
+      namesNoAddressOrCode: true,
+    });
+  });
+
   it.each(ANSWERS_429)(
     '%s accepts its limit’s last request and answers the next with 429 and the wait',
     async (key) => {
