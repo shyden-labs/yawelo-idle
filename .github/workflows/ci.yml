@@ -249,6 +249,18 @@ jobs:
       - name: Install Edge (Playwright's image lacks it)
         timeout-minutes: 9
         run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge
+      # Probe for #290 (PR #1411): Firefox's audio context stays suspended
+      # after a real click in this container, with no warning. Hypothesis:
+      # the container has no audio device. A PulseAudio server with a silent
+      # null sink gives Firefox one; its packages ride in the apt cache above.
+      - name: Start an audio server with a silent output (PulseAudio null sink)
+        timeout-minutes: 4
+        run: |
+          node scripts/try-download.ts PulseAudio 2 120 15 apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --daemonize=yes --exit-idle-time=-1 --disallow-exit
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+          pactl info | grep -E 'Server Name|Default Sink'
       - name: Read the installed Edge version and drop older downloads
         id: edge
         run: |
