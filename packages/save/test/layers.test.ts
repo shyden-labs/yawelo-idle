@@ -173,6 +173,27 @@ describe('a record for a layer this build does not know (AC4)', () => {
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
   });
 
+  // The counterexample of PR #1389's coverage run 52074601516 (seed
+  // 1416154170): a Set Sail replay keyed `__proto__` was refused as
+  // `headMismatch`, as zod's record dropped the key (#1394). It is refused by
+  // name now.
+  it('refuses a Set Sail record whose replays hold __proto__, naming the key', () => {
+    const state = played();
+    const written = JSON.parse(
+      JSON.stringify(save(state, {}, CONTENT_VERSION)),
+    ) as { state: { layers: { sail: { own: { replays: unknown } } } } };
+    written.state.layers.sail.own.replays = JSON.parse('{"__proto__":0}');
+    expect(load(written)).toEqual({
+      ok: false,
+      refusal: {
+        kind: 'notASave',
+        issues: [
+          'state.layers.sail.own.replays.__proto__: a key may not be __proto__, constructor or prototype',
+        ],
+      },
+    });
+  });
+
   it('comes back from a stored blob byte for byte', () => {
     const blob = toBlob(save(withHomecoming(), {}, CONTENT_VERSION));
     const result = loadBlob(blob);
