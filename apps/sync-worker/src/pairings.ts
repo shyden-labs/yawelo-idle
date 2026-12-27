@@ -110,11 +110,27 @@ export type SaveClaimedDevice = (device: ClaimedDevice) => Promise<void>;
  * POST /v1/pairings/claim: the new device sends the pairing token from the QR
  * code and gets its own device token for the same player.
  */
-export function claimPairing(
-  _request: Request,
-  _consume: ConsumePairing,
-  _save: SaveClaimedDevice,
-  _deps: PairingDeps,
+export async function claimPairing(
+  request: Request,
+  consume: ConsumePairing,
+  save: SaveClaimedDevice,
+  deps: PairingDeps,
 ): Promise<Response> {
-  throw new Error('not written yet (#169)');
+  if (request.method !== 'POST')
+    return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
+  const body = await readBody(request, claimBody, CLAIM_MAX_BYTES);
+  if (!body.ok) return body.response;
+  const pairing = await consume(await hashToken(body.data.pairingToken));
+  const now = deps.now();
+  // Unknown, claimed already or expired: one answer, which says nothing of why.
+  if (pairing === null || now >= pairing.expiresAt)
+    return json({ error: 'unauthorised' }, 401);
+  const token = newToken(deps.random);
+  await save({
+    deviceId: deps.uuid(),
+    playerId: pairing.playerId,
+    tokenHash: await hashToken(token),
+    createdAt: now,
+  });
+  return json({ playerId: pairing.playerId, token }, 201);
 }

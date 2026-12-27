@@ -202,18 +202,38 @@ const pairings = (
     now: () => Date.now(),
   });
 
-/** Deletes the QR pairing a claim names and returns what it held (#169). */
+/**
+ * Deletes the QR pairing a claim names in the one statement that reads it
+ * (#169), so a claimed or expired pairing never stays in D1; pairings whose
+ * time ran out unclaimed go with the next pairing made.
+ */
 const consumePairing =
-  (_env: SyncEnv): ConsumePairing =>
-  () => {
-    throw new Error('not written yet (#169)');
+  (env: SyncEnv): ConsumePairing =>
+  async (secretHash) => {
+    const row = (await env.DB.prepare(
+      "DELETE FROM pairings WHERE secret_hash = ? AND kind = 'qr' RETURNING player_id, expires_at",
+    )
+      .bind(secretHash)
+      .first()) as { player_id: string; expires_at: number } | null;
+    return row === null
+      ? null
+      : { playerId: row.player_id, expiresAt: row.expires_at };
   };
 
 /** Adds a claimed pairing's new device (#169). */
 const saveClaimedDevice =
-  (_env: SyncEnv): SaveClaimedDevice =>
-  () => {
-    throw new Error('not written yet (#169)');
+  (env: SyncEnv): SaveClaimedDevice =>
+  async (device) => {
+    await env.DB.prepare(
+      'INSERT INTO devices (id, player_id, token_hash, created_at) VALUES (?, ?, ?, ?)',
+    )
+      .bind(
+        device.deviceId,
+        device.playerId,
+        device.tokenHash,
+        device.createdAt,
+      )
+      .run();
   };
 
 /** `POST /v1/pairings/claim` (#169): a new device for the pairing's player. */
