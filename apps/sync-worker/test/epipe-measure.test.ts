@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { SAVE_MAX_BYTES } from '../src/saves';
 import { throughDoor } from './door';
+import { onOwnConnection } from './own-connection';
 import { migrated, SYNC } from './server';
 
 /**
@@ -37,45 +38,40 @@ subscribe('undici:client:connected', () => {
   connects += 1;
 });
 
-/** New sockets and Connection headers over 200 writes of `size` bytes, each followed by a D1 read. */
-async function sockets(size: number): Promise<string> {
+it('counts D1 reads that fail after over-size writes on their own connection', async () => {
   await db.prepare('DELETE FROM rate_counts').run();
   const token = await newToken();
-  const headers: Record<string, number> = {};
-  const statuses: Record<string, number> = {};
+  const { url } = await server.listen();
+  const outcomes: Record<string, number> = {};
   const before = connects;
   for (let n = 0; n < 200; n += 1) {
     await db.prepare('DELETE FROM rate_counts').run();
-    const response = await server.fetch(
-      'https://sync.test/v1/saves?course=en-id',
-      throughDoor({
-        method: 'PUT',
-        headers: {
-          authorization: `Bearer ${token}`,
-          'content-type': 'application/octet-stream',
-          'if-none-match': '*',
+    let outcome: string;
+    try {
+      const over = await onOwnConnection(
+        new URL('/v1/saves?course=en-id', url),
+        {
+          method: 'PUT',
+          headers: throughDoor({
+            headers: {
+              authorization: `Bearer ${token}`,
+              'content-type': 'application/octet-stream',
+              'if-none-match': '*',
+            },
+          }).headers,
+          body: new Uint8Array(randomBytes(SAVE_MAX_BYTES + 1)),
         },
-        body: new Uint8Array(randomBytes(size)),
-      }),
-    );
-    await response.arrayBuffer();
-    const connection = response.headers.get('connection') ?? 'none';
-    headers[connection] = (headers[connection] ?? 0) + 1;
-    statuses[String(response.status)] =
-      (statuses[String(response.status)] ?? 0) + 1;
-    await db.prepare('SELECT 1').run();
+      );
+      await db.prepare('SELECT 1').run();
+      outcome = String(over.status);
+    } catch (error) {
+      const cause = (error as { cause?: { code?: string } }).cause;
+      outcome = `threw ${cause?.code ?? (error as Error).message}`;
+    }
+    outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
   }
-  return JSON.stringify({
-    size,
-    newSockets: connects - before,
-    headers,
-    statuses,
-  });
-}
-
-it('counts new sockets after normal and over-size writes', async () => {
-  const largest = await sockets(SAVE_MAX_BYTES);
-  const over = await sockets(SAVE_MAX_BYTES + 1);
-  console.log(`EPIPE-MEASURE ${largest} ${over}`);
+  console.log(
+    `EPIPE-MEASURE ${JSON.stringify({ outcomes, pooledNewSockets: connects - before })}`,
+  );
   expect(connects).toBeGreaterThanOrEqual(0);
 }, 300_000);
