@@ -27,7 +27,8 @@ const viewport = (page: string): string => {
   const tags = html.match(/<meta\b[^>]*\bname="viewport"[^>]*>/g) ?? [];
   expect(tags).toHaveLength(1);
   const content = /\bcontent="([^"]*)"/.exec(tags[0] ?? '')?.[1];
-  if (content === undefined) throw new Error(`${page}: viewport has no content`);
+  if (content === undefined)
+    throw new Error(`${page}: viewport has no content`);
   return content;
 };
 
