@@ -11,14 +11,14 @@ import { workflow, workflowFiles, type WorkflowJob } from './workflow-file';
  * Node from the Actions cache (#1118; zizmor's cache-poisoning audit).
  */
 
-/** repo-template v0.5.0, the first release holding fetch-node. */
+/** repo-template v0.5.2, the release every call names (fetch-node first came in v0.5.0). */
 const FETCH_NODE =
-  'shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd';
+  'shyden-labs/repo-template/.github/actions/fetch-node@cd050cce1f3906d9792c67333297e4f148b51768';
 
 /**
  * fetch-node's longest run: a cache restore given up after a minute, then
  * three tries of at most 10 + 20 s (checksums) and 10 + 60 s (Node), 15 s
- * apart (fetch-node.sh at v0.5.0): 60 + 3 * 100 + 2 * 15 = 390 s. A job must
+ * apart (fetch-node.sh at v0.5.2, unchanged in this from v0.5.0): 60 + 3 * 100 + 2 * 15 = 390 s. A job must
  * outlast it with time to spare, so the named failure is what stops it.
  */
 const FETCH_NODE_LONGEST_S = 390;
@@ -91,7 +91,7 @@ describe('Node is fetched before it is set up (#1255)', () => {
       ([file, id, job, target]) => [`${file}: ${id}`, job, target] as const,
     ),
   )(
-    '%s runs fetch-node at v0.5.0 just before each setup-node, on the same version',
+    '%s runs fetch-node at v0.5.2 just before each setup-node, on the same version',
     (_where, job, target) => {
       const steps = job.steps ?? [];
       const cache = mayRestore(job, target) ? 'true' : 'false';

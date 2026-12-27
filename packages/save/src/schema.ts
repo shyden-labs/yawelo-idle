@@ -135,8 +135,8 @@ function layerRecord<Own extends z.ZodType>(own: Own) {
 /**
  * Every layer's record (#1367). The layers this build knows are checked; a
  * record for any other id, written by a later build, is kept as it was,
- * provided it is plain JSON (AC4). A `__proto__` key is dropped on parsing,
- * so a save written with one no longer matches its log head and is refused.
+ * provided it is plain JSON (AC4). A key naming an object's prototype is
+ * refused by name before any of this is parsed (`load`, #1394).
  */
 const layers = z
   .object({
