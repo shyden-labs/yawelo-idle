@@ -152,23 +152,22 @@ describe('auditAudio (AC1, AC2, AC3)', () => {
 
   it('names an entry that does not match the schema, by its position', () => {
     expect(auditAudio([{ id: 'x' }], [])).toEqual([
-      'entry 1: not a valid audio entry (kind, files, source, author, licence, duration, loudness)',
+      'entry 1: not a valid audio entry (kind, files, source, author, licence, duration, loudness for music, truePeak for a sound effect)',
     ]);
   });
 });
 
 /** A sound effect's entry: its true peak recorded, no loudness (a short effect reads -Infinity). */
-const bell = (truePeak: number): AudioEntry =>
-  ({
-    id: 'bell',
-    kind: 'sfx',
-    files: ['sfx/bell.webm', 'sfx/bell.m4a'],
-    source: 'https://example.org/packs/bells',
-    author: 'A. Ringer',
-    licence: 'CC0-1.0',
-    duration: 0.3,
-    truePeak,
-  }) as unknown as AudioEntry;
+const bell = (truePeak: number): AudioEntry => ({
+  id: 'bell',
+  kind: 'sfx',
+  files: ['sfx/bell.webm', 'sfx/bell.m4a'],
+  source: 'https://example.org/packs/bells',
+  author: 'A. Ringer',
+  licence: 'CC0-1.0',
+  duration: 0.3,
+  truePeak,
+});
 
 /** `value` without its `key` field. */
 const without = (value: object, key: string): unknown =>

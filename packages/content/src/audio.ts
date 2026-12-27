@@ -4,16 +4,16 @@
  * and licence in `packages/content/audio/manifest.json`.
  *
  * `auditAudio` judges the manifest against the files on disk (AC1 to AC3);
- * `judgeLoudness` judges one entry's measured loudness (AC4), measured where
- * the file is decoded: in each browser of the cross-engine suite.
+ * `judgeLevel` judges one entry's measured level (AC4): music by its
+ * loudness, a sound effect by its true peak, measured where the file is
+ * decoded: in each browser of the cross-engine suite.
  */
 import { z } from 'zod';
 
 export const AUDIO_LICENCES = ['CC0-1.0', 'CC-BY-4.0'] as const;
 
-export const AudioEntrySchema = z.object({
+const common = {
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  kind: z.enum(['music', 'sfx']),
   /** The Opus-in-WebM or Ogg Vorbis file first, then its AAC fallback. */
   files: z.array(z.string().min(1)).min(1),
   /** The pack's web address. */
@@ -24,15 +24,33 @@ export const AudioEntrySchema = z.object({
   attribution: z.string().optional(),
   /** Seconds. */
   duration: z.number().positive(),
-  /** Integrated loudness in LKFS, as measured (ITU-R BS.1770-4). */
-  loudness: z.number(),
-});
+};
+
+/**
+ * One manifest entry, by kind: music records its integrated loudness, a sound
+ * effect its true peak (a short effect has no integrated loudness under
+ * BS.1770: it reads -Infinity).
+ */
+export const AudioEntrySchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...common,
+    kind: z.literal('music'),
+    /** Integrated loudness in LKFS, as measured (ITU-R BS.1770-4). */
+    loudness: z.number(),
+  }),
+  z.object({
+    ...common,
+    kind: z.literal('sfx'),
+    /** True-peak level in dBTP, as measured (ITU-R BS.1770-4 Annex 2). */
+    truePeak: z.number(),
+  }),
+]);
 
 export type AudioEntry = z.infer<typeof AudioEntrySchema>;
 
 export interface LoudnessRules {
   music: { target: number; tolerance: number };
-  sfx: { min: number; max: number } | null;
+  sfx: { maxTruePeak: number };
 }
 
 /**
@@ -40,15 +58,16 @@ export interface LoudnessRules {
  * (ASWG-R001) gives -18 ± 2 LKFS for portable games and -24 ± 2 for
  * consoles (as reported in ITU-T's 2024 workshop document H.SL-ES); the game
  * is played mostly on phones and in browsers, so the portable figure, held to
- * #288's ±1. Sound effects: no standard sets a per-file range, so none is set
- * until Shyden picks one (parked on #288), and every effect is refused.
+ * #288's ±1. Sound effects: no standard sets a per-file loudness, so an
+ * effect is held to ASWG-R001's true-peak cap alone, -1 dBTP (Shyden,
+ * 2026-12-27: "(a) Peak limit only, -1 dBTP").
  */
 export const LOUDNESS: LoudnessRules = {
   music: { target: -18, tolerance: 1 },
-  sfx: null,
+  sfx: { maxTruePeak: -1 },
 };
 
-/** How far the manifest's recorded loudness may sit from a new measurement. */
+/** How far the manifest's recorded loudness or true peak may sit from a new measurement. */
 const RECORDED_WITHIN = 0.5;
 
 const FIRST_FORMATS = /\.(webm|ogg)$/;
@@ -65,7 +84,7 @@ export function auditAudio(
     const parsed = AudioEntrySchema.safeParse(raw);
     if (!parsed.success) {
       problems.push(
-        `entry ${String(index + 1)}: not a valid audio entry (kind, files, source, author, licence, duration, loudness)`,
+        `entry ${String(index + 1)}: not a valid audio entry (kind, files, source, author, licence, duration, loudness for music, truePeak for a sound effect)`,
       );
       return;
     }
@@ -111,38 +130,37 @@ export interface MeasuredLevel {
   readonly truePeak: number;
 }
 
-/** Judges one entry's measured level by its kind's rule (#288 AC4). */
+/**
+ * Judges one entry's measured level by its kind's rule (#288 AC4): music by
+ * its loudness, a sound effect by its true peak, each also against the value
+ * the manifest records.
+ */
 export function judgeLevel(
-  _entry: AudioEntry,
-  _measured: MeasuredLevel,
-): string[] {
-  throw new Error('not written yet (#288)');
-}
-
-export function judgeLoudness(
   entry: AudioEntry,
-  measured: number,
+  measured: MeasuredLevel,
   rules: LoudnessRules = LOUDNESS,
 ): string[] {
   const problems: string[] = [];
   if (entry.kind === 'music') {
     const { target, tolerance } = rules.music;
-    if (Math.abs(measured - target) > tolerance)
+    if (Math.abs(measured.loudness - target) > tolerance)
       problems.push(
-        `${entry.id}: ${lkfs(measured)} LKFS, outside ${String(target)} ± ${String(tolerance)}`,
+        `${entry.id}: ${lkfs(measured.loudness)} LKFS, outside ${String(target)} ± ${String(tolerance)}`,
       );
-  } else if (rules.sfx === null) {
-    problems.push(
-      `${entry.id}: no loudness range is set for sound effects yet (parked for Shyden, #288)`,
-    );
-  } else if (measured < rules.sfx.min || measured > rules.sfx.max) {
-    problems.push(
-      `${entry.id}: ${lkfs(measured)} LKFS, outside ${String(rules.sfx.min)} to ${String(rules.sfx.max)}`,
-    );
+    if (Math.abs(entry.loudness - measured.loudness) > RECORDED_WITHIN)
+      problems.push(
+        `${entry.id}: the manifest says ${lkfs(entry.loudness)} LKFS, measured ${lkfs(measured.loudness)}`,
+      );
+    return problems;
   }
-  if (Math.abs(entry.loudness - measured) > RECORDED_WITHIN)
+  const { maxTruePeak } = rules.sfx;
+  if (measured.truePeak > maxTruePeak)
     problems.push(
-      `${entry.id}: the manifest says ${lkfs(entry.loudness)} LKFS, measured ${lkfs(measured)}`,
+      `${entry.id}: ${lkfs(measured.truePeak)} dBTP, above the ${String(maxTruePeak)} dBTP limit`,
+    );
+  if (Math.abs(entry.truePeak - measured.truePeak) > RECORDED_WITHIN)
+    problems.push(
+      `${entry.id}: the manifest says ${lkfs(entry.truePeak)} dBTP, measured ${lkfs(measured.truePeak)}`,
     );
   return problems;
 }
