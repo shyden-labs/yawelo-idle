@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { syntheticCourse } from '../fixtures/synthetic-course';
 import { BALANCE, type PrestigeLayer, type ResetKey } from '../src/balance';
 import { simMs, wallMs } from '../src/clock';
 import { Num } from '../src/num';
@@ -21,7 +20,8 @@ import { initialState, type GameState } from '../src/state';
  * new layer needs no new reset, payment or preview code.
  */
 
-const course = syntheticCourse(1);
+/** What the caller reads from production: Understanding held, the starting grant, the gain. */
+const READ = { held: Num.from(900), startsAt: 200, gain: 4 };
 
 /** A layer like Set Sail that resets exactly `resets`. */
 function layer<R extends ResetKey>(resets: readonly R[]): PrestigeLayer<R> {
@@ -103,6 +103,7 @@ describe('the currency a layer pays', () => {
     [4, 6],
     [1, 3],
     [0.5, 2],
+    [0.8, 2],
   ])('progress %d times the goal pays %d', (ratio, paid) => {
     expect(
       layerGain(BALANCE.prestige.sail, Num.from(ratio * 1000), Num.from(1000)),
@@ -139,17 +140,19 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   };
 
   it('a layer resetting nothing keeps both', () => {
-    expect(layerPreview(layer([]), course, midRun(), 4, 200)).toEqual({
+    expect(layerPreview(layer([]), midRun(), READ)).toEqual({
       resets: {},
-      keeps: { ...always, encounters: { e0: 3, e1: 1 }, understanding: Num.from(900) },
+      keeps: {
+        ...always,
+        encounters: { e0: 3, e1: 1 },
+        understanding: Num.from(900),
+      },
       gains: { currency: 'stamps', amount: 4 },
     });
   });
 
   it('a layer resetting Encounters keeps Understanding', () => {
-    expect(
-      layerPreview(layer(['encounters']), course, midRun(), 4, 200),
-    ).toEqual({
+    expect(layerPreview(layer(['encounters']), midRun(), READ)).toEqual({
       resets: { encounters: { e0: 3, e1: 1 } },
       keeps: { ...always, understanding: Num.from(900) },
       gains: { currency: 'stamps', amount: 4 },
@@ -157,9 +160,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   });
 
   it('a layer resetting Understanding keeps Encounters', () => {
-    expect(
-      layerPreview(layer(['understanding']), course, midRun(), 4, 200),
-    ).toEqual({
+    expect(layerPreview(layer(['understanding']), midRun(), READ)).toEqual({
       resets: { understanding: { held: Num.from(900), startsAt: 200 } },
       keeps: { ...always, encounters: { e0: 3, e1: 1 } },
       gains: { currency: 'stamps', amount: 4 },
@@ -168,13 +169,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
 
   it('a layer resetting both keeps only what is always kept', () => {
     expect(
-      layerPreview(
-        layer(['encounters', 'understanding']),
-        course,
-        midRun(),
-        4,
-        200,
-      ),
+      layerPreview(layer(['encounters', 'understanding']), midRun(), READ),
     ).toEqual({
       resets: {
         encounters: { e0: 3, e1: 1 },

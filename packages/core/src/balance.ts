@@ -27,6 +27,42 @@ export type StampUpgradeId =
   'startingUnderstanding' | 'encounterDiscount' | 'journeyCut' | 'pemanduEarly';
 
 /**
+ * What a prestige layer may clear (layered prestige design §2.1, #1366). Later
+ * layers add their keys here. Learning (words, their ranks and memory), culture
+ * cards and grammar are never one of them (DN3): `prestige.ts` refuses them.
+ */
+export type ResetKey = 'encounters' | 'understanding';
+
+/**
+ * One prestige layer as data (layered prestige design §2.1, #1366). The
+ * framework in `prestige.ts` applies its resets, pays its currency, counts it
+ * and builds its preview from these fields; the layer's own mechanic (Set
+ * Sail's route, in `sail.ts`) is a separate module that calls the framework.
+ * The preview has no field of its own: it is what `resets` clears, everything
+ * else kept, and the gain.
+ */
+export interface PrestigeLayer<R extends ResetKey = ResetKey> {
+  /** When the reset becomes available: `runGoal` is the run's goal, met (`sail.ts`). */
+  readonly trigger: 'runGoal';
+  /** What the reset clears; by omission, what it keeps. */
+  readonly resets: readonly R[];
+  /** The state fields holding the currency now and ever earned. */
+  readonly currency: {
+    readonly held: 'stamps';
+    readonly earned: 'stampsEarned';
+  };
+  /** The gain: `floor(k x sqrt(progress / goal))` (parent §4.4). */
+  readonly gain: { readonly formula: 'floorKSqrtOfGoal'; readonly k: number };
+  /** How the times done are counted: `routeSails` is destinations reached plus replays. */
+  readonly timesDone: 'routeSails';
+  /**
+   * Global production per unit of the currency ever earned: spending it never
+   * lowers the bonus (parent §3.1; operator, 2026-10-02, #29).
+   */
+  readonly everEarnedBonus: number;
+}
+
+/**
  * Journey durations by id, in the order of `BALANCE.journeys` tables: the
  * once-per-game tutorial outing first (parent §4.2, design §5).
  */
@@ -94,11 +130,6 @@ export interface Balance {
     readonly maxSlots: number;
   };
   readonly stamps: {
-    /**
-     * Global production per stamp ever earned (parent §3.1): spending stamps
-     * never lowers it (operator, 2026-10-02, #29).
-     */
-    readonly globalBonusPerStamp: number;
     /** Each stamp upgrade's cost at each level; it is maxed at the last. */
     readonly costs: Readonly<Record<StampUpgradeId, readonly number[]>>;
     /** Understanding a destination starts with, per level (design §5). */
@@ -145,10 +176,12 @@ export interface Balance {
     /** ...and words(i) = wordsBase + wordsStep x i of its own lexicon held. */
     readonly wordsBase: number;
     readonly wordsStep: number;
-    /** Sailing pays floor(stampK x sqrt(U_run / goal)) stamps (parent §4.4). */
-    readonly stampK: number;
     /** Regions a new game may sail to when `initialState` is not told (parent §4.5). */
     readonly playableRegions: number;
+  };
+  /** Every prestige layer, as data (#1366); its pay is in `gain`, its bonus in `everEarnedBonus`. */
+  readonly prestige: {
+    readonly sail: PrestigeLayer<'encounters' | 'understanding'>;
   };
   readonly mastery: {
     /** A replayed destination's goal x goalGrowthPerReplay^replays (design §5). */
@@ -230,7 +263,6 @@ export const BALANCE: Balance = deepFreeze({
     maxSlots: 3,
   },
   stamps: {
-    globalBonusPerStamp: 0.1,
     costs: {
       startingUnderstanding: [1, 2, 3, 5, 8],
       encounterDiscount: [1, 1, 2, 2, 3, 3, 4, 4],
@@ -274,8 +306,17 @@ export const BALANCE: Balance = deepFreeze({
     ],
     wordsBase: 8,
     wordsStep: 2,
-    stampK: 3,
     playableRegions: 3,
+  },
+  prestige: {
+    sail: {
+      trigger: 'runGoal',
+      resets: ['encounters', 'understanding'],
+      currency: { held: 'stamps', earned: 'stampsEarned' },
+      gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+      timesDone: 'routeSails',
+      everEarnedBonus: 0.1,
+    },
   },
   mastery: { goalGrowthPerReplay: 1.5 },
   seasons: { inSeasonMultiplier: 2 },

@@ -41,10 +41,20 @@ describe('BALANCE', () => {
     }).toThrow(TypeError);
   });
 
+  /** The paths of a prestige layer's names, the one place BALANCE holds strings (#1366). */
+  const NAMED =
+    /^BALANCE\.prestige\.\w+\.(trigger|resets\.\d+|currency\.(held|earned)|gain\.formula|timesDone)$/;
+
   it('holds only finite, non-negative numbers', () => {
     const leaves: string[] = [];
     walk(BALANCE, 'BALANCE', (path, value) => {
       if (typeof value !== 'object' || value === null) {
+        // A prestige layer's names (#1366) are its only strings: its trigger,
+        // resets, currency fields, gain formula and times-done counter.
+        if (NAMED.test(path)) {
+          expect(typeof value, path).toBe('string');
+          return;
+        }
         leaves.push(path);
         expect(typeof value, path).toBe('number');
         expect(Number.isFinite(value) && (value as number) >= 0, path).toBe(
