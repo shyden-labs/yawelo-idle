@@ -686,7 +686,10 @@ export interface RouteOptions {
   readonly equal?: Equal;
   /** The Access team's keys; fetched from the team by default. */
   readonly staffKeys?: JWTVerifyGetKey;
-  /** Stub (#1429, red first): not yet written. */
+  /**
+   * The window a failure cap last logged its refusals in, so each window is
+   * logged once per Worker instance (#1429); kept per instance by default.
+   */
   readonly capLogged?: Set<number>;
 }
 
@@ -725,6 +728,9 @@ async function staffRefusal(
     : json({ error: 'unauthorised' }, 401);
 }
 
+/** The failure-cap windows this Worker instance has logged (#1429). */
+const CAP_LOGGED = new Set<number>();
+
 /** The refusal a request over a limit gets: 429 and the seconds to wait. */
 const tooMany = (wait: number) =>
   json({ error: 'too_many_requests' }, 429, { 'retry-after': String(wait) });
@@ -758,6 +764,7 @@ export async function route(
     now = Date.now,
     equal = workerEqual,
     staffKeys,
+    capLogged = CAP_LOGGED,
   } = options;
   const counted = await requestKey(
     request,
@@ -788,8 +795,18 @@ export async function route(
       return json({ error: 'unavailable' }, 503);
   }
   if (wait !== undefined) {
-    if (reserved !== undefined)
+    if (reserved !== undefined) {
       await counts.release(failed, everyNetwork, reserved);
+      // So an attack that blocks honest claims is seen (#1429): the route and
+      // the window only, never an address, network or code.
+      if (!capLogged.has(reserved)) {
+        capLogged.clear();
+        capLogged.add(reserved);
+        console.warn(
+          `limit: ${key} reached its failure cap; refused until ${new Date(reserved * 1000).toISOString()}`,
+        );
+      }
+    }
     return listed.whenLimited?.() ?? tooMany(wait);
   }
   const response = await served(request, env, url, id, key, {
