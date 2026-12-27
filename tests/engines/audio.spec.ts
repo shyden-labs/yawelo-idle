@@ -33,12 +33,18 @@ const MIME: Record<string, string> = {
   m4a: 'audio/mp4; codecs="mp4a.40.2"',
 };
 
+/**
+ * The manifest's entries as written, each with the id its test is named by.
+ * Each is checked against the schema inside its own test, so an entry the
+ * schema refuses fails by name and never stops the others being listed.
+ */
 const read = (path: string) =>
-  (JSON.parse(readFileSync(path, 'utf8')) as unknown[]).map((e) =>
-    AudioEntrySchema.parse(e),
-  );
+  (JSON.parse(readFileSync(path, 'utf8')) as unknown[]).map((raw) => ({
+    raw,
+    id: String((raw as { id?: unknown } | null)?.id),
+  }));
 
-const SETS: [string, string, AudioEntry[]][] = [
+const SETS: [string, string, { raw: unknown; id: string }[]][] = [
   [
     'packages/content/audio/',
     'the game',
@@ -72,11 +78,12 @@ test.beforeAll(async () => {
 });
 
 for (const [dir, what, entries] of SETS)
-  for (const entry of entries)
-    test(`${what}, ${entry.id}: decodes and meets its level`, async ({
+  for (const { raw, id } of entries)
+    test(`${what}, ${id}: decodes and meets its level`, async ({
       page,
       browserName,
     }) => {
+      const entry: AudioEntry = AudioEntrySchema.parse(raw);
       await page.goto('/');
       await page.addScriptTag({ content: bundle });
       const formats = entry.files.map((f) => ({
