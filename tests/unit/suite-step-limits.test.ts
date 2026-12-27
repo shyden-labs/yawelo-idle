@@ -6,23 +6,24 @@ import { isRecord } from './workflow-secrets';
 /**
  * A suite step's limit is at least 3 times its slowest measured run (#476),
  * so a green suite is never cut off by its own limit (#1339). Each row names
- * the develop runs it was measured on, after #1338 added the game's journeys;
- * the workflow names them too, in the comment above the step.
+ * the develop runs it was measured on, after #1440 added the start screen's
+ * widths and pictures to the game's journey (#1441); the workflow names them
+ * too, in the comment above the step.
  */
 const SUITES = [
   {
     file: '.github/workflows/ci.yml',
     step: 'Web end-to-end (the built game in a local Worker, on every desktop browser)',
-    // deploy-dev's `test / browsers` job on develop 80aa0b62: 30, 31, 28 s.
-    runs: [51974553349, 51976902415, 51978777199],
-    slowestSeconds: 31,
+    // deploy-dev's `test / browsers` job on develop d860adc8: 54 s.
+    runs: [52165702435],
+    slowestSeconds: 54,
   },
   {
     file: '.github/workflows/deploy-dev.yml',
     step: 'Smoke the game on dev (every supported target, through the dev door)',
-    // deploy-dev's `smoke` job on develop 80aa0b62: 31, 23, 31 s.
-    runs: [51974553349, 51976902415, 51978777199],
-    slowestSeconds: 31,
+    // deploy-dev's `smoke` job on develop d860adc8: 56 s.
+    runs: [52165702435],
+    slowestSeconds: 56,
   },
 ] as const;
 
