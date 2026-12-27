@@ -241,10 +241,12 @@ for (const mode of ['light', 'dark'] as const)
           await press(islandButtons(page).nth(index), hasTouch);
           const line = panel.locator('li', { hasText: words });
           // Not soft: without the line there is no colour to read, and the
-          // read would wait out the step's limit (run 52131026528).
+          // read would wait out the step's limit (run 52131026528). The panel
+          // draws at the press, so 2 s keeps sixteen failures inside it.
           await expect(line).toHaveText(
             FEATURES[locale][milestone].find((each) => each.includes(words)) ??
               '',
+            { timeout: 2000 },
           );
           const colour = await line.evaluate(
             (element) => getComputedStyle(element).color,
