@@ -17,8 +17,38 @@ const json = (status: number, body: unknown, headers = {}) =>
     headers: { 'content-type': 'application/json', ...headers },
   });
 
+/** A read of the current save, accepted. */
+const readAccepted = () =>
+  new Response(BYTES, {
+    status: 200,
+    headers: { 'content-type': 'application/octet-stream', etag: '"2"' },
+  });
+
+/** A read refused by the device's limit (#164 AC2), with its wait. */
+const readRefused = (retryAfter: string | null = '42') =>
+  json(
+    429,
+    { error: 'too_many_requests' },
+    retryAfter === null ? {} : { 'retry-after': retryAfter },
+  );
+
+/** The steps before the burst of reads. */
+const STEPS = 6;
+
+/**
+ * The burst as the Worker answers it: the device read once already, so 9
+ * more are accepted (10 a minute) and the next is refused.
+ */
+const burst = (): Response[] => [
+  ...Array.from({ length: 9 }, readAccepted),
+  readRefused(),
+];
+
 /** What the deployed Worker answers to each step when the save works. */
-const working = (): Response[] => [
+const working = (): Response[] => [...steps(), ...burst()];
+
+/** The answers to the steps before the burst. */
+const steps = (): Response[] => [
   json(201, { playerId: 'player-smoke', token: TOKEN }),
   json(201, { version: 1 }, { etag: '"1"' }),
   new Response(BYTES, {
@@ -75,7 +105,7 @@ describe('the cloud save’s DEV smoke (#166)', () => {
     await smokeSaves(send, () => BYTES);
     const auth = { authorization: `Bearer ${TOKEN}` };
     expect(
-      sent.map(({ path, method, headers, body }) => ({
+      sent.slice(0, STEPS).map(({ path, method, headers, body }) => ({
         path,
         method,
         auth: headers.authorization,
@@ -182,6 +212,63 @@ describe('the cloud save’s DEV smoke (#166)', () => {
         true,
         step + 1,
       ]);
+    },
+  );
+
+  it('then reads the save in a burst, with the device token, until the device is refused (#164 AC2)', async () => {
+    const { send, sent } = worker(working());
+    await smokeSaves(send, () => BYTES);
+    const reads = sent.slice(STEPS);
+    expect([
+      reads.length,
+      reads.every(
+        ({ path, method, headers }) =>
+          path === '/v1/saves?course=en-id' &&
+          method === 'GET' &&
+          headers.authorization === `Bearer ${TOKEN}`,
+      ),
+    ]).toEqual([10, true]);
+  });
+
+  it('names the burst when 20 reads in a row are all accepted', async () => {
+    const { send, sent } = worker([
+      ...steps(),
+      ...Array.from({ length: 20 }, readAccepted),
+    ]);
+    const problem = await smokeSaves(send, () => BYTES);
+    expect([problem, sent.length]).toEqual([
+      'reading in a burst: 20 reads in a row were accepted, expected one answered 429 (the device limit, 10 a minute)',
+      STEPS + 20,
+    ]);
+  });
+
+  it('names a read in the burst that answers neither 200 nor 429, and goes no further', async () => {
+    const answers = working();
+    answers[STEPS + 2] = json(500, { error: 'unavailable' });
+    const { send, sent } = worker(answers);
+    const problem = await smokeSaves(send, () => BYTES);
+    expect([problem, sent.length]).toEqual([
+      'reading in a burst: read 3 answered 500 {"error":"unavailable"}, expected 200 or 429',
+      STEPS + 3,
+    ]);
+  });
+
+  it.each([null, '0', '61', 'soon', '1.5'])(
+    'names a refusal whose Retry-After is %s, not whole seconds from 1 to 60',
+    async (retryAfter) => {
+      const answers = [...steps(), readRefused(retryAfter)];
+      const { send } = worker(answers);
+      expect(await smokeSaves(send, () => BYTES)).toBe(
+        `reading in a burst: read 1 answered 429 with Retry-After ${String(retryAfter)}, expected whole seconds from 1 to 60`,
+      );
+    },
+  );
+
+  it.each(['1', '60'])(
+    'accepts a refusal whose Retry-After is %s',
+    async (retryAfter) => {
+      const { send } = worker([...steps(), readRefused(retryAfter)]);
+      expect(await smokeSaves(send, () => BYTES)).toBeUndefined();
     },
   );
 

@@ -10,7 +10,8 @@
  *
  * It calls the Worker's own address with the door secret, standing in for
  * the door as verify-dev does (#1078, #784 AC1b). Each run leaves one test
- * player with its save in DEV's D1.
+ * player with its save in DEV's D1. Last, the device reads its save in a
+ * burst until its limit refuses one (#164 AC2).
  */
 import { DOOR_SECRET_HEADER } from '../apps/door/worker/doors.ts';
 
@@ -139,7 +140,40 @@ async function firstProblem(
     ])
   )
     return `listing the versions: answered ${String(listed.status)} ${list}, ${expected}`;
-  return undefined;
+  return burstProblem(send, authorization);
+}
+
+/** Reads in a burst at most this many: twice the device limit, so a window rolling over mid-burst still leaves one refused. */
+const BURST = 20;
+
+const WAIT = /^[1-9]\d*$/;
+
+/**
+ * The device limit (#164 AC2, 10 a minute per device on each save route),
+ * live: the device reads its save in a burst until one is refused with 429
+ * and a Retry-After of 1 to 60 s. The network limit is 60 a minute, so only
+ * the device's can refuse a read this early.
+ */
+async function burstProblem(
+  send: Send,
+  authorization: string,
+): Promise<string | undefined> {
+  for (let read = 1; read <= BURST; read += 1) {
+    const answer = await send(SAVE, {
+      method: 'GET',
+      headers: { authorization },
+    });
+    if (answer.status === 429) {
+      const wait = answer.headers.get('retry-after');
+      return wait !== null && WAIT.test(wait) && Number(wait) <= 60
+        ? undefined
+        : `reading in a burst: read ${String(read)} answered 429 with Retry-After ${String(wait)}, expected whole seconds from 1 to 60`;
+    }
+    if (answer.status !== 200)
+      return `reading in a burst: read ${String(read)} answered ${String(answer.status)} ${await answer.text()}, expected 200 or 429`;
+    await answer.arrayBuffer();
+  }
+  return `reading in a burst: ${String(BURST)} reads in a row were accepted, expected one answered 429 (the device limit, 10 a minute)`;
 }
 
 /** A Send that reaches the Worker at `base` as its door would: with the door secret. */
