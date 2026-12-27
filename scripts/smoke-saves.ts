@@ -206,6 +206,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(
-    '✓ the cloud save works on dev: stored, read back byte for byte, stored again, a stale write refused with 409, both versions listed',
+    '✓ the cloud save works on dev: stored, read back byte for byte, stored again, a stale write refused with 409, both versions listed, a burst of reads refused with 429 by the device limit',
   );
 }
