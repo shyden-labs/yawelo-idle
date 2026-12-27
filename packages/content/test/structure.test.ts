@@ -49,8 +49,8 @@ const check = (course: CoursePack, name: string): StructureCheck => {
 const IDS = 'unique lexicon ids';
 const STRINGS = 'no empty strings';
 
-/** The fixture's string leaves, counted by `jq '[..|strings]|length'`. */
-const FIXTURE_LEAVES = 72;
+/** The fixture's string leaves, counted by `jq '[..|strings]|length'` (77 since #1368's currency). */
+const FIXTURE_LEAVES = 77;
 
 describe('structureChecks: the fixtures pass, and say what they judged', () => {
   it('en-id judges its one id', () => {

@@ -11575,5 +11575,32 @@
         ]
       }
     }
+  ],
+  "currencies": [
+    {
+      "id": "souvenirs",
+      "name": "Oleh-oleh",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/oleh-oleh",
+          "https://kbbi.kemendikdasmen.go.id/entri/oleh-oleh"
+        ],
+        "backTranslation": "Small gifts",
+        "labelAudit": "The Indonesian word for the gifts a traveller brings home (KBBI: \"sesuatu yang dibawa dari bepergian\"; Wiktionary: \"souvenir\"), kept as the currency's name as other names keep the word of the place. Google reads it back as \"Small gifts\".",
+        "history": [
+          {
+            "at": "2026-12-27T10:00:33Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#1368)."
+          }
+        ]
+      }
+    }
   ]
 }

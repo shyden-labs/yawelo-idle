@@ -11655,5 +11655,32 @@
         ]
       }
     }
+  ],
+  "currencies": [
+    {
+      "id": "souvenirs",
+      "name": "Souvenirs",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/souvenir",
+          "https://en.wikipedia.org/wiki/Souvenir"
+        ],
+        "backTranslation": "Suvenir",
+        "labelAudit": "The English word for what a traveller keeps or brings home to remember a place (Wiktionary: \"An item of sentimental value, that is given or kept to remember an event or location\"; its Indonesian translations: cendera mata, oleh-oleh). Google reads it back as \"Suvenir\".",
+        "history": [
+          {
+            "at": "2026-12-27T10:00:33Z",
+            "by": "claude",
+            "change": "Written from its sources; name read back by Google Cloud Translation (#1368)."
+          }
+        ]
+      }
+    }
   ]
 }

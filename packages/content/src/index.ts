@@ -253,6 +253,19 @@ const storyLine = z.strictObject({
   ...provenance,
 });
 
+/** The layer currencies a course names (#1368): the homecoming's, for now. */
+export const LAYER_CURRENCIES = ['souvenirs'] as const;
+
+/**
+ * A layer currency's name in the course's source language (#1368 AC5;
+ * layered prestige §3.2), through the review gates like every other name.
+ */
+const currency = z.strictObject({
+  id: z.enum(LAYER_CURRENCIES),
+  name: oneLine,
+  ...provenance,
+});
+
 /**
  * The kinds core plays (#462). Each names the region it belongs to; `lexicon`,
  * `phrasePack` and `derived` list lexicon ids, and `setId` a card set's.
@@ -326,7 +339,8 @@ const grammarNode = z.strictObject({
 
 /**
  * The text an item shows a player, which the label audit judges: a word's
- * target, the name of a destination, an Encounter, a card or a motif, or a
+ * target, the name of a destination, an Encounter, a card, a motif or a
+ * currency, or a
  * story line's text; null for a grammar node or a card set, which show none.
  */
 const labelOf = (item: {
@@ -350,6 +364,7 @@ export const courseSchema = z
     cultureCards: z.array(cultureCard),
     motifs: z.array(motif),
     story: z.array(storyLine),
+    currencies: z.array(currency),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
@@ -399,6 +414,7 @@ export const CONTENT_KINDS = [
   'cultureCards',
   'motifs',
   'story',
+  'currencies',
 ] as const;
 
 /**
