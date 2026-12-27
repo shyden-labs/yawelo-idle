@@ -165,6 +165,12 @@ export async function createCodePairing(
   return json({ error: 'code_clash' }, 503);
 }
 
+/**
+ * The one answer to a wrong, claimed, expired or over-limit code: it says
+ * nothing of which (#170 AC2).
+ */
+export const unknownCode = (): Response => json({ error: 'unauthorised' }, 401);
+
 /** What a consumed code pairing held. */
 export interface ClaimedCodePairing {
   readonly playerId: string;
@@ -197,8 +203,7 @@ export async function claimCodePairing(
   const pairing = await consume(await codeHash(body.data.code, deps.secret));
   const now = deps.now();
   // Wrong, claimed already or expired: one answer, which says nothing of why.
-  if (pairing === null || now >= pairing.expiresAt)
-    return json({ error: 'unauthorised' }, 401);
+  if (pairing === null || now >= pairing.expiresAt) return unknownCode();
   const token = newToken(deps.random);
   await save({
     deviceId: deps.uuid(),

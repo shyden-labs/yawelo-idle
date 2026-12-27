@@ -51,6 +51,7 @@ import {
 import {
   CODE_CLAIM_LIMIT,
   claimCodePairing,
+  unknownCode,
   createCodePairing,
   type ClaimedCodePairing,
   type ConsumeCodePairing,
@@ -112,6 +113,12 @@ export interface Route {
   readonly deviceLimit?: Limit;
   /** Only for staff: refused with 401 without a valid Access token. */
   readonly staff?: true;
+  /**
+   * Only for a route whose limit must tell a guesser nothing: the answer a
+   * request over the route's limit gets in place of 429 and the wait
+   * (#170 AC2).
+   */
+  readonly whenLimited?: () => Response;
   /**
    * `id` is what the path has at `:id`, or empty for a path without one;
    * `playerId` is the verified device's player on a route with a device
@@ -565,10 +572,12 @@ export const ROUTES: Readonly<
     whenUncounted: 'refuse',
     handle: codePairing,
   },
-  // A 6-digit code can be guessed, so claims are held per network (#170 AC2).
+  // A 6-digit code can be guessed, so claims are held per network, and one
+  // over the limit answers as an unknown code does (#170 AC2).
   'POST /v1/pairings/code/claim': {
     query: NO_QUERY,
     limit: CODE_CLAIM_LIMIT,
+    whenLimited: unknownCode,
     whenUncounted: 'refuse',
     handle: codeClaim,
   },
@@ -700,7 +709,7 @@ const tooMany = (wait: number) =>
 
 /**
  * Serves a request through the table: 404, 405, then the route's limit (429
- * with Retry-After), on a device route its token (401) and the device's own
+ * with Retry-After, or the route's own `whenLimited` answer), on a device route its token (401) and the device's own
  * limit (429), 401 on a staff route, 422, or the route's answer. A
  * request is counted before its input is checked, so refused input still
  * counts.
@@ -743,7 +752,7 @@ export async function route(
     if (listed.whenUncounted === 'refuse')
       return json({ error: 'unavailable' }, 503);
   }
-  if (wait !== undefined) return tooMany(wait);
+  if (wait !== undefined) return listed.whenLimited?.() ?? tooMany(wait);
   let playerId = '';
   if (listed.deviceLimit !== undefined) {
     const device = await authenticate(
