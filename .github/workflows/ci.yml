@@ -298,8 +298,10 @@ jobs:
       - name: Cross-engine determinism (Node, Chromium, Firefox, WebKit, Edge)
         timeout-minutes: 2
         run: npm run test:engines
+      # With #1415's 16 break reminder tests (48 in all): 56 s for the step on
+      # PR #1437 (run 52154631238), so 3 minutes, over 3 times it (#476).
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
-        timeout-minutes: 2
+        timeout-minutes: 3
         id: web
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it

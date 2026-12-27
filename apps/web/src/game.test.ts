@@ -171,3 +171,62 @@ describe('the game page at /play/game/ (#127)', () => {
     await expect(load()).rejects.toThrow(/no #app element/);
   });
 });
+
+/**
+ * The break reminder runs over the game (#1415 AC1, AC4): after an hour in
+ * front, in the language the screen speaks, unless the stored settings
+ * switch it off; a browser that refuses storage still gets it.
+ */
+describe('the break reminder on the game page (#1415)', () => {
+  const HOUR = 60 * 60 * 1000;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Moves the fake clock on by `ms`, then lets the screen catch up. */
+  const play = (ms: number): void => {
+    vi.advanceTimersByTime(ms);
+    flushSync();
+  };
+
+  const reminder = (): Element | null =>
+    document.querySelector('[role="alertdialog"]');
+
+  it('shows the reminder after an hour, in the language the screen speaks', async () => {
+    page('en-GB');
+    await load();
+    choose('course', 'id-en');
+    play(HOUR - 1000);
+    const before = reminder();
+    play(1000);
+    expect({ before, lang: reminder()?.getAttribute('lang') }).toEqual({
+      before: null,
+      lang: 'id',
+    });
+  });
+
+  it('shows no reminder when the stored settings switch it off', async () => {
+    page('en-GB');
+    browser.held.set(
+      'settings',
+      new TextEncoder().encode('{"notation":"short","breakReminder":false}'),
+    );
+    await load();
+    play(3 * HOUR);
+    expect(reminder()).toBeNull();
+  });
+
+  it('still shows the reminder when the browser refuses storage', async () => {
+    page('en-GB');
+    browser.refuses = true;
+    await load();
+    play(HOUR);
+    expect(reminder()?.getAttribute('lang')).toBe('en');
+  });
+});
