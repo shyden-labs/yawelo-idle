@@ -100,6 +100,26 @@ describe('auditAudio (AC1, AC2, AC3)', () => {
       ],
     ],
     [
+      'a second file that is not AAC',
+      [
+        entry({
+          files: ['music/harbour-theme.webm', 'music/harbour-theme.ogg'],
+        }),
+      ],
+      ['music/harbour-theme.webm', 'music/harbour-theme.ogg'],
+      [
+        'harbour-theme: needs an Opus-in-WebM or Ogg Vorbis file first, then an .m4a fallback',
+      ],
+    ],
+    [
+      'a third file',
+      [entry({ files: [...FILES, 'music/harbour-theme.ogg'] })],
+      [...FILES, 'music/harbour-theme.ogg'],
+      [
+        'harbour-theme: needs an Opus-in-WebM or Ogg Vorbis file first, then an .m4a fallback',
+      ],
+    ],
+    [
       'a source that is not a web address',
       [entry({ source: 'a friend' })],
       FILES,
@@ -172,6 +192,9 @@ describe('judgeLoudness (AC4)', () => {
     expect(judgeLoudness(bell(-20), -20, rules)).toEqual([]);
     expect(judgeLoudness(bell(-10), -10, rules)).toEqual([
       'bell: -10.0 LKFS, outside -24 to -12',
+    ]);
+    expect(judgeLoudness(bell(-30), -30, rules)).toEqual([
+      'bell: -30.0 LKFS, outside -24 to -12',
     ]);
   });
 });
