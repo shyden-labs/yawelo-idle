@@ -201,24 +201,34 @@ describe('claiming a code pairing through the Worker and D1 (#170 AC1, AC3)', ()
 });
 
 describe('claims by code are held per network (#170 AC2)', () => {
-  it('answers the sixth claim from one network in 10 minutes with 429 and the wait, and still serves another network', async () => {
-    const statuses: number[] = [];
-    for (let guess = 0; guess < 6; guess += 1)
-      statuses.push(
+  it('refuses a live code from a network past five claims in 10 minutes exactly as an unknown code, keeps the code, and still serves it to another network', async () => {
+    const device = await newDevice();
+    const saveKey = randomBytes(32).toString('base64url');
+    const { code } = await upload(device, saveKey);
+    const wrong: number[] = [];
+    for (let guess = 0; guess < 5; guess += 1)
+      wrong.push(
         (await claim(`99999${String(guess)}`, '198.51.100.20')).status,
       );
-    const sixth = await claim('999996', '198.51.100.21');
-    const other = await claim('999997', '203.0.113.40');
+    const limited = await claim(code, '198.51.100.21');
+    const limitedBody: unknown = await limited.json();
+    const heldAfterLimited = (await codesOf(device.playerId)).length;
+    const other = await claim(code, '203.0.113.40');
+    const otherBody = (await other.json()) as { saveKey: string };
     expect({
-      statuses,
-      sameNetwork: sixth.status,
-      retryAfter: Number(sixth.headers.get('retry-after')) > 0,
-      otherNetwork: other.status,
+      wrong,
+      limited: [limited.status, limitedBody],
+      retryAfter: limited.headers.get('retry-after'),
+      heldAfterLimited,
+      other: other.status,
+      otherSaveKey: otherBody.saveKey === saveKey,
     }).toEqual({
-      statuses: [401, 401, 401, 401, 401, 429],
-      sameNetwork: 429,
-      retryAfter: true,
-      otherNetwork: 401,
+      wrong: [401, 401, 401, 401, 401],
+      limited: [401, { error: 'unauthorised' }],
+      retryAfter: null,
+      heldAfterLimited: 1,
+      other: 201,
+      otherSaveKey: true,
     });
   });
 });
