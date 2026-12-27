@@ -13,18 +13,17 @@ import {
  * fallback (AC3); loudness is judged against the stated targets (AC4).
  */
 
-const entry = (over: Record<string, unknown> = {}): AudioEntry =>
-  ({
-    id: 'harbour-theme',
-    kind: 'music',
-    files: ['music/harbour-theme.webm', 'music/harbour-theme.m4a'],
-    source: 'https://example.org/packs/harbour',
-    author: 'A. Composer',
-    licence: 'CC0-1.0',
-    duration: 92.5,
-    loudness: -18.2,
-    ...over,
-  });
+const entry = (over: Record<string, unknown> = {}): AudioEntry => ({
+  id: 'harbour-theme',
+  kind: 'music',
+  files: ['music/harbour-theme.webm', 'music/harbour-theme.m4a'],
+  source: 'https://example.org/packs/harbour',
+  author: 'A. Composer',
+  licence: 'CC0-1.0',
+  duration: 92.5,
+  loudness: -18.2,
+  ...over,
+});
 
 const FILES = ['music/harbour-theme.webm', 'music/harbour-theme.m4a'];
 
@@ -147,9 +146,7 @@ describe('auditAudio (AC1, AC2, AC3)', () => {
       ],
     ],
   ] as const)('names %s', (_case, manifest, files, problems) => {
-    expect(
-      auditAudio(manifest, files as readonly string[]),
-    ).toEqual(problems);
+    expect(auditAudio(manifest, files as readonly string[])).toEqual(problems);
   });
 
   it('names an entry that does not match the schema, by its position', () => {
