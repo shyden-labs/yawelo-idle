@@ -1,7 +1,9 @@
 /*
  * The holding page's look (#621), after Shyden's promo video: a deep night
- * sky of blue and green specks, a glowing white wordmark and a mint-to-teal
- * "Coming soon" pill (spec D7, Batik night). Every colour is a token here;
+ * sky of blue and gold specks, a glowing white wordmark and a gold "Coming
+ * soon" pill (spec D7, Batik night). The colours are the game's (#125;
+ * Shyden, 2026-12-27: "Move site to game's palette"), from
+ * packages/ui/src/theme.css, held to it by tests/unit/site-palette.test.ts;
  * tests/unit/holding-contrast.test.ts measures each text pair against
  * WCAG 2.2 AA from these values, on screen and in print. Nothing moves, so
  * there is no motion to reduce; the video's own play rule is in
@@ -9,22 +11,23 @@
  */
 :root {
   color-scheme: dark;
-  --bg: #050816;
-  --bg-glow: #0c1838;
-  --text: #f4f8ff;
-  --muted: #b7c4e0;
-  --mint: #7ff3cf;
-  --focus: #ffd66e;
-  --pill-from: #6ff0a8;
-  --pill-to: #48d6e8;
-  --pill-text: #04201a;
-  /* The roadmap button (#1190): white text on deep teal, a mint edge. */
-  --cta-bg: #0b2e2c;
-  --glow: rgb(127 243 207 / 45%);
-  --glow-soft: rgb(127 243 207 / 20%);
+  --bg: #0b1026;
+  --bg-glow: #171d3a;
+  --text: #f4f1e6;
+  --muted: #b9bdd0;
+  --gold: #f2c45a;
+  --focus: #f2c45a;
+  /* From en-id's gold to id-en's deeper gold. */
+  --pill-from: #f2c45a;
+  --pill-to: #d4af37;
+  --pill-text: #0b1026;
+  /* The roadmap button (#1190): light text on the game's panel, a gold edge. */
+  --cta-bg: #171d3a;
+  --glow: rgb(242 196 90 / 45%);
+  --glow-soft: rgb(242 196 90 / 20%);
   --star-blue: rgb(111 168 255 / 85%);
-  --star-green: rgb(127 243 160 / 80%);
-  --star-white: rgb(244 248 255 / 70%);
+  --star-gold: rgb(242 196 90 / 80%);
+  --star-white: rgb(244 241 230 / 70%);
   --video-bg: #000000;
 }
 
@@ -35,7 +38,7 @@
     --bg-glow: #ffffff;
     --text: #000000;
     --muted: #333333;
-    --mint: #00523a;
+    --gold: #6b4e00;
     --focus: #000000;
     --pill-from: #ffffff;
     --pill-to: #ffffff;
@@ -44,7 +47,7 @@
     --glow: transparent;
     --glow-soft: transparent;
     --star-blue: transparent;
-    --star-green: transparent;
+    --star-gold: transparent;
     --star-white: transparent;
   }
 
@@ -74,14 +77,14 @@ body {
   background-color: var(--bg);
   background-image:
     radial-gradient(2px 2px at 12% 18%, var(--star-blue), transparent),
-    radial-gradient(2px 2px at 78% 12%, var(--star-green), transparent),
+    radial-gradient(2px 2px at 78% 12%, var(--star-gold), transparent),
     radial-gradient(1.5px 1.5px at 34% 72%, var(--star-white), transparent),
     radial-gradient(2px 2px at 88% 64%, var(--star-blue), transparent),
-    radial-gradient(1.5px 1.5px at 56% 28%, var(--star-green), transparent),
-    radial-gradient(2px 2px at 22% 86%, var(--star-green), transparent),
+    radial-gradient(1.5px 1.5px at 56% 28%, var(--star-gold), transparent),
+    radial-gradient(2px 2px at 22% 86%, var(--star-gold), transparent),
     radial-gradient(1.5px 1.5px at 66% 90%, var(--star-white), transparent),
     radial-gradient(2px 2px at 6% 52%, var(--star-white), transparent),
-    radial-gradient(1.5px 1.5px at 94% 36%, var(--star-green), transparent),
+    radial-gradient(1.5px 1.5px at 94% 36%, var(--star-gold), transparent),
     radial-gradient(ellipse 70% 55% at 50% 40%, var(--bg-glow), transparent);
   background-attachment: fixed;
   font-family:
@@ -112,7 +115,7 @@ body {
 }
 
 a {
-  color: var(--mint);
+  color: var(--gold);
   text-underline-offset: 0.2em;
 }
 
@@ -195,7 +198,7 @@ a:focus-visible,
   gap: 0.5em;
   min-height: 44px;
   padding: 0.6em 1.5em;
-  border: 2px solid var(--mint);
+  border: 2px solid var(--gold);
   border-radius: 999px;
   color: var(--text);
   background: var(--cta-bg);
