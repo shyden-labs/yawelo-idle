@@ -55,34 +55,51 @@ interface Loop {
   readonly fade: GainNode;
 }
 
-/**
- * The browser's audio engine (#290), on the Web Audio API. Nothing sounds
- * until the player's first tap or key press unlocks the context (browsers
- * refuse audio before one); a loop asked for earlier starts then. A hidden
- * page suspends the context, which pauses music where it is, and drops sound
- * effects. Each file is fetched on first use and decoded once; one that fails
- * is logged once and skipped.
- */
-export function createWebAudio(host: AudioHost): PlatformAudio {
-  const context = host.createContext();
-  const master = context.createGain();
-  const channels: Readonly<Record<AudioChannel, GainNode>> = {
-    master,
+interface Graph {
+  readonly context: AudioContext;
+  readonly channels: Readonly<Record<AudioChannel, GainNode>>;
+}
+
+/** Master to the speakers; music and sfx through master. */
+function buildGraph(
+  context: AudioContext,
+  levels: Readonly<Record<AudioChannel, number>>,
+): Graph {
+  const channels: Record<AudioChannel, GainNode> = {
+    master: context.createGain(),
     music: context.createGain(),
     sfx: context.createGain(),
   };
-  master.connect(context.destination);
-  channels.music.connect(master);
-  channels.sfx.connect(master);
+  channels.master.connect(context.destination);
+  channels.music.connect(channels.master);
+  channels.sfx.connect(channels.master);
+  for (const channel of Object.keys(channels) as AudioChannel[])
+    channels[channel].gain.value = levels[channel];
+  return { context, channels };
+}
 
+/**
+ * The browser's audio engine (#290), on the Web Audio API. Nothing sounds,
+ * and no AudioContext exists, until the player's first tap or key press:
+ * browsers' autoplay rules ask for the context to be made or resumed after a
+ * gesture. A loop asked for earlier starts then. A hidden page suspends the
+ * context, which pauses music where it is, and drops sound effects. Each file
+ * is fetched on first use and decoded once; one that fails is logged once
+ * and skipped.
+ */
+export function createWebAudio(host: AudioHost): PlatformAudio {
+  const levels: Record<AudioChannel, number> = { master: 1, music: 1, sfx: 1 };
   const buffers = new Map<string, Promise<AudioBuffer | undefined>>();
-  let unlocked = false;
+  let graph: Graph | undefined;
   let visible = true;
   let voices = 0;
   let wanted: string | undefined;
   let playing: Loop | undefined;
 
-  const load = (id: string): Promise<AudioBuffer | undefined> => {
+  const load = (
+    { context }: Graph,
+    id: string,
+  ): Promise<AudioBuffer | undefined> => {
     const known = buffers.get(id);
     if (known !== undefined) return known;
     const loading = (async () => {
@@ -111,7 +128,7 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     return loading;
   };
 
-  const fadeOut = (loop: Loop, ms: number): void => {
+  const fadeOut = ({ context }: Graph, loop: Loop, ms: number): void => {
     const now = context.currentTime;
     const end = now + ms / 1000;
     loop.fade.gain.setValueAtTime(loop.fade.gain.value, now);
@@ -119,9 +136,14 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     loop.source.stop(end);
   };
 
-  const startLoop = async (id: string, ms: number): Promise<void> => {
-    const buffer = await load(id);
+  const startLoop = async (
+    on: Graph,
+    id: string,
+    ms: number,
+  ): Promise<void> => {
+    const buffer = await load(on, id);
     if (buffer === undefined || wanted !== id || playing?.id === id) return;
+    const { context, channels } = on;
     const now = context.currentTime;
     const fade = context.createGain();
     fade.gain.setValueAtTime(0, now);
@@ -131,36 +153,38 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     source.buffer = buffer;
     source.loop = true;
     source.connect(fade);
-    if (playing !== undefined) fadeOut(playing, ms);
+    if (playing !== undefined) fadeOut(on, playing, ms);
     source.start();
     playing = { id, source, fade };
   };
 
   const stopGestures = host.onGesture(() => {
-    unlocked = true;
     stopGestures();
-    void context.resume();
-    if (wanted !== undefined) void startLoop(wanted, FADE_MS);
+    const made = buildGraph(host.createContext(), levels);
+    graph = made;
+    void made.context.resume();
+    if (wanted !== undefined) void startLoop(made, wanted, FADE_MS);
   });
 
   host.onVisibility((shown) => {
     visible = shown;
-    if (!unlocked) return;
-    void (shown ? context.resume() : context.suspend());
+    if (graph === undefined) return;
+    void (shown ? graph.context.resume() : graph.context.suspend());
   });
 
   return {
     playSfx(id) {
-      if (!unlocked || !visible || voices >= MAX_SFX_VOICES) return;
+      const on = graph;
+      if (on === undefined || !visible || voices >= MAX_SFX_VOICES) return;
       voices += 1;
-      void load(id).then((buffer) => {
+      void load(on, id).then((buffer) => {
         if (buffer === undefined) {
           voices -= 1;
           return;
         }
-        const source = context.createBufferSource();
+        const source = on.context.createBufferSource();
         source.buffer = buffer;
-        source.connect(channels.sfx);
+        source.connect(on.channels.sfx);
         source.onended = () => {
           voices -= 1;
         };
@@ -169,16 +193,18 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     },
     playMusic(id, crossfadeMs = FADE_MS) {
       wanted = id;
-      if (unlocked) void startLoop(id, crossfadeMs);
+      if (graph !== undefined) void startLoop(graph, id, crossfadeMs);
     },
     stopMusic() {
       wanted = undefined;
-      if (playing === undefined) return;
-      fadeOut(playing, FADE_MS);
+      if (graph === undefined || playing === undefined) return;
+      fadeOut(graph, playing, FADE_MS);
       playing = undefined;
     },
     setVolume(channel, level) {
-      channels[channel].gain.value = clamp(level);
+      levels[channel] = clamp(level);
+      if (graph !== undefined)
+        graph.channels[channel].gain.value = levels[channel];
     },
   };
 }
