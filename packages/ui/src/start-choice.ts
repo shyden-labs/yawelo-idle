@@ -1,5 +1,6 @@
 import type { PlatformStorage } from '@yawelo-idle/platform';
-import type { StartChoice } from './start';
+import type { UiLocale } from './i18n/catalogue';
+import { COURSES, type CourseId, type StartChoice } from './start';
 
 /**
  * The player's first-launch choice, kept in `platform.storage` under
@@ -8,17 +9,46 @@ import type { StartChoice } from './start';
  */
 export const CHOICE_KEY = 'start-choice';
 
+const LOCALES: readonly UiLocale[] = ['en', 'id'];
+
+function isCourse(value: unknown): value is CourseId {
+  return (COURSES as readonly unknown[]).includes(value);
+}
+
+function isLocale(value: unknown): value is UiLocale {
+  return (LOCALES as readonly unknown[]).includes(value);
+}
+
 /** The stored choice, or undefined when none is stored or it is unreadable. */
-export function readChoice(
-  _storage: PlatformStorage,
+export async function readChoice(
+  storage: PlatformStorage,
 ): Promise<StartChoice | undefined> {
-  throw new Error('readChoice: not written yet');
+  const bytes = await storage.get(CHOICE_KEY);
+  if (bytes === undefined) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+  const stored = parsed as { course?: unknown; locale?: unknown } | null;
+  const course = stored?.course;
+  const locale = stored?.locale;
+  return isCourse(course) && isLocale(locale) ? { course, locale } : undefined;
 }
 
 /** Stores `choice`; refuses a course or language it does not know. */
-export function keepChoice(
-  _storage: PlatformStorage,
-  _choice: StartChoice,
+export async function keepChoice(
+  storage: PlatformStorage,
+  choice: StartChoice,
 ): Promise<void> {
-  throw new Error('keepChoice: not written yet');
+  if (!isCourse(choice.course) || !isLocale(choice.locale)) {
+    throw new RangeError(
+      `keepChoice: unknown course or language ${JSON.stringify(choice)}`,
+    );
+  }
+  await storage.set(
+    CHOICE_KEY,
+    new TextEncoder().encode(JSON.stringify(choice)),
+  );
 }

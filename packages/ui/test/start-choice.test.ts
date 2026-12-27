@@ -50,7 +50,10 @@ describe('the first-launch choice (#127 AC1)', () => {
     const storage = memoryStorage({
       [CHOICE_KEY]: '{"course":"id-en","locale":"id","extra":1}',
     });
-    expect(await readChoice(storage)).toEqual({ course: 'id-en', locale: 'id' });
+    expect(await readChoice(storage)).toEqual({
+      course: 'id-en',
+      locale: 'id',
+    });
   });
 
   it.each([
