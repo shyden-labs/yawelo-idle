@@ -450,3 +450,48 @@ describe('loadCourse: review notes with nothing to say are null (#103)', () => {
     expect(loadCourse(pack).ok).toBe(true);
   });
 });
+
+/**
+ * An id that names an object's prototype is refused (#1394): a state keyed by
+ * it would lose the key when a save is loaded (zod drops `__proto__`), or
+ * read the prototype's member (`constructor`). OWASP's prototype-pollution
+ * guidance names all three.
+ */
+const RESERVED = ['__proto__', 'constructor', 'prototype'] as const;
+const reservedMessage = expect.stringContaining(
+  'may not be __proto__, constructor or prototype',
+) as unknown;
+
+describe('loadCourse: no id names an object’s prototype (#1394)', () => {
+  it.each(RESERVED)('refuses a lexicon id %s', (key) => {
+    const pack = copy(enId);
+    firstItem(pack).id = key;
+    expect(refusal(pack)).toEqual([
+      { kind: 'lexicon', item: key, field: 'id', message: reservedMessage },
+    ]);
+  });
+
+  it.each(RESERVED)('refuses a region id %s', (key) => {
+    const pack = copy(enId);
+    const [region] = pack.regions as Json[];
+    if (region === undefined) throw new Error('the fixture has no region');
+    region.id = key;
+    expect(refusal(pack)).toContainEqual({
+      kind: 'regions',
+      item: key,
+      field: 'id',
+      message: reservedMessage,
+    });
+  });
+
+  it.each(RESERVED)('refuses a tag %s', (key) => {
+    const pack = copy(enId);
+    firstItem(pack).tags = [key];
+    expect(refusal(pack)).toContainEqual({
+      kind: 'lexicon',
+      item: 'rumah',
+      field: 'tags.0',
+      message: reservedMessage,
+    });
+  });
+});

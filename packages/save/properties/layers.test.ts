@@ -20,6 +20,8 @@ import { CONTENT_VERSION, played } from '../test/states.ts';
 const RUNS = 200;
 const K = new Uint8Array(SAVE_KEY_LENGTH).fill(9);
 const count = fc.nat();
+/** Keys a save refuses (#1394): each names an object's prototype. */
+const RESERVED = ['__proto__', 'constructor', 'prototype'];
 
 const sail = fc.record({
   timesDone: count,
@@ -29,25 +31,31 @@ const sail = fc.record({
     destination: count,
     reached: count,
     finale: fc.boolean(),
-    replays: fc.dictionary(fc.string({ minLength: 1 }), count),
+    // A key naming an object's prototype is refused (#1394), so it is not drawn.
+    replays: fc.dictionary(
+      fc.string({ minLength: 1 }).filter((id) => !RESERVED.includes(id)),
+      count,
+    ),
   }),
 });
 
 /**
  * Any JSON a save's text can hold: drawn values pass through JSON, as a save
- * does, so `-0` arrives as `0`. A `__proto__` key is left out: a save holding
- * one is refused, never loaded without it (test/layers.test.ts).
+ * does, so `-0` arrives as `0`. A key naming an object's prototype is left
+ * out: a save holding one is refused by name (#1394, test/layers.test.ts).
  */
 const json = fc
   .jsonValue()
   .map((value) => JSON.parse(JSON.stringify(value)) as unknown)
-  .filter((value) => !JSON.stringify(value).includes('"__proto__":'));
+  .filter((value) =>
+    RESERVED.every((key) => !JSON.stringify(value).includes(`"${key}":`)),
+  );
 
 /** A layer this build does not know: any JSON at an id that is not a known layer's. */
 const unknownLayers = fc.dictionary(
   fc
     .string({ minLength: 1 })
-    .filter((id) => id !== 'sail' && id !== '__proto__'),
+    .filter((id) => id !== 'sail' && !RESERVED.includes(id)),
   json,
   { maxKeys: 3 },
 );
