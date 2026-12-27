@@ -207,7 +207,7 @@ describe('the web platform’s audio (#290 AC1 to AC3)', () => {
   it('unlocks on the first key press on the page', () => {
     const browser = standIn();
     createWebPlatform(browser.host);
-    browser.host.document.dispatchEvent(new Event('keydown'));
+    browser.press();
     expect(browser.audio.contexts()).toBe(1);
   });
 

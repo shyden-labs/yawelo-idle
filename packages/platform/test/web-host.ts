@@ -18,6 +18,8 @@ export interface StandIn {
   readonly audio: AudioStandIn;
   /** The player taps the page. */
   tap(): void;
+  /** The player presses a key on the page. */
+  press(): void;
 }
 
 export interface StandInOptions {
@@ -42,7 +44,6 @@ export function standIn(options: StandInOptions = {}): StandIn {
   };
   const share = options.share;
   const audio = audioStandIn({ tap: 'tap-bytes' });
-  const { createContext, fetch, url, log } = audio.host;
   return {
     host: {
       indexedDB: options.indexedDB ?? new IDBFactory(),
@@ -57,7 +58,7 @@ export function standIn(options: StandInOptions = {}): StandIn {
                 return share(data);
               },
             },
-      audio: { createContext, fetch, url, log },
+      audio: audio.host,
     },
     driver: {
       hide: () => {
@@ -74,6 +75,9 @@ export function standIn(options: StandInOptions = {}): StandIn {
     audio,
     tap: () => {
       document.dispatchEvent(new Event('pointerdown'));
+    },
+    press: () => {
+      document.dispatchEvent(new Event('keydown'));
     },
   };
 }
