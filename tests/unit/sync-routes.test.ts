@@ -836,3 +836,55 @@ describe('the request limits (#164 AC2)', () => {
     error.mockRestore();
   });
 });
+
+/** The env with a D1 whose batches reject with `failures` in turn, then succeed. */
+function batchesFailing(...failures: unknown[]) {
+  let batches = 0;
+  const withEnv: SyncEnv = {
+    ...env,
+    DB: {
+      ...env.DB,
+      batch: (statements: unknown[]) => {
+        batches += 1;
+        if (batches <= failures.length)
+          return Promise.reject(failures[batches - 1] as Error);
+        return Promise.resolve(
+          statements.map(() => ({ meta: { changes: 1 } })),
+        );
+      },
+    } as SyncEnv['DB'],
+  };
+  return { withEnv, batches: () => batches };
+}
+
+const uploadCode = (withEnv: SyncEnv) =>
+  send('/v1/pairings/code', {
+    method: 'POST',
+    body: JSON.stringify({ saveKey: 'k'.repeat(43) }),
+    headers: { 'cf-connecting-ip': '203.0.113.7', authorization: 'Bearer any' },
+    withEnv,
+  });
+
+describe('a code pairing on D1 (#170 AC1)', () => {
+  it('draws a new code when D1 says a live code has its hash, answering 201 from the second batch', async () => {
+    const d1 = batchesFailing(
+      new Error(
+        'D1_ERROR: UNIQUE constraint failed: pairings.secret_hash: SQLITE_CONSTRAINT',
+      ),
+    );
+    const response = await uploadCode(d1.withEnv);
+    expect([response.status, d1.batches()]).toEqual([201, 2]);
+  });
+
+  it('passes any other D1 error on, drawing no new code', async () => {
+    const d1 = batchesFailing(new Error('D1_ERROR: database is locked'));
+    await expect(uploadCode(d1.withEnv)).rejects.toThrow('database is locked');
+    expect(d1.batches()).toBe(1);
+  });
+
+  it('passes on a thrown value that is not an Error, drawing no new code', async () => {
+    const d1 = batchesFailing('not an error');
+    await expect(uploadCode(d1.withEnv)).rejects.toBe('not an error');
+    expect(d1.batches()).toBe(1);
+  });
+});
