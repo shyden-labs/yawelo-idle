@@ -9,7 +9,8 @@
  * buying never moves the goal away. A sail pays
  * `floor(k · sqrt(U_run / goal))` stamps; `Math.sqrt` is correctly rounded on
  * every engine, so the gain is the same everywhere. It resets Encounters and
- * Understanding and nothing else.
+ * Understanding and nothing else: the layer is data (`BALANCE.prestige.sail`)
+ * and the framework in `prestige.ts` applies its resets, pay and preview (#1366).
  *
  * Before the finale a sail goes to the next destination, if its region is
  * playable. The sail from the course's last destination sets the finale
@@ -18,6 +19,7 @@
 import { BALANCE } from './balance.ts';
 import type { Course } from './course.ts';
 import { Num } from './num.ts';
+import { applyResets, layerGain, layerPreview, payLayer } from './prestige.ts';
 import { understandingNow } from './production.ts';
 import { statsNow } from './record.ts';
 import { currentDestination, route } from './route.ts';
@@ -25,7 +27,8 @@ import type { Rejection, Result } from './sim.ts';
 import { pickedWord, type GameState } from './state.ts';
 import { startingUnderstanding } from './upgrades.ts';
 
-const ZERO = Num.toTuple(Num.from(0));
+/** Set Sail, the first prestige layer, as data (#1366). */
+const LAYER = BALANCE.prestige.sail;
 
 /** What the run must reach before Set Sail is available (AC1). */
 export interface SailGoal {
@@ -119,8 +122,7 @@ export function goalMet(course: Course, state: GameState): boolean {
 
 /** The stamps a sail pays: `floor(k · sqrt(U_run / goal))` (parent §4.4). */
 export function stampGain(uRun: Num, goal: Num): number {
-  const ratio = Num.toNumber(Num.div(uRun, goal));
-  return Math.floor(BALANCE.sail.stampK * Math.sqrt(ratio));
+  return layerGain(LAYER, uRun, goal);
 }
 
 /** Whether the player names the destination: the finale sail and Mastery mode. */
@@ -212,18 +214,11 @@ export function setSail(course: Course, state: GameState, to?: string): Result {
       : state.replays;
   const finale = state.finale || choosing(course, state);
   const stats = statsNow(course, state);
+  const reset = applyResets(LAYER, state, startingUnderstanding(state));
   return {
     ok: true,
     state: {
-      ...state,
-      anchor: {
-        sim: state.sim,
-        understanding: Num.toTuple(Num.from(startingUnderstanding(state))),
-      },
-      owned: {},
-      runSpent: ZERO,
-      stamps: state.stamps + gain,
-      stampsEarned: state.stampsEarned + gain,
+      ...payLayer(LAYER, reset, gain),
       destination: index,
       reached: Math.max(state.reached, index),
       finale,
@@ -249,6 +244,11 @@ export function sailPreview(course: Course, state: GameState): SailPreview {
   const chooses = choosing(course, state);
   const resolved = target(course, state, chooses ? here : undefined);
   const next = !chooses && resolved.ok ? resolved.id : undefined;
+  const layer = layerPreview(LAYER, state, {
+    held: understandingNow(course, state),
+    startsAt: startingUnderstanding(state),
+    gain,
+  });
   return {
     destination: here,
     next,
@@ -256,17 +256,17 @@ export function sailPreview(course: Course, state: GameState): SailPreview {
     progress: { understanding: uRun, words: wordsHeld(course, state) },
     available: resolved.ok && goalMet(course, state),
     resets: {
-      encounters: state.owned,
-      understanding: understandingNow(course, state),
-      startingUnderstanding: startingUnderstanding(state),
+      encounters: layer.resets.encounters,
+      understanding: layer.resets.understanding.held,
+      startingUnderstanding: layer.resets.understanding.startsAt,
     },
-    gains: { stamps: gain },
+    gains: { stamps: layer.gains.amount },
     keeps: {
-      words: Object.keys(state.words).length,
-      cards: state.cards.length,
-      upgradeLevels: Object.values(state.upgrades).reduce((a, b) => a + b, 0),
-      grammarNodes: state.grammar.length,
-      stamps: state.stamps + gain,
+      words: layer.keeps.words,
+      cards: layer.keeps.cards,
+      upgradeLevels: layer.keeps.upgradeLevels,
+      grammarNodes: layer.keeps.grammarNodes,
+      stamps: layer.keeps.currency,
     },
   };
 }

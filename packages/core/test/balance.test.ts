@@ -41,10 +41,20 @@ describe('BALANCE', () => {
     }).toThrow(TypeError);
   });
 
+  /** The paths of a prestige layer's names, the one place BALANCE holds strings (#1366). */
+  const NAMED =
+    /^BALANCE\.prestige\.\w+\.(trigger|resets\.\d+|currency\.(held|earned)|gain\.formula|timesDone)$/;
+
   it('holds only finite, non-negative numbers', () => {
     const leaves: string[] = [];
     walk(BALANCE, 'BALANCE', (path, value) => {
       if (typeof value !== 'object' || value === null) {
+        // A prestige layer's names (#1366) are its only strings: its trigger,
+        // resets, currency fields, gain formula and times-done counter.
+        if (NAMED.test(path)) {
+          expect(typeof value, path).toBe('string');
+          return;
+        }
         leaves.push(path);
         expect(typeof value, path).toBe('number');
         expect(Number.isFinite(value) && (value as number) >= 0, path).toBe(
@@ -134,7 +144,7 @@ describe('BALANCE', () => {
     ],
     [
       'parent §3.1: +10% production per stamp',
-      (b) => b.stamps.globalBonusPerStamp,
+      (b) => b.prestige.sail.everEarnedBonus,
       0.1,
     ],
     [
@@ -219,7 +229,23 @@ describe('BALANCE', () => {
       (b) => [b.sail.wordsBase, b.sail.wordsStep],
       [8, 2],
     ],
-    ['design §5 (#31): k = 3 stamps at the goal', (b) => b.sail.stampK, 3],
+    [
+      'design §5 (#31): k = 3 stamps at the goal',
+      (b) => b.prestige.sail.gain.k,
+      3,
+    ],
+    [
+      'layered prestige §2.1 (#1366): Set Sail as data, resetting Encounters and Understanding',
+      (b) => b.prestige.sail,
+      {
+        trigger: 'runGoal',
+        resets: ['encounters', 'understanding'],
+        currency: { held: 'stamps', earned: 'stampsEarned' },
+        gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+        timesDone: 'routeSails',
+        everEarnedBonus: 0.1,
+      },
+    ],
     [
       'parent §4.5 (#31): 3 playable regions by default',
       (b) => b.sail.playableRegions,
