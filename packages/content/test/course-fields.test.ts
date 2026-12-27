@@ -169,3 +169,44 @@ describe('a story line (#115)', () => {
     expect(refused(withItem('story', long))).toEqual([]);
   });
 });
+
+describe("a layer currency's name (#1368 AC5)", () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses the name %j', (name) => {
+    expect(refused(withItem('currencies', { name }))).toEqual([
+      ['currencies', 'souvenirs', 'name', 'bad value'],
+    ]);
+  });
+
+  it.each(['id', 'name'])('requires its %s', (field) => {
+    expect(refused(withItem('currencies', { [field]: undefined }))).toEqual([
+      ['currencies', field === 'id' ? '' : 'souvenirs', field, 'bad value'],
+    ]);
+  });
+
+  it('refuses a currency the game does not have', () => {
+    expect(refused(withItem('currencies', { id: 'gems' }))).toEqual([
+      ['currencies', 'gems', 'id', 'bad value'],
+    ]);
+  });
+
+  it('needs a label audit, as a name of three words or fewer', () => {
+    const unaudited = {
+      status: 'claude-checked',
+      reviewer: 'claude',
+      reviewedAt: '2026-12-27T10:00:00Z',
+      notes: null,
+      sources: [
+        'https://en.wiktionary.org/wiki/oleh-oleh',
+        'https://kbbi.kemendikdasmen.go.id/entri/oleh-oleh',
+      ],
+      backTranslation: 'Small gifts',
+      labelAudit: null,
+      history: [
+        { at: '2026-12-27T10:00:00Z', by: 'claude', change: 'checked' },
+      ],
+    };
+    expect(refused(withItem('currencies', { review: unaudited }))).toEqual([
+      ['currencies', 'souvenirs', 'review.labelAudit', 'bad value'],
+    ]);
+  });
+});
