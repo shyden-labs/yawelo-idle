@@ -67,10 +67,23 @@ describe('integratedLoudness (ITU-R BS.1770-4)', () => {
     expect(integratedLoudness([sine(50, 5)], RATE)).toBeLessThan(-4);
   });
 
+  // The blocks straddling a tone's end are partly loud and rightly pass the
+  // gates, so each gated reading is compared with the same tone followed by
+  // just 0.3 s of silence: the same edge blocks, nothing more to gate.
+  const edged = integratedLoudness([join(sine(997, 3), silence(0.3))], RATE);
+
   it('leaves silence out by the absolute gate', () => {
     expect(
       integratedLoudness([join(sine(997, 3), silence(10))], RATE),
-    ).toBeCloseTo(-3.01, 1);
+    ).toBeCloseTo(edged, 6);
+  });
+
+  it('reads -Infinity for a tone below the absolute gate', () => {
+    // About -75 LKFS: quiet, but not silence, so only the -70 LKFS gate
+    // drops it (the relative gate alone would keep it).
+    expect(integratedLoudness([sine(997, 5, 10 ** (-72 / 20))], RATE)).toBe(
+      -Infinity,
+    );
   });
 
   it('leaves quiet passages out by the relative gate', () => {
@@ -81,7 +94,7 @@ describe('integratedLoudness (ITU-R BS.1770-4)', () => {
         [join(sine(997, 3), sine(997, 3, 10 ** (-30 / 20)))],
         RATE,
       ),
-    ).toBeCloseTo(-3.01, 1);
+    ).toBeCloseTo(edged, 2);
   });
 
   it('counts a passage within 10 LU of the loud part', () => {
