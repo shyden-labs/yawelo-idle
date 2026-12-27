@@ -33,6 +33,24 @@ import { isRecord } from './workflow-secrets';
 
 const WORKFLOWS = '.github/workflows';
 const DEPENDABOT = '.github/dependabot.yml';
+const LOCKFILE = '.github/workflows/actions.lock';
+
+/** GitHub's workflow lockfile, as `gh actions-lock` writes it (#1393). */
+interface Lockfile {
+  readonly workflows: Readonly<Record<string, readonly string[]>>;
+  readonly dependencies: Readonly<
+    Record<string, { readonly ref: string; readonly commit: string }>
+  >;
+}
+
+const lockfile = (): Lockfile => {
+  const doc: unknown = existsSync(LOCKFILE)
+    ? parse(readFileSync(LOCKFILE, 'utf8'))
+    : undefined;
+  return isRecord(doc) && isRecord(doc.workflows) && isRecord(doc.dependencies)
+    ? (doc as unknown as Lockfile)
+    : { workflows: {}, dependencies: {} };
+};
 
 const workflowFiles = () =>
   readdirSync(WORKFLOWS).filter(
@@ -129,22 +147,66 @@ describe('the CI supply chain is pinned', () => {
     expect(read.sort()).toEqual(parsedUses().sort());
   });
 
-  it('every third-party action is pinned to a full commit SHA', () => {
-    const uses = externalUses();
-    const unpinned = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}(?=\s|$)/.test(text))
+  // Locked by GitHub's workflow lockfile (#1393; global rule 2026-12-07,
+  // Shyden chose it over SHA pins): each uses: names an exact version tag,
+  // and .github/workflows/actions.lock, written by `gh actions-lock`, holds
+  // the commit each tag resolved to, transitive actions included.
+  it('every third-party action names an exact version tag', () => {
+    const loose = externalUses()
+      .filter(
+        ({ text }) =>
+          !/@v\d+\.\d+\.\d+$/.test(withoutYamlComments(text).trim()),
+      )
       .map(({ where, text }) => `${where} ${text}`);
 
-    expect(unpinned, 'a mutable tag can be repointed under us').toEqual([]);
+    expect(
+      loose,
+      'the lockfile locks a tag; a SHA or a moving tag has no entry',
+    ).toEqual([]);
   });
 
-  it('every pinned action names the version its SHA resolves to', () => {
-    const uses = externalUses();
-    const opaque = uses
-      .filter(({ text }) => !/@[0-9a-f]{40}\s+#\s*v\d/.test(text))
-      .map(({ where, text }) => `${where} ${text}`);
+  it.each(workflowFiles())(
+    'the lockfile lists exactly the actions %s names, each at its tag',
+    (file) => {
+      const named = [
+        ...new Set(
+          externalUses()
+            .filter(({ where }) => where.startsWith(`${file}:`))
+            .map(
+              ({ text }) => text.match(/uses:\s*["']?([^\s"'#]+)/)?.[1] ?? text,
+            )
+            .map((uses) => {
+              const [path = '', tag = ''] = uses.split('@');
+              const [owner = '', repo = ''] = path.split('/');
+              return `${owner}/${repo}@${tag}`.toLowerCase();
+            }),
+        ),
+      ].sort();
+      const listed = (lockfile().workflows[`${WORKFLOWS}/${file}`] ?? [])
+        .map((entry) => entry.toLowerCase())
+        .sort();
+      expect(listed).toEqual(named);
+    },
+  );
 
-    expect(opaque, 'a bare SHA bump is unreviewable by a human').toEqual([]);
+  it('the lockfile holds a full commit for every action it locks', () => {
+    const { dependencies } = lockfile();
+    const unlocked = Object.entries(dependencies)
+      .filter(([, { commit }]) => !/^sha1-[0-9a-f]{40}$/.test(commit))
+      .map(([action]) => action);
+    expect(Object.keys(dependencies).length).toBeGreaterThan(5);
+    expect(unlocked).toEqual([]);
+  });
+
+  it('the lockfile resolves every tag a workflow names', () => {
+    const { workflows, dependencies } = lockfile();
+    const resolved = new Set(
+      Object.keys(dependencies).map((key) => key.toLowerCase()),
+    );
+    const missing = [...new Set(Object.values(workflows).flat())].filter(
+      (entry) => !resolved.has(entry.toLowerCase()),
+    );
+    expect(missing).toEqual([]);
   });
 });
 

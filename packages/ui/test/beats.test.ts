@@ -5,48 +5,66 @@ import {
   reviewSchema,
 } from '@yawelo-idle/content';
 import enId from '../../content/courses/en-id.json' with { type: 'json' };
+import idEn from '../../content/courses/id-en.json' with { type: 'json' };
 import { en } from '../src/i18n/catalogue';
 import { storyMirrors } from '../src/i18n/story';
 
 /**
  * A course's story lines are in its source language; each line's mirror for
  * the other UI language is a UI string (#115 AC2), kept by course and line
- * id in `storyMirrors` (id-en's are #120's). They stay out of the catalogue,
+ * id in `storyMirrors`: en-id's lines are English with Indonesian mirrors
+ * (#115), id-en's are Indonesian with English mirrors (#120). They stay out of the catalogue,
  * which the first-launch screen loads, so its first paint keeps to its budget
  * (#123 AC4). The guard ties mirrors to lines (AC4): every line has its
  * mirror and no mirror is left without a line. Each mirror is then checked
  * as the catalogue's strings are (#104).
  */
-const LINES = enId.story;
-const MIRRORS = storyMirrors['en-id'];
 const sorted = (list: readonly string[]): string[] => [...list].sort();
 
-describe('the en-id story lines’ Indonesian mirrors (#115 AC2, AC4)', () => {
-  it('are one for each line, and none is left without a line', () => {
-    expect(LINES.length).toBeGreaterThan(0);
-    expect(sorted(Object.keys(MIRRORS))).toEqual(
-      sorted(LINES.map(({ id }) => id)),
-    );
-  });
+/** Each course with its story lines and the language its mirrors are in. */
+const COURSES = [
+  { course: 'en-id', lines: enId.story, other: 'Indonesian' },
+  { course: 'id-en', lines: idEn.story, other: 'English' },
+] as const;
 
-  it('are not in the catalogue the first-launch screen loads (#123 AC4)', () => {
-    expect(Object.keys(en).filter((key) => key.startsWith('beat.'))).toEqual(
-      [],
-    );
-  });
+describe.each(COURSES)(
+  'the $course story lines’ $other mirrors (#115, #120 AC2, AC4)',
+  ({ course, lines }) => {
+    const MIRRORS = storyMirrors[course];
+    const LINES = lines;
+    it('are one for each line, and none is left without a line', () => {
+      expect(LINES.length).toBeGreaterThan(0);
+      expect(sorted(Object.keys(MIRRORS))).toEqual(
+        sorted(LINES.map(({ id }) => id)),
+      );
+    });
 
-  it('pass the licence guard, every one judged', () => {
-    const items = Object.entries(MIRRORS).map(([id, { source, licence }]) => ({
-      id,
-      source,
-      licence,
-    }));
-    expect(licenceCheck('ui', items).errors).toEqual([]);
-    expect(licenceCheck('ui', items).judged).toBe(LINES.length);
-  });
-});
+    it('are not in the catalogue the first-launch screen loads (#123 AC4)', () => {
+      expect(Object.keys(en).filter((key) => key.startsWith('beat.'))).toEqual(
+        [],
+      );
+    });
 
-describe.each(LINES)('en-id story line $id', ({ id, text }) => {
+    it('pass the licence guard, every one judged', () => {
+      const items = Object.entries(MIRRORS).map(
+        ([id, { source, licence }]) => ({
+          id,
+          source,
+          licence,
+        }),
+      );
+      expect(licenceCheck('ui', items).errors).toEqual([]);
+      expect(licenceCheck('ui', items).judged).toBe(LINES.length);
+    });
+  },
+);
+
+describe.each(
+  COURSES.flatMap(({ course, lines }) =>
+    lines.map(({ id, text }) => ({ course, id, text })),
+  ),
+)('$course story line $id', ({ course, id, text }) => {
+  const MIRRORS = storyMirrors[course];
   const mirror = (): NonNullable<(typeof MIRRORS)[string]> => {
     const found = MIRRORS[id];
     if (found === undefined) throw new Error(`no mirror for ${id}`);
@@ -57,7 +75,7 @@ describe.each(LINES)('en-id story line $id', ({ id, text }) => {
     expect(mirror().text).toMatch(/^[^\r\n]*\S[^\r\n]*$/);
   });
 
-  it('has a mirror that differs from its English', () => {
+  it('has a mirror that differs from its line', () => {
     expect(mirror().text).not.toBe(text);
   });
 

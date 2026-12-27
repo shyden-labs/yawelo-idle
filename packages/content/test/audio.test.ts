@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   auditAudio,
-  judgeLoudness,
+  judgeLevel,
   LOUDNESS,
   type AudioEntry,
 } from '../src/audio';
@@ -10,7 +10,8 @@ import {
  * The audio intake (#288): every file in `packages/content/audio/` has a
  * manifest entry with its source and licence, and every entry its files
  * (AC1, AC2); each is shipped as Opus-in-WebM or Ogg Vorbis plus an AAC
- * fallback (AC3); loudness is judged against the stated targets (AC4).
+ * fallback (AC3); music is judged by its loudness and a sound effect by its
+ * true peak (AC4; Shyden, 2026-12-27: "(a) Peak limit only, -1 dBTP").
  */
 
 const entry = (over: Record<string, unknown> = {}): AudioEntry => ({
@@ -151,14 +152,37 @@ describe('auditAudio (AC1, AC2, AC3)', () => {
 
   it('names an entry that does not match the schema, by its position', () => {
     expect(auditAudio([{ id: 'x' }], [])).toEqual([
-      'entry 1: not a valid audio entry (kind, files, source, author, licence, duration, loudness)',
+      'entry 1: not a valid audio entry (kind, files, source, author, licence, duration, loudness for music, truePeak for a sound effect)',
     ]);
   });
 });
 
-describe('judgeLoudness (AC4)', () => {
+/** A sound effect's entry: its true peak recorded, no loudness (a short effect reads -Infinity). */
+const bell = (truePeak: number): AudioEntry => ({
+  id: 'bell',
+  kind: 'sfx',
+  files: ['sfx/bell.webm', 'sfx/bell.m4a'],
+  source: 'https://example.org/packs/bells',
+  author: 'A. Ringer',
+  licence: 'CC0-1.0',
+  duration: 0.3,
+  truePeak,
+});
+
+/** `value` without its `key` field. */
+const without = (value: object, key: string): unknown =>
+  Object.fromEntries(Object.entries(value).filter(([k]) => k !== key));
+
+/** What a browser measures: a file's loudness and its true peak. */
+const level = (loudness: number, truePeak: number) => ({ loudness, truePeak });
+
+describe('judgeLevel (AC4)', () => {
   it('states the music target, Sony ASWG-R001’s portable figure', () => {
     expect(LOUDNESS.music).toEqual({ target: -18, tolerance: 1 });
+  });
+
+  it('states the sound-effect limit: a true peak of -1 dBTP at most', () => {
+    expect(LOUDNESS.sfx).toEqual({ maxTruePeak: -1 });
   });
 
   it.each([
@@ -169,35 +193,58 @@ describe('judgeLoudness (AC4)', () => {
     [-12, ['harbour-theme: -12.0 LKFS, outside -18 ± 1']],
     [-19.1, ['harbour-theme: -19.1 LKFS, outside -18 ± 1']],
   ] as const)('judges music measured at %d LKFS', (measured, problems) => {
-    expect(judgeLoudness(entry({ loudness: measured }), measured)).toEqual(
-      problems,
-    );
+    expect(
+      judgeLevel(entry({ loudness: measured }), level(measured, -3)),
+    ).toEqual(problems);
   });
 
   it('names a recorded loudness more than 0.5 LU from the measured one', () => {
-    expect(judgeLoudness(entry({ loudness: -18.2 }), -17.5)).toEqual([
+    expect(judgeLevel(entry({ loudness: -18.2 }), level(-17.5, -3))).toEqual([
       'harbour-theme: the manifest says -18.2 LKFS, measured -17.5',
     ]);
   });
 
-  it('refuses every sound effect until its range is set', () => {
-    expect(LOUDNESS.sfx).toBeNull();
-    expect(
-      judgeLoudness(entry({ id: 'bell', kind: 'sfx', loudness: -20 }), -20),
-    ).toEqual([
-      'bell: no loudness range is set for sound effects yet (parked for Shyden, #288)',
-    ]);
+  it.each([
+    [-1, []],
+    [-6, []],
+    [-0.9, ['bell: -0.9 dBTP, above the -1 dBTP limit']],
+    [0.5, ['bell: 0.5 dBTP, above the -1 dBTP limit']],
+  ] as const)(
+    'judges a sound effect by its true peak, measured at %d dBTP',
+    (peak, problems) => {
+      expect(judgeLevel(bell(peak), level(-Infinity, peak))).toEqual(problems);
+    },
+  );
+
+  it('never judges a sound effect by its loudness', () => {
+    expect(judgeLevel(bell(-3), level(-4, -3))).toEqual([]);
   });
 
-  it('judges a sound effect inside and outside a stated range', () => {
-    const rules = { ...LOUDNESS, sfx: { min: -24, max: -12 } };
-    const bell = (l: number) => entry({ id: 'bell', kind: 'sfx', loudness: l });
-    expect(judgeLoudness(bell(-20), -20, rules)).toEqual([]);
-    expect(judgeLoudness(bell(-10), -10, rules)).toEqual([
-      'bell: -10.0 LKFS, outside -24 to -12',
+  it('names a recorded true peak more than 0.5 dB from the measured one', () => {
+    expect(judgeLevel(bell(-3), level(-Infinity, -2.4))).toEqual([
+      'bell: the manifest says -3.0 dBTP, measured -2.4',
     ]);
-    expect(judgeLoudness(bell(-30), -30, rules)).toEqual([
-      'bell: -30.0 LKFS, outside -24 to -12',
-    ]);
+  });
+});
+
+describe('the manifest entry by kind (AC1, AC4)', () => {
+  const SFX_FILES = ['sfx/bell.webm', 'sfx/bell.m4a'];
+  const INVALID =
+    'entry 1: not a valid audio entry (kind, files, source, author, licence, duration, loudness for music, truePeak for a sound effect)';
+
+  it('passes a sound effect with its true peak and no loudness', () => {
+    expect(auditAudio([bell(-3)], SFX_FILES)).toEqual([]);
+  });
+
+  it('refuses a sound effect with no true peak', () => {
+    expect(auditAudio([without(bell(-3), 'truePeak')], SFX_FILES)).toContain(
+      INVALID,
+    );
+  });
+
+  it('refuses music with no loudness', () => {
+    expect(auditAudio([without(entry(), 'loudness')], FILES)).toContain(
+      INVALID,
+    );
   });
 });
