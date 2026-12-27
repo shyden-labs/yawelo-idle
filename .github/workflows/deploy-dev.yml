@@ -401,10 +401,10 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Smoke the game on dev (every supported target, through the dev door)
         id: suite
-        # At least 3 times its slowest run (#476). With #127's journeys
-        # (#1339), on develop 80aa0b62 in runs 51974553349, 51976902415 and
-        # 51978777199: 31, 23 and 31 s (93 s, so 2 minutes).
-        timeout-minutes: 2
+        # At least 3 times its slowest run (#476). With #1440's start-screen
+        # widths and pictures in #127's journey (#1441), on develop d860adc8
+        # in run 52165702435: 56 s (168 s, so 3 minutes).
+        timeout-minutes: 3
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev
