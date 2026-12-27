@@ -118,23 +118,6 @@ for (const scheme of SCHEMES) {
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
-    // SCRATCH (#1445 AC2): IndexedDB's open answers 1.5 s late, so the
-    // game mounts 1.5 s after each load, as on DEV; removed before merge.
-    await page.addInitScript(() => {
-      const answer = Object.getOwnPropertyDescriptor(
-        IDBRequest.prototype,
-        'onsuccess',
-      );
-      Object.defineProperty(IDBOpenDBRequest.prototype, 'onsuccess', {
-        set(handler: (event: Event) => void) {
-          answer?.set?.call(this, (event: Event) => {
-            setTimeout(() => {
-              handler.call(this, event);
-            }, 1500);
-          });
-        },
-      });
-    });
     const errors = collectErrors(page);
     await page.goto('/play/game/');
 
