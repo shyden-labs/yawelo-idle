@@ -18,6 +18,10 @@ export interface SettingsStore {
   load(): Promise<void>;
   /** Applies `notation` at once, then stores it. */
   setNotation(notation: Notation): Promise<void>;
+  /** Stub (#1415, red first): not yet written. */
+  subscribeBreakReminder(run: (on: boolean) => void): () => void;
+  /** Stub (#1415, red first): not yet written. */
+  setBreakReminder(on: boolean): Promise<void>;
 }
 
 function isNotation(value: unknown): value is Notation {
@@ -58,6 +62,14 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       const bytes = await storage.get(SETTINGS_KEY);
       const stored = bytes === undefined ? undefined : storedNotation(bytes);
       if (stored !== undefined) apply(stored);
+    },
+
+    subscribeBreakReminder() {
+      return () => undefined;
+    },
+
+    setBreakReminder() {
+      return Promise.resolve();
     },
 
     async setNotation(next) {

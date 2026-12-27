@@ -111,3 +111,71 @@ describe('the settings store (AC3)', () => {
     expect(await storage.keys()).toEqual([]);
   });
 });
+
+function reminderOn(store: {
+  subscribeBreakReminder(run: (on: boolean) => void): () => void;
+}): boolean {
+  let seen: boolean | undefined;
+  store.subscribeBreakReminder((on) => (seen = on))();
+  if (seen === undefined) throw new Error('subscribe did not call run at once');
+  return seen;
+}
+
+/**
+ * The break reminder is on for every player and can be switched off in
+ * Settings (#1415 AC4; Shyden 2026-12-27, #1327 answer (a)).
+ */
+describe('the break reminder setting (#1415 AC4)', () => {
+  it('starts on, for every player', () => {
+    expect(reminderOn(createSettingsStore(memoryStorage()))).toBe(true);
+  });
+
+  it('stores a switched-off reminder, so a fresh store loads it off', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await store.setBreakReminder(false);
+    const fresh = createSettingsStore(storage);
+    await fresh.load();
+    expect({ now: reminderOn(store), fresh: reminderOn(fresh) }).toEqual({
+      now: false,
+      fresh: false,
+    });
+  });
+
+  it('keeps the reminder off when the notation changes, and the notation when the reminder does', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await store.setNotation('words');
+    await store.setBreakReminder(false);
+    await store.setNotation('scientific');
+    const fresh = createSettingsStore(storage);
+    await fresh.load();
+    expect({ notation: current(fresh), on: reminderOn(fresh) }).toEqual({
+      notation: 'scientific',
+      on: false,
+    });
+  });
+
+  it.each([
+    ['a string', '{"breakReminder":"no"}'],
+    ['a number', '{"breakReminder":0}'],
+    ['null', '{"breakReminder":null}'],
+    ['nothing', '{"notation":"words"}'],
+  ])('leaves the reminder on when the stored value is %s', async (_, text) => {
+    const store = createSettingsStore(memoryStorage({ [SETTINGS_KEY]: text }));
+    await store.load();
+    expect(reminderOn(store)).toBe(true);
+  });
+
+  it('refuses a value that is not true or false, changing nothing', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await expect(
+      store.setBreakReminder('off' as unknown as boolean),
+    ).rejects.toThrow(RangeError);
+    expect({ on: reminderOn(store), keys: await storage.keys() }).toEqual({
+      on: true,
+      keys: [],
+    });
+  });
+});
