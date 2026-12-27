@@ -616,8 +616,53 @@ describe('the staff routes (#52 AC5)', () => {
   });
 });
 
+// A code claim over its limit answers as an unknown code does (#170 AC2),
+// tested below; every other route answers 429 and the wait.
+const ANSWERS_429 = ROUTE_KEYS.filter(
+  (key) => key !== 'POST /v1/pairings/code/claim',
+);
+
 describe('the request limits (#164 AC2)', () => {
-  it.each(ROUTE_KEYS)(
+  it('answers a code claim over its limit as an unknown code, reading no pairing (#170 AC2)', async () => {
+    const counts = memoryCounts();
+    const prepared: string[] = [];
+    const withEnv: SyncEnv = {
+      ...env,
+      DB: {
+        ...env.DB,
+        prepare: (query) => {
+          prepared.push(query);
+          return env.DB.prepare(query);
+        },
+      },
+    };
+    const claim = () =>
+      send('/v1/pairings/code/claim', {
+        method: 'POST',
+        body: JSON.stringify({ code: '123456' }),
+        counts,
+        withEnv,
+      });
+    // one scenario: one network spends its limit on wrong codes, then once more
+    const unknown = await claim();
+    for (let sent = 1; sent < CODE_CLAIM_LIMIT.requests; sent += 1)
+      await claim();
+    prepared.length = 0;
+    const refused = await claim();
+    expect([
+      refused.status,
+      await refused.json(),
+      [...refused.headers.keys()].sort(),
+      prepared,
+    ]).toEqual([
+      unknown.status,
+      await unknown.json(),
+      [...unknown.headers.keys()].sort(),
+      [],
+    ]);
+  });
+
+  it.each(ANSWERS_429)(
     '%s accepts its limit’s last request and answers the next with 429 and the wait',
     async (key) => {
       const counts = memoryCounts();
