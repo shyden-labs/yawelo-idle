@@ -34,6 +34,9 @@ const checkedSave = checkedOn('2026-11-16T23:18:37Z', '#160');
 /** The first-launch screen's lines (docs/translations/2026-12-26-start-screen-id.md). */
 const checkedStart = checkedOn('2026-12-26T13:35:00Z', '#127');
 
+/** The break reminder (docs/translations/2026-12-27-break-reminder-id.md). */
+const checkedBreak = checkedOn('2026-12-27T14:45:00Z', '#1415');
+
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 
@@ -150,5 +153,17 @@ export const review: Readonly<Record<UiKey, Review>> = {
     'Indonesian',
     'Indonesian’s own name, “Bahasa Indonesia”, shown untranslated in both UIs so an Indonesian reader finds it (same-in-both.ts).',
     'An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName). Google reads it back as Indonesian.',
+  ),
+  'break.message': checkedBreak(
+    ['kbbi:istirahat', 'kbbi:sebentar', 'kbbi:senang', 'google:en-id'],
+    "You've been playing for an hour. A short break might be nice.",
+    null,
+    'Anda as in the other strings; sebentar is the plainer word for a short while, where Google’s own rendering chose sejenak with the same meaning.',
+  ),
+  'break.keepPlaying': checkedBreak(
+    ['kbbi:lanjut', 'kbbi:main', 'google:en-id'],
+    'Continue playing',
+    'The reminder’s one button, read next to its message; no other button uses the same words.',
+    'KBBI: melanjutkan “meneruskan”; bermain “melakukan sesuatu untuk bersenang-senang”. Google’s own rendering was Teruslah bermain; -lah adds urging the English does not have.',
   ),
 };
