@@ -89,11 +89,12 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
   // The page's warnings ride along, so a context that stays suspended names why.
   await expect
     .poll(async () => ({ ...(await seen(page)), warnings }))
-    .toMatchObject({
+    .toEqual({
       contexts: 1,
       state: 'running',
       loops: 1,
       effects: 0,
+      warnings: [],
     });
 
   // AC4: a missing file and a file that is not audio, each logged once and
@@ -140,5 +141,6 @@ test('a first key press unlocks it too', async ({ page }) => {
       contexts: 1,
       state: 'running',
       loops: 1,
+      warnings: [],
     });
 });
