@@ -42,16 +42,22 @@ const unknownLayers = fc.dictionary(
   { maxKeys: 3 },
 );
 
+/** The state's layer records, read without naming their type. */
+function layersOf(state: object): unknown {
+  return (state as { readonly layers?: unknown }).layers;
+}
+
 describe('a layer record (#1367 AC3)', () => {
   it('comes back unchanged through export, import and cloud sync', async () => {
     await fc.assert(
-      fc.asyncProperty(sail, unknownLayers, async (record, others) => {
-        const state = { ...played(), layers: { ...others, sail: record } };
+      fc.property(sail, unknownLayers, async (record, others) => {
+        const layers = { ...others, sail: record };
+        const state = { ...played(), layers };
         const exported = toBlob(save(state, {}, CONTENT_VERSION));
         const synced = await openSave(K, await sealSave(K, exported));
         const result = loadBlob(synced);
         if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
-        expect(result.save.state.layers).toEqual(state.layers);
+        expect(layersOf(result.save.state)).toEqual(layers);
       }),
       { numRuns: RUNS },
     );
