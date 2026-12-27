@@ -60,9 +60,9 @@ const buildAndTest = (): Step[] =>
 const runs = (): string[] => buildAndTest().map((step) => runOf(step));
 
 describe('CI runs the pre-push hook as is (#1182)', () => {
-  it('runs .githooks/pre-push on the checkout, on every change but docs-only', () => {
+  it('runs .githooks/pre-push on the checkout, on every pull request (#1364)', () => {
     const step = buildAndTest().find((s) => runOf(s) === HOOK);
-    expect(step?.if).toBe("${{ steps.classify.outputs.scope != 'docs-only' }}");
+    expect(step?.if).toBeUndefined();
   });
 
   it('runs it before the unit suite, so a broken gate fails first', () => {
