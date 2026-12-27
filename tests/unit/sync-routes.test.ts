@@ -7,6 +7,7 @@ import {
 import type { Equal } from '../../apps/door/worker/origin';
 import { hashToken } from '../../apps/sync-worker/src/devices';
 import type { Counts } from '../../apps/sync-worker/src/limit';
+import { CODE_CLAIM_LIMIT } from '../../apps/sync-worker/src/pairing-codes';
 import {
   ROUTES,
   route,
@@ -29,6 +30,8 @@ const ROUTE_KEYS = [
   'POST /v1/devices',
   'POST /v1/pairings',
   'POST /v1/pairings/claim',
+  'POST /v1/pairings/code',
+  'POST /v1/pairings/code/claim',
   'GET /v1/saves',
   'PUT /v1/saves',
   'GET /v1/saves/versions',
@@ -45,9 +48,12 @@ const pathOf = (key: RouteKey) => key.slice(key.indexOf(' ') + 1);
 const STAFF_KEYS = ROUTE_KEYS.filter((key) =>
   pathOf(key).startsWith('/v1/staff/'),
 );
-/** The routes that take a device token: the saves (#166) and pairing (#169). */
+/** The routes that take a device token: the saves (#166) and making a pairing (#169, #170). */
 const DEVICE_KEYS = ROUTE_KEYS.filter(
-  (key) => pathOf(key).startsWith('/v1/saves') || key === 'POST /v1/pairings',
+  (key) =>
+    pathOf(key).startsWith('/v1/saves') ||
+    key === 'POST /v1/pairings' ||
+    key === 'POST /v1/pairings/code',
 );
 
 /** A D1 statement that answers every query, so a route can run in Node. */
@@ -198,6 +204,20 @@ const ACCEPTED: Readonly<
     },
     status: 401,
   },
+  // The stand-in D1 stores the code pairing (#170).
+  'POST /v1/pairings/code': {
+    request: {
+      method: 'POST',
+      body: JSON.stringify({ saveKey: 'k'.repeat(43) }),
+      headers: { authorization: 'Bearer any' },
+    },
+    status: 201,
+  },
+  // The stand-in D1 holds no code pairing: a well-formed claim gets the one 401.
+  'POST /v1/pairings/code/claim': {
+    request: { method: 'POST', body: JSON.stringify({ code: '123456' }) },
+    status: 401,
+  },
   // The stand-in D1 holds no save: none to fetch, a first one stored.
   'GET /v1/saves': {
     query: 'course=id-en',
@@ -344,6 +364,30 @@ describe('the sync route table (#164 AC3)', () => {
       401,
       { error: 'unauthorised' },
     ]);
+  });
+
+  it('serves /v1/pairings/code/claim through the table, with no device token', async () => {
+    const response = await fetchRoute(
+      '/v1/pairings/code/claim',
+      'POST',
+      JSON.stringify({ code: '123456' }),
+    );
+    expect([response.status, await response.json()]).toEqual([
+      401,
+      { error: 'unauthorised' },
+    ]);
+  });
+
+  it('limits code claims to CODE_CLAIM_LIMIT per network (#170 AC2)', () => {
+    expect(ROUTES['POST /v1/pairings/code/claim'].limit).toEqual(
+      CODE_CLAIM_LIMIT,
+    );
+  });
+
+  it('limits code uploads as QR pairings are limited, per network and per device', () => {
+    const code = ROUTES['POST /v1/pairings/code'];
+    const qr = ROUTES['POST /v1/pairings'];
+    expect([code.limit, code.deviceLimit]).toEqual([qr.limit, qr.deviceLimit]);
   });
 
   it('serves /v1/devices through the table', async () => {
