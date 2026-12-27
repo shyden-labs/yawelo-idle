@@ -287,7 +287,7 @@ const findPlayer =
     )
       .bind(tokenHash)
       .first()) as { player_id: string; revoked_at: number | null } | null;
-    if (row !== null && row.revoked_at !== null) {
+    if (typeof row?.revoked_at === 'number') {
       await new Promise((resolve) => setTimeout(resolve, 5));
       return null;
     }
