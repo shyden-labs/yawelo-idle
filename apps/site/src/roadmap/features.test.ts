@@ -106,10 +106,7 @@ describe('the homecoming line (#1410)', () => {
       ).toHaveLength(1);
     },
   );
-  it.each([
-    ['en-id', 'en-id'],
-    ['id-en', 'id-en'],
-  ] as const)(
+  it.each(['en-id', 'id-en'] as const)(
     'reads the %s souvenirs’ name from the course file, never typing it (#1410 AC1)',
     (id) => {
       expect(read('apps/site/src/roadmap/features.ts')).not.toContain(
