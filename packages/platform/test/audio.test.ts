@@ -9,7 +9,12 @@ import { audioStandIn, type FakeContext } from './audio-host';
  * master.
  */
 
-const FILES = { tap: 'tap-bytes', coin: 'coin-bytes', harbour: 'harbour-loop', market: 'market-loop' };
+const FILES = {
+  tap: 'tap-bytes',
+  coin: 'coin-bytes',
+  harbour: 'harbour-loop',
+  market: 'market-loop',
+};
 
 const started = (context: FakeContext) =>
   context.sources.filter((source) => source.started);
@@ -113,6 +118,11 @@ describe('nothing sounds before the first gesture (#290 AC2)', () => {
     expect(started(standIn.context())).toEqual([]);
   });
 
+  it('stops listening for gestures once the first one unlocks', async () => {
+    const { standIn } = await ready();
+    expect(standIn.gestureListeners()).toBe(0);
+  });
+
   it('a second gesture resumes nothing again and queues nothing', async () => {
     const { standIn, context } = await ready();
     standIn.gesture();
@@ -163,7 +173,10 @@ describe('music (#290 AC1)', () => {
     expect(harbour?.stoppedAt).toBe(12);
     const fadeOut = harbour?.connections[0] as { gain: { ramps: unknown[] } };
     const fadeIn = market?.connections[0] as { gain: { ramps: unknown[] } };
-    expect(fadeOut.gain.ramps).toEqual([{ to: 0, at: 12 }]);
+    expect(fadeOut.gain.ramps).toEqual([
+      { to: 1, at: 1 },
+      { to: 0, at: 12 },
+    ]);
     expect(fadeIn.gain.ramps).toEqual([{ to: 1, at: 12 }]);
   });
 
@@ -171,7 +184,9 @@ describe('music (#290 AC1)', () => {
     const { standIn, audio, context } = await ready();
     audio.playMusic('harbour');
     await standIn.settle();
-    const fade = started(context)[0]?.connections[0] as { connections: unknown[] };
+    const fade = started(context)[0]?.connections[0] as {
+      connections: unknown[];
+    };
     expect(fade.connections).toEqual([context.gains[1]]);
   });
 
@@ -207,7 +222,9 @@ describe('music (#290 AC1)', () => {
     audio.playMusic('harbour');
     audio.playMusic('market');
     await standIn.settle();
-    expect(started(context).map((s) => s.buffer?.from)).toEqual(['market-loop']);
+    expect(started(context).map((s) => s.buffer?.from)).toEqual([
+      'market-loop',
+    ]);
   });
 });
 
@@ -233,7 +250,7 @@ describe('a hidden page (#290 AC3)', () => {
     expect(started(context)).toEqual([]);
   });
 
-  it('showing the page before the first gesture does not unlock it', async () => {
+  it('showing the page before the first gesture does not unlock it', () => {
     const standIn = audioStandIn(FILES);
     createWebAudio(standIn.host);
     standIn.visibility(false);
@@ -270,7 +287,10 @@ describe('loading (#290 AC4)', () => {
   });
 
   it('a file that will not decode is logged once and skipped, never thrown', async () => {
-    const { standIn, audio, context } = await ready({ ...FILES, broken: 'corrupt' });
+    const { standIn, audio, context } = await ready({
+      ...FILES,
+      broken: 'corrupt',
+    });
     audio.playMusic('broken');
     await standIn.settle();
     audio.playSfx('broken');

@@ -77,6 +77,8 @@ export interface AudioStandIn {
   gesture(kind?: 'pointerdown' | 'keydown'): void;
   /** Hides (`false`) or shows (`true`) the page. */
   visibility(visible: boolean): void;
+  /** How many gesture listeners are still attached. */
+  gestureListeners(): number;
   /** Lets every pending fetch and decode settle. */
   settle(): Promise<void>;
 }
@@ -151,7 +153,11 @@ export function audioStandIn(
       const text = files[id];
       return Promise.resolve(
         text === undefined
-          ? { ok: false, status: 404, arrayBuffer: () => Promise.reject(new Error('no body')) }
+          ? {
+              ok: false,
+              status: 404,
+              arrayBuffer: () => Promise.reject(new Error('no body')),
+            }
           : {
               ok: true,
               status: 200,
@@ -188,6 +194,8 @@ export function audioStandIn(
     },
     fetched,
     logged,
+    gestureListeners: () =>
+      [...gestures.values()].reduce((sum, set) => sum + set.size, 0),
     gesture(kind = 'pointerdown') {
       for (const listener of [...(gestures.get(kind) ?? [])]) listener();
     },
