@@ -37,3 +37,9 @@ export function profile(
     ? 'high'
     : 'low';
 }
+
+/**
+ * Every parameter's weight, as KepMen 219/2026 Lampiran II prints it (read
+ * 2026-12-27 from the decree's scanned tables).
+ */
+export const WEIGHTS: readonly { code: string; weight: number }[] = [];

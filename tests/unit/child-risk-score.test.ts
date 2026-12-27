@@ -4,6 +4,7 @@ import {
   aspectScore,
   isHigh,
   profile,
+  WEIGHTS,
 } from '../../scripts/child-risk-score';
 
 /**
@@ -78,4 +79,35 @@ describe('the profile (#1327)', () => {
       }),
     ).toBe('high');
   });
+});
+
+describe('the worksheet’s weights, KepMen 219/2026 Lampiran II (#1327)', () => {
+  const ASPECTS = ['KK', 'KN', 'EK', 'DP', 'AD', 'GP', 'GF'] as const;
+  const COUNTS = { KK: 9, KN: 7, EK: 7, DP: 7, AD: 11, GP: 9, GF: 8 } as const;
+
+  it.each(ASPECTS)(
+    'aspect %s has its parameters, numbered from 01',
+    (aspect) => {
+      expect(
+        WEIGHTS.filter(({ code }) => code.startsWith(aspect)).map(
+          ({ code }) => code,
+        ),
+      ).toEqual(
+        Array.from(
+          { length: COUNTS[aspect] },
+          (_, at) => `${aspect}${String(at + 1).padStart(2, '0')}`,
+        ),
+      );
+    },
+  );
+
+  it.each(ASPECTS)(
+    'aspect %s weighs 100%%, within the decree’s two-decimal rounding',
+    (aspect) => {
+      const total = WEIGHTS.filter(({ code }) =>
+        code.startsWith(aspect),
+      ).reduce((sum, { weight }) => sum + weight, 0);
+      expect(Math.abs(total - 100)).toBeLessThanOrEqual(0.02);
+    },
+  );
 });
