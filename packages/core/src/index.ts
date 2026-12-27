@@ -167,10 +167,17 @@ export {
   ownedCount,
   pickedWord,
   RNG_STREAMS,
+  withSail,
   type Anchor,
   type Automation,
   type GameState,
   type Journey,
+  type Json,
+  type KnownLayers,
+  type LayerRecord,
+  type Layers,
+  type SailChange,
+  type SailOwn,
 } from './state.ts';
 export {
   initialStats,

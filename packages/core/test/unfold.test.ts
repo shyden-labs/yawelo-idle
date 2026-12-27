@@ -4,7 +4,7 @@ import { collectJourney } from '../src/journeys';
 import { Num } from '../src/num';
 import { answerReview, buyUpgrade, pickUpWord } from '../src/sim';
 import { view } from '../src/view';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { UNFOLD_FLAGS, unfold, type UnfoldFlag } from '../src/unfold';
 import {
   checkWalk,
@@ -150,8 +150,8 @@ const EDGES: readonly {
   {
     flag: 'upgrades',
     how: 'with the first stamp, for a player who never reviews (D1)',
-    before: () => ({ ...tutorialAfter(DAY_MS), stampsEarned: 0 }),
-    after: () => ({ ...tutorialAfter(DAY_MS), stampsEarned: 1 }),
+    before: () => withSail(tutorialAfter(DAY_MS), { earned: 0 }),
+    after: () => withSail(tutorialAfter(DAY_MS), { earned: 1 }),
   },
   {
     flag: 'journeys',
@@ -204,12 +204,9 @@ describe('each flag just before and just after it turns on (AC6)', () => {
   }
 
   it('a Mastery replay of the first destination keeps Encounters and the goal shown', () => {
-    const replaying = {
-      ...holding(0),
-      destination: 0,
-      reached: 3,
-      finale: true,
-    };
+    const replaying = withSail(holding(0), {
+      own: { destination: 0, reached: 3, finale: true },
+    });
     on('encounters', replaying);
     on('goal', replaying);
   });

@@ -96,7 +96,7 @@ export function wordsByRank(state: GameState): Readonly<Record<Rank, number>> {
 
 /** How many destinations have been visited, the one the player is at included. */
 export function placesVisited(state: GameState): number {
-  return state.reached + 1;
+  return state.layers.sail.own.reached + 1;
 }
 
 /** How many different culture cards are held. */
@@ -131,7 +131,7 @@ function met(course: Course, state: GameState): Met {
     ...unfold(course, state),
     practice: Object.keys(state.words).length > 0,
     pemandu: automationUnlocked(course, state),
-    stamps: state.stampsEarned > 0,
+    stamps: state.layers.sail.earned > 0,
     regions: regionsReached(course, state),
   };
 }
@@ -334,10 +334,15 @@ function voyageRows(
         id,
       );
     }),
-    one('stampsEarned', met.stamps, count(state.stampsEarned)),
-    time('finaleAt', state.finale, stats.finaleAt),
+    one('stampsEarned', met.stamps, count(state.layers.sail.earned)),
+    time('finaleAt', state.layers.sail.own.finale, stats.finaleAt),
     ...ids.map((id) =>
-      one('replays', state.finale, count(countOf(state.replays, id)), id),
+      one(
+        'replays',
+        state.layers.sail.own.finale,
+        count(countOf(state.layers.sail.own.replays, id)),
+        id,
+      ),
     ),
   ];
 }

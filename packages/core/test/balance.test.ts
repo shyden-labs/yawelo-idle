@@ -43,14 +43,14 @@ describe('BALANCE', () => {
 
   /** The paths of a prestige layer's names, the one place BALANCE holds strings (#1366). */
   const NAMED =
-    /^BALANCE\.prestige\.\w+\.(trigger|resets\.\d+|currency\.(held|earned)|gain\.formula|timesDone)$/;
+    /^BALANCE\.prestige\.\w+\.(trigger|resets\.\d+|id|currency|gain\.formula)$/;
 
   it('holds only finite, non-negative numbers', () => {
     const leaves: string[] = [];
     walk(BALANCE, 'BALANCE', (path, value) => {
       if (typeof value !== 'object' || value === null) {
         // A prestige layer's names (#1366) are its only strings: its trigger,
-        // resets, currency fields, gain formula and times-done counter.
+        // resets, record id (#1367), currency name and gain formula.
         if (NAMED.test(path)) {
           expect(typeof value, path).toBe('string');
           return;
@@ -240,9 +240,9 @@ describe('BALANCE', () => {
       {
         trigger: 'runGoal',
         resets: ['encounters', 'understanding'],
-        currency: { held: 'stamps', earned: 'stampsEarned' },
+        id: 'sail',
+        currency: 'stamps',
         gain: { formula: 'floorKSqrtOfGoal', k: 3 },
-        timesDone: 'routeSails',
         everEarnedBonus: 0.1,
       },
     ],

@@ -99,7 +99,7 @@ function scan(
   until: SimMs,
 ): SimMs | undefined {
   const reachable = course.regions
-    .slice(0, state.reached >= 4 ? 2 : 1)
+    .slice(0, state.layers.sail.own.reached >= 4 ? 2 : 1)
     .flatMap((r) => r.encounters);
   const cheapest = reachable
     .map((e) => encounterPrice(state, e, 1))
@@ -188,8 +188,6 @@ export function caseOf(r: CaseRecord): Case {
     insight: Num.toTuple(Num.from(0)),
     words: held,
     memorySince: anchor,
-    stamps: 0,
-    stampsEarned: r.stampsEarned,
     upgrades: {
       ...(r.discount > 0 ? { encounterDiscount: r.discount } : {}),
       ...(r.phrasebook ? { 'phrasebook:food': 1 } : {}),
@@ -198,16 +196,25 @@ export function caseOf(r: CaseRecord): Case {
     journeys: [null, null, null],
     cards: r.festival ? ['lebaran'] : [],
     tutorialJourneyUsed: false,
-    destination: r.region2 ? 4 : 0,
-    reached: r.region2 ? 4 : 0,
-    finale: false,
-    replays: {},
     runSpent: Num.toTuple(Num.from(0)),
     playableRegions: 3,
     grammar: [],
     automation: { enabled: true, intervalMs: r.interval },
     seq: 0,
     stats: initialStats(),
+    layers: {
+      sail: {
+        timesDone: r.region2 ? 4 : 0,
+        held: 0,
+        earned: r.stampsEarned,
+        own: {
+          destination: r.region2 ? 4 : 0,
+          reached: r.region2 ? 4 : 0,
+          finale: false,
+          replays: {},
+        },
+      },
+    },
   };
   // Hold the cheapest price less what `lead` of the horizon earns at the
   // anchor's rate, so most purchases land inside the horizon, some at its

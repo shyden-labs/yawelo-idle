@@ -5,7 +5,7 @@ import { apply } from '../src/log';
 import { newWordMemory, RANKS } from '../src/memory';
 import { Num } from '../src/num';
 import { route } from '../src/route';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import {
   cardsHeld,
   placesVisited,
@@ -195,15 +195,15 @@ describe('a row unlocks on the event that reveals it', () => {
     const stops = route(c);
     const first = regionTwoStart(c);
     const lexicon = stops[first - 1]?.destination.lexicon ?? [];
-    const ready: GameState = {
-      ...after(withUnderstanding(1e300), { type: 'resume' }),
-      destination: first - 1,
-      reached: first - 1,
-      stampsEarned: 1,
-      words: Object.fromEntries(
-        lexicon.map((item) => [item.id, newWordMemory(START)]),
-      ),
-    };
+    const ready: GameState = withSail(
+      {
+        ...after(withUnderstanding(1e300), { type: 'resume' }),
+        words: Object.fromEntries(
+          lexicon.map((item) => [item.id, newWordMemory(START)]),
+        ),
+      },
+      { earned: 1, own: { destination: first - 1, reached: first - 1 } },
+    );
     const revealed = unlocks(ready, { type: 'setSail' });
     const region = c.regions[1];
     const destination = stops[first]?.destination.id ?? '';
@@ -227,15 +227,15 @@ describe('a row unlocks on the event that reveals it', () => {
     const revealed = stops.slice(regionTwoStart(c)).map((stop, offset) => {
       const from = regionTwoStart(c) + offset - 1;
       const lexicon = stops[from]?.destination.lexicon ?? [];
-      const ready: GameState = {
-        ...after(withUnderstanding(1e300), { type: 'resume' }),
-        destination: from,
-        reached: from,
-        stampsEarned: from,
-        words: Object.fromEntries(
-          lexicon.map((item) => [item.id, newWordMemory(START)]),
-        ),
-      };
+      const ready: GameState = withSail(
+        {
+          ...after(withUnderstanding(1e300), { type: 'resume' }),
+          words: Object.fromEntries(
+            lexicon.map((item) => [item.id, newWordMemory(START)]),
+          ),
+        },
+        { earned: from, own: { destination: from, reached: from } },
+      );
       const had = new Set(unlocked(ready));
       const items = rows(after(ready, { type: 'setSail' }))
         .filter((stat) => !stat.locked && !had.has(key(stat)))
@@ -356,18 +356,19 @@ describe('what the rows show', () => {
     const [first, second, third] = route(course()).map(
       ({ destination }) => destination.id,
     );
-    const state: GameState = {
-      ...fresh(),
-      destination: 1,
-      reached: 1,
-      stats: {
-        ...fresh().stats,
-        reachedAt: {
-          [first ?? '']: START,
-          [second ?? '']: wallMs(START + 90_000),
+    const state: GameState = withSail(
+      {
+        ...fresh(),
+        stats: {
+          ...fresh().stats,
+          reachedAt: {
+            [first ?? '']: START,
+            [second ?? '']: wallMs(START + 90_000),
+          },
         },
       },
-    };
+      { own: { destination: 1, reached: 1 } },
+    );
     expect(shown(state, 'sincePrevious', second)).toBe(90_000);
     expect(shown(state, 'reachedAt', first)).toBe(START);
     expect(shown(state, 'sincePrevious', third)).toBe('locked');
@@ -376,21 +377,27 @@ describe('what the rows show', () => {
 
   it('a destination reached before the counters began stays locked', () => {
     const id = route(course())[1]?.destination.id;
-    const state: GameState = { ...fresh(), destination: 1, reached: 1 };
+    const state: GameState = withSail(fresh(), {
+      own: { destination: 1, reached: 1 },
+    });
     expect(shown(state, 'reachedAt', id)).toBe('locked');
   });
 
   it('replays show once the finale is reached, and not before', () => {
     const id = route(course())[0]?.destination.id ?? '';
-    const played: GameState = { ...late(), replays: { [id]: 3 } };
+    const played: GameState = withSail(late(), {
+      own: { replays: { [id]: 3 } },
+    });
     expect(shown(played, 'replays', id)).toBe('locked');
-    expect(shown({ ...played, finale: true }, 'replays', id)).toBe(3);
+    expect(
+      shown(withSail(played, { own: { finale: true } }), 'replays', id),
+    ).toBe(3);
   });
 
   it('every upgrade of the catalogue has its row, stamp ones after a stamp', () => {
     const state = rich(course());
     const catalogue = upgradeCatalogue(course());
-    const states = [state, { ...state, stampsEarned: 0 }].map((each) =>
+    const states = [state, withSail(state, { earned: 0 })].map((each) =>
       catalogue.map(({ id }) => shown(each, 'upgradeLevels', id)),
     );
     expect(states).toEqual([

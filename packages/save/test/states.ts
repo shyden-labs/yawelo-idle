@@ -16,6 +16,7 @@ import {
   type GameEvent,
   type GameState,
   type WallMs,
+  withSail,
 } from '@yawelo-idle/core';
 import { syntheticCourse } from '@yawelo-idle/core/fixtures/synthetic-course';
 
@@ -39,15 +40,19 @@ export function newGame(): GameState {
 export function rich(): GameState {
   const destination = course().regions[0]?.destinations.length ?? 0;
   const base = initialState(START, 34);
-  return {
-    ...base,
-    anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
-    insight: Num.toTuple(Num.from(1e12)),
-    stamps: 1000,
-    stampsEarned: 1000,
-    destination,
-    reached: destination,
-  };
+  return withSail(
+    {
+      ...base,
+      anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
+      insight: Num.toTuple(Num.from(1e12)),
+    },
+    {
+      timesDone: destination,
+      held: 1000,
+      earned: 1000,
+      own: { destination, reached: destination },
+    },
+  );
 }
 
 /** `event` applied to `state`; throws naming the refusal. */

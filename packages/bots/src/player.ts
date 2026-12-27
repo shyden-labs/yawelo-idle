@@ -230,7 +230,7 @@ export class Player {
     this.upgrades();
     this.grammar();
     this.automation();
-    while (this.t < end && !this.current.finale) {
+    while (this.t < end && !this.current.layers.sail.own.finale) {
       this.check();
       if (this.persona.tapsPerSecond > 0) {
         const until = Math.min(end, this.t + this.persona.checkMs);

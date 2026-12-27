@@ -294,8 +294,13 @@ export function runPersona(
     applied: (event: GameEvent, state: GameState) => {
       events += 1;
       const sailed = event.type === 'setSail';
-      log.reached(state, event.wallMs, sailed ? state.destination : undefined);
-      if (sailed && state.finale) finaleDay = dayOf(event.wallMs);
+      log.reached(
+        state,
+        event.wallMs,
+        sailed ? state.layers.sail.own.destination : undefined,
+      );
+      if (sailed && state.layers.sail.own.finale)
+        finaleDay = dayOf(event.wallMs);
       if (
         event.type === 'answerReview' &&
         firstMasteredDay === undefined &&
@@ -315,7 +320,7 @@ export function runPersona(
   const returnsPracticeOnly: number[] = [];
   // A call, not a property read: the finale changes inside `player.open`.
   const finished = (): boolean =>
-    player.state.finale ||
+    player.state.layers.sail.own.finale ||
     (options.stopAfterSails !== undefined &&
       sails.length >= options.stopAfterSails);
   for (let day = 0; day < maxDays && !finished(); day += 1) {
@@ -331,7 +336,7 @@ export function runPersona(
       );
       if (!decided) undecided.push(dayOf(startMs));
       // After the finale comes Mastery mode, which the pacing does not judge.
-      if (!player.state.finale) {
+      if (!player.state.layers.sail.own.finale) {
         returnsJudged += 1;
         const offered = player.returnAfter(QUICK_RETURN_MS);
         const day = dayOf(player.now + QUICK_RETURN_MS);

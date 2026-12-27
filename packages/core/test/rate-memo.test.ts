@@ -10,7 +10,7 @@ import type { WordMemory } from '../src/memory';
 import { Num } from '../src/num';
 import { rateAt, rateGain } from '../src/production';
 import { regionsReached, route } from '../src/route';
-import type { GameState } from '../src/state';
+import { withSail, type GameState } from '../src/state';
 import { encounterPrice } from '../src/upgrades';
 
 /**
@@ -201,7 +201,7 @@ describe('the memos behind a fast catch-up are keyed by every part they read (AC
     ],
     [
       'a stamp earned',
-      (_c, s) => ({ state: { ...s, stampsEarned: s.stampsEarned + 1 } }),
+      (_c, s) => ({ state: withSail(s, { earned: s.layers.sail.earned + 1 }) }),
     ],
     [
       'the next hour',
@@ -274,7 +274,10 @@ describe('the memos behind a fast catch-up are keyed by every part they read (AC
             ),
           },
         };
-        return { from: dear, state: { ...dear, reached: 0, destination: 0 } };
+        return {
+          from: dear,
+          state: withSail(dear, { own: { reached: 0, destination: 0 } }),
+        };
       },
     ],
     [
@@ -318,15 +321,16 @@ describe('the memos behind a fast catch-up are keyed by every part they read (AC
         return {
           course: kept,
           afresh: () => shorter(syntheticCourse(1)),
-          state: {
-            ...s,
-            words: Object.fromEntries(
-              Object.entries(s.words).filter(([id]) => ids.has(id)),
-            ),
-            cards: s.cards.filter((id) => cards.has(id)),
-            reached: 7,
-            destination: 7,
-          },
+          state: withSail(
+            {
+              ...s,
+              words: Object.fromEntries(
+                Object.entries(s.words).filter(([id]) => ids.has(id)),
+              ),
+              cards: s.cards.filter((id) => cards.has(id)),
+            },
+            { own: { reached: 7, destination: 7 } },
+          ),
         };
       },
     ],

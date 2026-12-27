@@ -8,6 +8,7 @@ import {
   type GameEvent,
   type GameState,
   type View,
+  withSail,
 } from '@yawelo-idle/core';
 import {
   BOT_EPOCH_WALL_MS,
@@ -144,11 +145,17 @@ describe('runPersona, played by a stand-in', () => {
           applied({ type: 'listen', seq: (seq += 1), wallMs: wallMs(now) });
           if (step.sails === true) {
             now += 60_000;
-            state = {
-              ...state,
-              destination: state.destination + 1,
-              finale: step.finale === true,
-            };
+            state = withSail(
+              {
+                ...state,
+              },
+              {
+                own: {
+                  destination: state.layers.sail.own.destination + 1,
+                  finale: step.finale === true,
+                },
+              },
+            );
             applied({ type: 'setSail', seq: (seq += 1), wallMs: wallMs(now) });
           }
           now = startMs + lengthMs;

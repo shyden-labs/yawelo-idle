@@ -51,23 +51,25 @@ describe('initialState', () => {
       insight: [0, 0],
       words: {},
       memorySince: 0,
-      stamps: 0,
-      stampsEarned: 0,
       upgrades: {},
       rng: createStreams(1, ['cards']),
       journeys: [null, null, null],
       cards: [],
       tutorialJourneyUsed: false,
-      destination: 0,
-      reached: 0,
-      finale: false,
-      replays: {},
       runSpent: [0, 0],
       playableRegions: 3,
       grammar: [],
       automation: { enabled: false, intervalMs: 10_000 },
       seq: 0,
       stats: initialStats(),
+      layers: {
+        sail: {
+          timesDone: 0,
+          held: 0,
+          earned: 0,
+          own: { destination: 0, reached: 0, finale: false, replays: {} },
+        },
+      },
     });
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });

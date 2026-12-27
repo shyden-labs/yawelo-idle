@@ -22,7 +22,7 @@ import {
   pickUpWord,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { pickUpCost, pickUpPool } from '../src/words';
 
 /**
@@ -81,12 +81,13 @@ const course: Course = {
 
 /** A new game at destination `at` having reached `reached`, holding `understanding`. */
 function at(at: number, reached: number, understanding = 0): GameState {
-  return {
-    ...initialState(START, 1),
-    destination: at,
-    reached,
-    anchor: { sim: simMs(0), understanding: tuple(understanding) },
-  };
+  return withSail(
+    {
+      ...initialState(START, 1),
+      anchor: { sim: simMs(0), understanding: tuple(understanding) },
+    },
+    { own: { destination: at, reached: reached } },
+  );
 }
 
 function tuple(x: number): NumTuple {
@@ -165,7 +166,7 @@ describe('the current destination and region', () => {
   });
 
   it('a Mastery replay of an earlier destination keeps every region reached', () => {
-    const replaying = { ...at(1, 11), finale: true };
+    const replaying = withSail(at(1, 11), { own: { finale: true } });
     expect(currentRegion(course, replaying).id).toBe('r0');
     expect(regionsReached(course, replaying)).toBe(3);
   });
@@ -217,7 +218,7 @@ describe('Encounters from every region reached (operator, 2026-10-03)', () => {
   });
 
   it("buys region 3's Encounter while replaying region 1 after the finale", () => {
-    const replaying = { ...at(0, 11, rich), finale: true };
+    const replaying = withSail(at(0, 11, rich), { own: { finale: true } });
     expect(ok(buyEncounter(course, replaying, 'e2', 1)).owned).toEqual({
       e2: 1,
     });

@@ -65,31 +65,29 @@ export function layerGain(
   return Math.floor(layer.gain.k * Math.sqrt(ratio));
 }
 
-/** The state with `gain` added to the layer's currency, held and ever earned. */
+/** The state with `gain` added to the layer's currency, held and ever earned, in its record. */
 export function payLayer(
   layer: PrestigeLayer,
   state: GameState,
   gain: number,
 ): GameState {
-  const { held, earned } = layer.currency;
+  const record = state.layers[layer.id];
   return {
     ...state,
-    [held]: state[held] + gain,
-    [earned]: state[earned] + gain,
+    layers: {
+      ...state.layers,
+      [layer.id]: {
+        ...record,
+        held: record.held + gain,
+        earned: record.earned + gain,
+      },
+    },
   };
 }
 
-/** Each way a layer's times done is counted, by its `timesDone` name. */
-const COUNTERS: Readonly<
-  Record<PrestigeLayer['timesDone'], (state: GameState) => number>
-> = {
-  routeSails: (state) =>
-    state.reached + Object.values(state.replays).reduce((a, b) => a + b, 0),
-};
-
-/** How many times the layer has been done (`routeSails`: destinations reached plus replays). */
+/** How many times the layer has been done, as its record counts them. */
 export function timesDone(layer: PrestigeLayer, state: GameState): number {
-  return COUNTERS[layer.timesDone](state);
+  return state.layers[layer.id].timesDone;
 }
 
 /** The global production factor from the layer's currency ever earned: spending it never lowers it. */
@@ -97,7 +95,7 @@ export function everEarnedMultiplier(
   layer: PrestigeLayer,
   state: GameState,
 ): number {
-  return 1 + state[layer.currency.earned] * layer.everEarnedBonus;
+  return 1 + state.layers[layer.id].earned * layer.everEarnedBonus;
 }
 
 /** What a reset clears, by reset. */
@@ -163,11 +161,11 @@ export function layerPreview<R extends ResetKey>(
     cards: state.cards.length,
     upgradeLevels: Object.values(state.upgrades).reduce((a, b) => a + b, 0),
     grammarNodes: state.grammar.length,
-    currency: state[layer.currency.held] + gain,
+    currency: state.layers[layer.id].held + gain,
   };
   return {
     resets: resets as Pick<Cleared, R>,
     keeps: { ...keeps, ...always } as Omit<Kept, R> & AlwaysKept,
-    gains: { currency: layer.currency.held, amount: gain },
+    gains: { currency: layer.currency, amount: gain },
   };
 }

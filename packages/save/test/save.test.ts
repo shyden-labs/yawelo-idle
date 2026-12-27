@@ -21,6 +21,18 @@ function storedState(): Record<string, unknown> {
   return stored().state as Record<string, unknown>;
 }
 
+/** The stored state with Set Sail's record changed by `change`, as raw JSON. */
+function storedWithSail(
+  change: Record<string, unknown>,
+): Record<string, unknown> {
+  const state = storedState();
+  const layers = state.layers as Record<string, Record<string, unknown>>;
+  return {
+    ...state,
+    layers: { ...layers, sail: { ...layers.sail, ...change } },
+  };
+}
+
 describe('save', () => {
   it('stamps the current version, the content build, the settings and the log head', () => {
     const state = played();
@@ -114,17 +126,17 @@ describe('load', () => {
   });
 
   it('refuses a state field of the wrong type, naming its path', () => {
-    expect(
-      load({ ...stored(), state: { ...storedState(), stamps: '3' } }),
-    ).toEqual({
-      ok: false,
-      refusal: {
-        kind: 'notASave',
-        issues: [
-          'state.stamps: Invalid input: expected number, received string',
-        ],
+    expect(load({ ...stored(), state: storedWithSail({ held: '3' }) })).toEqual(
+      {
+        ok: false,
+        refusal: {
+          kind: 'notASave',
+          issues: [
+            'state.layers.sail.held: Invalid input: expected number, received string',
+          ],
+        },
       },
-    });
+    );
   });
 
   it('refuses a state field the schema does not know', () => {
@@ -202,7 +214,7 @@ describe('load', () => {
   });
 
   it('refuses a log head whose hash is not the state hash', () => {
-    const spoiled = { ...stored(), state: { ...storedState(), stamps: 999 } };
+    const spoiled = { ...stored(), state: storedWithSail({ held: 999 }) };
     expect(load(spoiled)).toEqual({
       ok: false,
       refusal: { kind: 'headMismatch' },

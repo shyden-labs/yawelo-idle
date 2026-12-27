@@ -8,6 +8,7 @@
  * came with #31), and the `Balance` type makes a missing key
  * a typecheck error. Times are integer milliseconds.
  */
+import type { KnownLayers } from './state.ts';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -46,15 +47,12 @@ export interface PrestigeLayer<R extends ResetKey = ResetKey> {
   readonly trigger: 'runGoal';
   /** What the reset clears; by omission, what it keeps. */
   readonly resets: readonly R[];
-  /** The state fields holding the currency now and ever earned. */
-  readonly currency: {
-    readonly held: 'stamps';
-    readonly earned: 'stampsEarned';
-  };
+  /** The layer's record in `GameState.layers`, which holds its currency and counts (#1367). */
+  readonly id: keyof KnownLayers;
+  /** The currency's name, as the preview gives it. */
+  readonly currency: 'stamps';
   /** The gain: `floor(k x sqrt(progress / goal))` (parent §4.4). */
   readonly gain: { readonly formula: 'floorKSqrtOfGoal'; readonly k: number };
-  /** How the times done are counted: `routeSails` is destinations reached plus replays. */
-  readonly timesDone: 'routeSails';
   /**
    * Global production per unit of the currency ever earned: spending it never
    * lowers the bonus (parent §3.1; operator, 2026-10-02, #29).
@@ -312,9 +310,9 @@ export const BALANCE: Balance = deepFreeze({
     sail: {
       trigger: 'runGoal',
       resets: ['encounters', 'understanding'],
-      currency: { held: 'stamps', earned: 'stampsEarned' },
+      id: 'sail',
+      currency: 'stamps',
       gain: { formula: 'floorKSqrtOfGoal', k: 3 },
-      timesDone: 'routeSails',
       everEarnedBonus: 0.1,
     },
   },

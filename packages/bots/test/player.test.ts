@@ -10,6 +10,7 @@ import {
   wallMs,
   type GameEvent,
   type GameState,
+  withSail,
 } from '@yawelo-idle/core';
 import { Player } from '../src/player';
 import { persona } from '../src/personas';
@@ -233,11 +234,13 @@ describe('an open', () => {
   });
 
   it('sets Pemandu to its fastest owned interval once it opens', () => {
-    const opened: GameState = {
-      ...fresh(),
-      reached: REGION_1,
-      upgrades: { pemanduFaster1: 1 },
-    };
+    const opened: GameState = withSail(
+      {
+        ...fresh(),
+        upgrades: { pemanduFaster1: 1 },
+      },
+      { own: { reached: REGION_1 } },
+    );
     expect(
       play('casual', opened, ONE_CHECK).events.find(
         (e) => e.type === 'setAutomation',

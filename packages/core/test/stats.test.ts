@@ -8,7 +8,7 @@ import { Num, type NumTuple } from '../src/num';
 import { rateAt, understandingNow } from '../src/production';
 import { route } from '../src/route';
 import { advance } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { initialStats, type Stats } from '../src/stats';
 import { encounterPrice } from '../src/upgrades';
 import { pickUpCost } from '../src/words';
@@ -475,16 +475,17 @@ describe('Journeys and the voyage', () => {
 
     // At the last destination, with its words held, a sail is the finale.
     const lexicon = stops[last]?.destination.lexicon ?? [];
-    const atEnd: GameState = {
-      ...sailed,
-      destination: last,
-      reached: last,
-      playableRegions: c.regions.length,
-      anchor: { ...sailed.anchor, understanding: num(1e300) },
-      words: Object.fromEntries(
-        lexicon.map((item) => [item.id, newWordMemory(START)]),
-      ),
-    };
+    const atEnd: GameState = withSail(
+      {
+        ...sailed,
+        playableRegions: c.regions.length,
+        anchor: { ...sailed.anchor, understanding: num(1e300) },
+        words: Object.fromEntries(
+          lexicon.map((item) => [item.id, newWordMemory(START)]),
+        ),
+      },
+      { own: { destination: last, reached: last } },
+    );
     const ended = sent(atEnd, { type: 'setSail', to: next }, MINUTE_MS);
     expect(ended.stats.finaleAt).toBe(sailed.wall + MINUTE_MS);
     expect(ended.stats.reachedAt).toEqual(sailed.stats.reachedAt);
