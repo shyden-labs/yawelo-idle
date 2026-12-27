@@ -71,6 +71,9 @@ async function expectNoSidewaysScroll(
   }
   if (size !== null) await page.setViewportSize(size);
   await page.reload();
+  // The game mounts after its storage reads, after load (apps/web/src/game.ts):
+  // wait for the screen, or a picture taken next may catch a blank page (#1445).
+  await expect(shown).toBeVisible();
 }
 
 /**
