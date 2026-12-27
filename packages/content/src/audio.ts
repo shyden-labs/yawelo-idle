@@ -105,6 +105,20 @@ export function auditAudio(
 
 const lkfs = (n: number) => n.toFixed(1);
 
+/** What a browser measures of one file: its loudness and its true peak. */
+export interface MeasuredLevel {
+  readonly loudness: number;
+  readonly truePeak: number;
+}
+
+/** Judges one entry's measured level by its kind's rule (#288 AC4). */
+export function judgeLevel(
+  _entry: AudioEntry,
+  _measured: MeasuredLevel,
+): string[] {
+  throw new Error('not written yet (#288)');
+}
+
 export function judgeLoudness(
   entry: AudioEntry,
   measured: number,
