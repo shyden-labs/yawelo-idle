@@ -86,8 +86,9 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
 
   // The first real click unlocks it, and the queued music starts.
   await page.mouse.click(20, 20);
+  // The page's warnings ride along, so a context that stays suspended names why.
   await expect
-    .poll(() => seen(page))
+    .poll(async () => ({ ...(await seen(page)), warnings }))
     .toMatchObject({
       contexts: 1,
       state: 'running',
@@ -95,11 +96,8 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
       effects: 0,
     });
 
-  // AC6: six effects at once play as four.
-  for (let n = 0; n < 6; n += 1) await ask(page, 'playSfx', 'beep-3');
-  await expect.poll(async () => (await seen(page)).effects).toBe(4);
-
-  // AC4: a missing file and a file that is not audio, each logged once.
+  // AC4: a missing file and a file that is not audio, each logged once and
+  // never played. Before AC6, whose four voices would leave none to load them.
   for (const id of ['missing', 'missing', 'corrupt', 'corrupt'])
     await ask(page, 'playSfx', id);
   await expect
@@ -109,7 +107,11 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
     'audio: missing failed to load (HTTP 404)',
     expect.stringMatching(/^audio: corrupt failed to decode \(.+\)$/),
   ]);
-  expect((await seen(page)).effects).toBe(4);
+  expect((await seen(page)).effects).toBe(0);
+
+  // AC6: six effects at once play as four.
+  for (let n = 0; n < 6; n += 1) await ask(page, 'playSfx', 'beep-3');
+  await expect.poll(async () => (await seen(page)).effects).toBe(4);
 
   // AC3: another tab in front hides the page; music pauses; back, it resumes.
   const other = await context.newPage();
@@ -129,11 +131,11 @@ test('nothing sounds before the first click; then music, a voice cap, failures l
 });
 
 test('a first key press unlocks it too', async ({ page }) => {
-  await open(page);
+  const warnings = await open(page);
   await ask(page, 'playMusic', 'tone-18');
   await page.keyboard.press('Space');
   await expect
-    .poll(() => seen(page))
+    .poll(async () => ({ ...(await seen(page)), warnings }))
     .toMatchObject({
       contexts: 1,
       state: 'running',
