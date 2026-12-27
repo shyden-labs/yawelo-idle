@@ -7,6 +7,7 @@ import {
 import type { Equal } from '../../apps/door/worker/origin';
 import { hashToken } from '../../apps/sync-worker/src/devices';
 import type { Counts } from '../../apps/sync-worker/src/limit';
+import { CODE_CLAIM_LIMIT } from '../../apps/sync-worker/src/pairing-codes';
 import {
   ROUTES,
   route,
@@ -29,6 +30,8 @@ const ROUTE_KEYS = [
   'POST /v1/devices',
   'POST /v1/pairings',
   'POST /v1/pairings/claim',
+  'POST /v1/pairings/code',
+  'POST /v1/pairings/code/claim',
   'GET /v1/saves',
   'PUT /v1/saves',
   'GET /v1/saves/versions',
@@ -45,9 +48,12 @@ const pathOf = (key: RouteKey) => key.slice(key.indexOf(' ') + 1);
 const STAFF_KEYS = ROUTE_KEYS.filter((key) =>
   pathOf(key).startsWith('/v1/staff/'),
 );
-/** The routes that take a device token: the saves (#166) and pairing (#169). */
+/** The routes that take a device token: the saves (#166) and making a pairing (#169, #170). */
 const DEVICE_KEYS = ROUTE_KEYS.filter(
-  (key) => pathOf(key).startsWith('/v1/saves') || key === 'POST /v1/pairings',
+  (key) =>
+    pathOf(key).startsWith('/v1/saves') ||
+    key === 'POST /v1/pairings' ||
+    key === 'POST /v1/pairings/code',
 );
 
 /** A D1 statement that answers every query, so a route can run in Node. */
@@ -198,6 +204,20 @@ const ACCEPTED: Readonly<
     },
     status: 401,
   },
+  // The stand-in D1 stores the code pairing (#170).
+  'POST /v1/pairings/code': {
+    request: {
+      method: 'POST',
+      body: JSON.stringify({ saveKey: 'k'.repeat(43) }),
+      headers: { authorization: 'Bearer any' },
+    },
+    status: 201,
+  },
+  // The stand-in D1 holds no code pairing: a well-formed claim gets the one 401.
+  'POST /v1/pairings/code/claim': {
+    request: { method: 'POST', body: JSON.stringify({ code: '123456' }) },
+    status: 401,
+  },
   // The stand-in D1 holds no save: none to fetch, a first one stored.
   'GET /v1/saves': {
     query: 'course=id-en',
@@ -344,6 +364,30 @@ describe('the sync route table (#164 AC3)', () => {
       401,
       { error: 'unauthorised' },
     ]);
+  });
+
+  it('serves /v1/pairings/code/claim through the table, with no device token', async () => {
+    const response = await fetchRoute(
+      '/v1/pairings/code/claim',
+      'POST',
+      JSON.stringify({ code: '123456' }),
+    );
+    expect([response.status, await response.json()]).toEqual([
+      401,
+      { error: 'unauthorised' },
+    ]);
+  });
+
+  it('limits code claims to CODE_CLAIM_LIMIT per network (#170 AC2)', () => {
+    expect(ROUTES['POST /v1/pairings/code/claim'].limit).toEqual(
+      CODE_CLAIM_LIMIT,
+    );
+  });
+
+  it('limits code uploads as QR pairings are limited, per network and per device', () => {
+    const code = ROUTES['POST /v1/pairings/code'];
+    const qr = ROUTES['POST /v1/pairings'];
+    expect([code.limit, code.deviceLimit]).toEqual([qr.limit, qr.deviceLimit]);
   });
 
   it('serves /v1/devices through the table', async () => {
@@ -572,8 +616,53 @@ describe('the staff routes (#52 AC5)', () => {
   });
 });
 
+// A code claim over its limit answers as an unknown code does (#170 AC2),
+// tested below; every other route answers 429 and the wait.
+const ANSWERS_429 = ROUTE_KEYS.filter(
+  (key) => key !== 'POST /v1/pairings/code/claim',
+);
+
 describe('the request limits (#164 AC2)', () => {
-  it.each(ROUTE_KEYS)(
+  it('answers a code claim over its limit as an unknown code, reading no pairing (#170 AC2)', async () => {
+    const counts = memoryCounts();
+    const prepared: string[] = [];
+    const withEnv: SyncEnv = {
+      ...env,
+      DB: {
+        ...env.DB,
+        prepare: (query) => {
+          prepared.push(query);
+          return env.DB.prepare(query);
+        },
+      },
+    };
+    const claim = () =>
+      send('/v1/pairings/code/claim', {
+        method: 'POST',
+        body: JSON.stringify({ code: '123456' }),
+        counts,
+        withEnv,
+      });
+    // one scenario: one network spends its limit on wrong codes, then once more
+    const unknown = await claim();
+    for (let sent = 1; sent < CODE_CLAIM_LIMIT.requests; sent += 1)
+      await claim();
+    prepared.length = 0;
+    const refused = await claim();
+    expect([
+      refused.status,
+      await refused.json(),
+      [...refused.headers.keys()].sort(),
+      prepared,
+    ]).toEqual([
+      unknown.status,
+      await unknown.json(),
+      [...unknown.headers.keys()].sort(),
+      [],
+    ]);
+  });
+
+  it.each(ANSWERS_429)(
     '%s accepts its limit’s last request and answers the next with 429 and the wait',
     async (key) => {
       const counts = memoryCounts();
@@ -790,5 +879,57 @@ describe('the request limits (#164 AC2)', () => {
       'limit: the request count failed',
     ]);
     error.mockRestore();
+  });
+});
+
+/** The env with a D1 whose batches reject with `failures` in turn, then succeed. */
+function batchesFailing(...failures: unknown[]) {
+  let batches = 0;
+  const withEnv: SyncEnv = {
+    ...env,
+    DB: {
+      ...env.DB,
+      batch: (statements: unknown[]) => {
+        batches += 1;
+        if (batches <= failures.length)
+          return Promise.reject(failures[batches - 1] as Error);
+        return Promise.resolve(
+          statements.map(() => ({ meta: { changes: 1 } })),
+        );
+      },
+    },
+  };
+  return { withEnv, batches: () => batches };
+}
+
+const uploadCode = (withEnv: SyncEnv) =>
+  send('/v1/pairings/code', {
+    method: 'POST',
+    body: JSON.stringify({ saveKey: 'k'.repeat(43) }),
+    headers: { 'cf-connecting-ip': '203.0.113.7', authorization: 'Bearer any' },
+    withEnv,
+  });
+
+describe('a code pairing on D1 (#170 AC1)', () => {
+  it('draws a new code when D1 says a live code has its hash, answering 201 from the second batch', async () => {
+    const d1 = batchesFailing(
+      new Error(
+        'D1_ERROR: UNIQUE constraint failed: pairings.secret_hash: SQLITE_CONSTRAINT',
+      ),
+    );
+    const response = await uploadCode(d1.withEnv);
+    expect([response.status, d1.batches()]).toEqual([201, 2]);
+  });
+
+  it('passes any other D1 error on, drawing no new code', async () => {
+    const d1 = batchesFailing(new Error('D1_ERROR: database is locked'));
+    await expect(uploadCode(d1.withEnv)).rejects.toThrow('database is locked');
+    expect(d1.batches()).toBe(1);
+  });
+
+  it('passes on a thrown value that is not an Error, drawing no new code', async () => {
+    const d1 = batchesFailing('not an error');
+    await expect(uploadCode(d1.withEnv)).rejects.toBe('not an error');
+    expect(d1.batches()).toBe(1);
   });
 });
