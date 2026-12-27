@@ -177,6 +177,8 @@ describe('the .ico’s colours (#125)', () => {
       luminance(hex(data, width, 19, 22)),
       luminance(hex(data, width, 24, 2)),
     ].sort((a, b) => b - a);
-    expect(((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05)).toBeGreaterThanOrEqual(3);
+    expect(
+      ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05),
+    ).toBeGreaterThanOrEqual(3);
   });
 });
