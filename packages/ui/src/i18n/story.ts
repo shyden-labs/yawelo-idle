@@ -21,8 +21,9 @@ export interface StoryMirror {
 }
 
 export const storyMirrors: Readonly<
-  Record<'en-id', Readonly<Record<string, StoryMirror>>>
+  Record<'en-id' | 'id-en', Readonly<Record<string, StoryMirror>>>
 > = {
   // JSON types a status or licence as any string; the test holds each to the schema.
   'en-id': enId as Readonly<Record<string, StoryMirror>>,
+  'id-en': {},
 };
