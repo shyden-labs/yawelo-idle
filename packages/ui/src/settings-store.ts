@@ -2,14 +2,21 @@ import type { PlatformStorage } from '@yawelo-idle/platform';
 import { NOTATIONS, type Notation } from './format-num';
 
 /**
- * The player's display settings on this device (#129 AC3; spec §6.3), kept
- * in `platform.storage` under SETTINGS_KEY, beside the save's `save/` copies.
+ * The player's settings on this device (#129 AC3; spec §6.3), kept in
+ * `platform.storage` under SETTINGS_KEY, beside the save's `save/` copies:
+ * the number notation and whether the break reminder shows (#1415 AC4).
  * The settings screen (#144) adds its rows here.
  */
 export const SETTINGS_KEY = 'settings';
 
 /** Notation before the player picks one: readable suffixes (research H10). */
 export const DEFAULT_NOTATION: Notation = 'short';
+
+/**
+ * The break reminder is on for every player until switched off in Settings
+ * (#1415 AC4; Shyden 2026-12-27, #1327 answer (a)).
+ */
+export const DEFAULT_BREAK_REMINDER = true;
 
 export interface SettingsStore {
   /** Svelte's store contract: `run` gets the notation now and on every change. */
@@ -18,31 +25,54 @@ export interface SettingsStore {
   load(): Promise<void>;
   /** Applies `notation` at once, then stores it. */
   setNotation(notation: Notation): Promise<void>;
+  /** `run` gets whether the break reminder is on, now and on every change. */
+  subscribeBreakReminder(run: (on: boolean) => void): () => void;
+  /** Switches the break reminder on or off at once, then stores it. */
+  setBreakReminder(on: boolean): Promise<void>;
 }
 
 function isNotation(value: unknown): value is Notation {
   return (NOTATIONS as readonly unknown[]).includes(value);
 }
 
-/** The stored notation, or undefined when the bytes say none we know. */
-function storedNotation(bytes: Uint8Array): Notation | undefined {
+interface Stored {
+  readonly notation?: unknown;
+  readonly breakReminder?: unknown;
+}
+
+/** The stored settings, each field as found; unreadable bytes give none. */
+function stored(bytes: Uint8Array): Stored {
   let parsed: unknown;
   try {
     parsed = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
-    return undefined;
+    return {};
   }
-  const notation = (parsed as { notation?: unknown } | null)?.notation;
-  return isNotation(notation) ? notation : undefined;
+  return typeof parsed === 'object' && parsed !== null ? parsed : {};
 }
 
 export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   let notation: Notation = DEFAULT_NOTATION;
+  let breakReminder = DEFAULT_BREAK_REMINDER;
   const runs = new Set<(notation: Notation) => void>();
+  const reminderRuns = new Set<(on: boolean) => void>();
 
   function apply(next: Notation): void {
     notation = next;
     for (const run of runs) run(notation);
+  }
+
+  function applyReminder(next: boolean): void {
+    breakReminder = next;
+    for (const run of reminderRuns) run(breakReminder);
+  }
+
+  /** Writes every setting, so changing one never drops another. */
+  function save(): Promise<void> {
+    return storage.set(
+      SETTINGS_KEY,
+      new TextEncoder().encode(JSON.stringify({ notation, breakReminder })),
+    );
   }
 
   return {
@@ -56,8 +86,28 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
 
     async load() {
       const bytes = await storage.get(SETTINGS_KEY);
-      const stored = bytes === undefined ? undefined : storedNotation(bytes);
-      if (stored !== undefined) apply(stored);
+      const found = bytes === undefined ? {} : stored(bytes);
+      if (isNotation(found.notation)) apply(found.notation);
+      if (typeof found.breakReminder === 'boolean')
+        applyReminder(found.breakReminder);
+    },
+
+    subscribeBreakReminder(run) {
+      reminderRuns.add(run);
+      run(breakReminder);
+      return () => {
+        reminderRuns.delete(run);
+      };
+    },
+
+    async setBreakReminder(on) {
+      if (typeof on !== 'boolean') {
+        throw new RangeError(
+          `setBreakReminder: not true or false: ${String(on)}`,
+        );
+      }
+      applyReminder(on);
+      await save();
     },
 
     async setNotation(next) {
@@ -65,10 +115,7 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
         throw new RangeError(`setNotation: unknown notation ${String(next)}`);
       }
       apply(next);
-      await storage.set(
-        SETTINGS_KEY,
-        new TextEncoder().encode(JSON.stringify({ notation: next })),
-      );
+      await save();
     },
   };
 }
