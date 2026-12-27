@@ -93,10 +93,3 @@
     {t(locale, 'start.play')}
   </button>
 </main>
-
-<style>
-  main {
-    min-inline-size: 1400px;
-    padding-block-start: 3rem;
-  }
-</style>
