@@ -8,5 +8,15 @@
     "licence": "CC0-1.0",
     "duration": 4,
     "loudness": -18
+  },
+  {
+    "id": "beep-3",
+    "kind": "sfx",
+    "files": ["beep-3.webm", "beep-3.m4a"],
+    "source": "https://github.com/shyden-labs/yawelo-idle/tree/develop/tests/engines/audio-tones",
+    "author": "Shyden Labs (generated with ffmpeg: 997 Hz sine at -3 dBFS, 0.3 s with 10 ms fades, 48 kHz mono; Opus 96k, AAC 128k)",
+    "licence": "CC0-1.0",
+    "duration": 0.3,
+    "truePeak": -2.9
   }
 ]
