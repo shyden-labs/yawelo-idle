@@ -7,3 +7,4 @@
 export { default as StartScreen } from './StartScreen.svelte';
 export { COURSES, type CourseId, type StartChoice } from './start';
 export type { UiLocale } from './i18n/catalogue';
+export { CHOICE_KEY, keepChoice, readChoice } from './start-choice';
