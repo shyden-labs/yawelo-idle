@@ -1,7 +1,37 @@
 // @vitest-environment jsdom
-import { webPlatform } from '@yawelo-idle/platform';
-import { IDBFactory } from 'fake-indexeddb';
+import type { PlatformStorage } from '@yawelo-idle/platform';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * The browser's storage, stood in by a Map that outlives a page load, as
+ * IndexedDB does. jsdom's Uint8Array is not Node's, so the platform's real
+ * IndexedDB store reads every value back as none here (measured on #127);
+ * the real store is the Playwright journey's (tests/web/game.spec.ts).
+ */
+const browser = vi.hoisted(() => ({
+  held: new Map<string, Uint8Array>(),
+  refuses: false,
+}));
+
+vi.mock('@yawelo-idle/platform', () => {
+  const refused = (): Promise<never> =>
+    Promise.reject(new DOMException('storage blocked', 'SecurityError'));
+  const storage: PlatformStorage = {
+    get: (key) =>
+      browser.refuses ? refused() : Promise.resolve(browser.held.get(key)),
+    set: (key, bytes) => {
+      if (browser.refuses) return refused();
+      browser.held.set(key, bytes);
+      return Promise.resolve();
+    },
+    delete: (key) => {
+      browser.held.delete(key);
+      return Promise.resolve();
+    },
+    keys: () => Promise.resolve([...browser.held.keys()].sort()),
+  };
+  return { webPlatform: () => ({ storage }) };
+});
 
 /** Svelte's flush, from the same fresh copy of Svelte the page loaded. */
 let flushSync: () => void = () => {
@@ -17,7 +47,8 @@ const load = async (): Promise<void> => {
 
 /** A fresh browser's storage, empty, as a first launch has. */
 const freshStorage = (): void => {
-  globalThis.indexedDB = new IDBFactory();
+  browser.held.clear();
+  browser.refuses = false;
 };
 
 /** Opens the page again on the same storage, as a later launch would. */
@@ -38,8 +69,8 @@ const choose = (name: string, value: string): void => {
 
 /** Waits until the page has stored the player's choice. */
 const choiceStored = async (): Promise<void> => {
-  await vi.waitFor(async () => {
-    expect(await webPlatform().storage.get('start-choice')).toBeDefined();
+  await vi.waitFor(() => {
+    expect(browser.held.get('start-choice')).toBeDefined();
   }, 500);
 };
 
@@ -120,16 +151,18 @@ describe('the game page at /play/game/ (#127)', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
-  it('still opens the first-launch screen when the browser refuses storage', async () => {
+  it('still opens the first-launch screen, and starts, when the browser refuses storage', async () => {
     page('en-GB');
-    vi.spyOn(globalThis.indexedDB, 'open').mockImplementation(() => {
-      throw new DOMException('storage blocked', 'SecurityError');
-    });
+    browser.refuses = true;
     await load();
     expect(document.documentElement.lang).toBe('en');
     expect(document.querySelector('#app legend')?.textContent).toBe(
       'What do you want to learn?',
     );
+    choose('course', 'en-id');
+    start();
+    await Promise.resolve();
+    expect(browser.held.size).toBe(0);
   });
 
   it('refuses a page with no #app element, naming it', async () => {
