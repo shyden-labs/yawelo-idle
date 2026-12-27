@@ -131,8 +131,9 @@ export function stateOf(r: StateRecord): GameState {
         timesDone: 0,
         held: 0,
         earned: r.stampsEarned,
-        own: { destination: 0, reached: 0, finale: false, replays: {} },
+        own: { destination: 0, reached: 0, finale: false },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     },
   };
 }

@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { HOUR_MS, simMs, wallMs, type WallMs } from '../src/clock';
-import type {
-  Course,
-  CultureCard,
-  Destination,
-  Encounter,
-  Region,
-} from '../src/course';
+import { HOUR_MS, wallMs } from '../src/clock';
+import type { Course } from '../src/course';
 import { collectJourney, startJourney } from '../src/journeys';
-import { newWordMemory, type WordMemory } from '../src/memory';
-import { Num, type NumTuple } from '../src/num';
+import { Num } from '../src/num';
 import { understandingNow } from '../src/production';
 import {
   goalMet,
@@ -19,173 +12,33 @@ import {
   stampGain,
   wordsHeld,
 } from '../src/sail';
-import { integrate, type Rejection, type Result } from '../src/sim';
+import { integrate } from '../src/sim';
 import { view } from '../src/view';
-import { initialState, withSail, type GameState } from '../src/state';
+import { withSail, type GameState } from '../src/state';
+import {
+  at,
+  course,
+  destination,
+  goalU,
+  goalWords,
+  IDS,
+  LAST,
+  lexiconWords,
+  n,
+  ok,
+  PLENTY_AT_6,
+  refused,
+  region,
+  START,
+  tuple,
+} from './voyage-course';
 
 /**
  * Set Sail (#31 AC1 to AC5): the goal, the stamps it pays, the preview, what
- * a sail resets and keeps, the order destinations unlock in, the finale and
- * Mastery mode.
- *
- * The course is declared here, so it is checked against the `Course`
- * contract rather than sharing it. The goal curve is written out as literals
- * (U_goal(i) = 10,000 x 10^i, words(i) = 8 + 2i, k = 3, x 1.5 per replay),
- * so a change to `BALANCE.sail` fails here as well as in its own pin.
+ * a sail resets and keeps, and the order destinations unlock in. The voyage
+ * ends at the last destination with a homecoming (#1368, `homecoming.test.ts`),
+ * which replaced M1's Mastery mode: a sail never goes back.
  */
-
-const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
-/** Words in each destination's lexicon: enough for words(11) = 30. */
-const LEXICON_SIZE = 30;
-
-function destination(r: number, d: number): Destination {
-  return {
-    id: `r${String(r)}-d${String(d)}`,
-    lexicon: Array.from({ length: LEXICON_SIZE }, (_, k) => ({
-      id: `r${String(r)}d${String(d)}w${String(k)}`,
-      tags: ['food'],
-      cefr: 'A1' as const,
-    })),
-  };
-}
-
-function encounter(r: number): Encounter {
-  return { id: `e${String(r)}`, tags: ['food'], c0: 10, p0: 1 };
-}
-
-function card(r: number): CultureCard {
-  return {
-    id: `c${String(r)}`,
-    setId: `s${String(r)}`,
-    tags: ['food'],
-    bonus: 0.05,
-    phrasePack: [{ id: `c${String(r)}p`, tags: ['food'], cefr: 'A1' as const }],
-  };
-}
-
-function region(r: number): Region {
-  return {
-    id: `r${String(r)}`,
-    destinations: [0, 1, 2, 3].map((d) => destination(r, d)),
-    encounters: [encounter(r)],
-    cardSets: [{ id: `s${String(r)}`, bonus: 0.1 }],
-    cultureCards: [card(r)],
-    // A node on a root no word has: owning it changes no rate (#32).
-    grammarNodes: [{ id: `g${String(r)}`, roots: ['none'], derived: [] }],
-  };
-}
-
-const course: Course = {
-  id: 'sail-course',
-  tags: ['food'],
-  regions: [region(0), region(1), region(2)],
-};
-
-/** Destination ids by number, written out (region by region, course order). */
-const IDS = [
-  'r0-d0',
-  'r0-d1',
-  'r0-d2',
-  'r0-d3',
-  'r1-d0',
-  'r1-d1',
-  'r1-d2',
-  'r1-d3',
-  'r2-d0',
-  'r2-d1',
-  'r2-d2',
-  'r2-d3',
-] as const;
-const LAST = 11;
-
-/**
- * U_goal(i), written out from the #35 calibration (bots-cal2, each goal
- * rounded down to 3 s.f.) rather than read from `BALANCE`, so a change to
- * the table is a deliberate edit here too.
- */
-const GOAL_U = [
-  2.12e9, 2.07e13, 1.42e14, 4.73e14, 4.329e17, 1.017e18, 2.241e18, 2.682e18,
-  2.75e21, 5.08e21, 8.8e21, 1.2e22,
-] as const;
-const goalU = (i: number): number => {
-  const goal = GOAL_U[i];
-  if (goal === undefined)
-    throw new Error(`no goal written out for destination ${String(i)}`);
-  return goal;
-};
-/**
- * Comfortably above destination 6's goal and its first replay's (x 1.5), for
- * tests whose subject is something other than the Understanding check. A
- * product such as `goalU(6) * 1.5` can land one rounding step under the
- * goal the engine computes in `Num`, so it is not used as 'exactly enough'.
- */
-const PLENTY_AT_6 = goalU(6) * 2;
-/** words(i) = 8 + 2i, written out. */
-const goalWords = (i: number): number => 8 + 2 * i;
-
-function tuple(x: number): NumTuple {
-  return Num.toTuple(Num.from(x));
-}
-
-function n(x: Num): number {
-  return Num.toNumber(x);
-}
-
-/** The first `count` words of destination `i`'s lexicon, picked up at START. */
-function lexiconWords(i: number, count: number): Record<string, WordMemory> {
-  const id = IDS[i] ?? '';
-  const [r, d] = id.slice(1).split('-d').map(Number);
-  return Object.fromEntries(
-    Array.from({ length: count }, (_, k) => [
-      `r${String(r)}d${String(d)}w${String(k)}`,
-      newWordMemory(START),
-    ]),
-  );
-}
-
-interface At {
-  /** Understanding held now. */
-  readonly held?: number;
-  /** Understanding this run has spent. */
-  readonly spent?: number;
-  /** Words of the destination's own lexicon held. */
-  readonly words?: number;
-  readonly reached?: number;
-  readonly finale?: boolean;
-  readonly replays?: Readonly<Record<string, number>>;
-  readonly playableRegions?: number;
-}
-
-/** A game at destination `i`, by default holding exactly its goal. */
-function at(i: number, opts: At = {}): GameState {
-  const base = initialState(START, 1, opts.playableRegions ?? 3);
-  return withSail(
-    {
-      ...base,
-      anchor: { sim: simMs(0), understanding: tuple(opts.held ?? goalU(i)) },
-      runSpent: tuple(opts.spent ?? 0),
-      words: lexiconWords(i, opts.words ?? goalWords(i)),
-    },
-    {
-      own: {
-        destination: i,
-        reached: opts.reached ?? i,
-        finale: opts.finale ?? false,
-        replays: opts.replays ?? {},
-      },
-    },
-  );
-}
-
-function ok(result: Result): GameState {
-  if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
-  return result.state;
-}
-
-function refused(result: Result): Rejection {
-  if (result.ok) throw new Error('expected a rejection');
-  return result.rejection;
-}
 
 describe('the goal (AC1)', () => {
   it('refuses a destination beyond the goal table, naming it', () => {
@@ -382,18 +235,18 @@ describe('the preview (AC2, DN3)', () => {
     expect(n(p.progress.understanding)).toBe(10);
   });
 
-  it('in Mastery mode names no next destination, and is available once the goal is met', () => {
+  it('after the finale names the next destination, as before it', () => {
     const s = at(6, { reached: LAST, finale: true });
     const p = view(course, s, s.wall).sail;
     expect(p.destination).toBe('r1-d2');
-    expect(p.next).toBeUndefined();
+    expect(p.next).toBe('r1-d3');
     expect(p.available).toBe(true);
   });
 
-  it('at the last destination names no next one: the player chooses', () => {
+  it('at the last destination names no next one and is unavailable: the voyage ends with a homecoming', () => {
     const p = view(course, at(LAST), at(LAST).wall).sail;
     expect(p.next).toBeUndefined();
-    expect(p.available).toBe(true);
+    expect(p.available).toBe(false);
   });
 
   it("is taken at the view's own time, production included", () => {
@@ -453,11 +306,13 @@ describe('a sail resets only Encounters and Understanding (AC3, DN3)', () => {
     );
   });
 
-  it("keeps the record's finale flag and replays, and every other layer's record", () => {
+  it("keeps the record's finale flag, and every other layer's record", () => {
     const { sail: before, ...othersBefore } = out().layers;
     const { sail: next, ...othersAfter } = after().layers;
     expect(next.own.finale).toBe(before.own.finale);
-    expect(next.own.replays).toEqual(before.own.replays);
+    expect(Object.keys(next.own).sort()).toEqual(
+      ['destination', 'finale', 'reached'],
+    );
     expect(othersAfter).toEqual(othersBefore);
   });
 
@@ -510,7 +365,6 @@ describe('destinations unlock in order (AC4)', () => {
         expect(after.layers.sail.own.destination).toBe(i + 1);
         expect(after.layers.sail.own.reached).toBe(i + 1);
         expect(after.layers.sail.own.finale).toBe(false);
-        expect(Object.keys(after.layers.sail.own.replays)).toEqual([]);
       });
 
   it('accepts the next destination named', () => {
@@ -561,56 +415,44 @@ describe('destinations unlock in order (AC4)', () => {
   });
 });
 
-describe('the finale and Mastery mode (AC5)', () => {
-  it("completing the course's last destination sets the finale flag", () => {
-    const after = ok(setSail(course, at(LAST), 'r1-d2'));
-    expect(after.layers.sail.own.finale).toBe(true);
-    expect(after.layers.sail.own.destination).toBe(6);
-    expect(after.layers.sail.own.reached).toBe(LAST);
-  });
-
-  it('the finale sail names the destination to replay', () => {
+describe('the voyage ends at its last destination (#1368 AC6)', () => {
+  it('refuses a sail from the last destination: the voyage ends with a homecoming', () => {
     expect(refused(setSail(course, at(LAST)))).toEqual({
-      kind: 'sailTargetRequired',
+      kind: 'noDestination',
     });
   });
 
-  it('a replay counts towards that destination', () => {
-    const after = ok(setSail(course, at(LAST), 'r1-d2'));
-    expect(after.layers.sail.own.replays).toEqual({ 'r1-d2': 1 });
+  it('refuses a sail from the last destination naming a visited one: there is no replay', () => {
+    expect(refused(setSail(course, at(LAST), 'r1-d2'))).toEqual({
+      kind: 'noDestination',
+    });
   });
 
-  it('replaying the furthest destination counts as a replay too', () => {
+  it('refuses a sail back to a visited destination after the finale, too', () => {
     const s = at(6, { reached: LAST, finale: true, held: PLENTY_AT_6 });
-    expect(ok(setSail(course, s, 'r2-d3')).layers.sail.own.replays).toEqual({
-      'r2-d3': 1,
+    expect(refused(setSail(course, s, 'r0-d1'))).toEqual({
+      kind: 'sailTargetInvalid',
+      to: 'r0-d1',
     });
   });
 
-  it('a second replay counts again', () => {
-    const s = at(6, {
-      reached: LAST,
-      finale: true,
-      replays: { 'r1-d2': 1 },
-      held: PLENTY_AT_6,
-    });
-    const after = ok(setSail(course, s, 'r1-d2'));
-    expect(after.layers.sail.own.replays).toEqual({ 'r1-d2': 2 });
+  it('after the finale a sail still goes on to the next destination', () => {
+    const s = at(6, { reached: LAST, finale: true, held: PLENTY_AT_6 });
+    const after = ok(setSail(course, s));
+    expect(after.layers.sail.own.destination).toBe(7);
+    expect(after.layers.sail.own.reached).toBe(LAST);
     expect(after.layers.sail.own.finale).toBe(true);
   });
 
   it.each([
+    [0, 1],
     [1, 1.5],
     [2, 2.25],
     [3, 3.375],
   ])(
-    'a destination replayed %s times needs its goal x %s',
-    (replays, factor) => {
-      const s = at(6, {
-        reached: LAST,
-        finale: true,
-        replays: { 'r1-d2': replays },
-      });
+    'after %s homecomings every goal is its first x %s',
+    (homecomings, factor) => {
+      const s = at(6, { homecomings });
       expect(
         n(sailGoal(course, s).understanding) / (goalU(6) * factor),
       ).toBeCloseTo(1, 12);
@@ -618,40 +460,9 @@ describe('the finale and Mastery mode (AC5)', () => {
     },
   );
 
-  it("a replay's words goal is already met by its first visit", () => {
-    const s = at(6, {
-      reached: LAST,
-      finale: true,
-      replays: { 'r1-d2': 1 },
-      held: PLENTY_AT_6,
-    });
-    expect(goalMet(course, s)).toBe(true);
-  });
-
-  it('Mastery mode replays any visited destination', () => {
-    const s = at(6, { reached: LAST, finale: true, held: PLENTY_AT_6 });
-    expect(ok(setSail(course, s, 'r0-d0')).layers.sail.own.destination).toBe(0);
-    expect(ok(setSail(course, s, 'r2-d3')).layers.sail.own.destination).toBe(
-      LAST,
-    );
-  });
-
-  it('Mastery mode refuses a destination the course does not have', () => {
-    const s = at(6, { reached: LAST, finale: true, held: PLENTY_AT_6 });
-    expect(refused(setSail(course, s, 'atlantis'))).toEqual({
-      kind: 'sailTargetInvalid',
-      to: 'atlantis',
-    });
-  });
-
-  it('a replayed run still pays stamps by its own goal', () => {
-    const s = at(6, {
-      reached: LAST,
-      finale: true,
-      replays: { 'r1-d2': 1 },
-      held: goalU(6) * 1.5 * 4,
-    });
-    expect(ok(setSail(course, s, 'r0-d1')).layers.sail.held).toBe(6);
+  it('a later voyage pays stamps by its own, grown goal', () => {
+    const s = at(6, { homecomings: 1, held: goalU(6) * 1.5 * 4 });
+    expect(ok(setSail(course, s)).layers.sail.held).toBe(6);
   });
 });
 
@@ -659,13 +470,6 @@ describe("each sail counts once in the layer's record (#1367 AC1)", () => {
   it('a sail to the next destination counts one more', () => {
     const s = at(2);
     expect(ok(setSail(course, s)).layers.sail.timesDone).toBe(
-      s.layers.sail.timesDone + 1,
-    );
-  });
-
-  it('a replay counts one more', () => {
-    const s = at(LAST);
-    expect(ok(setSail(course, s, 'r1-d2')).layers.sail.timesDone).toBe(
       s.layers.sail.timesDone + 1,
     );
   });

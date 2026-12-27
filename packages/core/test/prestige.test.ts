@@ -46,7 +46,7 @@ function midRun(): GameState {
       timesDone: 7,
       held: 5,
       earned: 12,
-      own: { reached: 4, replays: { 'r0-d0': 2, 'r0-d1': 1 } },
+      own: { reached: 4 },
     },
   );
 }
@@ -57,11 +57,19 @@ describe('a reset list never holds learning (AC4)', () => {
   });
 
   it('refuses a reset the framework does not know', () => {
-    expect(refusedResets(['understanding', 'route'])).toEqual(['route']);
+    expect(refusedResets(['understanding', 'tides'])).toEqual(['tides']);
   });
 
-  it('accepts a list of known resets', () => {
-    expect(refusedResets(['encounters', 'understanding'])).toEqual([]);
+  it('accepts a list of known resets, the homecoming\'s included (#1368)', () => {
+    expect(
+      refusedResets([
+        'encounters',
+        'understanding',
+        'route',
+        'stamps',
+        'stampUpgrades',
+      ]),
+    ).toEqual([]);
   });
 
   it.each(Object.entries(BALANCE.prestige))(
@@ -173,14 +181,15 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
 });
 
 describe('every layer keeps one record in the state (#1367 AC1)', () => {
-  it('a new game holds the Set Sail record with nothing done', () => {
+  it('a new game holds the Set Sail and homecoming records with nothing done', () => {
     expect(initialState(wallMs(Date.UTC(2027, 0, 4)), 7).layers).toEqual({
       sail: {
         timesDone: 0,
         held: 0,
         earned: 0,
-        own: { destination: 0, reached: 0, finale: false, replays: {} },
+        own: { destination: 0, reached: 0, finale: false },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     });
   });
 

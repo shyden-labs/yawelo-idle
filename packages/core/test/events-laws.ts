@@ -55,6 +55,7 @@ export const EXAMPLES = {
     enabled: true,
     intervalMs: 10_000,
   },
+  comeHome: { type: 'comeHome', seq: 13, wallMs: 120 },
 } as const;
 
 export const TYPES = Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[];

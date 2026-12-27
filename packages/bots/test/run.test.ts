@@ -106,9 +106,10 @@ describe('runPersona, played by a stand-in', () => {
 
   /** One open of the stand-in. */
   interface Scripted {
-    /** Applies a Set Sail a minute in, reaching the finale if `finale`. */
+    /** Applies a Set Sail a minute in. */
     readonly sails?: boolean;
-    readonly finale?: boolean;
+    /** Applies a homecoming a minute in: the first is the finale (#1368). */
+    readonly comesHome?: boolean;
     /** Whether the open offered a decision. */
     readonly decided?: boolean;
     /** What a quick return after the open finds. */
@@ -119,7 +120,8 @@ describe('runPersona, played by a stand-in', () => {
 
   /**
    * A player that plays `script`, one entry an open: it sees a view and
-   * applies a Listen at each open's start, and a Set Sail where scripted.
+   * applies a Listen at each open's start, and a Set Sail or a homecoming
+   * where scripted.
    */
   function scripted(script: readonly Scripted[]) {
     return (initial: GameState, watcher: Watcher): RunPlayer => {
@@ -150,13 +152,15 @@ describe('runPersona, played by a stand-in', () => {
                 ...state,
               },
               {
-                own: {
-                  destination: state.layers.sail.own.destination + 1,
-                  finale: step.finale === true,
-                },
+                own: { destination: state.layers.sail.own.destination + 1 },
               },
             );
             applied({ type: 'setSail', seq: (seq += 1), wallMs: wallMs(now) });
+          }
+          if (step.comesHome === true) {
+            now += 60_000;
+            state = withSail(state, { own: { destination: 0, finale: true } });
+            applied({ type: 'comeHome', seq: (seq += 1), wallMs: wallMs(now) });
           }
           now = startMs + lengthMs;
           return step.decided ?? true;
@@ -244,11 +248,14 @@ describe('runPersona, played by a stand-in', () => {
     expect(run.undecided).toEqual([run.openDays[1]]);
   });
 
-  it('stops at the finale, judging no return after it', () => {
-    const run = play([{}, { sails: true, finale: true }, {}]);
-    expect(run.openDays).toHaveLength(2);
-    expect(run.finaleDay).toBe(run.sails[0]?.day);
-    expect(run.returnsJudged).toBe(1);
+  it('stops at the finale, the first homecoming, judging no return after it', () => {
+    const run = play([{}, { sails: true }, { comesHome: true }, {}]);
+    expect(run.openDays).toHaveLength(3);
+    expect(run.finaleDay).toBeCloseTo(
+      (run.openDays[2] ?? NaN) + 60_000 / DAY_MS,
+    );
+    expect(run.sails).toHaveLength(1);
+    expect(run.returnsJudged).toBe(2);
   });
 
   it('records no finale when the run ends first', () => {

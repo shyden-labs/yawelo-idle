@@ -8,6 +8,7 @@ import { apply } from '../src/log';
 import { newWordMemory } from '../src/memory';
 import { Num } from '../src/num';
 import { recorded } from '../src/record';
+import { comeHome } from '../src/homecoming';
 import { setSail } from '../src/sail';
 import {
   advance,
@@ -148,6 +149,8 @@ export function direct(c: Course, state: GameState, event: GameEvent): Result {
       return buyGrammarNode(c, at, event.id);
     case 'setAutomation':
       return setAutomation(c, at, event.enabled, event.intervalMs);
+    case 'comeHome':
+      return comeHome(c, at);
   }
 }
 

@@ -40,8 +40,40 @@ function loaded(raw: unknown) {
 }
 
 describe('the save holds one record per layer (AC1)', () => {
-  it('is version 3', () => {
-    expect(SAVE_VERSION).toBe(3);
+  it('is version 4 (#1368)', () => {
+    expect(SAVE_VERSION).toBe(4);
+  });
+
+  it('writes the homecoming record beside Set Sail, and no Mastery replays', () => {
+    const state = loaded(save(played(), {}, CONTENT_VERSION)).state;
+    expect(state.layers.homecoming).toEqual({
+      timesDone: 0,
+      held: 0,
+      earned: 0,
+      own: {},
+    });
+    expect(Object.keys(state.layers.sail.own).sort()).toEqual(
+      ['destination', 'finale', 'reached'],
+    );
+  });
+
+  it('refuses a homecoming record whose own state holds anything, naming it', () => {
+    const state = played();
+    const bad = {
+      ...state,
+      layers: {
+        ...state.layers,
+        homecoming: { ...state.layers.homecoming, own: { voyages: 1 } },
+      },
+    };
+    const result = load(save(bad, {}, CONTENT_VERSION));
+    expect(
+      !result.ok &&
+        result.refusal.kind === 'notASave' &&
+        result.refusal.issues.some((issue) =>
+          issue.startsWith('state.layers.homecoming.own'),
+        ),
+    ).toBe(true);
   });
 
   it('writes the Set Sail record and no Set Sail field outside it', () => {
@@ -93,8 +125,9 @@ describe('the migration from v2 (AC2)', () => {
         timesDone: 5,
         held: before.stamps,
         earned: before.stampsEarned,
-        own: { destination: 5, reached: 5, finale: false, replays: {} },
+        own: { destination: 5, reached: 5, finale: false },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     });
   });
 
@@ -108,12 +141,7 @@ describe('the migration from v2 (AC2)', () => {
       }),
     ).state.layers.sail;
     expect(after.timesDone).toBe(14);
-    expect(after.own).toEqual({
-      destination: 6,
-      reached: 11,
-      finale: true,
-      replays: { 'r1-d2': 2, 'r0-d1': 1 },
-    });
+    expect(after.own).toEqual({ destination: 6, reached: 11, finale: true });
   });
 
   it('keeps every other field of the state as it was', () => {
@@ -135,8 +163,80 @@ describe('the migration from v2 (AC2)', () => {
   });
 });
 
+function v3(): Body {
+  return JSON.parse(
+    readFileSync(new URL('../fixtures/save-v3.json', import.meta.url), 'utf8'),
+  ) as Body;
+}
+
+/** The v3 fixture with its state changed and its log head re-hashed to match. */
+function v3With(change: (state: Record<string, unknown>) => Record<string, unknown>): Body {
+  const body = v3();
+  const state = change(body.state);
+  return {
+    ...body,
+    state,
+    logHead: { ...body.logHead, stateHash: canonicalHash(state as Json) },
+  };
+}
+
+describe('the migration from v3 (#1368)', () => {
+  it("gives the real v3 save a homecoming record with nothing done, Set Sail's kept", () => {
+    const before = v3().state.layers as { sail: { held: number; earned: number } };
+    expect(loaded(v3()).state.layers).toEqual({
+      sail: {
+        timesDone: 5,
+        held: before.sail.held,
+        earned: before.sail.earned,
+        own: { destination: 5, reached: 5, finale: false },
+      },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
+    });
+  });
+
+  it('drops Mastery replays, keeping the sails they counted', () => {
+    const replayed = v3With((state) => {
+      const layers = state.layers as { sail: Record<string, unknown> };
+      return {
+        ...state,
+        layers: {
+          ...layers,
+          sail: {
+            ...layers.sail,
+            timesDone: 14,
+            own: {
+              destination: 6,
+              reached: 11,
+              finale: true,
+              replays: { 'r1-d2': 2, 'r0-d1': 1 },
+            },
+          },
+        },
+      };
+    });
+    const after = loaded(replayed).state.layers.sail;
+    expect(after.timesDone).toBe(14);
+    expect(after.own).toEqual({ destination: 6, reached: 11, finale: true });
+  });
+
+  it('keeps a record for a layer this build does not know, as it was', () => {
+    const tide = { timesDone: 1, held: 0, earned: 1, own: { k: [1] } };
+    const kept = v3With((state) => ({
+      ...state,
+      layers: { ...(state.layers as Record<string, unknown>), tide },
+    }));
+    expect(loaded(kept).state.layers['tide']).toEqual(tide);
+  });
+
+  it('keeps every other field of the state as it was', () => {
+    const strip = (state: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(state).filter(([key]) => key !== 'layers'));
+    expect(strip(loaded(v3()).state)).toEqual(strip(v3().state));
+  });
+});
+
 describe('a record for a layer this build does not know (AC4)', () => {
-  const homecoming = {
+  const tide = {
     timesDone: 2,
     held: 3,
     earned: 9,
@@ -146,15 +246,15 @@ describe('a record for a layer this build does not know (AC4)', () => {
     },
   };
 
-  function withHomecoming() {
+  function withUnknown() {
     const state = played();
-    return { ...state, layers: { ...state.layers, homecoming } };
+    return { ...state, layers: { ...state.layers, tide } };
   }
 
   it('loads, kept untouched', () => {
     expect(
-      loaded(save(withHomecoming(), {}, CONTENT_VERSION)).state.layers,
-    ).toEqual(withHomecoming().layers);
+      loaded(save(withUnknown(), {}, CONTENT_VERSION)).state.layers,
+    ).toEqual(withUnknown().layers);
   });
 
   it('holding a __proto__ key is refused, never loaded without it', () => {
@@ -164,7 +264,7 @@ describe('a record for a layer this build does not know (AC4)', () => {
     const written = save(
       {
         ...state,
-        layers: { ...state.layers, homecoming: { ...homecoming, own } },
+        layers: { ...state.layers, tide: { ...tide, own } },
       },
       {},
       CONTENT_VERSION,
@@ -173,29 +273,8 @@ describe('a record for a layer this build does not know (AC4)', () => {
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
   });
 
-  // The counterexample of PR #1389's coverage run 52074601516 (seed
-  // 1416154170): a Set Sail replay keyed `__proto__` was refused as
-  // `headMismatch`, as zod's record dropped the key (#1394). It is refused by
-  // name now.
-  it('refuses a Set Sail record whose replays hold __proto__, naming the key', () => {
-    const state = played();
-    const written = JSON.parse(
-      JSON.stringify(save(state, {}, CONTENT_VERSION)),
-    ) as { state: { layers: { sail: { own: { replays: unknown } } } } };
-    written.state.layers.sail.own.replays = JSON.parse('{"__proto__":0}');
-    expect(load(written)).toEqual({
-      ok: false,
-      refusal: {
-        kind: 'notASave',
-        issues: [
-          'state.layers.sail.own.replays.__proto__: a key may not be __proto__, constructor or prototype',
-        ],
-      },
-    });
-  });
-
   it('comes back from a stored blob byte for byte', () => {
-    const blob = toBlob(save(withHomecoming(), {}, CONTENT_VERSION));
+    const blob = toBlob(save(withUnknown(), {}, CONTENT_VERSION));
     const result = loadBlob(blob);
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result)}`);
     expect(toBlob(result.save)).toEqual(blob);

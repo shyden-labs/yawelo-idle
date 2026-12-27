@@ -165,10 +165,10 @@ describe('the current destination and region', () => {
     );
   });
 
-  it('a Mastery replay of an earlier destination keeps every region reached', () => {
-    const replaying = withSail(at(1, 11), { own: { finale: true } });
-    expect(currentRegion(course, replaying).id).toBe('r0');
-    expect(regionsReached(course, replaying)).toBe(3);
+  it('a new voyage at an earlier destination keeps every region reached (#1368)', () => {
+    const newVoyage = withSail(at(1, 11), { own: { finale: true } });
+    expect(currentRegion(course, newVoyage).id).toBe('r0');
+    expect(regionsReached(course, newVoyage)).toBe(3);
   });
 });
 
