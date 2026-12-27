@@ -29,4 +29,6 @@ export const licences: Readonly<
   'start.play': ORIGINAL,
   'language.en': ORIGINAL,
   'language.id': ORIGINAL,
+  'break.message': ORIGINAL,
+  'break.keepPlaying': ORIGINAL,
 };
