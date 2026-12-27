@@ -65,8 +65,8 @@ jobs:
               ;;
           esac
 
-  # Always a full run: the docs-only path never applies
-  # (tests/unit/ci-fast-path.test.ts). A reusable-workflow call may not set
+  # Always a full run, as every call of ci.yml is
+  # (tests/unit/ci-runs-everything.test.ts). A reusable-workflow call may not set
   # timeout-minutes; ci.yml's own job carries it.
   test:
     needs: tag-only
