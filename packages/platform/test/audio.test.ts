@@ -324,3 +324,42 @@ describe('loading (#290 AC4)', () => {
     ]);
   });
 });
+
+describe('a context that refuses (#290 AC4)', () => {
+  const NAVIGATED = 'Navigated away from page';
+
+  it('a resume refused on the first gesture is logged, never left unhandled', async () => {
+    const standIn = audioStandIn(FILES, NAVIGATED);
+    createWebAudio(standIn.host);
+    standIn.gesture();
+    await standIn.settle();
+    expect(standIn.logged).toEqual([
+      `audio: the context did not resume (${NAVIGATED})`,
+    ]);
+  });
+
+  it('a suspend refused when the page hides is logged, never left unhandled', async () => {
+    const standIn = audioStandIn(FILES, NAVIGATED);
+    createWebAudio(standIn.host);
+    standIn.gesture();
+    await standIn.settle();
+    standIn.visibility(false);
+    await standIn.settle();
+    expect(standIn.logged).toEqual([
+      `audio: the context did not resume (${NAVIGATED})`,
+      `audio: the context did not suspend (${NAVIGATED})`,
+    ]);
+  });
+
+  it('a resume refused when the page is shown again is logged', async () => {
+    const standIn = audioStandIn(FILES, NAVIGATED);
+    createWebAudio(standIn.host);
+    standIn.gesture();
+    standIn.visibility(true);
+    await standIn.settle();
+    expect(standIn.logged).toEqual([
+      `audio: the context did not resume (${NAVIGATED})`,
+      `audio: the context did not resume (${NAVIGATED})`,
+    ]);
+  });
+});

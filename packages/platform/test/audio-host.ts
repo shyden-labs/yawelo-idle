@@ -89,8 +89,13 @@ export interface AudioStandIn {
  * `files` maps a sound's id to its bytes' text; an id missing from it answers
  * 404, and the text `corrupt` fails to decode.
  */
+/**
+ * `refuses`: a context whose resume and suspend reject with this message, as
+ * Firefox's do once the page has navigated away.
+ */
 export function audioStandIn(
   files: Readonly<Record<string, string>> = {},
+  refuses?: string,
 ): AudioStandIn {
   let made: FakeContext | undefined;
   let count = 0;
@@ -107,10 +112,12 @@ export function audioStandIn(
       gains: [],
       sources: [],
       resume() {
+        if (refuses !== undefined) return Promise.reject(new Error(refuses));
         context.state = 'running';
         return Promise.resolve();
       },
       suspend() {
+        if (refuses !== undefined) return Promise.reject(new Error(refuses));
         context.state = 'suspended';
         return Promise.resolve();
       },
