@@ -90,7 +90,7 @@ function environmentName(environment: Yaml): string | undefined {
  * and checks the file's SHA-256.
  */
 const FETCH_NODE =
-  'shyden-labs/repo-template/.github/actions/fetch-node@2fa89156a006001d4163cb9b9d2667e08866b3cd';
+  'shyden-labs/repo-template/.github/actions/fetch-node@5f138e80ec05af82beceb428f5a1f3bcee5d3d62';
 
 /** The actions a pull_request_target step may use: each runs only what its inputs name. */
 const TARGET_ACTIONS = ['actions/checkout@', 'actions/setup-node@'] as const;
