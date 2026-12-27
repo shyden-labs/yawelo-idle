@@ -123,7 +123,8 @@ export interface RegisterDeps {
   readonly signups: string | undefined;
 }
 
-const json = (
+/** A JSON answer that no cache keeps. */
+export const json = (
   body: unknown,
   status: number,
   headers: Record<string, string> = {},

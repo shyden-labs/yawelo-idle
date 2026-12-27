@@ -41,6 +41,7 @@ import {
   type ReportRow,
 } from './staff-reports';
 import { d1Saves } from './d1-saves';
+import { createPairing, type SavePairing } from './pairings';
 import {
   getSave,
   listVersions,
@@ -161,6 +162,38 @@ const devices = (request: Request, env: SyncEnv): Promise<Response> =>
     uuid: () => crypto.randomUUID(),
     now: () => Date.now(),
     signups: env.SIGNUPS,
+  });
+
+/**
+ * Stores a QR pairing and deletes every pairing whose time is up, in one D1
+ * batch (#169), so no used-up pairing stays in D1.
+ */
+const savePairing =
+  (env: SyncEnv): SavePairing =>
+  async (pairing, now) => {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM pairings WHERE expires_at <= ?').bind(now),
+      env.DB.prepare(
+        "INSERT INTO pairings (id, player_id, kind, secret_hash, expires_at, created_at) VALUES (?, ?, 'qr', ?, ?, ?)",
+      ).bind(
+        pairing.id,
+        pairing.playerId,
+        pairing.secretHash,
+        pairing.expiresAt,
+        pairing.createdAt,
+      ),
+    ]);
+  };
+
+const pairings = (
+  request: Request,
+  env: SyncEnv,
+  _id: string,
+  playerId: string,
+): Promise<Response> =>
+  createPairing(request, playerId, savePairing(env), {
+    uuid: () => crypto.randomUUID(),
+    now: () => Date.now(),
   });
 
 const NO_QUERY = z.strictObject({});
@@ -369,8 +402,7 @@ export const ROUTES: Readonly<
     limit: { requests: 30, perSeconds: 3600 },
     deviceLimit: { requests: 5, perSeconds: 3600 },
     whenUncounted: 'refuse',
-    handle: () =>
-      Promise.reject(new Error('POST /v1/pairings is not written yet (#169)')),
+    handle: pairings,
   },
   'GET /v1/saves': {
     query: saveQuery,

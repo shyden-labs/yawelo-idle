@@ -6,7 +6,8 @@
  * the Worker runs it in workerd.
  */
 import { z } from 'zod';
-import type { RandomSource } from './devices';
+import { hashToken, json, newToken, type RandomSource } from './devices';
+import { readBody } from './validate';
 
 /**
  * How long a pairing token can be claimed: 10 minutes, the same window
@@ -46,11 +47,28 @@ export interface PairingDeps {
  * POST /v1/pairings: a one-time pairing token for the verified device's
  * player, returned once with when it expires.
  */
-export function createPairing(
-  _request: Request,
-  _playerId: string,
-  _save: SavePairing,
-  _deps: PairingDeps,
+export async function createPairing(
+  request: Request,
+  playerId: string,
+  save: SavePairing,
+  deps: PairingDeps,
 ): Promise<Response> {
-  throw new Error('createPairing is not written yet (#169)');
+  if (request.method !== 'POST')
+    return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
+  const body = await readBody(request, pairingBody, PAIRING_MAX_BYTES);
+  if (!body.ok) return body.response;
+  const now = deps.now();
+  const pairingToken = newToken(deps.random);
+  const expiresAt = now + PAIRING_TTL_MS;
+  await save(
+    {
+      id: deps.uuid(),
+      playerId,
+      secretHash: await hashToken(pairingToken),
+      expiresAt,
+      createdAt: now,
+    },
+    now,
+  );
+  return json({ pairingToken, expiresAt }, 201);
 }
