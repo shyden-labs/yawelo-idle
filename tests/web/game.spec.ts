@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -46,10 +46,56 @@ async function choiceKept(page: Page): Promise<boolean> {
   );
 }
 
+/**
+ * No sideways scroll, from the narrowest phone to a desktop (#127's
+ * definition of done), each width set and the page reloaded, as the shell's
+ * journey does; the viewport is put back afterwards.
+ */
+async function expectNoSidewaysScroll(
+  page: Page,
+  shown: Locator,
+): Promise<void> {
+  const size = page.viewportSize();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    await expect.soft(shown).toBeVisible();
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `sideways scroll at ${String(width)} px`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
+  if (size !== null) await page.setViewportSize(size);
+  await page.reload();
+}
+
+/**
+ * The first-launch screen against its picture, kept per platform and
+ * browser in `pictures/start-screen/<platform>/<browser>/`, as the token
+ * sheet's are (#125): same browser, same container, so only antialiasing
+ * may differ, a little.
+ */
+async function expectLooksLikeItsPicture(
+  page: Page,
+  projectName: string,
+  name: string,
+): Promise<void> {
+  await expect
+    .soft(page)
+    .toHaveScreenshot(
+      ['start-screen', process.platform, projectName, `${name}.png`],
+      { threshold: 0.1, maxDiffPixelRatio: 0.001 },
+    );
+}
+
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
     const errors = collectErrors(page);
     await page.goto('/play/game/');
@@ -63,6 +109,12 @@ for (const scheme of SCHEMES) {
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(play).toBeDisabled();
     await expectAxeClean(page);
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectLooksLikeItsPicture(
+      page,
+      testInfo.project.name,
+      `${scheme}-en`,
+    );
 
     // The id-en course: the screen, and the page, turn Indonesian.
     await page.getByLabel('Learn English').click();
@@ -92,6 +144,15 @@ for (const scheme of SCHEMES) {
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
     await expect(html).toHaveAttribute('lang', 'id');
     await expectAxeClean(page);
+
+    // The Indonesian screen, whose words run longer, at every width too.
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expectLooksLikeItsPicture(
+      page,
+      testInfo.project.name,
+      `${scheme}-id`,
+    );
     expect(errors).toEqual([]);
   });
 }
