@@ -54,6 +54,10 @@ The coming-soon site (`apps/site`, epic #331, spec `docs/superpowers/specs/2026-
 
 Every new player-facing story gets its board `Public title` when filed, and every new epic its `Public summary`: plain words for the public roadmap, which never shows a raw ticket title (#342, #826). A story without one is counted on the roadmap as behind-the-scenes work, not named. The roadmap groups stories by their `Parent issue`, the epic (R4), so a story is filed as a sub-issue of its epic.
 
+## Every screen
+
+Every screen works on every size the game ships to, from a 320 px phone to a 3440 px ultrawide, with 44 px targets and legible text: spec §8 "Every screen" (#323) is the contract.
+
 ## Stack (decided, spec §6)
 
 npm workspaces · TypeScript · Svelte 5 · Vite · Vitest + fast-check + Stryker · Playwright · break_infinity.js · ts-fsrs · Zod · Cloudflare Workers + D1 (`cf`) · Electron + steamworks.js · Capacitor.
