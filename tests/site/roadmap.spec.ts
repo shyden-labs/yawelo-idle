@@ -6,6 +6,7 @@ import { expectedSeason } from '../../apps/site/src/roadmap/season';
 import { stages, type Stage } from '../../apps/site/src/roadmap/stages';
 import { estimates } from '../../apps/site/src/roadmap/summary';
 import { fill, islandName } from '../../apps/site/src/roadmap/voyage';
+import { contrast } from '../prod-site/contrast';
 import { press } from '../press';
 
 /**
@@ -192,3 +193,70 @@ test('draws the board the page carries with the live socket refused and the JSON
     .not.toContainText('The roadmap could not be read just now.');
   expect.soft(fetched, 'fetches of /api/roadmap.json').toBe(0);
 });
+
+/** The colour behind `element`: its own, or the nearest ancestor's that is not clear. */
+const groundOf = (locator: ReturnType<Page['locator']>) =>
+  locator.evaluate((element) => {
+    const clear = 'rgba(0, 0, 0, 0)';
+    for (let at: Element | null = element; at !== null; at = at.parentElement) {
+      const colour = getComputedStyle(at).backgroundColor;
+      if (colour !== clear && colour !== 'transparent') return colour;
+    }
+    return getComputedStyle(document.documentElement).backgroundColor;
+  });
+
+const TEXT_AA = 4.5;
+
+/**
+ * The culture cards line (#1320) on The voyage's island and the homecoming
+ * line (#1410) on the finale's, in each language and the visitor's light or
+ * dark setting (global rule of 2026-11-25: rendered in each mode, contrast
+ * measured, WCAG 2.2 SC 1.4.3).
+ */
+for (const mode of ['light', 'dark'] as const)
+  for (const locale of ['en', 'id'] as const)
+    test.describe(`the new island lines in ${locale}, ${mode} (#1320, #1410)`, () => {
+      test.use({ colorScheme: mode });
+
+      test(`show on their islands with text at 4.5:1 in ${locale}, ${mode}`, async ({
+        page,
+        hasTouch,
+      }) => {
+        const snapshot = await snapshotOf(page);
+        await page.goto(locale === 'en' ? '/roadmap' : '/id/roadmap');
+        await expect(islandButtons(page).first()).toBeVisible();
+        const drawn = stages(snapshot.items);
+        const panel = page.locator('[data-island-panel]');
+        for (const [milestone, words] of [
+          [3, 'Gudeg'],
+          [6, locale === 'en' ? 'Oleh-oleh' : 'Souvenirs'],
+        ] as const) {
+          const index = drawn.findIndex(
+            (stage) => stage.milestone === milestone,
+          );
+          expect(
+            index,
+            `milestone ${String(milestone)} is drawn`,
+          ).toBeGreaterThanOrEqual(0);
+          await press(islandButtons(page).nth(index), hasTouch);
+          const line = panel.locator('li', { hasText: words });
+          await expect
+            .soft(line)
+            .toHaveText(
+              FEATURES[locale][milestone].find((each) =>
+                each.includes(words),
+              ) ?? '',
+            );
+          const colour = await line.evaluate(
+            (element) => getComputedStyle(element).color,
+          );
+          expect
+            .soft(
+              contrast(colour, await groundOf(line)),
+              `milestone ${String(milestone)}'s line against its ground`,
+            )
+            .toBeGreaterThanOrEqual(TEXT_AA);
+          await press(panel.locator('button[data-close]'), hasTouch);
+        }
+      });
+    });
