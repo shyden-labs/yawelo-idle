@@ -42,7 +42,9 @@ const TAG = 'v6.1.0';
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.
-const CACHED = '/root/edge-debs\n/var/lib/apt/lists\n';
+// The downloads sit under /var/cache/apt, where apt's sandbox user `_apt`
+// can reach them (#1419): under /root apt warned it ran unsandboxed.
+const CACHED = '/var/cache/apt/edge-debs\n/var/lib/apt/lists\n';
 // A new prefix: the old `msedge-debs-` entry matched the installed version, so
 // it would never be saved again with the lists in it.
 
@@ -63,10 +65,19 @@ describe('the Edge install in the browsers job (#1092)', () => {
   it('points apt at the cache folder, keeps what it downloads, and removes the image rule that deletes it', () => {
     const run = runOf(step(KEEP));
     expect(run).toContain('rm -f /etc/apt/apt.conf.d/docker-clean');
-    expect(run).toContain('mkdir -p /root/edge-debs/partial');
-    expect(run).toContain('Dir::Cache::Archives "/root/edge-debs";');
+    expect(run).toContain(
+      'install -d -o _apt -g root -m 700 /var/cache/apt/edge-debs/partial',
+    );
+    expect(run).toContain('Dir::Cache::Archives "/var/cache/apt/edge-debs";');
     expect(run).toContain('Binary::apt::APT::Keep-Downloaded-Packages "true";');
     expect(run).toContain('/etc/apt/apt.conf.d/99-edge-cache');
+  });
+
+  // #1419: apt keeps its download sandbox; it is never turned off.
+  it('keeps apt’s download sandbox: no folder under /root, no sandbox user override', () => {
+    const yml = readFileSync('.github/workflows/ci.yml', 'utf8');
+    expect(yml).not.toContain('/root/edge-debs');
+    expect(yml).not.toContain('APT::Sandbox::User');
   });
 
   it('restores the newest saved download, by prefix', () => {
@@ -98,7 +109,7 @@ describe('the Edge install in the browsers job (#1092)', () => {
       "version=$(dpkg-query -W -f='${Version}' microsoft-edge-stable)",
     );
     expect(run).toContain(
-      'find /root/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
+      'find /var/cache/apt/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
     );
     expect(run).toContain('echo "version=$version" >> "$GITHUB_OUTPUT"');
   });
