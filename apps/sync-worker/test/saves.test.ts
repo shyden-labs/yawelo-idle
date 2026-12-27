@@ -269,12 +269,28 @@ describe('a device’s save through the Worker and D1 (#166)', () => {
       .bind(Date.now(), revoked.playerId)
       .run();
     const noToken = await server.fetch(`${BASE}?course=en-id`, throughDoor());
+    // #1029 AC1: a missing, a malformed and an unknown token are told
+    // nothing apart: the same status, type and body as a revoked one.
+    const answer = async (response: Awaited<ReturnType<typeof get>>) => ({
+      status: response.status,
+      type: response.headers.get('content-type'),
+      body: await response.text(),
+    });
+    const refused = await answer(await get(revoked.token));
     expect({
       otherPlayer: (await get(other.token)).status,
       otherCourse: (await get(owner.token, '', 'id-en')).status,
-      noToken: noToken.status,
+      noToken: await answer(noToken),
+      notBearer: await answer(
+        await server.fetch(
+          `${BASE}?course=en-id`,
+          throughDoor({ headers: { authorization: `Basic ${owner.token}` } }),
+        ),
+      ),
+      malformed: await answer(await get('not a token!')),
+      unknown: await answer(await get(randomBytes(32).toString('base64url'))),
       revoked: [
-        (await get(revoked.token)).status,
+        refused,
         (await put(revoked.token, { 'if-none-match': '*' }, new Uint8Array(1)))
           .status,
       ],
@@ -282,9 +298,75 @@ describe('a device’s save through the Worker and D1 (#166)', () => {
     }).toEqual({
       otherPlayer: 404,
       otherCourse: 404,
-      noToken: 401,
-      revoked: [401, 401],
+      noToken: refused,
+      notBearer: refused,
+      malformed: refused,
+      unknown: refused,
+      revoked: [
+        {
+          status: 401,
+          type: 'application/json',
+          body: '{"error":"unauthorised"}',
+        },
+        401,
+      ],
       revokedSaves: null,
     });
   });
+
+  it('takes as long to refuse a token it knows as one it has never seen (#1029 AC2)', async () => {
+    const revoked = await newDevice();
+    await db
+      .prepare('UPDATE devices SET revoked_at = ? WHERE player_id = ?')
+      .bind(Date.now(), revoked.playerId)
+      .run();
+    /** How long one refusal takes, in milliseconds, its body read. */
+    const refusal = async (token: string): Promise<number> => {
+      const started = performance.now();
+      const response = await get(token);
+      await response.arrayBuffer();
+      const took = performance.now() - started;
+      if (response.status !== 401)
+        throw new Error(`a refusal answered ${String(response.status)}`);
+      return took;
+    };
+    const known: number[] = [];
+    const unknown: number[] = [];
+    for (let pair = 0; pair < REFUSAL_PAIRS; pair += 1) {
+      // Two requests a pair against 60 a minute per network (#164).
+      if (pair % 25 === 0) await db.prepare('DELETE FROM rate_counts').run();
+      const stranger = randomBytes(32).toString('base64url');
+      // Each kind goes first in every other pair, so neither gains from order.
+      if (pair % 2 === 0) {
+        known.push(await refusal(revoked.token));
+        unknown.push(await refusal(stranger));
+      } else {
+        unknown.push(await refusal(stranger));
+        known.push(await refusal(revoked.token));
+      }
+    }
+    const medians = { known: median(known), unknown: median(unknown) };
+    console.log(
+      `#1029 refusal medians (ms) over ${String(REFUSAL_PAIRS)} pairs: ` +
+        `known ${medians.known.toFixed(3)}, unknown ${medians.unknown.toFixed(3)}; ` +
+        `known samples ${known.map((ms) => ms.toFixed(2)).join(' ')}; ` +
+        `unknown samples ${unknown.map((ms) => ms.toFixed(2)).join(' ')}`,
+    );
+    expect(
+      Math.abs(medians.known - medians.unknown),
+      `medians: known ${String(medians.known)} ms, unknown ${String(medians.unknown)} ms`,
+    ).toBeLessThan(REFUSAL_BOUND_MS);
+  });
 });
+
+/** Pairs of refusals timed: one known (revoked) token and one never seen. */
+const REFUSAL_PAIRS = 101;
+
+/** How far apart the two kinds' median refusal times may be (#1029 AC2). */
+const REFUSAL_BOUND_MS = 2;
+
+/** The middle value of an odd-length list of numbers (REFUSAL_PAIRS is odd). */
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? Number.NaN;
+}
