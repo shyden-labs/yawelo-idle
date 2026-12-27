@@ -6,9 +6,21 @@
  * the Worker runs it in workerd.
  */
 import { z } from 'zod';
-import type { RandomSource } from './devices';
+import {
+  base64url,
+  fromBase64url,
+  hashToken,
+  json,
+  newToken,
+  type RandomSource,
+} from './devices';
 import type { Limit } from './limit';
-import type { PairingDeps, SaveClaimedDevice } from './pairings';
+import {
+  PAIRING_TTL_MS,
+  type PairingDeps,
+  type SaveClaimedDevice,
+} from './pairings';
+import { readBody } from './validate';
 
 /** How many digits a pairing code has. */
 export const CODE_DIGITS = 6;
@@ -41,9 +53,29 @@ export const codeClaimBody = z.strictObject({
   code: z.string().regex(/^\d{6}$/),
 });
 
-/** A uniformly drawn 6-digit code, leading zeros kept. */
-export function drawCode(_random?: RandomSource): string {
-  throw new Error('drawCode is not written yet (#170)');
+/**
+ * Four random bytes hold numbers below 2^32; only those below this, the last
+ * whole multiple of CODE_SPACE, are kept, so every code is equally likely.
+ */
+const LAST_WHOLE_SPACE = Math.floor(2 ** 32 / CODE_SPACE) * CODE_SPACE;
+
+const defaultRandom: RandomSource = (bytes) => {
+  crypto.getRandomValues(bytes);
+  return bytes;
+};
+
+/**
+ * A uniformly drawn 6-digit code, leading zeros kept: four random bytes read
+ * as one big-endian number, drawn again while it is at or above the last
+ * whole multiple of 10^6 (rejection sampling).
+ */
+export function drawCode(random: RandomSource = defaultRandom): string {
+  for (;;) {
+    const bytes = random(new Uint8Array(4));
+    const value = new DataView(bytes.buffer).getUint32(0);
+    if (value < LAST_WHOLE_SPACE)
+      return String(value % CODE_SPACE).padStart(CODE_DIGITS, '0');
+  }
 }
 
 /**
@@ -51,8 +83,26 @@ export function drawCode(_random?: RandomSource): string {
  * `secret` (the Worker's RATE_KEY), so the 10^6 codes cannot be tried
  * against a stored hash without the key.
  */
-export function codeHash(_code: string, _secret: string): Promise<Uint8Array> {
-  throw new Error('codeHash is not written yet (#170)');
+export async function codeHash(
+  code: string,
+  secret: string,
+): Promise<Uint8Array> {
+  if (secret.length === 0) throw new Error('RATE_KEY is not set');
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  return new Uint8Array(
+    await crypto.subtle.sign(
+      'HMAC',
+      key,
+      encoder.encode(`pairing-code:${code}`),
+    ),
+  );
 }
 
 /** The row one code pairing adds. */
@@ -83,13 +133,36 @@ export interface CodeDeps extends PairingDeps {
  * POST /v1/pairings/code: a 6-digit code for the verified device's player,
  * holding its save key until claimed or expired.
  */
-export function createCodePairing(
-  _request: Request,
-  _playerId: string,
-  _save: SaveCodePairing,
-  _deps: CodeDeps,
+export async function createCodePairing(
+  request: Request,
+  playerId: string,
+  save: SaveCodePairing,
+  deps: CodeDeps,
 ): Promise<Response> {
-  throw new Error('createCodePairing is not written yet (#170)');
+  if (request.method !== 'POST')
+    return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
+  const body = await readBody(request, codeBody, CODE_MAX_BYTES);
+  if (!body.ok) return body.response;
+  const now = deps.now();
+  const expiresAt = now + PAIRING_TTL_MS;
+  const saveKey = fromBase64url(body.data.saveKey);
+  // A clash is a live code with the same hash: draw a new code, a few times.
+  for (let draw = 0; draw < CODE_DRAWS; draw += 1) {
+    const code = drawCode(deps.random);
+    const stored = await save(
+      {
+        id: deps.uuid(),
+        playerId,
+        secretHash: await codeHash(code, deps.secret),
+        saveKey,
+        expiresAt,
+        createdAt: now,
+      },
+      now,
+    );
+    if (stored === 'saved') return json({ code, expiresAt }, 201);
+  }
+  return json({ error: 'code_clash' }, 503);
 }
 
 /** What a consumed code pairing held. */
@@ -111,11 +184,30 @@ export type ConsumeCodePairing = (
  * POST /v1/pairings/code/claim: the new device sends the code and gets its
  * own device token and the save key, for the same player.
  */
-export function claimCodePairing(
-  _request: Request,
-  _consume: ConsumeCodePairing,
-  _save: SaveClaimedDevice,
-  _deps: CodeDeps,
+export async function claimCodePairing(
+  request: Request,
+  consume: ConsumeCodePairing,
+  save: SaveClaimedDevice,
+  deps: CodeDeps,
 ): Promise<Response> {
-  throw new Error('claimCodePairing is not written yet (#170)');
+  if (request.method !== 'POST')
+    return json({ error: 'method_not_allowed' }, 405, { allow: 'POST' });
+  const body = await readBody(request, codeClaimBody, CODE_CLAIM_MAX_BYTES);
+  if (!body.ok) return body.response;
+  const pairing = await consume(await codeHash(body.data.code, deps.secret));
+  const now = deps.now();
+  // Wrong, claimed already or expired: one answer, which says nothing of why.
+  if (pairing === null || now >= pairing.expiresAt)
+    return json({ error: 'unauthorised' }, 401);
+  const token = newToken(deps.random);
+  await save({
+    deviceId: deps.uuid(),
+    playerId: pairing.playerId,
+    tokenHash: await hashToken(token),
+    createdAt: now,
+  });
+  return json(
+    { playerId: pairing.playerId, token, saveKey: base64url(pairing.saveKey) },
+    201,
+  );
 }

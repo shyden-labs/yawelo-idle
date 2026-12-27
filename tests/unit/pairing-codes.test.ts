@@ -163,11 +163,12 @@ describe('createCodePairing (#170 AC1, AC3, AC4)', () => {
   });
 
   it('stops after CODE_DRAWS clashes with 503 naming it', async () => {
-    const { response, saved } = await made(
-      'POST',
-      upload,
-      ['clash', 'clash', 'clash', 'saved'],
-    );
+    const { response, saved } = await made('POST', upload, [
+      'clash',
+      'clash',
+      'clash',
+      'saved',
+    ]);
     expect([response.status, await response.json(), saved.length]).toEqual([
       503,
       { error: 'code_clash' },
@@ -181,18 +182,37 @@ describe('createCodePairing (#170 AC1, AC3, AC4)', () => {
 
   it.each([
     ['no save key', '{}', 'saveKey'],
-    ['a save key of 42 characters', JSON.stringify({ saveKey: SAVE_KEY.slice(1) }), 'saveKey'],
-    ['a save key of 44 characters', JSON.stringify({ saveKey: `${SAVE_KEY}A` }), 'saveKey'],
-    ['a save key with a character outside base64url', JSON.stringify({ saveKey: `${SAVE_KEY.slice(1)}+` }), 'saveKey'],
-    ['a field it does not take', JSON.stringify({ saveKey: SAVE_KEY, code: '123456' }), 'code'],
-  ])('refuses %s with 422 naming the field, saving nothing', async (_case, body, field) => {
-    const { response, saved } = await made('POST', body);
-    expect([response.status, await response.json(), saved.length]).toEqual([
-      422,
-      { error: 'invalid_field', field },
-      0,
-    ]);
-  });
+    [
+      'a save key of 42 characters',
+      JSON.stringify({ saveKey: SAVE_KEY.slice(1) }),
+      'saveKey',
+    ],
+    [
+      'a save key of 44 characters',
+      JSON.stringify({ saveKey: `${SAVE_KEY}A` }),
+      'saveKey',
+    ],
+    [
+      'a save key with a character outside base64url',
+      JSON.stringify({ saveKey: `${SAVE_KEY.slice(1)}+` }),
+      'saveKey',
+    ],
+    [
+      'a field it does not take',
+      JSON.stringify({ saveKey: SAVE_KEY, code: '123456' }),
+      'code',
+    ],
+  ])(
+    'refuses %s with 422 naming the field, saving nothing',
+    async (_case, body, field) => {
+      const { response, saved } = await made('POST', body);
+      expect([response.status, await response.json(), saved.length]).toEqual([
+        422,
+        { error: 'invalid_field', field },
+        0,
+      ]);
+    },
+  );
 
   it('refuses a body that is not JSON with 400, saving nothing', async () => {
     const { response, saved } = await made('POST', 'not json');
@@ -245,7 +265,12 @@ async function claimed(
       saved.push(device);
       return Promise.resolve();
     },
-    { uuid: () => 'device-2', now: () => now, random: filled(3), secret: SECRET },
+    {
+      uuid: () => 'device-2',
+      now: () => now,
+      random: filled(3),
+      secret: SECRET,
+    },
   );
   return { response, consumed, saved };
 }
@@ -312,19 +337,22 @@ describe('claimCodePairing (#170 AC1, AC2, AC3)', () => {
   it.each([
     ['10:00, the moment the code expires', 0],
     ['10:01', 1000],
-  ])('answers a claim at %s with the same 401, saving nothing', async (_case, after) => {
-    const { response, saved } = await claimed(
-      'POST',
-      claim,
-      live,
-      NOW + PAIRING_TTL_MS + after,
-    );
-    expect([response.status, await response.json(), saved.length]).toEqual([
-      401,
-      { error: 'unauthorised' },
-      0,
-    ]);
-  });
+  ])(
+    'answers a claim at %s with the same 401, saving nothing',
+    async (_case, after) => {
+      const { response, saved } = await claimed(
+        'POST',
+        claim,
+        live,
+        NOW + PAIRING_TTL_MS + after,
+      );
+      expect([response.status, await response.json(), saved.length]).toEqual([
+        401,
+        { error: 'unauthorised' },
+        0,
+      ]);
+    },
+  );
 
   it.each([
     ['five digits', JSON.stringify({ code: '12345' }), 'code'],
@@ -332,15 +360,20 @@ describe('claimCodePairing (#170 AC1, AC2, AC3)', () => {
     ['letters', JSON.stringify({ code: 'abcdef' }), 'code'],
     ['a number, not text', JSON.stringify({ code: 123_456 }), 'code'],
     ['no code', '{}', 'code'],
-    ['a field it does not take', JSON.stringify({ code: '123456', saveKey: SAVE_KEY }), 'saveKey'],
-  ])('refuses %s with 422 naming the field, consuming nothing', async (_case, body, field) => {
-    const { response, consumed } = await claimed('POST', body, live);
-    expect([response.status, await response.json(), consumed.length]).toEqual([
-      422,
-      { error: 'invalid_field', field },
-      0,
-    ]);
-  });
+    [
+      'a field it does not take',
+      JSON.stringify({ code: '123456', saveKey: 'k' }),
+      'saveKey',
+    ],
+  ])(
+    'refuses %s with 422 naming the field, consuming nothing',
+    async (_case, body, field) => {
+      const { response, consumed } = await claimed('POST', body, live);
+      expect([response.status, await response.json(), consumed.length]).toEqual(
+        [422, { error: 'invalid_field', field }, 0],
+      );
+    },
+  );
 
   it('accepts a body of exactly CODE_CLAIM_MAX_BYTES', async () => {
     const body = claim.padEnd(CODE_CLAIM_MAX_BYTES, ' ');
