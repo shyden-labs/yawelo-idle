@@ -187,6 +187,23 @@ describe.each(OPENINGS)(
   },
 );
 
+/** Each course's name for each layer currency (#1368 AC5). */
+const CURRENCIES = [
+  { id: 'en-id', json: enId, souvenirs: 'Oleh-oleh' },
+  { id: 'id-en', json: idEn, souvenirs: 'Souvenirs' },
+] as const;
+
+describe.each(CURRENCIES)(
+  "$id's layer currencies (#1368 AC5)",
+  ({ json, souvenirs }) => {
+    it(`names the homecoming's souvenirs "${souvenirs}", once`, () => {
+      expect(loaded(json).currencies.map(({ id, name }) => [id, name])).toEqual(
+        [['souvenirs', souvenirs]],
+      );
+    });
+  },
+);
+
 /** Every content item of both courses, one test each. */
 const RECORDS = COURSES.flatMap(({ id, json }) => {
   const course = loaded(json);

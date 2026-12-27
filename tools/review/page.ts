@@ -51,6 +51,7 @@ const KIND_NAMES: Readonly<Record<Kind, string>> = {
   cultureCards: 'Culture cards',
   motifs: 'Motifs',
   story: 'Story',
+  currencies: 'Currencies',
 };
 
 const ENTITIES: Readonly<Record<string, string>> = {
@@ -199,6 +200,8 @@ const shown = (course: CoursePack, { kind, item }: Item): string => {
       );
     case 'story':
       return heading(item.id);
+    case 'currencies':
+      return heading(item.name);
   }
 };
 

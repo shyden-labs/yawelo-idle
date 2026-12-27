@@ -14,7 +14,7 @@ import {
  * licence, its address and how many items come from it, and the items under
  * each licence in force. The figures are the fixtures', measured 2026-11-21:
  * 5 items each, 1 from Wiktionary (CC BY-SA 4.0) and 4 original (CC BY-NC-SA
- * 4.0).
+ * 4.0); 2026-12-27, a currency name each (#1368), original too.
  */
 
 const load = (json: unknown): CoursePack => {
@@ -24,13 +24,13 @@ const load = (json: unknown): CoursePack => {
 };
 
 const MEASURED = {
-  items: 7,
+  items: 8,
   sources: [
     {
       id: 'original',
       licence: 'CC-BY-NC-SA-4.0',
       url: SOURCES['original']?.url,
-      items: 6,
+      items: 7,
     },
     {
       id: 'wiktionary',
@@ -41,7 +41,7 @@ const MEASURED = {
   ],
   licences: [
     { licence: 'CC-BY-SA-4.0', items: 1 },
-    { licence: 'CC-BY-NC-SA-4.0', items: 6 },
+    { licence: 'CC-BY-NC-SA-4.0', items: 7 },
   ],
   unused: [],
 };
