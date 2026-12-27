@@ -15,8 +15,8 @@ const SUITES = [
     file: '.github/workflows/ci.yml',
     step: 'Web end-to-end (the built game in a local Worker, on every desktop browser)',
     // deploy-dev's `test / browsers` job on develop d860adc8: 54 s; on
-    // develop 500149b7: 62 s.
-    runs: [52165702435, 52168889572],
+    // develop 500149b7: 62 s; on develop 857c0536: 47 s.
+    runs: [52165702435, 52168889572, 52171754390],
     slowestSeconds: 62,
   },
   {
@@ -24,7 +24,7 @@ const SUITES = [
     step: 'Smoke the game on dev (every supported target, through the dev door)',
     // deploy-dev's `smoke` job on develop d860adc8: 56 s; on develop
     // 500149b7: 50 s.
-    runs: [52165702435, 52168889572],
+    runs: [52165702435, 52168889572, 52171754390],
     slowestSeconds: 56,
   },
 ] as const;
