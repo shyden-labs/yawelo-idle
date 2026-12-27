@@ -67,14 +67,18 @@ export type SailOwn = {
   readonly destination: number;
   /** The furthest destination sailed to: every one up to it has been visited. */
   readonly reached: number;
-  /** Whether the course's last destination has been completed (parent §4.7). */
+  /** Whether the Mudik finale, the first homecoming, has been done (parent §4.7, #1368). */
   readonly finale: boolean;
-  /** Mastery replays, by destination id. An id that is absent has had none. */
-  readonly replays: Readonly<Record<string, number>>;
 };
 
+/** The homecoming's own state (#1368): none yet; the souvenir tree adds its own (#1369). */
+export type HomecomingOwn = Readonly<Record<string, never>>;
+
 /** The records of the layers this build knows. */
-export type KnownLayers = { readonly sail: LayerRecord<SailOwn> };
+export type KnownLayers = {
+  readonly sail: LayerRecord<SailOwn>;
+  readonly homecoming: LayerRecord<HomecomingOwn>;
+};
 
 /** Every layer's record: the known ones, and any other id's as it was saved. */
 export type Layers = KnownLayers & { readonly [id: string]: Json };
@@ -166,8 +170,9 @@ export function initialState(
         timesDone: 0,
         held: 0,
         earned: 0,
-        own: { destination: 0, reached: 0, finale: false, replays: {} },
+        own: { destination: 0, reached: 0, finale: false },
       },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
     },
     upgrades: {},
     rng: createStreams(seed, RNG_STREAMS),

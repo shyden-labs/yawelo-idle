@@ -463,7 +463,7 @@ describe('Journeys and the voyage', () => {
     expect(stats.earned).toEqual(anchor.understanding);
   });
 
-  it('a new destination is stamped with its wall time; a replay is not', () => {
+  it('a new destination is stamped with its wall time; the first homecoming stamps the finale (#1368)', () => {
     const c = course();
     const stops = route(c);
     const last = stops.length - 1;
@@ -473,7 +473,7 @@ describe('Journeys and the voyage', () => {
     expect(sailed.stats.reachedAt[next]).toBe(here.wall + MINUTE_MS);
     expect(sailed.stats.finaleAt).toBeNull();
 
-    // At the last destination, with its words held, a sail is the finale.
+    // At the last destination, with its words held, the homecoming is the finale.
     const lexicon = stops[last]?.destination.lexicon ?? [];
     const atEnd: GameState = withSail(
       {
@@ -486,7 +486,7 @@ describe('Journeys and the voyage', () => {
       },
       { own: { destination: last, reached: last } },
     );
-    const ended = sent(atEnd, { type: 'setSail', to: next }, MINUTE_MS);
+    const ended = sent(atEnd, { type: 'comeHome' }, MINUTE_MS);
     expect(ended.stats.finaleAt).toBe(sailed.wall + MINUTE_MS);
     expect(ended.stats.reachedAt).toEqual(sailed.stats.reachedAt);
   });

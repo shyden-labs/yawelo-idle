@@ -52,12 +52,26 @@ describe('the golden fixtures', () => {
   it('reads the v1 fixture back to the state it was written from, nothing counted yet', () => {
     const result = load(fixture(1));
     if (!result.ok) throw new Error('the v1 fixture was refused');
-    // Version 3 moved Set Sail's six fields into its record (#1367): put
-    // them back where version 1 kept them to compare with what it wrote.
+    // Version 3 moved Set Sail's six fields into its record (#1367), and
+    // version 4 dropped the Mastery replays (#1368), which version 1 wrote
+    // empty: put them back where version 1 kept them to compare with what
+    // it wrote. The homecoming's record, added at version 4, is set aside.
     const { stats, layers, ...rest } = result.save.state;
     const { held, earned, own } = layers.sail;
+    expect(layers.homecoming).toEqual({
+      timesDone: 0,
+      held: 0,
+      earned: 0,
+      own: {},
+    });
     expect(
-      canonicalHash({ ...rest, stamps: held, stampsEarned: earned, ...own }),
+      canonicalHash({
+        ...rest,
+        stamps: held,
+        stampsEarned: earned,
+        ...own,
+        replays: {},
+      }),
     ).toBe(V1_STATE_HASH);
     expect(stats).toEqual(initialStats());
   });

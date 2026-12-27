@@ -60,7 +60,7 @@ describe('a reset list never holds learning (AC4)', () => {
     expect(refusedResets(['understanding', 'tides'])).toEqual(['tides']);
   });
 
-  it('accepts a list of known resets, the homecoming\'s included (#1368)', () => {
+  it("accepts a list of known resets, the homecoming's included (#1368)", () => {
     expect(
       refusedResets([
         'encounters',
@@ -137,12 +137,19 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
     grammarNodes: 1,
     currency: 9,
   };
+  /** The homecoming's resets (#1368), kept by every layer here but the last test's. */
+  const voyage = {
+    route: { destination: 0 },
+    stamps: { held: 5, earned: 12 },
+    stampUpgrades: {},
+  };
 
   it('a layer resetting nothing keeps both', () => {
     expect(layerPreview(layer([]), midRun(), READ)).toEqual({
       resets: {},
       keeps: {
         ...always,
+        ...voyage,
         encounters: { e0: 3, e1: 1 },
         understanding: Num.from(900),
       },
@@ -153,7 +160,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   it('a layer resetting Encounters keeps Understanding', () => {
     expect(layerPreview(layer(['encounters']), midRun(), READ)).toEqual({
       resets: { encounters: { e0: 3, e1: 1 } },
-      keeps: { ...always, understanding: Num.from(900) },
+      keeps: { ...always, ...voyage, understanding: Num.from(900) },
       gains: { currency: 'stamps', amount: 4 },
     });
   });
@@ -161,7 +168,7 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
   it('a layer resetting Understanding keeps Encounters', () => {
     expect(layerPreview(layer(['understanding']), midRun(), READ)).toEqual({
       resets: { understanding: { held: Num.from(900), startsAt: 200 } },
-      keeps: { ...always, encounters: { e0: 3, e1: 1 } },
+      keeps: { ...always, ...voyage, encounters: { e0: 3, e1: 1 } },
       gains: { currency: 'stamps', amount: 4 },
     });
   });
@@ -174,9 +181,27 @@ describe('the preview lists exactly what is reset, kept and gained (AC3)', () =>
         encounters: { e0: 3, e1: 1 },
         understanding: { held: Num.from(900), startsAt: 200 },
       },
-      keeps: always,
+      keeps: { ...always, ...voyage },
       gains: { currency: 'stamps', amount: 4 },
     });
+  });
+
+  it('a layer resetting the route, stamps and stamp upgrades lists them, with the stamp upgrades owned (#1368)', () => {
+    const owning = {
+      ...midRun(),
+      upgrades: { a: 2, startingUnderstanding: 1 },
+    };
+    const preview = layerPreview(
+      layer(['route', 'stamps', 'stampUpgrades']),
+      owning,
+      READ,
+    );
+    expect(preview.resets).toEqual({
+      route: { destination: 0 },
+      stamps: { held: 5, earned: 12 },
+      stampUpgrades: { startingUnderstanding: 1 },
+    });
+    expect(Object.keys(preview.keeps)).not.toContain('route');
   });
 });
 
@@ -243,7 +268,7 @@ describe('withSail changes only the Set Sail record (#1367)', () => {
   });
 
   it('keeps every other layer and every other field', () => {
-    const other = { ...start, layers: { ...start.layers, homecoming: [1] } };
+    const other = { ...start, layers: { ...start.layers, tide: [1] } };
     const { layers, ...rest } = withSail(other, { earned: 2 });
     const { layers: before, ...unchanged } = other;
     expect(rest).toEqual(unchanged);

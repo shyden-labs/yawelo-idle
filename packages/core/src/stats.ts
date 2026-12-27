@@ -5,7 +5,7 @@
  *
  * What the state already keeps for good is not counted again: words held and
  * their lapses, cards held, stamps earned, upgrade levels, grammar nodes and
- * replays are read from where they are (`stats-view.ts`).
+ * homecomings are read from where they are (`stats-view.ts`).
  */
 import type { JourneyDurationId, Rank } from './balance.ts';
 import type { WallMs } from './clock.ts';

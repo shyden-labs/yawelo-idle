@@ -51,6 +51,7 @@ export type GameEvent = Stamp &
       }
     | { readonly type: 'collectJourney'; readonly slot: number }
     | { readonly type: 'setSail'; readonly to?: string }
+    | { readonly type: 'comeHome' }
     | { readonly type: 'buyGrammarNode'; readonly id: string }
     | {
         readonly type: 'setAutomation';
@@ -140,6 +141,7 @@ const SHAPES: Readonly<Record<EventType, readonly Field[]>> = {
     { name: 'enabled', kind: 'boolean' },
     { name: 'intervalMs', kind: 'integer', min: 1 },
   ],
+  comeHome: [...STAMP],
 };
 
 /** The event types, `resume` first and then in design §4's order. */

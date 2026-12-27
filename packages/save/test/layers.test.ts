@@ -52,21 +52,19 @@ describe('the save holds one record per layer (AC1)', () => {
       earned: 0,
       own: {},
     });
-    expect(Object.keys(state.layers.sail.own).sort()).toEqual(
-      ['destination', 'finale', 'reached'],
-    );
+    expect(Object.keys(state.layers.sail.own).sort()).toEqual([
+      'destination',
+      'finale',
+      'reached',
+    ]);
   });
 
   it('refuses a homecoming record whose own state holds anything, naming it', () => {
-    const state = played();
-    const bad = {
-      ...state,
-      layers: {
-        ...state.layers,
-        homecoming: { ...state.layers.homecoming, own: { voyages: 1 } },
-      },
-    };
-    const result = load(save(bad, {}, CONTENT_VERSION));
+    const written = JSON.parse(
+      JSON.stringify(save(played(), {}, CONTENT_VERSION)),
+    ) as { state: { layers: { homecoming: { own: unknown } } } };
+    written.state.layers.homecoming.own = { voyages: 1 };
+    const result = load(written);
     expect(
       !result.ok &&
         result.refusal.kind === 'notASave' &&
@@ -170,19 +168,23 @@ function v3(): Body {
 }
 
 /** The v3 fixture with its state changed and its log head re-hashed to match. */
-function v3With(change: (state: Record<string, unknown>) => Record<string, unknown>): Body {
+function v3With(
+  change: (state: Record<string, unknown>) => Record<string, unknown>,
+): Body {
   const body = v3();
   const state = change(body.state);
   return {
     ...body,
     state,
-    logHead: { ...body.logHead, stateHash: canonicalHash(state as Json) },
+    logHead: { ...body.logHead, stateHash: canonicalHash(state) },
   };
 }
 
 describe('the migration from v3 (#1368)', () => {
   it("gives the real v3 save a homecoming record with nothing done, Set Sail's kept", () => {
-    const before = v3().state.layers as { sail: { held: number; earned: number } };
+    const before = v3().state.layers as {
+      sail: { held: number; earned: number };
+    };
     expect(loaded(v3()).state.layers).toEqual({
       sail: {
         timesDone: 5,
@@ -229,8 +231,10 @@ describe('the migration from v3 (#1368)', () => {
   });
 
   it('keeps every other field of the state as it was', () => {
-    const strip = (state: Record<string, unknown>) =>
-      Object.fromEntries(Object.entries(state).filter(([key]) => key !== 'layers'));
+    const strip = (state: object) =>
+      Object.fromEntries(
+        Object.entries(state).filter(([key]) => key !== 'layers'),
+      );
     expect(strip(loaded(v3()).state)).toEqual(strip(v3().state));
   });
 });

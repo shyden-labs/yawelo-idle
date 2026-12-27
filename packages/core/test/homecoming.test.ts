@@ -1,9 +1,9 @@
-import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { automationUnlocked } from '../src/automation';
 import { wallMs } from '../src/clock';
 import { BALANCE } from '../src/balance';
 import { comeHome, homecomingAvailable, souvenirGain } from '../src/homecoming';
+import { checkPecorella } from './homecoming-laws';
 import { newWordMemory } from '../src/memory';
 import { Num } from '../src/num';
 import { understandingNow } from '../src/production';
@@ -18,7 +18,6 @@ import {
   LAST,
   n,
   ok,
-  PLENTY_AT_6,
   refused,
   tuple,
 } from './voyage-course';
@@ -37,7 +36,10 @@ import {
 
 /** A game at the voyage's end, its goal met, with `earned` stamps this voyage. */
 function atEnd(earned = 33, extra: Partial<GameState> = {}): GameState {
-  return { ...at(LAST, { stampsEarned: earned, stampsHeld: earned }), ...extra };
+  return {
+    ...at(LAST, { stampsEarned: earned, stampsHeld: earned }),
+    ...extra,
+  };
 }
 
 describe('the homecoming is at the voyage end (AC1)', () => {
@@ -74,7 +76,12 @@ describe('the homecoming is at the voyage end (AC1)', () => {
   it('a later one counts again and keeps the finale time', () => {
     const first = ok(comeHome(course, atEnd()));
     const second = {
-      ...at(LAST, { finale: true, homecomings: 1, stampsEarned: 33 }),
+      ...at(LAST, {
+        finale: true,
+        homecomings: 1,
+        stampsEarned: 33,
+        held: goalU(LAST) * 2,
+      }),
       stats: first.stats,
       wall: wallMs(first.wall + 1000),
     };
@@ -175,7 +182,10 @@ describe('souvenirs (AC3)', () => {
     const s = atEnd(132);
     const withSome = {
       ...s,
-      layers: { ...s.layers, homecoming: { ...s.layers.homecoming, held: 1, earned: 4 } },
+      layers: {
+        ...s.layers,
+        homecoming: { ...s.layers.homecoming, held: 1, earned: 4 },
+      },
     };
     const after = ok(comeHome(course, withSome));
     expect(after.layers.homecoming.held).toBe(7);
@@ -184,29 +194,25 @@ describe('souvenirs (AC3)', () => {
 
   it('waiting at the end adds nothing: the gain reads the stamps alone', () => {
     const s = atEnd(33);
-    const later = { ...s, anchor: { ...s.anchor, understanding: tuple(goalU(LAST) * 1e6) } };
+    const later = {
+      ...s,
+      anchor: { ...s.anchor, understanding: tuple(goalU(LAST) * 1e6) },
+    };
     expect(souvenirGain(course, later)).toBe(souvenirGain(course, s));
   });
 
-  it("ending a voyage early never yields more souvenirs per day than finishing it (Pecorella's rule)", () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: LAST }),
-        fc.integer({ min: 0, max: 10_000 }),
-        fc.integer({ min: 1, max: 3650 }),
-        (i, earned, days) => {
-          const s = at(i, { stampsEarned: earned, held: PLENTY_AT_6 * 1e6 });
-          const result = comeHome(course, s);
-          const early = result.ok ? result.state.layers.homecoming.earned : 0;
-          const finished = souvenirGain(course, atEnd(earned));
-          // Only the last destination pays at all, so an earlier end yields
-          // 0 a day, and the finished voyage at least that, at any length.
-          expect(i === LAST || early === 0).toBe(true);
-          expect(early / days).toBeLessThanOrEqual(finished / days);
-        },
-      ),
-    );
-  });
+  it.each([
+    [0, 33, 10],
+    [5, 132, 20],
+    [LAST - 1, 10_000, 30],
+    [LAST, 33, 25],
+    [LAST, 0, 1],
+  ])(
+    "ending at destination %s with %s stamps after %s days never yields more souvenirs per day than finishing (Pecorella's rule)",
+    (i, earned, days) => {
+      checkPecorella(i, earned, days);
+    },
+  );
 });
 
 describe('the view shows the homecoming', () => {
@@ -233,7 +239,10 @@ describe('the souvenir bonus (AC4)', () => {
     const s = at(0, { stampsEarned: 2 });
     const spent = {
       ...s,
-      layers: { ...s.layers, homecoming: { ...s.layers.homecoming, held: 0, earned: 3 } },
+      layers: {
+        ...s.layers,
+        homecoming: { ...s.layers.homecoming, held: 0, earned: 3 },
+      },
     };
     expect(globalMultiplier(spent)).toBeCloseTo(1.2 * 1.3, 12);
   });

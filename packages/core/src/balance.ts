@@ -32,7 +32,8 @@ export type StampUpgradeId =
  * layers add their keys here. Learning (words, their ranks and memory), culture
  * cards and grammar are never one of them (DN3): `prestige.ts` refuses them.
  */
-export type ResetKey = 'encounters' | 'understanding';
+export type ResetKey =
+  'encounters' | 'understanding' | 'route' | 'stamps' | 'stampUpgrades';
 
 /**
  * One prestige layer as data (layered prestige design §2.1, #1366). The
@@ -43,14 +44,18 @@ export type ResetKey = 'encounters' | 'understanding';
  * else kept, and the gain.
  */
 export interface PrestigeLayer<R extends ResetKey = ResetKey> {
-  /** When the reset becomes available: `runGoal` is the run's goal, met (`sail.ts`). */
-  readonly trigger: 'runGoal';
+  /**
+   * When the reset becomes available: `runGoal` is the run's goal, met
+   * (`sail.ts`); `voyageEnd` is that goal met at the voyage's last
+   * destination (`homecoming.ts`, #1368).
+   */
+  readonly trigger: 'runGoal' | 'voyageEnd';
   /** What the reset clears; by omission, what it keeps. */
   readonly resets: readonly R[];
   /** The layer's record in `GameState.layers`, which holds its currency and counts (#1367). */
   readonly id: keyof KnownLayers;
   /** The currency's name, as the preview gives it. */
-  readonly currency: 'stamps';
+  readonly currency: 'stamps' | 'souvenirs';
   /** The gain: `floor(k x sqrt(progress / goal))` (parent §4.4). */
   readonly gain: { readonly formula: 'floorKSqrtOfGoal'; readonly k: number };
   /**
@@ -180,10 +185,14 @@ export interface Balance {
   /** Every prestige layer, as data (#1366); its pay is in `gain`, its bonus in `everEarnedBonus`. */
   readonly prestige: {
     readonly sail: PrestigeLayer<'encounters' | 'understanding'>;
+    readonly homecoming: PrestigeLayer;
   };
-  readonly mastery: {
-    /** A replayed destination's goal x goalGrowthPerReplay^replays (design §5). */
-    readonly goalGrowthPerReplay: number;
+  readonly voyage: {
+    /**
+     * Every goal of a voyage x goalGrowthPerVoyage^homecomings: each new
+     * voyage replays the route with scaling goals (layered prestige §3.1, #1368).
+     */
+    readonly goalGrowthPerVoyage: number;
   };
   readonly seasons: {
     /** A festival card's bonus while its window is live (design §5). */
@@ -315,7 +324,22 @@ export const BALANCE: Balance = deepFreeze({
       gain: { formula: 'floorKSqrtOfGoal', k: 3 },
       everEarnedBonus: 0.1,
     },
+    // k and the bonus mirror Set Sail's until the bots tune them (#1371).
+    homecoming: {
+      trigger: 'voyageEnd',
+      resets: [
+        'encounters',
+        'understanding',
+        'route',
+        'stamps',
+        'stampUpgrades',
+      ],
+      id: 'homecoming',
+      currency: 'souvenirs',
+      gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+      everEarnedBonus: 0.1,
+    },
   },
-  mastery: { goalGrowthPerReplay: 1.5 },
+  voyage: { goalGrowthPerVoyage: 1.5 },
   seasons: { inSeasonMultiplier: 2 },
 });

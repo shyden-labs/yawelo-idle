@@ -29,7 +29,6 @@ import {
   PLENTY_AT_6,
   refused,
   region,
-  START,
   tuple,
 } from './voyage-course';
 
@@ -310,9 +309,11 @@ describe('a sail resets only Encounters and Understanding (AC3, DN3)', () => {
     const { sail: before, ...othersBefore } = out().layers;
     const { sail: next, ...othersAfter } = after().layers;
     expect(next.own.finale).toBe(before.own.finale);
-    expect(Object.keys(next.own).sort()).toEqual(
-      ['destination', 'finale', 'reached'],
-    );
+    expect(Object.keys(next.own).sort()).toEqual([
+      'destination',
+      'finale',
+      'reached',
+    ]);
     expect(othersAfter).toEqual(othersBefore);
   });
 

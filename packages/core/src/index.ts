@@ -107,6 +107,13 @@ export {
   type Stop,
 } from './route.ts';
 export {
+  comeHome,
+  homecomingAvailable,
+  homecomingView,
+  souvenirGain,
+  type HomecomingView,
+} from './homecoming.ts';
+export {
   goalMet,
   runUnderstanding,
   sailGoal,

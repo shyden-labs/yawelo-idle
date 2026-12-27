@@ -15,6 +15,7 @@ import type { Course } from './course.ts';
 import type { GameEvent } from './events.ts';
 import { collectJourney, startJourney } from './journeys.ts';
 import { recorded } from './record.ts';
+import { comeHome } from './homecoming.ts';
 import { setSail } from './sail.ts';
 import {
   advance,
@@ -70,6 +71,8 @@ function dispatch(course: Course, at: GameState, event: GameEvent): Result {
       return buyGrammarNode(course, at, event.id);
     case 'setAutomation':
       return setAutomation(course, at, event.enabled, event.intervalMs);
+    case 'comeHome':
+      return comeHome(course, at);
   }
 }
 

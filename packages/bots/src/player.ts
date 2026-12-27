@@ -306,16 +306,15 @@ export class Player {
     this.must({ type: 'setAutomation', enabled: true, intervalMs: fastest });
   }
 
-  /** One check: Set Sail if it is available, else buy. */
+  /** One check: Set Sail if it is available, else come home if the voyage can end, else buy. */
   private check(): void {
-    const { sail } = this.look();
+    const { sail, homecoming } = this.look();
     if (sail.available) {
-      this.must({
-        type: 'setSail',
-        ...(sail.next === undefined && sail.destination !== undefined
-          ? { to: sail.destination }
-          : {}),
-      });
+      this.must({ type: 'setSail' });
+      return;
+    }
+    if (homecoming.available) {
+      this.must({ type: 'comeHome' });
       return;
     }
     this.bootstrap();

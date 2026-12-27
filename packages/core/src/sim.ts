@@ -94,7 +94,7 @@ export type Rejection =
       readonly returnsAt: number;
     }
   | { readonly kind: 'noDestination' }
-  | { readonly kind: 'sailTargetRequired' }
+  | { readonly kind: 'notVoyageEnd' }
   | { readonly kind: 'sailTargetInvalid'; readonly to: string }
   | {
       readonly kind: 'regionNotPlayable';

@@ -254,7 +254,9 @@ describe('runPersona, played by a stand-in', () => {
     expect(run.finaleDay).toBeCloseTo(
       (run.openDays[2] ?? NaN) + 60_000 / DAY_MS,
     );
-    expect(run.sails).toHaveLength(1);
+    // The homecoming ends the last destination's run, timed as a sail is.
+    expect(run.sails).toHaveLength(2);
+    expect(run.finaleDay).toBe(run.sails[1]?.day);
     expect(run.returnsJudged).toBe(2);
   });
 
