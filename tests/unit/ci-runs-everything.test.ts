@@ -15,11 +15,13 @@ import { parse } from 'yaml';
 interface Step {
   id?: string;
   name?: string;
-  if?: unknown;
+  // An expression, or a YAML literal such as `true`.
+  if?: string | boolean | number;
 }
 
 interface Job {
-  if?: unknown;
+  // An expression, or a YAML literal such as `true`.
+  if?: string | boolean | number;
   outputs?: Record<string, unknown>;
   steps?: Step[];
 }

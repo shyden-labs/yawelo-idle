@@ -110,11 +110,11 @@ describe('CI runs the production bundle check (#425 AC9)', () => {
     expect(names[site + 1]).toBe(STEP);
   });
 
-  it('runs the check script with a one-minute limit, skipped only on docs-only', () => {
+  it('runs the check script with a one-minute limit, on every pull request (#1364)', () => {
     const step = browsers().find((s) => s.name === STEP);
     expect(step?.run).toBe('npm run check:prod-bundle');
     expect(step?.['timeout-minutes']).toBe(1);
-    expect(step?.if).toBe("${{ steps.classify.outputs.scope != 'docs-only' }}");
+    expect(step?.if).toBeUndefined();
   });
 
   it('has the check script in package.json', () => {
