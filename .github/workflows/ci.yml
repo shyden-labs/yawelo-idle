@@ -306,6 +306,7 @@ jobs:
       # develop d860adc8 (run 52165702435), 162 s three times over: still 3.
       # On develop 500149b7 (run 52168889572): 62 s, 186 s three times over,
       # so 4 minutes. On develop 857c0536 (run 52171754390): 47 s, under it.
+      # On develop 9efbf046 (run 52181784490): 55 s, under it.
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
         timeout-minutes: 4
         id: web
