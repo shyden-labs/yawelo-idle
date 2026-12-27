@@ -282,6 +282,19 @@ jobs:
       # (96 s). Web end-to-end with #127's journeys (#1339), on develop
       # 80aa0b62 in deploy-dev runs 51974553349, 51976902415 and 51978777199:
       # 30, 31 and 28 s (93 s, so 2 minutes).
+      # #1433: the DEV site suite (tests/site) runs only after a merge, against
+      # DEV, so a change that stops it loading (as #1431's JSON import did)
+      # was first seen there. Listing it needs no browser and reaches no
+      # server: it fails when the suite does not load or lists no tests
+      # (measured: exit 1 on both, exit 0 with 80 tests). The config only
+      # checks that both variables are set; neither is used by a listing.
+      # 1 minute is Actions' smallest limit (#476).
+      - name: The DEV site suite loads (listed, not run)
+        timeout-minutes: 1
+        env:
+          SITE_SMOKE_URL: https://dev.yaweloidle.com/
+          DEV_PASS: listing-only
+        run: npx --no playwright test -c playwright.site.config.ts --list
       - name: Cross-engine determinism (Node, Chromium, Firefox, WebKit, Edge)
         timeout-minutes: 2
         run: npm run test:engines
