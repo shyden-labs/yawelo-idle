@@ -115,6 +115,12 @@ for (const scheme of SCHEMES) {
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
+    // SCRATCH (#1445 AC2): hold every script back 1.5 s, as the DEV door's
+    // slower reload did; removed before merge.
+    await page.route('**/*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
     const errors = collectErrors(page);
     await page.goto('/play/game/');
 
