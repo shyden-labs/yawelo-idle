@@ -9,7 +9,7 @@ import {
 
 /**
  * Every audio file decodes and meets its loudness target in every desktop
- * browser (#288 AC3, AC4). Each entry's first format the engine says it can
+ * browser (#288 AC3, AC4). Every format of an entry the engine says it can
  * play is decoded by the engine itself (`decodeAudioData` in an
  * OfflineAudioContext at 48 kHz), and its integrated loudness is measured in
  * the page by the BS.1770-4 function the game ships
@@ -82,41 +82,45 @@ for (const [dir, what, entries] of SETS)
         mime: MIME[f.split('.').pop() ?? ''] ?? '',
         base64: readFileSync(`${dir}${f}`).toString('base64'),
       }));
-      const result = await page.evaluate(async (files) => {
+      const results = await page.evaluate(async (files) => {
         const probe = document.createElement('audio');
-        const playable = files.find((f) => probe.canPlayType(f.mime) !== '');
-        if (playable === undefined) return { error: 'no format is playable' };
-        const bytes = Uint8Array.from(atob(playable.base64), (c) =>
-          c.charCodeAt(0),
-        );
-        const context = new OfflineAudioContext(1, 1, 48_000);
-        const decoded = await context.decodeAudioData(bytes.buffer);
-        const channels = Array.from(
-          { length: decoded.numberOfChannels },
-          (_, i) => decoded.getChannelData(i),
-        );
         const g = globalThis as unknown as LoudnessGlobal;
-        return {
-          file: playable.file,
-          lkfs: g.yaweloIdleLoudness.integratedLoudness(
-            channels,
-            decoded.sampleRate,
-          ),
-          seconds: decoded.duration,
-        };
+        const out: { file: string; lkfs: number; seconds: number }[] = [];
+        for (const f of files.filter((f) => probe.canPlayType(f.mime) !== '')) {
+          const bytes = Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0));
+          const context = new OfflineAudioContext(1, 1, 48_000);
+          const decoded = await context.decodeAudioData(bytes.buffer);
+          const channels = Array.from(
+            { length: decoded.numberOfChannels },
+            (_, i) => decoded.getChannelData(i),
+          );
+          out.push({
+            file: f.file,
+            lkfs: g.yaweloIdleLoudness.integratedLoudness(
+              channels,
+              decoded.sampleRate,
+            ),
+            seconds: decoded.duration,
+          });
+        }
+        return out;
       }, formats);
-      expect(result, `${browserName}: ${entry.id}`).not.toHaveProperty('error');
-      const { file, lkfs, seconds } = result as {
-        file: string;
-        lkfs: number;
-        seconds: number;
-      };
-      console.log(
-        `${browserName} ${entry.id}: ${file} ${lkfs.toFixed(2)} LKFS`,
-      );
+      // Every engine plays at least one of the file's formats (AC3), and
+      // each format it plays decodes and is measured.
       expect(
-        Math.abs(seconds - entry.duration),
-        `${browserName}: ${file} duration`,
-      ).toBeLessThan(0.1);
-      expect(judgeLoudness(entry, lkfs), `${browserName}: ${file}`).toEqual([]);
+        results.length,
+        `${browserName}: a playable format`,
+      ).toBeGreaterThan(0);
+      for (const { file, lkfs, seconds } of results) {
+        console.log(
+          `${browserName} ${entry.id}: ${file} ${lkfs.toFixed(2)} LKFS`,
+        );
+        expect(
+          Math.abs(seconds - entry.duration),
+          `${browserName}: ${file} duration`,
+        ).toBeLessThan(0.1);
+        expect
+          .soft(judgeLoudness(entry, lkfs), `${browserName}: ${file}`)
+          .toEqual([]);
+      }
     });

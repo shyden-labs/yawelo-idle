@@ -15,6 +15,8 @@ const DIR = 'packages/content/audio/';
 /** Generated test tones for the engines spec, our own (CC0), kept apart. */
 const TONES = 'tests/engines/audio-tones/';
 const AUDIO = /\.(webm|ogg|m4a|mp3|wav|flac|opus|aac)$/i;
+/** Audio-only types: WebM also carries video, such as the site's promo. */
+const AUDIO_ONLY = /\.(ogg|m4a|mp3|wav|flac|opus|aac)$/i;
 
 describe('the audio intake (#288)', () => {
   it('every game audio file and manifest entry match, with source and licence', () => {
@@ -28,10 +30,10 @@ describe('the audio intake (#288)', () => {
     expect(auditAudio(manifest as unknown[], files)).toEqual([]);
   });
 
-  it('no audio file lives anywhere else', () => {
+  it('no audio-only file lives anywhere else', () => {
     expect(
       committableFiles().filter(
-        (p) => AUDIO.test(p) && !p.startsWith(DIR) && !p.startsWith(TONES),
+        (p) => AUDIO_ONLY.test(p) && !p.startsWith(DIR) && !p.startsWith(TONES),
       ),
     ).toEqual([]);
   });
