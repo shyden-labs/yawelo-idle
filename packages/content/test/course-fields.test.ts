@@ -179,7 +179,7 @@ describe("a layer currency's name (#1368 AC5)", () => {
 
   it.each(['id', 'name'])('requires its %s', (field) => {
     expect(refused(withItem('currencies', { [field]: undefined }))).toEqual([
-      ['currencies', field === 'id' ? '' : 'souvenirs', field, 'bad value'],
+      ['currencies', field === 'id' ? '#0' : 'souvenirs', field, 'bad value'],
     ]);
   });
 
