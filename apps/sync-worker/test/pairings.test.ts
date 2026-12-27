@@ -7,7 +7,8 @@ import { migrated, SYNC } from './server';
 /**
  * Pairing by QR (#169; spec §6.6) through the built Worker on a real local
  * D1 (AC5): a device asks for a one-time pairing token, and D1 keeps only
- * its hash, never a save key, and no pairing whose time is up.
+ * its hash, never a save key, and no pairing whose time is up. A new device
+ * claims it once (AC2): every refused claim gets the one 401.
  */
 const server = createWorkerServer(SYNC);
 
@@ -151,5 +152,132 @@ describe('a QR pairing through the Worker and D1 (#169)', () => {
       await response.json(),
       (await heldPairings()).length - before,
     ]).toEqual([422, { error: 'invalid_field', field: 'saveKey' }, 0]);
+  });
+});
+
+const CLAIM = 'https://sync.test/v1/pairings/claim';
+
+/** A claim of `pairingToken`, as a new device with no token of its own sends it. */
+const claim = (pairingToken: string) =>
+  server.fetch(
+    CLAIM,
+    throughDoor({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pairingToken }),
+    }),
+  );
+
+/** A pairing made by `device`, with its token. */
+async function newPairing(device: { token: string }): Promise<string> {
+  const response = await server.fetch(
+    PAIRINGS,
+    throughDoor({
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${device.token}`,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    }),
+  );
+  if (response.status !== 201)
+    throw new Error(`pairing answered ${String(response.status)}`);
+  return ((await response.json()) as { pairingToken: string }).pairingToken;
+}
+
+/** How many devices D1 holds for `playerId`. */
+async function devicesOf(playerId: string): Promise<number> {
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n FROM devices WHERE player_id = ?')
+    .bind(playerId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+describe('claiming a QR pairing through the Worker and D1 (#169 AC2)', () => {
+  it('gives the new device its own token for the same player once, deletes the pairing, and answers a second claim with the one 401', async () => {
+    const device = await newDevice();
+    const pairingToken = await newPairing(device);
+    const first = await claim(pairingToken);
+    const body = (await first.json()) as { playerId: string; token: string };
+    const heldAfter = (await heldPairings()).filter(
+      (row) => row.playerId === device.playerId,
+    );
+    // The new token is a device's: the saves route knows it (no save yet: 404, not 401).
+    const saves = await server.fetch(
+      'https://sync.test/v1/saves?course=id-en',
+      throughDoor({ headers: { authorization: `Bearer ${body.token}` } }),
+    );
+    const second = await claim(pairingToken);
+    expect({
+      status: first.status,
+      cache: first.headers.get('cache-control'),
+      playerId: body.playerId,
+      token: /^[\w-]{43}$/.test(body.token),
+      newToken: body.token !== device.token,
+      heldAfter,
+      devices: await devicesOf(device.playerId),
+      saves: saves.status,
+      second: [second.status, await second.json()],
+      devicesAfterSecond: await devicesOf(device.playerId),
+    }).toEqual({
+      status: 201,
+      cache: 'no-store',
+      playerId: device.playerId,
+      token: true,
+      newToken: true,
+      heldAfter: [],
+      devices: 2,
+      saves: 404,
+      second: [401, { error: 'unauthorised' }],
+      devicesAfterSecond: 2,
+    });
+  });
+
+  it('answers a token no pairing has with the one 401, adding no device', async () => {
+    const before = await db
+      .prepare('SELECT COUNT(*) AS n FROM devices')
+      .first<{ n: number }>();
+    const response = await claim(randomBytes(32).toString('base64url'));
+    const after = await db
+      .prepare('SELECT COUNT(*) AS n FROM devices')
+      .first<{ n: number }>();
+    expect([response.status, await response.json(), after?.n]).toEqual([
+      401,
+      { error: 'unauthorised' },
+      before?.n,
+    ]);
+  });
+
+  it('answers a pairing whose time is up with the one 401, and deletes it', async () => {
+    const device = await newDevice();
+    const pairingToken = randomBytes(32).toString('base64url');
+    await db
+      .prepare(
+        `INSERT INTO pairings (id, player_id, kind, secret_hash, expires_at, created_at)
+         VALUES ('expired', ?, 'qr', ?, ?, ?)`,
+      )
+      .bind(
+        device.playerId,
+        new Uint8Array(createHash('sha256').update(pairingToken).digest()),
+        Date.now() - 1,
+        Date.now() - 600_001,
+      )
+      .run();
+    const response = await claim(pairingToken);
+    expect({
+      status: response.status,
+      body: await response.json(),
+      held: (await heldPairings()).filter(
+        (row) => row.playerId === device.playerId,
+      ),
+      devices: await devicesOf(device.playerId),
+    }).toEqual({
+      status: 401,
+      body: { error: 'unauthorised' },
+      held: [],
+      devices: 1,
+    });
   });
 });

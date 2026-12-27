@@ -72,3 +72,49 @@ export async function createPairing(
   );
   return json({ pairingToken, expiresAt }, 201);
 }
+
+/** The largest claim body accepted: `{"pairingToken":"<43 characters>"}` with room for spacing. */
+export const CLAIM_MAX_BYTES = 128;
+
+/** A claim's body: the pairing token from the QR code, and nothing else. */
+export const claimBody = z.strictObject({
+  pairingToken: z.string().regex(/^[\w-]{43}$/),
+});
+
+/** What a consumed pairing held: whose it was, and when its time was up. */
+export interface ClaimedPairing {
+  readonly playerId: string;
+  readonly expiresAt: number;
+}
+
+/**
+ * Deletes the QR pairing whose token hashes to `secretHash`, in the one
+ * statement that reads it, and returns what it held; null when there is none.
+ */
+export type ConsumePairing = (
+  secretHash: Uint8Array,
+) => Promise<ClaimedPairing | null>;
+
+/** The row a claim adds: a new device for the pairing's player. */
+export interface ClaimedDevice {
+  readonly deviceId: string;
+  readonly playerId: string;
+  readonly tokenHash: Uint8Array;
+  readonly createdAt: number;
+}
+
+/** Stores a claimed pairing's new device (one D1 insert). */
+export type SaveClaimedDevice = (device: ClaimedDevice) => Promise<void>;
+
+/**
+ * POST /v1/pairings/claim: the new device sends the pairing token from the QR
+ * code and gets its own device token for the same player.
+ */
+export function claimPairing(
+  _request: Request,
+  _consume: ConsumePairing,
+  _save: SaveClaimedDevice,
+  _deps: PairingDeps,
+): Promise<Response> {
+  throw new Error('not written yet (#169)');
+}

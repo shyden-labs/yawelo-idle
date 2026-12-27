@@ -41,7 +41,13 @@ import {
   type ReportRow,
 } from './staff-reports';
 import { d1Saves } from './d1-saves';
-import { createPairing, type SavePairing } from './pairings';
+import {
+  claimPairing,
+  createPairing,
+  type ConsumePairing,
+  type SaveClaimedDevice,
+  type SavePairing,
+} from './pairings';
 import {
   getSave,
   listVersions,
@@ -192,6 +198,27 @@ const pairings = (
   playerId: string,
 ): Promise<Response> =>
   createPairing(request, playerId, savePairing(env), {
+    uuid: () => crypto.randomUUID(),
+    now: () => Date.now(),
+  });
+
+/** Deletes the QR pairing a claim names and returns what it held (#169). */
+const consumePairing =
+  (_env: SyncEnv): ConsumePairing =>
+  () => {
+    throw new Error('not written yet (#169)');
+  };
+
+/** Adds a claimed pairing's new device (#169). */
+const saveClaimedDevice =
+  (_env: SyncEnv): SaveClaimedDevice =>
+  () => {
+    throw new Error('not written yet (#169)');
+  };
+
+/** `POST /v1/pairings/claim` (#169): a new device for the pairing's player. */
+const claim = (request: Request, env: SyncEnv): Promise<Response> =>
+  claimPairing(request, consumePairing(env), saveClaimedDevice(env), {
     uuid: () => crypto.randomUUID(),
     now: () => Date.now(),
   });
@@ -358,6 +385,7 @@ export const ROUTES: Readonly<
     | 'GET /v1/content-reports/health'
     | 'POST /v1/devices'
     | 'POST /v1/pairings'
+    | 'POST /v1/pairings/claim'
     | 'GET /v1/saves'
     | 'PUT /v1/saves'
     | 'GET /v1/saves/versions'
@@ -403,6 +431,15 @@ export const ROUTES: Readonly<
     deviceLimit: { requests: 5, perSeconds: 3600 },
     whenUncounted: 'refuse',
     handle: pairings,
+  },
+  // A new device claims a pairing once, with no token of its own (#169): 10
+  // an hour per network. A guess cannot succeed (a 256-bit token), so the
+  // limit only bounds the work a sender can make.
+  'POST /v1/pairings/claim': {
+    query: NO_QUERY,
+    limit: { requests: 10, perSeconds: 3600 },
+    whenUncounted: 'refuse',
+    handle: claim,
   },
   'GET /v1/saves': {
     query: saveQuery,
