@@ -160,14 +160,15 @@ describe.each(REGION_ONE)(
   },
 );
 
-/** Each course's opening lines: en-id's here (#115); id-en's are #120's. */
+/** Each course's opening lines (en-id #115, id-en #120), each opening on its tap word. */
 const OPENINGS = [
-  { id: 'en-id', json: enId, firstPhrase: 'Selamat pagi!' },
+  { id: 'en-id', json: enId, firstPhrase: 'Selamat pagi!', tap: /\bTap it\b/ },
+  { id: 'id-en', json: idEn, firstPhrase: 'Good morning!', tap: /\bKetuk\b/ },
 ] as const;
 
 describe.each(OPENINGS)(
-  'the first 30 minutes of $id (#115)',
-  ({ json, firstPhrase }) => {
+  'the first 30 minutes of $id (#115, #120)',
+  ({ json, firstPhrase, tap }) => {
     const course = loaded(json);
 
     it('tell one line per step, in the order the steps unfold (AC1, AC4)', () => {
@@ -181,7 +182,7 @@ describe.each(OPENINGS)(
     it('open on the first phrase, taken in by a tap (AC3)', () => {
       const [first] = course.story;
       expect(first?.text).toContain(firstPhrase);
-      expect(first?.text).toMatch(/\bTap it\b/);
+      expect(first?.text).toMatch(tap);
     });
   },
 );
