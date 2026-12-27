@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tone-18",
+    "kind": "music",
+    "files": ["tone-18.webm", "tone-18.m4a"],
+    "source": "https://github.com/shyden-labs/yawelo-idle/tree/develop/tests/engines/audio-tones",
+    "author": "Shyden Labs (generated with ffmpeg: 997 Hz sine, 4 s, 48 kHz mono)",
+    "licence": "CC0-1.0",
+    "duration": 4,
+    "loudness": -18
+  },
+  {
+    "id": "tone-12-planted",
+    "kind": "music",
+    "files": ["tone-12-planted.webm", "tone-12-planted.m4a"],
+    "source": "https://github.com/shyden-labs/yawelo-idle/tree/develop/tests/engines/audio-tones",
+    "author": "Shyden Labs (generated with ffmpeg: 997 Hz sine, 4 s, 48 kHz mono, 6 LU loud)",
+    "licence": "CC0-1.0",
+    "duration": 4,
+    "loudness": -12
+  }
+]

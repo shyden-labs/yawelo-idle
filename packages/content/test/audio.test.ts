@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { auditAudio, judgeLoudness, LOUDNESS } from '../src/audio';
+import {
+  auditAudio,
+  judgeLoudness,
+  LOUDNESS,
+  type AudioEntry,
+} from '../src/audio';
 
 /**
  * The audio intake (#288): every file in `packages/content/audio/` has a
@@ -8,17 +13,18 @@ import { auditAudio, judgeLoudness, LOUDNESS } from '../src/audio';
  * fallback (AC3); loudness is judged against the stated targets (AC4).
  */
 
-const entry = (over: Record<string, unknown> = {}) => ({
-  id: 'harbour-theme',
-  kind: 'music',
-  files: ['music/harbour-theme.webm', 'music/harbour-theme.m4a'],
-  source: 'https://example.org/packs/harbour',
-  author: 'A. Composer',
-  licence: 'CC0-1.0',
-  duration: 92.5,
-  loudness: -18.2,
-  ...over,
-});
+const entry = (over: Record<string, unknown> = {}): AudioEntry =>
+  ({
+    id: 'harbour-theme',
+    kind: 'music',
+    files: ['music/harbour-theme.webm', 'music/harbour-theme.m4a'],
+    source: 'https://example.org/packs/harbour',
+    author: 'A. Composer',
+    licence: 'CC0-1.0',
+    duration: 92.5,
+    loudness: -18.2,
+    ...over,
+  });
 
 const FILES = ['music/harbour-theme.webm', 'music/harbour-theme.m4a'];
 
@@ -142,7 +148,7 @@ describe('auditAudio (AC1, AC2, AC3)', () => {
     ],
   ] as const)('names %s', (_case, manifest, files, problems) => {
     expect(
-      auditAudio(manifest as unknown[], files as readonly string[]),
+      auditAudio(manifest, files as readonly string[]),
     ).toEqual(problems);
   });
 
