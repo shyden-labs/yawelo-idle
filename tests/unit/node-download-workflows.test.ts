@@ -13,7 +13,7 @@ import { workflow, workflowFiles, type WorkflowJob } from './workflow-file';
 
 /** repo-template v0.5.2, the release every call names (fetch-node first came in v0.5.0). */
 const FETCH_NODE =
-  'shyden-labs/repo-template/.github/actions/fetch-node@cd050cce1f3906d9792c67333297e4f148b51768';
+  'shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2';
 
 /**
  * fetch-node's longest run: a cache restore given up after a minute, then
