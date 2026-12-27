@@ -33,7 +33,7 @@ const REQUIRED: readonly (readonly [string, string, readonly string[]])[] = [
   [
     'sonarcloud.yml',
     'sonar-coverage',
-    ['runs-on', 'timeout-minutes', 'container', 'outputs', 'steps'],
+    ['runs-on', 'timeout-minutes', 'container', 'steps'],
   ],
   [
     'sonarcloud.yml',

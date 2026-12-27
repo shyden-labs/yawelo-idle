@@ -39,11 +39,10 @@ describe('the integration suite in CI (#490)', () => {
     expect(steps[suite[0] ?? -1]?.name).toBe('Integration tests');
   });
 
-  it('skips a docs-only change, which no integration test reads', () => {
+  it('runs on every pull request (#1364)', () => {
     const [at] = runs('npm run test:integration');
-    expect(steps[at ?? -1]?.if).toBe(
-      "${{ steps.classify.outputs.scope != 'docs-only' }}",
-    );
+    expect(at).toBeDefined();
+    expect(steps[at ?? -1]?.if).toBeUndefined();
   });
 
   it('is what npm run test:integration runs: tests/integration and nothing else, which the unit suite leaves out', () => {

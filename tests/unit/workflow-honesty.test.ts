@@ -109,13 +109,7 @@ describe('sonarcloud.yml', () => {
     }).toEqual({
       on: { pull_request: null, push: { branches: ['develop'] } },
       jobs: {
-        'sonar-coverage': [
-          'runs-on',
-          'timeout-minutes',
-          'container',
-          'outputs',
-          'steps',
-        ],
+        'sonar-coverage': ['runs-on', 'timeout-minutes', 'container', 'steps'],
         sonarcloud: [
           'needs',
           'runs-on',
@@ -169,19 +163,14 @@ describe('sonarcloud.yml', () => {
     });
   });
 
-  // A docs-only change measures nothing (#360), so its scan runs without a
-  // report: the scan and its verdict still run, and no step is skipped and passed.
-  it('skips only the install, the measure and the hand-over on a docs-only change', () => {
+  // Every pull request measures and scans in full, documentation-only ones
+  // included (#1364): no step is skipped and passed.
+  it('skips no step on any change (#1364)', () => {
     const conditioned = read('sonarcloud.yml')
       .split('\n')
       .filter((l) => /^\s+if:/.test(l))
       .map((l) => l.trim());
-    expect(conditioned).toEqual([
-      "if: ${{ steps.classify.outputs.scope != 'docs-only' }}",
-      "if: ${{ steps.classify.outputs.scope != 'docs-only' }}",
-      "if: ${{ steps.classify.outputs.scope != 'docs-only' }}",
-      "if: ${{ needs.sonar-coverage.outputs.scope != 'docs-only' }}",
-    ]);
+    expect(conditioned).toEqual([]);
   });
 });
 

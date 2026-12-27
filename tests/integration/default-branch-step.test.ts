@@ -8,7 +8,7 @@ import { runOf } from '../unit/workflow-steps';
  * build-and-test's default-branch step (#460 AC2), its shell run as Actions
  * runs it: bash with -e. Moved out of the unit suite by #490, since a unit
  * test starts no process; its condition and environment are read in
- * tests/unit/ci-fast-path.test.ts.
+ * tests/unit/ci-steps.test.ts.
  */
 
 const NAME = 'The default branch is develop or main';

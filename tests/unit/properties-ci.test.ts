@@ -30,7 +30,7 @@ const runs = (command: string): number[] =>
   steps.flatMap((s, i) => (runOf(s) === command ? [i] : []));
 
 describe('the properties suite in CI (#543)', () => {
-  it('runs as its own step, once, after the unit tests, skipped only on a docs-only change', () => {
+  it('runs as its own step, once, after the unit tests, on every pull request (#1364)', () => {
     const unit = runs('npm run test:unit');
     const suite = runs('npm run test:properties');
     expect(unit, 'test:unit step').toHaveLength(1);
@@ -38,7 +38,7 @@ describe('the properties suite in CI (#543)', () => {
     expect(suite[0]).toBeGreaterThan(unit[0] ?? Infinity);
     const step = steps[suite[0] ?? -1];
     expect(step?.name).toBe('Properties (every property at its full count)');
-    expect(step?.if).toBe("${{ steps.classify.outputs.scope != 'docs-only' }}");
+    expect(step?.if).toBeUndefined();
   });
 
   it('is what npm run test:properties runs: each package’s properties and nothing else, which the unit suite leaves out', () => {

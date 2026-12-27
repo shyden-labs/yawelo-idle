@@ -37,7 +37,6 @@ const RESTORE = 'Restore the Edge download';
 const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
-const NOT_DOCS = "steps.classify.outputs.scope != 'docs-only'";
 const SHA = '55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
 const CACHE_SHA = `${SHA} # v6.1.0`;
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
@@ -110,14 +109,14 @@ describe('the Edge install in the browsers job (#1092)', () => {
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ steps.edge.outputs.version }}');
     expect(s.if).toBe(
-      `\${{ ${NOT_DOCS} && steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
+      `\${{ steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
     );
   });
 
   it.each([KEEP, RESTORE, INSTALL, VERSION])(
-    'skips "%s" on a docs-only change',
+    'runs "%s" on every pull request (#1364)',
     (name) => {
-      expect(step(name).if).toBe(`\${{ ${NOT_DOCS} }}`);
+      expect(step(name).if).toBeUndefined();
     },
   );
 
