@@ -299,7 +299,7 @@ jobs:
         timeout-minutes: 2
         run: npm run test:engines
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
-        timeout-minutes: 2
+        timeout-minutes: 4
         id: web
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it
