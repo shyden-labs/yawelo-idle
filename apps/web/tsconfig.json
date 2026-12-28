@@ -27,5 +27,8 @@
   // nothing itself; `npm run typecheck` checks each part, and the app part
   // extends these options (#1471).
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.worker.json" }]
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.worker.json" }
+  ]
 }

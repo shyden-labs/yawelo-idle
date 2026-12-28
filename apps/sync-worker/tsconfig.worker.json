@@ -8,6 +8,10 @@
   "compilerOptions": {
     "types": ["./.cloudflare/types/index.d.ts"]
   },
-  "include": ["cloudflare.config.ts", "worker-env.ts", "test/injected-worker.ts"],
+  "include": [
+    "cloudflare.config.ts",
+    "worker-env.ts",
+    "test/injected-worker.ts"
+  ],
   "exclude": []
 }

@@ -30,5 +30,8 @@
   // Vite's own template): it checks nothing itself; `npm run typecheck`
   // checks each part with -p. tests/* extend these options.
   "files": [],
-  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.dom.json" }]
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.dom.json" }
+  ]
 }

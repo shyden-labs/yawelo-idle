@@ -2,5 +2,9 @@
   // The Node files: tests and tool configs, with Node's types (#1471).
   "extends": "./tsconfig.json",
   "include": ["src/**/*.ts", "test/**/*.ts", "*.ts"],
-  "exclude": ["cloudflare.config.ts", "worker-env.ts", "test/injected-worker.ts"]
+  "exclude": [
+    "cloudflare.config.ts",
+    "worker-env.ts",
+    "test/injected-worker.ts"
+  ]
 }
