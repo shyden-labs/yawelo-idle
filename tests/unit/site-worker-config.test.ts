@@ -87,7 +87,7 @@ describe('the site Worker’s cf config (#1238)', () => {
     });
   });
 
-  it('deploys TEST’s copy of it behind its script, at its own address, admitting every request until its door goes live (#784)', () => {
+  it('deploys TEST’s copy of it behind its script, at its own address, admitting only requests its door sends (#784 AC4)', () => {
     expect(resolve('holding-test')).toEqual({
       worker: {
         name: 'yawelo-idle-holding-test',
@@ -96,7 +96,11 @@ describe('the site Worker’s cf config (#1238)', () => {
         workersDev: true,
         previewUrls: false,
         assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
-        env: { ASSETS: { type: 'assets' }, DOOR_REQUIRED: text('false') },
+        env: {
+          ASSETS: { type: 'assets' },
+          DOOR_REQUIRED: text('true'),
+          DOOR_SECRET: { type: 'secret' },
+        },
       },
     });
   });
