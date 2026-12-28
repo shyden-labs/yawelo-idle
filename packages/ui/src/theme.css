@@ -48,6 +48,16 @@
   --gold: #d4af37;
 }
 
+/* Wide screens are read from further away: at 1920 px and up the body text
+   is 1.5rem (24 px), so its body height, ascender to descender, clears XAG
+   101's 18 px PC minimum (#323 AC9). Body height measured about 0.82 of the
+   font size on CI: 14 at 16 px (run 52213536472), 17 at 20.8 px. */
+@media (min-width: 1920px) {
+  :root {
+    --text-body: 1.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-quick: 0ms;
