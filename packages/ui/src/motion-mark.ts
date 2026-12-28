@@ -10,7 +10,7 @@ export function markMotion(
   settings: Pick<SettingsStore, 'subscribeMotion'>,
   root: { dataset: DOMStringMap },
 ): () => void {
-  void settings;
-  void root;
-  throw new Error('markMotion: not built yet (#144 AC2)');
+  return settings.subscribeMotion((motion) => {
+    root.dataset.motion = motion;
+  });
 }
