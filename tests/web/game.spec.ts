@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expectTouchTargets } from './targets';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -174,7 +175,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -194,6 +195,8 @@ for (const scheme of SCHEMES) {
     await expectFormFieldsAtLeast16px(page, 4);
     // Four radios, their four labels and the play button, measured 2026-12-28.
     await expectTapsDoNotZoom(page, 9);
+    // Four radios and the play button, measured 2026-12-28.
+    await expectTouchTargets(page, 'the first-launch screen', 5);
     await expectNoSidewaysScroll(page, courseQuestion);
     await expectLooksLikeItsPicture(
       page,
