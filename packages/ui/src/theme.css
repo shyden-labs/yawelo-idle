@@ -157,3 +157,8 @@ label {
     display: none;
   }
 }
+
+/* Planted for #323 AC4 red proof: removed in the next commit. */
+fieldset {
+  min-width: 400px;
+}
