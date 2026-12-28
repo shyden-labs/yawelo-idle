@@ -1,3 +1,4 @@
+import { cpus } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import {
   lateGameReturn,
@@ -101,7 +102,7 @@ describe('a late-game catch-up with Pemandu at 1 s (#297 AC3)', () => {
     }
     const fastest = Math.min(...costs);
     console.log(
-      `#297 AC3: a late-game 1 h catch-up took ${fastest.toFixed(2)} µs of this thread's CPU a purchase at its fastest of ${String(CATCH_UPS)} (${costs.map((c) => c.toFixed(1)).join(', ')})`,
+      `#297 AC3: a late-game 1 h catch-up took ${fastest.toFixed(2)} µs of this thread's CPU a purchase at its fastest of ${String(CATCH_UPS)} (${costs.map((c) => c.toFixed(1)).join(', ')}) on ${cpus()[0]?.model ?? 'an unnamed CPU'} (#1453)`,
     );
     expect(fastest).toBeLessThan(CEILING_US);
   });
