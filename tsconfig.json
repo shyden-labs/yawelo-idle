@@ -7,7 +7,9 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2023"],
+    // No DOM here: the root's Node files would see DOM's fetch and
+    // CryptoKey clash with Node's. tsconfig.dom.json adds it (#1471).
+    "lib": ["ES2023", "esnext.temporal"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
@@ -24,23 +26,9 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": [
-    "tests/**/*.ts",
-    "scripts/**/*.ts",
-    "tools/**/*.ts",
-    "eslint.core-determinism.ts",
-    "eslint.platform-only.ts",
-    "vitest.config.ts",
-    "vitest.pacing.config.ts",
-    "playwright.engines.config.ts",
-    "playwright.web.config.ts",
-    "playwright.site.config.ts"
-  ],
-  // The browser specs see the DOM, so they have their own project.
-  "exclude": [
-    "tests/web/**",
-    "tests/site/**",
-    "tests/engines/**",
-    "tests/prod-site/**"
-  ]
+  // A solution file (repo-template workers/front-door/tsconfig.json, after
+  // Vite's own template): it checks nothing itself; `npm run typecheck`
+  // checks each part with -p. tests/* extend these options.
+  "files": [],
+  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.dom.json" }]
 }

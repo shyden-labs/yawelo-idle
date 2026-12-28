@@ -1,0 +1,44 @@
+{
+  // The root files that load Playwright or Svelte, whose own type files name
+  // DOM types, so this project adds the DOM library (#1471, skipLibCheck off).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "esnext.temporal", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "playwright.engines.config.ts",
+    "playwright.prod-site.config.ts",
+    "playwright.site.config.ts",
+    "playwright.web.config.ts",
+    "scripts/capture-previews.ts",
+    "scripts/coverage-config.ts",
+    "scripts/coverage-provider.ts",
+    "scripts/coverage.ts",
+    "scripts/one-suite-check.ts",
+    "scripts/svelte-plugin.ts",
+    "tests/desktop-targets.ts",
+    "tests/press.ts",
+    "tests/guards/catalogue-text.test.ts",
+    "tests/guards/playwright-coverage.test.ts",
+    "tests/guards/raw-text.ts",
+    "tests/unit/capture-previews.test.ts",
+    "tests/unit/coverage-cli.test.ts",
+    "tests/unit/coverage-config.test.ts",
+    "tests/unit/cross-engine-harness.test.ts",
+    "tests/unit/desktop-targets.test.ts",
+    "tests/unit/guards-ci.test.ts",
+    "tests/unit/integration-ci.test.ts",
+    "tests/unit/one-suite-check.test.ts",
+    "tests/unit/press.test.ts",
+    "tests/unit/properties-ci.test.ts",
+    "tests/unit/raw-text.test.ts",
+    "tests/unit/setup.test.ts",
+    "tests/unit/web-e2e-harness.test.ts",
+    "vitest.config.ts",
+    "vitest.coverage.guards.config.ts",
+    "vitest.coverage.integration.config.ts",
+    "vitest.coverage.pacing.config.ts",
+    "vitest.coverage.properties.config.ts",
+    "vitest.coverage.unit.config.ts"
+  ]
+}
