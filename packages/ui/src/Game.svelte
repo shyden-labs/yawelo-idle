@@ -1,9 +1,13 @@
 <script lang="ts">
   // The game page's screens (#1415): the first-launch screen, with the
-  // break watch over it, speaking the language the screen speaks.
+  // break watch over it, speaking the language the screen speaks, and the
+  // Settings button over every screen (#144), whose dialog is fetched only
+  // when first opened, so it costs the first paint nothing (#123 AC4).
+  import type { Component } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import BreakWatch from './BreakWatch.svelte';
   import StartScreen from './StartScreen.svelte';
-  import type { UiLocale } from './i18n/catalogue';
+  import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
   import type { StartChoice } from './start';
 
@@ -16,19 +20,55 @@
     onlocale?: (locale: UiLocale) => void;
   }
 
+  interface DialogProps {
+    locale: UiLocale;
+    settings: SettingsStore;
+    onclose: () => void;
+  }
+
   const { locale: opening, settings, onstart, onlocale }: Props = $props();
 
   // StartScreen tells the language it speaks as it opens, so the watch
   // starts then, in that language, and follows each change.
   let spoken = $state<UiLocale | undefined>();
+  let SettingsDialog = $state<Component<DialogProps> | undefined>();
+  let settingsOpen = $state(false);
+  // Counts the dialog's closes: each one gives the keyboard back to the
+  // button (WAI-ARIA dialog pattern), never the first render.
+  let closes = $state(0);
 
   function told(next: UiLocale): void {
     spoken = next;
     onlocale?.(next);
   }
+
+  async function openSettings(): Promise<void> {
+    SettingsDialog ??= (await import('./SettingsDialog.svelte')).default;
+    settingsOpen = true;
+  }
+
+  function closeSettings(): void {
+    settingsOpen = false;
+    closes += 1;
+  }
+
+  const takeFocusBack: Attachment<HTMLButtonElement> = (button) => {
+    if (closes > 0) button.focus();
+  };
 </script>
 
 <StartScreen locale={opening} {onstart} onlocale={told} />
 {#if spoken !== undefined}
   <BreakWatch locale={spoken} {settings} />
+  <button
+    type="button"
+    class="settings-open"
+    {@attach takeFocusBack}
+    onclick={() => void openSettings()}
+  >
+    {t(spoken, 'settings.open')}
+  </button>
+  {#if settingsOpen && SettingsDialog}
+    <SettingsDialog locale={spoken} {settings} onclose={closeSettings} />
+  {/if}
 {/if}
