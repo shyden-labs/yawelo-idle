@@ -54,8 +54,6 @@ export const reportBody = z.strictObject({
   website: z.string().max(256),
 });
 
-export type ReportBody = z.infer<typeof reportBody>;
-
 /**
  * The largest report body read, in bytes: two texts of 1,000 code points sent
  * as escaped surrogate pairs (12 bytes each) are 24,000, and the rest is short.

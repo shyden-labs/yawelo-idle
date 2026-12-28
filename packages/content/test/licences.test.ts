@@ -29,11 +29,14 @@ const load = (json: unknown): CoursePack => {
 };
 
 const KINDS = [
+  'destinations',
+  'encounters',
   'lexicon',
   'grammarNodes',
   'cultureCards',
   'motifs',
   'story',
+  'currencies',
 ] as const;
 
 const item = (licence: string, source = 'original') => ({
@@ -189,7 +192,7 @@ describe('licenceChecks: every kind of a course, each with its population (AC3)'
     expect(found?.errors).toEqual([]);
   });
 
-  it('checks exactly the five content kinds, in order', () => {
+  it('checks exactly the eight content kinds, in order', () => {
     expect(licenceChecks(load(enId)).map((each) => each.name)).toEqual(
       KINDS.map((kind) => `licences: ${kind}`),
     );
@@ -218,7 +221,14 @@ describe('licenceChecks: every kind of a course, each with its population (AC3)'
 });
 
 describe('loadCourse: every content kind records its source and licence (AC3)', () => {
-  const kinds = ['grammarNodes', 'cultureCards', 'motifs', 'story'] as const;
+  const kinds = [
+    'destinations',
+    'encounters',
+    'grammarNodes',
+    'cultureCards',
+    'motifs',
+    'story',
+  ] as const;
   const cases = kinds.flatMap((kind) =>
     (['source', 'licence'] as const).map((field) => [kind, field] as const),
   );

@@ -33,6 +33,24 @@ import { isRecord } from './workflow-secrets';
 
 const WORKFLOWS = '.github/workflows';
 const DEPENDABOT = '.github/dependabot.yml';
+const LOCKFILE = '.github/workflows/actions.lock';
+
+/** GitHub's workflow lockfile, as `gh actions-lock` writes it (#1393). */
+interface Lockfile {
+  readonly workflows: Readonly<Record<string, readonly string[]>>;
+  readonly dependencies: Readonly<
+    Record<string, { readonly ref: string; readonly commit: string }>
+  >;
+}
+
+const lockfile = (): Lockfile => {
+  const doc: unknown = existsSync(LOCKFILE)
+    ? parse(readFileSync(LOCKFILE, 'utf8'))
+    : undefined;
+  return isRecord(doc) && isRecord(doc.workflows) && isRecord(doc.dependencies)
+    ? (doc as unknown as Lockfile)
+    : { workflows: {}, dependencies: {} };
+};
 
 const workflowFiles = () =>
   readdirSync(WORKFLOWS).filter(
@@ -129,30 +147,72 @@ describe('the CI supply chain is pinned', () => {
     expect(read.sort()).toEqual(parsedUses().sort());
   });
 
-  // GitHub's workflow lockfile (global rule 2026-12-07, Shyden's choice over
-  // SHA pins): each action names its exact version tag and
-  // .github/workflows/actions.lock holds the commit (`gh actions-lock`).
-  // A reusable workflow call is not in a lockfile (GitHub's lockfile docs),
-  // so repo-template's calls stay full SHAs with their version comment.
+  // Locked by GitHub's workflow lockfile (#1393; global rule 2026-12-07,
+  // Shyden chose it over SHA pins): each uses: names an exact version tag,
+  // and .github/workflows/actions.lock, written by `gh actions-lock`, holds
+  // the commit each tag resolved to, transitive actions included. A call to
+  // a reusable workflow is not in a lockfile (GitHub's lockfile docs: "It
+  // doesn't pin calls to reusable workflows"), so repo-template's calls are
+  // full commit SHAs with their version comment (repo-template docs/adopting.md).
   const isReusableCall = (text: string) => text.includes('/.github/workflows/');
-  const lockfile = () => readFileSync(join(WORKFLOWS, 'actions.lock'), 'utf8');
-
-  it('every action names an exact version tag that actions.lock pins for its workflow (#1219)', () => {
-    const lock = lockfile();
+  it('every third-party action names an exact version tag', () => {
     const loose = externalUses()
       .filter(({ text }) => !isReusableCall(text))
-      .filter(({ where, text }) => {
-        const m = /uses:\s*([^@\s]+)@(v\d+\.\d+\.\d+)(?=\s|$)/.exec(text);
-        if (m === null) return true;
-        const [owner = '', repo = ''] = (m[1] ?? '').split('/');
-        const file = where.split(':')[0] ?? '';
-        const section =
-          lock.split(`'.github/workflows/${file}':`)[1]?.split(/\n {4}'/)[0] ??
-          '';
-        return !section.includes(`'${owner}/${repo}@${m[2] ?? ''}'`);
-      })
+      .filter(
+        ({ text }) =>
+          !/@v\d+\.\d+\.\d+$/.test(withoutYamlComments(text).trim()),
+      )
       .map(({ where, text }) => `${where} ${text}`);
-    expect(loose, 'an action not locked can be repointed under us').toEqual([]);
+
+    expect(
+      loose,
+      'the lockfile locks a tag; a SHA or a moving tag has no entry',
+    ).toEqual([]);
+  });
+
+  it.each(workflowFiles())(
+    'the lockfile lists exactly the actions %s names, each at its tag',
+    (file) => {
+      const named = [
+        ...new Set(
+          externalUses()
+            .filter(({ where }) => where.startsWith(`${file}:`))
+            .filter(({ text }) => !isReusableCall(text))
+            .map(
+              ({ text }) => text.match(/uses:\s*["']?([^\s"'#]+)/)?.[1] ?? text,
+            )
+            .map((uses) => {
+              const [path = '', tag = ''] = uses.split('@');
+              const [owner = '', repo = ''] = path.split('/');
+              return `${owner}/${repo}@${tag}`.toLowerCase();
+            }),
+        ),
+      ].sort();
+      const listed = (lockfile().workflows[`${WORKFLOWS}/${file}`] ?? [])
+        .map((entry) => entry.toLowerCase())
+        .sort();
+      expect(listed).toEqual(named);
+    },
+  );
+
+  it('the lockfile holds a full commit for every action it locks', () => {
+    const { dependencies } = lockfile();
+    const unlocked = Object.entries(dependencies)
+      .filter(([, { commit }]) => !/^sha1-[0-9a-f]{40}$/.test(commit))
+      .map(([action]) => action);
+    expect(Object.keys(dependencies).length).toBeGreaterThan(5);
+    expect(unlocked).toEqual([]);
+  });
+
+  it('the lockfile resolves every tag a workflow names', () => {
+    const { workflows, dependencies } = lockfile();
+    const resolved = new Set(
+      Object.keys(dependencies).map((key) => key.toLowerCase()),
+    );
+    const missing = [...new Set(Object.values(workflows).flat())].filter(
+      (entry) => !resolved.has(entry.toLowerCase()),
+    );
+    expect(missing).toEqual([]);
   });
 
   it('every reusable workflow call is a full commit SHA with its version comment (#1219)', () => {
@@ -609,6 +669,27 @@ describe('css-what carries the fixes for three advisories (#1233)', () => {
   it('every css-what in the lockfile is 8.1.0 or newer', () => {
     const tooOld = lockedVersionsOf('css-what').filter(
       ({ version }) => !atLeast(version, [8, 1, 0]),
+    );
+    expect(tooOld).toEqual([]);
+  });
+});
+
+describe.each([
+  // Six advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w,
+  // GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp) cover
+  // domutils 4.0.2 and older; svgo 4.1.0's css-select 6 still asks ^3, so
+  // package.json overrides it until svgo moves (#1284).
+  ['domutils', [4, 0, 3]],
+  // GHSA-67xj-gfww-g738 covers 7.0.0 up to 7.1.8 (Dependabot alert 34).
+  ['postcss-selector-parser', [7, 1, 8]],
+] as const)('%s carries its advisories’ fixes', (name, floor) => {
+  it('the lockfile installs it, so there is a version to check', () => {
+    expect(lockedVersionsOf(name).length).toBeGreaterThan(0);
+  });
+
+  it(`every copy in the lockfile is ${floor.join('.')} or newer`, () => {
+    const tooOld = lockedVersionsOf(name).filter(
+      ({ version }) => !atLeast(version, floor),
     );
     expect(tooOld).toEqual([]);
   });

@@ -4,8 +4,8 @@ import { HOOK_PATH, PRIVATE_PATHS, ROADMAP_PATHS, UNREADABLE } from './routes';
 
 /**
  * The production site Worker (#425 AC2, AC3), in-process: production runs it
- * only on the roadmap pages, `/api/*` and the webhook (apps/site/prod/
- * wrangler.jsonc), with no door, no game and no support form. Its Durable
+ * only on the roadmap pages, `/api/*` and the webhook (apps/site/
+ * cloudflare.config.ts), with no door, no game and no support form. Its Durable
  * Object and files are stand-ins; what is judged is the answer the Worker
  * builds for each path.
  */

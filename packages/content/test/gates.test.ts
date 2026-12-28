@@ -17,14 +17,17 @@ import {
  * nothing. Each is planted in the minimal pack, which passes them all.
  */
 
-type Kind = 'grammarNodes' | 'cultureCards' | 'motifs' | 'story';
+type Kind =
+  | 'destinations'
+  | 'encounters'
+  | 'grammarNodes'
+  | 'cultureCards'
+  | 'motifs'
+  | 'story';
 type Json = Record<string, unknown>;
 
 /** The minimal pack as JSON, the one item of a kind changed. */
-const packWith = (
-  kind: Kind | 'destinations' | 'encounters',
-  change: Json,
-): unknown => {
+const packWith = (kind: Kind, change: Json): unknown => {
   const items: readonly object[] = enId[kind];
   // Through JSON, so a field changed to undefined is a field left out.
   return JSON.parse(
@@ -57,6 +60,7 @@ const checkedReview = {
   ...review('claude-checked'),
   sources: ['kbbi:rumah', 'wiktionary:rumah'],
   backTranslation: 'house',
+  labelAudit: 'One sense.',
 };
 
 const TAGS = 'Encounter tags';
@@ -88,11 +92,21 @@ describe('every Encounter tag is carried by a word (#922 AC1)', () => {
 });
 
 const KINDS: readonly (readonly [Kind, string])[] = [
+  ['destinations', 'yogyakarta'],
+  ['encounters', 'market'],
   ['grammarNodes', 'ber-'],
   ['cultureCards', 'batik'],
   ['motifs', 'kawung'],
   ['story', 'arrival'],
 ];
+
+/** The kinds whose name a player reads. */
+const NAMED: ReadonlySet<Kind> = new Set([
+  'destinations',
+  'encounters',
+  'cultureCards',
+  'motifs',
+]);
 
 describe('every content kind carries a review block (#922 AC2)', () => {
   it.each(KINDS)('refuses %s with no block, naming %s', (kind, item) => {
@@ -127,6 +141,8 @@ describe('every content kind carries a review block (#922 AC2)', () => {
       ).toEqual([
         [kind, item, 'review.sources'],
         [kind, item, 'review.backTranslation'],
+        // A name is a label of three words or fewer (#110, #111).
+        ...(NAMED.has(kind) ? [[kind, item, 'review.labelAudit']] : []),
       ]);
     },
   );
@@ -145,7 +161,7 @@ describe('every reference resolves (#922 AC3)', () => {
     ['id-en', idEn],
   ])('passes %s, saying how many it judged', (_id, json) => {
     expect(check(json, REFERENCES).message).toBe(
-      'references: 9 judged, 0 refused',
+      'references: 12 judged, 0 refused',
     );
   });
 

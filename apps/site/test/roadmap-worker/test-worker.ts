@@ -1,8 +1,8 @@
 /**
- * The site Worker as the roadmap tests run it (#341), in wrangler's own
- * harness (#506): the real handler and the real `Roadmap`, with two test-only
- * changes no deploy has. Its config, wrangler.roadmap-test.jsonc, is held
- * equal to wrangler.jsonc but for name and main.
+ * The site Worker as the roadmap tests run it (#341), in
+ * Cloudflare's test server (#506, #1238): the real handler and the real `Roadmap`, with two test-only
+ * changes no deploy has. Its config is the site's `roadmap-test` mode, held
+ * equal to dev's by tests/unit/site-worker-config.test.ts.
  *
  * - Every `fetch` to api.github.com goes to the fake GitHub the test file runs
  *   in Node (`TEST_FAKE_GITHUB`, its address), carrying the address it was

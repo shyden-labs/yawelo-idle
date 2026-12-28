@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { DAY_MS } from '../src/clock';
 import { UNFOLD_FLAGS, type UnfoldFlag } from '../src/unfold';
 import { checkWalk, type Step } from '../test/unfold-laws';
@@ -52,9 +52,9 @@ describe('no flag ever turns off', () => {
   };
 
   for (const flag of UNFOLD_FLAGS)
-    it(`${flag} never turns off over random walks from a new game and from one near its goal`, () => {
+    it(`${flag} never turns off over random walks from a new game and from one near its goal`, async () => {
       let turnedOn = 0;
-      fc.assert(
+      await fc.assert(
         fc.property(
           fc.boolean(),
           fc.array(step, { minLength: 1, maxLength: 40 }),

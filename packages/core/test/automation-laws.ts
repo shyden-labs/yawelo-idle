@@ -11,7 +11,8 @@ import {
   type Rejection,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
+import { deepFreeze } from './deep-freeze';
 
 /**
  * Pemandu's course and games (#33), and what its purchases must satisfy:
@@ -26,7 +27,7 @@ import { initialState, type GameState } from '../src/state';
 
 export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
 
-export function destination(r: number, d: number): Destination {
+function destination(r: number, d: number): Destination {
   const id = `r${String(r)}-d${String(d)}`;
   return {
     id,
@@ -38,7 +39,7 @@ export function destination(r: number, d: number): Destination {
   };
 }
 
-export function region(r: number): Region {
+function region(r: number): Region {
   return {
     id: `r${String(r)}`,
     destinations: [0, 1, 2, 3].map((d) => destination(r, d)),
@@ -67,14 +68,6 @@ export const hollow: Course = {
   regions: [region(0), { ...region(1), destinations: [] }, region(2)],
 };
 
-export function deepFreeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    for (const child of Object.values(value)) deepFreeze(child);
-    Object.freeze(value);
-  }
-  return value;
-}
-
 export function tuple(x: number): NumTuple {
   return Num.toTuple(Num.from(x));
 }
@@ -91,17 +84,20 @@ export interface At {
 export function at(reached: number, opts: At = {}): GameState {
   const base = initialState(START, 1);
   const sim = simMs(opts.simMs ?? 0);
-  return deepFreeze({
-    ...base,
-    sim,
-    wall: wallMs(START + sim),
-    anchor: { sim: simMs(0), understanding: tuple(opts.held ?? 0) },
-    owned: opts.owned ?? {},
-    upgrades: opts.upgrades ?? {},
-    words: opts.words ?? {},
-    destination: reached,
-    reached,
-  });
+  return deepFreeze(
+    withSail(
+      {
+        ...base,
+        sim,
+        wall: wallMs(START + sim),
+        anchor: { sim: simMs(0), understanding: tuple(opts.held ?? 0) },
+        owned: opts.owned ?? {},
+        upgrades: opts.upgrades ?? {},
+        words: opts.words ?? {},
+      },
+      { own: { destination: reached, reached: reached } },
+    ),
+  );
 }
 
 export function ok(result: Result): GameState {
@@ -129,11 +125,7 @@ export function unitsOwned(state: GameState): number {
 }
 
 /** The reference: every tick in (anchor, sim + elapsed], one at a time. */
-export function tickByTick(
-  c: Course,
-  s: GameState,
-  elapsed: number,
-): GameState {
+function tickByTick(c: Course, s: GameState, elapsed: number): GameState {
   const until = s.sim + elapsed;
   const every = s.automation.intervalMs;
   let x = s;
@@ -144,7 +136,8 @@ export function tickByTick(
   ) {
     const here = { ...x, sim: t, wall: wallMs(x.wall + t - x.sim) };
     const id = bestPayback(c, here);
-    if (id !== undefined) x = ok(buyEncounter(c, here, id, 1));
+    if (id !== undefined)
+      x = ok(buyEncounter(c, here, id, 1, 'boughtByPemandu'));
   }
   return { ...x, sim: simMs(until), wall: wallMs(s.wall + elapsed) };
 }

@@ -36,7 +36,7 @@ jobs:
       name: test
       url: https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev/
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -47,6 +47,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -64,11 +69,21 @@ jobs:
         run: npm run build:holding --workspace @yawelo-idle/site
       - name: Make its locked-down copy (crawlers blocked, noindex)
         run: node scripts/holding-dev.ts
+      - name: Build TEST's Worker from it
+        working-directory: apps/site
+        run: npx --no vite build --mode holding-test
       - name: Deploy TEST's holding page, tagged with this commit
+        working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/site/holding-test/wrangler.jsonc --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
+        run: npx --no cf deploy --prebuilt --mode holding-test --no-provision --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
+      # cf never clears a cron (#1306): TEST's Worker may run none.
+      - name: Check TEST's Worker runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-holding-test
 
   verify:
     needs: deploy
@@ -86,6 +101,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}

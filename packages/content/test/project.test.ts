@@ -150,7 +150,7 @@ describe('a reference that resolves to nothing is refused (#462 AC4)', () => {
     expect(
       refusal({
         ...pack,
-        regions: [...pack.regions, { id: 'bali' }],
+        regions: [...pack.regions, { id: 'bali', motifs: [] }],
         cardSets: pack.cardSets.map((set) => ({ ...set, region: 'bali' })),
       }),
     ).toEqual([

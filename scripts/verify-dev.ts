@@ -1,7 +1,7 @@
 /**
  * Verifies a dev deploy from the outside, the way a tester's browser sees it.
  *
- * `wrangler deploy` exiting 0 says an upload happened. It does not say the
+ * `cf deploy` exiting 0 says an upload happened. It does not say the
  * live URL serves THIS commit, that D1 answers, or that the origin still
  * requires its door (#1078 AC3) and so keeps the public out. Each of those is
  * checked here, CI standing in for the door with its secret:

@@ -10,7 +10,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import libCoverage from 'istanbul-lib-coverage';
 import type { CoverageMapData } from 'istanbul-lib-coverage';
 import {
@@ -18,8 +17,7 @@ import {
   coverageConfigFile,
   UNIT_BUCKET,
 } from './coverage-config.ts';
-import { WORKER_CONFIGS } from './worker-coverage-build.ts';
-import { buildKey } from '../tests/support/covered-harness.ts';
+import { CF_WORKERS, workerKey } from '../tests/support/worker-builds.ts';
 
 /**
  * The thresholds over the in-process suites, in percent: the figures CI
@@ -166,14 +164,10 @@ export function untestedScreens(
     });
 }
 
-const REPO = fileURLToPath(new URL('..', import.meta.url));
-
 /** Each folder under `coverage/` holding a suite's own report. */
 export const REPORT_PARTS: readonly string[] = [
   ...COVERAGE_SUITES.map(({ name }) => name),
-  ...WORKER_CONFIGS.map(
-    (config) => `worker-${buildKey(join(REPO, config), REPO)}`,
-  ),
+  ...CF_WORKERS.map((worker) => `worker-${workerKey(worker)}`),
 ];
 
 /**

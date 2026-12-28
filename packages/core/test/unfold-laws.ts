@@ -13,7 +13,7 @@ import {
   pickUpWord,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { unfold, type UnfoldFlag } from '../src/unfold';
 
 /**
@@ -33,7 +33,7 @@ export const TUTORIAL_MS = 240_000;
 export const GOAL_U = 2_120_000_000;
 export const GOAL_WORDS = 8;
 
-export function destination(d: number): Destination {
+function destination(d: number): Destination {
   return {
     id: `d${String(d)}`,
     lexicon: Array.from({ length: 12 }, (_, k) => ({
@@ -108,13 +108,12 @@ export function nearGoal(understanding: number): GameState {
 
 /** A game that has sailed once, its Understanding and words reset to none. */
 export function sailed(): GameState {
-  return {
-    ...holding(0),
-    destination: 1,
-    reached: 1,
-    stamps: 3,
-    stampsEarned: 3,
-  };
+  return withSail(
+    {
+      ...holding(0),
+    },
+    { held: 3, earned: 3, own: { destination: 1, reached: 1 } },
+  );
 }
 
 export type Step =
@@ -128,7 +127,7 @@ export type Step =
   | { readonly kind: 'sail' };
 
 /** The state after `s`, or `s` itself when the action is refused. */
-export function act(s: GameState, a: Step): GameState {
+function act(s: GameState, a: Step): GameState {
   const kept = (r: Result): GameState => (r.ok ? r.state : s);
   switch (a.kind) {
     case 'listen': {

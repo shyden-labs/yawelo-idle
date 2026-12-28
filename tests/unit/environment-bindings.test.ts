@@ -1,273 +1,95 @@
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  crossEnvironmentBindings,
-  namedEnvironments,
-  unjudgedKeys,
-  type EnvironmentBindings,
-} from './environment-bindings';
-import {
-  PROD_WRANGLER_CONFIGS,
-  TEST_WRANGLER_CONFIGS,
-  readDeployConfig,
-  WRANGLER_CONFIGS,
-} from './wrangler-configs';
+import doorConfig from '../../apps/door/cloudflare.config';
+import siteConfig from '../../apps/site/cloudflare.config';
+import syncConfig from '../../apps/sync-worker/cloudflare.config';
+import gameConfig from '../../apps/web/cloudflare.config';
 
 /**
- * #784 AC1(a): DEV and TEST will share one Cloudflare account, and a Worker
- * Editor can deploy a binding without any permission on what it binds, so no
- * environment may name another's D1, R2, KV or Worker. TEST holds testers' real
- * data, so DEV bound to TEST counts the same as DEV bound to PROD.
+ * #784 AC1(a): DEV and TEST share one Cloudflare account, and a Worker Editor
+ * can deploy a binding without any permission on what it binds, so no Worker
+ * may be bound to another environment's database, store or Worker. TEST holds
+ * testers' real data, so DEV bound to TEST counts the same as DEV bound to
+ * PROD. An environment is read from the name: `-dev`, `-test`, else production.
  */
-const ROOT = new URL('../..', import.meta.url).pathname;
-const FIXTURE = join(ROOT, 'tests/unit/fixtures/crossed-bindings.jsonc');
+interface Binding {
+  readonly type: string;
+  readonly name?: unknown;
+  readonly worker?: unknown;
+  readonly id?: unknown;
+}
+interface Worker {
+  readonly name: string;
+  readonly env?: Readonly<Record<string, Binding>>;
+}
 
-const worker = (
-  name: string,
-  bindings: Partial<EnvironmentBindings> = {},
-): EnvironmentBindings => ({
-  name,
-  d1_databases: [],
-  r2_buckets: [],
-  kv_namespaces: [],
-  services: [],
-  ...bindings,
-});
-const d1 = (database_name: string) => ({
-  d1_databases: [{ binding: 'DB', database_name }],
-});
-const r2 = (bucket_name: string) => ({
-  r2_buckets: [{ binding: 'MEDIA', bucket_name }],
-});
-const service = (name: string) => ({
-  services: [{ binding: 'OTHER', service: name }],
-});
+/** Bindings that reach nothing outside the Worker. */
+const INERT = new Set(['assets', 'secret', 'text', 'version-metadata']);
 
-describe('a Worker bound to its own environment (#784 AC1a)', () => {
-  it('passes a dev Worker on a dev database', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', d1('b-dev')))).toEqual([]);
-  });
-  it('passes a test Worker on a test database', () => {
-    expect(crossEnvironmentBindings(worker('a-test', d1('b-test')))).toEqual(
-      [],
-    );
-  });
-  it('passes a production Worker on a production database', () => {
-    expect(crossEnvironmentBindings(worker('a', d1('b')))).toEqual([]);
-  });
-  it('passes a dev Worker on a dev bucket', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', r2('b-dev')))).toEqual([]);
-  });
-  it('passes a dev Worker calling a dev Worker', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', service('b-dev')))).toEqual(
-      [],
-    );
-  });
-});
+const environmentOf = (name: string): string =>
+  /-(dev|test)$/.exec(name)?.[1] ?? 'production';
 
-describe('a Worker bound to another environment (#784 AC1a)', () => {
-  it('refuses dev on a test database, naming both', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', d1('b-test')))).toEqual([
-      'a-dev (dev): D1 b-test belongs to test',
-    ]);
+/** Each binding that reaches outside the Worker's environment, as a sentence. */
+function crossed({ name, env = {} }: Worker): string[] {
+  return Object.entries(env).flatMap(([key, binding]) => {
+    if (INERT.has(binding.type)) return [];
+    const target = binding.worker ?? binding.name;
+    // Bound by id alone, or of a kind with no name: unread is unjudged.
+    if (typeof target !== 'string')
+      return [`${name}: ${key} (${binding.type}) names nothing to judge`];
+    const tracked =
+      binding.id === undefined ? [] : [`${name}: ${key} carries a tracked id`];
+    return environmentOf(target) === environmentOf(name)
+      ? tracked
+      : [...tracked, `${name}: ${key} reaches ${target}`];
   });
-  it('refuses dev on a production database', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', d1('b')))).toEqual([
-      'a-dev (dev): D1 b belongs to production',
-    ]);
-  });
-  it('refuses test on a dev database', () => {
-    expect(crossEnvironmentBindings(worker('a-test', d1('b-dev')))).toEqual([
-      'a-test (test): D1 b-dev belongs to dev',
-    ]);
-  });
-  it('refuses test on a production database', () => {
-    expect(crossEnvironmentBindings(worker('a-test', d1('b')))).toEqual([
-      'a-test (test): D1 b belongs to production',
-    ]);
-  });
-  it('refuses production on a dev database', () => {
-    expect(crossEnvironmentBindings(worker('a', d1('b-dev')))).toEqual([
-      'a (production): D1 b-dev belongs to dev',
-    ]);
-  });
-  it('refuses production on a test database', () => {
-    expect(crossEnvironmentBindings(worker('a', d1('b-test')))).toEqual([
-      'a (production): D1 b-test belongs to test',
-    ]);
-  });
-  it('reads a name with -dev in its middle as production', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', d1('b-dev-copy')))).toEqual(
-      ['a-dev (dev): D1 b-dev-copy belongs to production'],
-    );
-  });
-  it('refuses dev on a test bucket', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', r2('b-test')))).toEqual([
-      'a-dev (dev): R2 b-test belongs to test',
-    ]);
-  });
-  it('refuses a preview bucket from another environment', () => {
-    expect(
-      crossEnvironmentBindings(
-        worker('a-dev', {
-          r2_buckets: [
-            {
-              binding: 'MEDIA',
-              bucket_name: 'b-dev',
-              preview_bucket_name: 'b',
-            },
-          ],
-        }),
-      ),
-    ).toEqual(['a-dev (dev): R2 b belongs to production']);
-  });
-  it('refuses dev calling a production Worker', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', service('b')))).toEqual([
-      'a-dev (dev): Worker b belongs to production',
-    ]);
-  });
-  it('reads a name ending -dev-hosts as production, the adapter retired (#1013)', () => {
-    expect(
-      crossEnvironmentBindings(worker('a-dev-hosts', service('b-dev'))),
-    ).toEqual(['a-dev-hosts (production): Worker b-dev belongs to dev']);
-  });
-  it('reports every crossed binding, not only the first', () => {
-    expect(
-      crossEnvironmentBindings(
-        worker('a-dev', { ...d1('b-test'), ...r2('c') }),
-      ),
-    ).toEqual([
-      'a-dev (dev): D1 b-test belongs to test',
-      'a-dev (dev): R2 c belongs to production',
-    ]);
+}
+
+const DEPLOYED = [
+  ['door', 'prod', doorConfig],
+  ['site', 'dev', siteConfig],
+  ['site', 'holding', siteConfig],
+  ['site', 'holding-test', siteConfig],
+  ['site', 'prod', siteConfig],
+  ['sync-worker', 'dev', syncConfig],
+  ['sync-worker', 'reserve', syncConfig],
+  ['web', 'dev', gameConfig],
+] as const;
+
+describe('every deployed Worker is bound to its own environment (#784 AC1a)', () => {
+  it.each(DEPLOYED)('apps/%s in mode %s', (_app, mode, config) => {
+    expect(crossed(config({ mode, isPreview: false }).worker)).toEqual([]);
   });
 });
 
-describe('a Durable Object hosted by another Worker (#784 AC1a)', () => {
-  const object = (script_name?: string) => ({
-    durable_objects: {
-      bindings: [{ name: 'ROOM', class_name: 'Room', script_name }],
-    },
+describe('a binding to another environment is found', () => {
+  const d1 = (name: string) => ({ DB: { type: 'd1', name } });
+  it.each<[string, Worker, string]>([
+    [
+      'a dev Worker on production’s database',
+      { name: 'a-dev', env: d1('b') },
+      'a-dev: DB reaches b',
+    ],
+    [
+      'a dev Worker on TEST’s database',
+      { name: 'a-dev', env: d1('b-test') },
+      'a-dev: DB reaches b-test',
+    ],
+    [
+      'a production Worker calling a dev one',
+      { name: 'a', env: { GAME: { type: 'worker', worker: 'b-dev' } } },
+      'a: GAME reaches b-dev',
+    ],
+    [
+      'a store bound by id alone',
+      { name: 'a-dev', env: { KV: { type: 'kv', id: 'x' } } },
+      'a-dev: KV (kv) names nothing to judge',
+    ],
+    [
+      'a database whose id is written in the config',
+      { name: 'a-dev', env: { DB: { type: 'd1', name: 'b-dev', id: 'x' } } },
+      'a-dev: DB carries a tracked id',
+    ],
+  ])('%s', (_case, worker, problem) => {
+    expect(crossed(worker)).toEqual([problem]);
   });
-  it('passes one hosted in its own environment', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', object('b-dev')))).toEqual(
-      [],
-    );
-  });
-  it('passes one hosted by the Worker itself', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', object()))).toEqual([]);
-  });
-  it('refuses one hosted in another environment', () => {
-    expect(crossEnvironmentBindings(worker('a-dev', object('b')))).toEqual([
-      'a-dev (dev): Worker b belongs to production',
-    ]);
-  });
-  it('throws on a Durable Object list that is not a list', () => {
-    expect(() =>
-      crossEnvironmentBindings(
-        worker('a-dev', { durable_objects: { bindings: {} } }),
-      ),
-    ).toThrow('a-dev: durable_objects.bindings is not a list');
-  });
-});
-
-describe('what the name cannot prove (#784 AC1a)', () => {
-  it('refuses a tracked database id, which could be any environment’s', () => {
-    expect(
-      crossEnvironmentBindings(
-        worker('a-dev', {
-          d1_databases: [
-            { binding: 'DB', database_name: 'b-dev', database_id: '1' },
-          ],
-        }),
-      ),
-    ).toEqual(['a-dev (dev): D1 b-dev carries a tracked database_id']);
-  });
-  it('refuses a tracked preview database id', () => {
-    expect(
-      crossEnvironmentBindings(
-        worker('a-dev', {
-          d1_databases: [
-            { binding: 'DB', database_name: 'b-dev', preview_database_id: '1' },
-          ],
-        }),
-      ),
-    ).toEqual(['a-dev (dev): D1 b-dev carries a tracked preview_database_id']);
-  });
-  it('refuses any KV namespace, since its config holds only an id', () => {
-    expect(
-      crossEnvironmentBindings(
-        worker('a-dev', { kv_namespaces: [{ binding: 'CACHE', id: '1' }] }),
-      ),
-    ).toEqual([
-      'a-dev (dev): KV CACHE is bound by id alone, so its environment cannot be read',
-    ]);
-  });
-  it('throws on a D1 entry with no name', () => {
-    expect(() =>
-      crossEnvironmentBindings(
-        worker('a-dev', { d1_databases: [{ binding: 'DB' }] }),
-      ),
-    ).toThrow('a-dev: d1_databases[0] has no database_name');
-  });
-  it('throws on an R2 entry with no name', () => {
-    expect(() =>
-      crossEnvironmentBindings(
-        worker('a-dev', { r2_buckets: [{ binding: 'MEDIA' }] }),
-      ),
-    ).toThrow('a-dev: r2_buckets[0] has no bucket_name');
-  });
-  it('throws on a service entry with no Worker name', () => {
-    expect(() =>
-      crossEnvironmentBindings(
-        worker('a-dev', { services: [{ binding: 'OTHER' }] }),
-      ),
-    ).toThrow('a-dev: services[0] has no service');
-  });
-  it('throws on a binding list that is not a list', () => {
-    expect(() =>
-      crossEnvironmentBindings(worker('a-dev', { r2_buckets: {} })),
-    ).toThrow('a-dev: r2_buckets is not a list');
-  });
-  it('reads no binding list as empty, as wrangler reads it', () => {
-    expect(
-      crossEnvironmentBindings(worker('a-dev', { services: undefined })),
-    ).toEqual([]);
-  });
-});
-
-describe('the configs as wrangler reads them (#784 AC1a)', () => {
-  it('judges D1, R2 and KV through the real reader', () => {
-    expect(crossEnvironmentBindings(readDeployConfig(FIXTURE))).toEqual([
-      'yawelo-idle-fixture-dev (dev): D1 yawelo-idle-test belongs to test',
-      'yawelo-idle-fixture-dev (dev): R2 yawelo-idle-media belongs to production',
-      'yawelo-idle-fixture-dev (dev): KV CACHE is bound by id alone, so its environment cannot be read',
-    ]);
-  });
-  it('names a config key the guard has no rule for', () => {
-    expect(unjudgedKeys(FIXTURE)).toEqual(['hyperdrive']);
-  });
-  it('finds a named environment, which the reader drops', () => {
-    expect(namedEnvironments(FIXTURE)).toEqual(['production']);
-  });
-});
-
-describe('every deploy config in the repo (#784 AC1a)', () => {
-  for (const file of [
-    ...WRANGLER_CONFIGS,
-    ...TEST_WRANGLER_CONFIGS,
-    ...PROD_WRANGLER_CONFIGS,
-  ]) {
-    it(`${file} crosses no environment`, () => {
-      expect(
-        crossEnvironmentBindings(readDeployConfig(join(ROOT, file))),
-      ).toEqual([]);
-    });
-    it(`${file} has only config keys the guard has a rule for`, () => {
-      expect(unjudgedKeys(join(ROOT, file))).toEqual([]);
-    });
-    it(`${file} has no named environment, whose bindings would go unjudged`, () => {
-      expect(namedEnvironments(join(ROOT, file))).toEqual([]);
-    });
-  }
 });

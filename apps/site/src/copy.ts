@@ -20,7 +20,7 @@ import type { LegalLocale, LegalPage, Locale, LocalisedPage } from './i18n';
  * Until then both locales carry this English: dev is behind its door and
  * production waits for #830. `{n}` and `{points}` are filled in by the page.
  */
-export interface VoyageCopy {
+interface VoyageCopy {
   intro: string;
   /** What "launch" means (#830). */
   launch: string;
@@ -56,7 +56,7 @@ export interface VoyageCopy {
 }
 
 /** The roadmap's summary (#828): placeholders until #830's approved copy. */
-export interface SummaryCopy {
+interface SummaryCopy {
   heading: string;
   byTickets: string;
   byEffort: string;
@@ -132,7 +132,7 @@ const VOYAGE_PLACEHOLDER: VoyageCopy = {
 };
 
 /** The voyage map's words (#1068): `{percent}` and `{year}` are filled by `fill`. */
-export interface MapCopy {
+interface MapCopy {
   label: string;
   done: string;
   underWay: string;
@@ -173,7 +173,7 @@ export interface Copy {
 }
 
 /** The support and ticket pages' own words around ShyDesk's piece (#860). */
-export interface SupportCopy {
+interface SupportCopy {
   intro: string;
   /** Shown when ShyDesk's piece did not load. */
   failed: string;
@@ -360,6 +360,12 @@ To stop abuse, the game's server counts requests. Requests made without a device
 ## Cookies and analytics
 
 This site sets no cookies. The only thing it loads from another website is Cloudflare Web Analytics' counting script, which counts visits: the page, the referring site, the country, and the device, browser and operating system. It uses no cookies or local storage and does not fingerprint you.
+
+## Support requests
+
+A request sent through the support form holds your email address, the subject, the category, any other details the form asks for, your messages, and any photos or videos you attach. It is handled by ShyDesk, Shyden Labs' support system, and stored with Cloudflare in its Asia-Pacific region. Replies are sent through Sparked Host's mail server. Cloudflare keeps its own logs of the form's requests (internet address, browser and approximate location) for 3 days, and the counts that stop spam are deleted after an hour.
+
+Messages and your email address are kept for 365 days after the request is closed, and photos and videos for 30 days. They may be kept longer when the law requires it. After that, only a record without the text stays: the request's number, product, type, status and dates, kept where a report, a decision, an appeal or a legal duty depends on it.
 `),
     },
   },
@@ -406,6 +412,12 @@ Untuk mencegah penyalahgunaan, server permainan ini menghitung permintaan. Permi
 ## Cookie dan analitik
 
 Situs ini tidak memasang cookie. Satu-satunya yang dimuat dari situs web lain adalah skrip penghitung Cloudflare Web Analytics, yang menghitung kunjungan: halaman, situs perujuk, negara, serta perangkat, peramban, dan sistem operasi. Skrip ini tidak menggunakan cookie atau penyimpanan lokal dan tidak melakukan sidik jari (fingerprinting) terhadap Anda.
+
+## Permintaan bantuan
+
+Permintaan yang dikirim melalui formulir bantuan memuat alamat email Anda, subjek, kategori, rincian lain yang diminta formulir, pesan Anda, serta foto atau video yang Anda lampirkan. Permintaan ini ditangani oleh ShyDesk, sistem bantuan Shyden Labs, dan disimpan di Cloudflare di wilayah Asia-Pasifiknya. Balasan dikirim melalui server email Sparked Host. Cloudflare menyimpan lognya sendiri atas permintaan ke formulir (alamat internet, peramban, dan perkiraan lokasi) selama 3 hari, dan hitungan yang mencegah spam dihapus setelah satu jam.
+
+Pesan dan alamat email Anda disimpan selama 365 hari setelah permintaan ditutup, sedangkan foto dan video selama 30 hari. Semuanya dapat disimpan lebih lama jika diwajibkan oleh hukum. Setelah itu, yang tetap tersimpan hanya catatan yang tidak memuat teks permintaan: nomor permintaan, produk, jenis, status, dan tanggal, yang disimpan jika masih diperlukan untuk suatu laporan, keputusan, banding, atau kewajiban hukum.
 `),
     },
   },

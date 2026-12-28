@@ -157,7 +157,7 @@ export async function readBack(
 const SHARED = join(homedir(), '.config', 'shyden');
 
 /** Where every project on this machine keeps the ledger and lock. */
-export const MACHINE_PATHS: LedgerPaths = {
+const MACHINE_PATHS: LedgerPaths = {
   ledger: join(SHARED, 'google-translate-ledger.json'),
   lock: join(SHARED, 'google-translate.lock'),
 };

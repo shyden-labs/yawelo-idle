@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { DAY_MS } from '../src/clock';
 import { checkHistory } from '../test/review-laws';
 
@@ -10,8 +10,8 @@ import { checkHistory } from '../test/review-laws';
  */
 
 describe('review', () => {
-  it('never lowers a rank on a correct answer, over random review histories', () => {
-    fc.assert(
+  it('never lowers a rank on a correct answer, over random review histories', async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

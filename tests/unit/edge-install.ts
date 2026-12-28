@@ -5,11 +5,11 @@ import { runOf } from './workflow-steps';
  * As root, git refuses a workspace the runner's own user checked out ("not in
  * a git directory", PR #1054's first run), and npm ci's `prepare` runs git.
  */
-export const SAFE_WORKSPACE =
+const SAFE_WORKSPACE =
   'git config --global --add safe.directory "$GITHUB_WORKSPACE"';
 
 /** The one command that installs Edge, the browser Playwright's image lacks. */
-export const EDGE_INSTALL = 'npx --no playwright install --with-deps msedge';
+const EDGE_INSTALL = 'npx --no playwright install --with-deps msedge';
 
 /**
  * The browsers job's form (#1136): no `--with-deps`. In run 45770365466 that

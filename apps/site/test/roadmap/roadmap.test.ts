@@ -14,7 +14,7 @@ import { roadmapWorld, type RoadmapWorld } from './harness';
 
 /**
  * The `Roadmap` Durable Object (#341, spec §5.2 items 3–6), driven over RPC
- * in wrangler's harness (#506) with its clock replaced, against the fake
+ * in Cloudflare's test server (#506) with its clock replaced, against the fake
  * GitHub serving the shared board fixture. Each test takes a Durable Object
  * of its own.
  */
@@ -100,8 +100,8 @@ const T0 = Date.now();
 let count = 0;
 const fresh = async (): Promise<RoadmapStub> => {
   const env = await world.server
-    .getWorker<{ ROADMAP: { getByName(name: string): RoadmapStub } }>()
-    .getEnv();
+    .getWorker()
+    .getEnv<{ ROADMAP: { getByName(name: string): RoadmapStub } }>();
   return env.ROADMAP.getByName(`roadmap-test-${String((count += 1))}`);
 };
 
@@ -963,6 +963,34 @@ describe('reading on visit (#1074)', () => {
     expect(served).toMatchObject({ stale: true });
     expect((await boardReads()) - before).toBe(1);
     expect(health.lastCheckAt).toBe(new Date(T0 + 60_000).toISOString());
+  });
+
+  // A ticket moved seconds after a deploy: the webhook's read by the new
+  // version is no check, so the first visit still makes one (#1279).
+  it('checks on the first visit after a deploy, even when a webhook was read first', async () => {
+    const stub = await fresh();
+    await inRoadmap((r) => r.check(), stub);
+    await stub.setVersion('the next deploy');
+    const before = await boardReads();
+    const { first, reads, health, second } = await inRoadmap(
+      async (r, clock) => {
+        clock.at += 6_000;
+        await r.changed(null);
+        clock.at += 10_000;
+        const first = await r.snapshot();
+        await r.settled();
+        const reads = (await boardReads()) - before;
+        const health = await r.health();
+        clock.at += 60_000;
+        return { first, reads, health, second: await r.snapshot() };
+      },
+      stub,
+    );
+    expect(first).toMatchObject({ stale: true });
+    expect(reads).toBe(2);
+    expect(health.lastCheckAt).toBe(new Date(T0 + 16_000).toISOString());
+    // Checked by this version now, so the next visit starts nothing.
+    expect(second).toMatchObject({ stale: false });
   });
 
   // A failing GitHub must not let every visitor start a read (security

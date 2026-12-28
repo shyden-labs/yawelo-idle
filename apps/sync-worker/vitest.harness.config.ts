@@ -1,14 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
 /**
- * The sync Worker's harness tests (#506). They run in Node and drive
- * wrangler's test harness, which builds src/index.ts from the real
- * wrangler.jsonc and serves it on the workerd wrangler deploys with, against
+ * The sync Worker's suites (#506). They run in Node and drive Cloudflare's
+ * test server, which serves what `cf build` built from the real
+ * cloudflare.config.ts (#1238, scripts/build-workers.ts) on workerd, against
  * a real local D1 (spec §12.4). Every case runs inside workerd: the ones that
- * need an environment no deploy has go to a test-only wrapper Worker in the
- * same harness (wrangler.injected.jsonc), held equal to wrangler.jsonc but for
- * its name and entry point, so no test passes against a binding the deployed
- * Worker does not have.
+ * need an environment no deploy has go to a test-only wrapper Worker, the
+ * config's `injected` mode.
  */
 export default defineConfig({
   test: {

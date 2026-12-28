@@ -4,7 +4,7 @@
  *     ROADMAP_WEBHOOK_SECRET=… ROADMAP_APP_KEY=… DEV_DOOR_SECRET=… \
  *       node scripts/dev-secrets.ts
  *
- * The deploy then runs `wrangler deploy --secrets-file <path>`, which uploads
+ * The deploy then runs `cf deploy --secrets-file <path>`, which uploads
  * them with the Worker version itself. Each is kept in one place, a `dev`
  * environment secret (SOURCES); nobody types one into Cloudflare, and a
  * Worker created under a new name gets them on its first deploy. The file's

@@ -2,8 +2,10 @@
 /**
  * Every page's frame: the language, the development strip (website spec §3
  * item 1), the language switcher, the `hreflang` alternates and the commit
- * stamp the dev deploy reads back (scripts/verify-dev.ts).
+ * stamp the dev deploy reads back (scripts/verify-dev.ts), and the look of
+ * every page on it, light or dark by the visitor's setting (#1249).
  */
+import '../styles/base.css';
 import { COPY } from '../copy';
 import {
   alternates,
@@ -13,6 +15,7 @@ import {
   type Locale,
   type Page,
 } from '../i18n';
+import { previewTags } from '../preview';
 
 interface Props {
   locale: Locale;
@@ -41,6 +44,12 @@ const switchable = page === undefined || localesOf(page).includes(other);
       alternates(page).map(({ hreflang, href }) => (
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))}
+    {page !== undefined &&
+      previewTags({ locale, page, title }).map(
+        ({ attribute, key, content }) => (
+          <meta {...{ [attribute]: key }} content={content} />
+        ),
+      )}
   </head>
   <body>
     <p class="dev-strip" data-dev-strip>

@@ -25,7 +25,10 @@ import { describe, expect, it } from 'vitest';
  * Read from the build on disk (`npm run test` builds first).
  */
 
-const DIST = new URL('../dist/', import.meta.url);
+const DIST = new URL(
+  '../.cloudflare/output/v1/workers/default/assets/',
+  import.meta.url,
+);
 const CEILING_GZIP_BYTES = 20_000;
 
 const shell = (): string =>

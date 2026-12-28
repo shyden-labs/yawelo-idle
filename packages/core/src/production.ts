@@ -501,7 +501,7 @@ function rateBook(course: Course, state: GameState): RateBook {
     () => new Map<number, Map<number, RateBook>>(),
   );
   const byStamps = within(bySkew, skew, () => new Map<number, RateBook>());
-  let book = byStamps.get(state.stampsEarned);
+  let book = byStamps.get(state.layers.sail.earned);
   if (book === undefined) {
     const held = heldCards(course, state);
     book = {
@@ -512,7 +512,7 @@ function rateBook(course: Course, state: GameState): RateBook {
       contexts: new Map(),
       edge: undefined,
     };
-    byStamps.set(state.stampsEarned, book);
+    byStamps.set(state.layers.sail.earned, book);
   }
   return book;
 }

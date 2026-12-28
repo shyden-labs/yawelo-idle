@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   caseOf,
   checkGridScan,
@@ -59,8 +59,8 @@ const arbCase: fc.Arbitrary<Case> = fc
   .map((r) => caseOf(r));
 
 describe('firstHolding: the first tick of a grid where a monotone test holds', () => {
-  it('equals a scan of the grid for any threshold and guess', () => {
-    fc.assert(
+  it('equals a scan of the grid for any threshold and guess', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 50 }),
         fc.integer({ min: 0, max: 60 }),
@@ -97,7 +97,7 @@ describe('nextPurchaseTick (AC3)', () => {
    * minimums: the count before #474 cut it to 500 to fit the unit limit
    * (#543).
    */
-  function solve(): Reached {
+  async function solve(): Promise<Reached> {
     if (solved !== undefined) return solved;
     const seen: Reached = {
       none: 0,
@@ -106,7 +106,7 @@ describe('nextPurchaseTick (AC3)', () => {
       laterSegment: 0,
       atUntil: 0,
     };
-    fc.assert(
+    await fc.assert(
       fc.property(arbCase, (c) => {
         const where = checkNextPurchase(c);
         seen.none += Number(where.none);
@@ -121,7 +121,7 @@ describe('nextPurchaseTick (AC3)', () => {
     return seen;
   }
 
-  it('equals a tick-by-tick scan over 10,000 generated states, checking at most one more tick than it walks segments', () => {
-    expect(Object.keys(solve())).toEqual([...REACHED]);
+  it('equals a tick-by-tick scan over 10,000 generated states, checking at most one more tick than it walks segments', async () => {
+    expect(Object.keys(await solve())).toEqual([...REACHED]);
   });
 });

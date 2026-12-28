@@ -8,7 +8,7 @@ import type { Gh } from './board-progress.ts';
 import { entries, isRecord } from './gh-reads.ts';
 
 /** Who every daily check's issue is assigned to. */
-export const ASSIGNEE = 'ShydenMcM';
+const ASSIGNEE = 'ShydenMcM';
 
 const message = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);

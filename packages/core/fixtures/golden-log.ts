@@ -190,7 +190,7 @@ const STEPS = [
  * reviews answered or purchase passes made so far in this open when that step
  * is `review` or `pass` (0 otherwise), and when the open ends.
  */
-export interface OpenStep {
+interface OpenStep {
   readonly next: (typeof STEPS)[number];
   readonly count: number;
   readonly end: number;
@@ -528,7 +528,12 @@ class Player {
     }
     const word = Object.keys(this.state.words)[0];
     if (word !== undefined && this.float() < 0.2) {
-      this.try((s) => ({ type: 'answerPractice', ...s, itemId: word }));
+      this.try((s) => ({
+        type: 'answerPractice',
+        ...s,
+        itemId: word,
+        correct: s.seq % 4 !== 0,
+      }));
     }
   }
 
@@ -553,7 +558,12 @@ class Player {
         );
         const itemId = notDue?.[0] ?? 'noSuchWord';
         this.send(
-          { ...this.stamp(), type: 'answerPractice', itemId: 'noSuchWord' },
+          {
+            ...this.stamp(),
+            type: 'answerPractice',
+            itemId: 'noSuchWord',
+            correct: true,
+          },
           true,
         );
         this.send(

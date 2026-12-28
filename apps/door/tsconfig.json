@@ -1,6 +1,6 @@
 {
   // The door's harness tests and their config: they run in Node and start
-  // Workers with wrangler. The Worker itself is worker/tsconfig.json.
+  // the built Workers. The Worker itself is worker/tsconfig.json.
   "compilerOptions": {
     "erasableSyntaxOnly": true,
     "target": "ES2024",

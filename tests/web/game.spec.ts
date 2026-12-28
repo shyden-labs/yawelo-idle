@@ -1,0 +1,181 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/**
+ * The game at /play/game/ (#127), which DEV serves and TEST and production
+ * do not: its first-launch screen, driven by real clicks, in each colour
+ * scheme. The page's own language, `<html lang>`, follows the language the
+ * screen speaks at once, so a screen reader reads it in that language
+ * (AC1, AC3). The choice is kept, so a reload opens in the language
+ * chosen (AC1).
+ */
+
+const SCHEMES = ['light', 'dark'] as const;
+
+/** Every console error and page error, from the moment the page opens. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
+
+async function expectAxeClean(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.map(({ id, nodes }) => `${id}: ${String(nodes.length)}`),
+  ).toEqual([]);
+}
+
+/**
+ * Whether this browser's IndexedDB holds the first-launch choice (the
+ * platform's `yawelo-idle` database, `kv` store), read through Playwright's
+ * own snapshot of the context's storage, as text (the snapshot's field
+ * shares its name with the host's database, which only the platform
+ * package may reach, #124).
+ */
+async function choiceKept(page: Page): Promise<boolean> {
+  const snapshot = JSON.stringify(
+    await page.context().storageState({ indexedDB: true }),
+  );
+  return (
+    snapshot.includes('"name":"yawelo-idle"') &&
+    snapshot.includes('"key":"start-choice"')
+  );
+}
+
+/**
+ * No sideways scroll, from the narrowest phone to a desktop (#127's
+ * definition of done), each width set and the page reloaded, as the shell's
+ * journey does; the viewport is put back afterwards.
+ */
+async function expectNoSidewaysScroll(
+  page: Page,
+  shown: Locator,
+): Promise<void> {
+  const size = page.viewportSize();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    await expect.soft(shown).toBeVisible();
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `sideways scroll at ${String(width)} px`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
+  if (size !== null) await page.setViewportSize(size);
+  await page.reload();
+  // The game mounts after its storage reads, after load (apps/web/src/game.ts):
+  // wait for the screen, or a picture taken next may catch a blank page (#1445).
+  await expect(shown).toBeVisible();
+}
+
+/**
+ * The first-launch screen against its picture, kept per platform and
+ * browser in `pictures/start-screen/<platform>/<browser>/`, as the token
+ * sheet's are (#125): same browser, same container, so only antialiasing
+ * may differ, a little.
+ *
+ * On WebKit, Playwright adds an empty `<style>` to the page before every
+ * screenshot, to keep animations in step (playwright-core's screenshotter,
+ * `syncAnimations`, whatever the options), and the game's Content Security
+ * Policy refuses it, as it should (PR #1440's first run: 4 refusals in each
+ * WebKit test, none elsewhere). That one refusal, made while a picture is
+ * taken, is the test tool's and is dropped; every other error still counts.
+ */
+const SCREENSHOT_STYLE_REFUSED =
+  "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' appears in neither the style-src directive nor the default-src directive of the Content Security Policy.";
+
+async function expectLooksLikeItsPicture(
+  page: Page,
+  errors: string[],
+  projectName: string,
+  name: string,
+): Promise<void> {
+  const before = errors.length;
+  await expect
+    .soft(page)
+    .toHaveScreenshot(
+      ['start-screen', process.platform, projectName, `${name}.png`],
+      { threshold: 0.1, maxDiffPixelRatio: 0.001 },
+    );
+  const during = errors.splice(before);
+  errors.push(
+    ...(projectName === 'webkit'
+      ? during.filter((error) => error !== SCREENSHOT_STYLE_REFUSED)
+      : during),
+  );
+}
+
+for (const scheme of SCHEMES) {
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    const errors = collectErrors(page);
+    await page.goto('/play/game/');
+
+    const html = page.locator('html');
+    const courseQuestion = page.locator('fieldset legend').first();
+    const play = page.getByRole('button');
+
+    await expect(courseQuestion).toBeVisible();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
+    await expect(play).toBeDisabled();
+    await expectAxeClean(page);
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectLooksLikeItsPicture(
+      page,
+      errors,
+      testInfo.project.name,
+      `${scheme}-en`,
+    );
+
+    // The id-en course: the screen, and the page, turn Indonesian.
+    await page.getByLabel('Learn English').click();
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expect(html).toHaveAttribute('lang', 'id');
+    await expect(play).toBeEnabled();
+    await expectAxeClean(page);
+
+    // English picked as the game's language: back to English at once.
+    await page.getByLabel('English', { exact: true }).click();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
+
+    // Indonesian picked, then play: the choice is kept in this browser.
+    await page.getByLabel('Bahasa Indonesia', { exact: true }).click();
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expect(html).toHaveAttribute('lang', 'id');
+
+    await play.click();
+    await expect(play).toBeDisabled();
+    await expect(html).toHaveAttribute('lang', 'id');
+    await expect.poll(() => choiceKept(page)).toBe(true);
+
+    // A later launch, in this English-speaking browser, opens in the
+    // language chosen (AC1).
+    await page.reload();
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expect(html).toHaveAttribute('lang', 'id');
+    await expectAxeClean(page);
+
+    // The Indonesian screen, whose words run longer, at every width too.
+    await expectNoSidewaysScroll(page, courseQuestion);
+    await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
+    await expectLooksLikeItsPicture(
+      page,
+      errors,
+      testInfo.project.name,
+      `${scheme}-id`,
+    );
+    expect(errors).toEqual([]);
+  });
+}

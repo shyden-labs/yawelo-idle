@@ -19,7 +19,7 @@ The global `~/.claude/CLAUDE.md` rules all apply here. This file adds what is sp
 ## Flow
 
 - `main` and `develop`. Each ticket gets its own branch, with a PR into `develop`, never directly into `main`. Every `develop` merge deploys the dev environment (web Worker + sync Worker + D1 dev) once the pipeline exists (milestone M0).
-- TDD: failing test first. Zero warnings policy. Dependabot targets `develop`. Actions are SHA-pinned.
+- TDD: failing test first. Zero warnings policy. Dependabot targets `develop`. Actions are named by their exact version tag and locked by `.github/workflows/actions.lock` (`gh actions-lock`, rerun after any `uses:` change; #1393, global rule 2026-12-07); the supply-chain unit tests fail a stale lockfile.
 - One test per case: a population known before the run is generated as one test each (`it.each`), rather than looped inside a test body. A style, with no guard (#795).
 - Write `Refs #N` in commit messages and PR bodies, never close/fix/resolve next to an issue number unless you mean it.
 - Pull requests into `develop` merge by squash alone (#679, Shyden 2026-10-18): a ruleset on `develop` allows no other method, and build-and-test's "Develop merges by squash only" step fails while it allows any other. The one squash commit is what lands, so a branch's own commits need not pass one by one. Pull requests into `main` (release cuts) keep merge commits.
@@ -54,9 +54,13 @@ The coming-soon site (`apps/site`, epic #331, spec `docs/superpowers/specs/2026-
 
 Every new player-facing story gets its board `Public title` when filed, and every new epic its `Public summary`: plain words for the public roadmap, which never shows a raw ticket title (#342, #826). A story without one is counted on the roadmap as behind-the-scenes work, not named. The roadmap groups stories by their `Parent issue`, the epic (R4), so a story is filed as a sub-issue of its epic.
 
+## Every screen
+
+Every screen works on every size the game ships to, from a 320 px phone to a 3440 px ultrawide, with 44 px targets and legible text: spec §8 "Every screen" (#323) is the contract.
+
 ## Stack (decided, spec §6)
 
-npm workspaces · TypeScript · Svelte 5 · Vite · Vitest + fast-check + Stryker · Playwright · break_infinity.js · ts-fsrs · Zod · Cloudflare Workers + D1 (`wrangler`) · Electron + steamworks.js · Capacitor.
+npm workspaces · TypeScript · Svelte 5 · Vite · Vitest + fast-check + Stryker · Playwright · break_infinity.js · ts-fsrs · Zod · Cloudflare Workers + D1 (`cf`) · Electron + steamworks.js · Capacitor.
 
 ## Content rule
 

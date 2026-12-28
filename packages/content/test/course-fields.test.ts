@@ -34,15 +34,30 @@ const refused = (json: unknown) => {
 
 const DAY = 86_400_000;
 
+describe('a destination’s arrival beat is one line (#111 AC4)', () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses %j', (beat) => {
+    expect(refused(withItem('destinations', { beat }))).toEqual([
+      ['destinations', 'yogyakarta', 'beat', 'bad value'],
+    ]);
+  });
+});
+
 describe('each field core reads is required (#462 AC1)', () => {
   it.each([
+    ['destinations', 'yogyakarta', 'name'],
+    ['destinations', 'yogyakarta', 'beat'],
     ['destinations', 'yogyakarta', 'region'],
     ['destinations', 'yogyakarta', 'lexicon'],
+    ['encounters', 'market', 'name'],
     ['encounters', 'market', 'region'],
     ['encounters', 'market', 'tags'],
     ['encounters', 'market', 'tier'],
     ['cardSets', 'crafts', 'region'],
     ['cardSets', 'crafts', 'bonus'],
+    ['cultureCards', 'batik', 'name'],
+    ['cultureCards', 'batik', 'kind'],
+    ['cultureCards', 'batik', 'fact'],
+    ['cultureCards', 'batik', 'sensitivity'],
     ['cultureCards', 'batik', 'region'],
     ['cultureCards', 'batik', 'setId'],
     ['cultureCards', 'batik', 'tags'],
@@ -65,6 +80,9 @@ describe('values core cannot play are refused (#462 AC1)', () => {
     ['a tier between rungs', 'encounters', 'market', 'tier', 1.5],
     ['an Encounter with no tags', 'encounters', 'market', 'tags', []],
     ['a card with no tags', 'cultureCards', 'batik', 'tags', []],
+    ['a card of no known kind', 'cultureCards', 'batik', 'kind', 'craft'],
+    ['a card fact of two lines', 'cultureCards', 'batik', 'fact', 'One.\nTwo.'],
+    ['a blank card fact', 'cultureCards', 'batik', 'fact', ' \t '],
     ['a set bonus of 0', 'cardSets', 'crafts', 'bonus', 0],
     ['a card bonus below 0', 'cultureCards', 'batik', 'bonus', -0.05],
     ['a grammar node with no roots', 'grammarNodes', 'ber-', 'roots', []],
@@ -102,5 +120,93 @@ describe('optional fields (#462 AC1)', () => {
     expect(
       refused(withItem('cultureCards', { festival: { windows } })),
     ).toEqual([]);
+  });
+});
+
+describe('a story line (#115)', () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses the text %j (AC2)', (text) => {
+    expect(refused(withItem('story', { text }))).toEqual([
+      ['story', 'arrival', 'text', 'bad value'],
+    ]);
+  });
+
+  it.each(['step', 'text'])('requires its %s', (field) => {
+    expect(refused(withItem('story', { [field]: undefined }))).toEqual([
+      ['story', 'arrival', field, 'bad value'],
+    ]);
+  });
+
+  it('refuses a step the first 30 minutes do not have (AC1)', () => {
+    expect(refused(withItem('story', { step: 'first-boss' }))).toEqual([
+      ['story', 'arrival', 'step', 'bad value'],
+    ]);
+  });
+
+  /** A claude-checked block with every piece of evidence but a label audit. */
+  const unaudited = {
+    status: 'claude-checked',
+    reviewer: 'claude',
+    reviewedAt: '2026-12-26T17:00:00Z',
+    notes: null,
+    sources: [
+      'https://en.wiktionary.org/wiki/x',
+      'https://id.wiktionary.org/wiki/x',
+    ],
+    backTranslation: 'Selamat datang di Jakarta.',
+    labelAudit: null,
+    history: [{ at: '2026-12-26T17:00:00Z', by: 'claude', change: 'checked' }],
+  };
+
+  it('needs a label audit when it is three words or fewer (AC5)', () => {
+    const short = { text: 'Welcome to Jakarta.', review: unaudited };
+    expect(refused(withItem('story', short))).toEqual([
+      ['story', 'arrival', 'review.labelAudit', 'bad value'],
+    ]);
+  });
+
+  it('needs none when it is four words or more (AC5)', () => {
+    const long = { text: 'Welcome to busy Jakarta.', review: unaudited };
+    expect(refused(withItem('story', long))).toEqual([]);
+  });
+});
+
+describe("a layer currency's name (#1368 AC5)", () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses the name %j', (name) => {
+    expect(refused(withItem('currencies', { name }))).toEqual([
+      ['currencies', 'souvenirs', 'name', 'bad value'],
+    ]);
+  });
+
+  it.each(['id', 'name'])('requires its %s', (field) => {
+    expect(refused(withItem('currencies', { [field]: undefined }))).toEqual([
+      ['currencies', field === 'id' ? '#0' : 'souvenirs', field, 'bad value'],
+    ]);
+  });
+
+  it('refuses a currency the game does not have', () => {
+    expect(refused(withItem('currencies', { id: 'gems' }))).toEqual([
+      ['currencies', 'gems', 'id', 'bad value'],
+    ]);
+  });
+
+  it('needs a label audit, as a name of three words or fewer', () => {
+    const unaudited = {
+      status: 'claude-checked',
+      reviewer: 'claude',
+      reviewedAt: '2026-12-27T10:00:00Z',
+      notes: null,
+      sources: [
+        'https://en.wiktionary.org/wiki/oleh-oleh',
+        'https://kbbi.kemendikdasmen.go.id/entri/oleh-oleh',
+      ],
+      backTranslation: 'Small gifts',
+      labelAudit: null,
+      history: [
+        { at: '2026-12-27T10:00:00Z', by: 'claude', change: 'checked' },
+      ],
+    };
+    expect(refused(withItem('currencies', { review: unaudited }))).toEqual([
+      ['currencies', 'souvenirs', 'review.labelAudit', 'bad value'],
+    ]);
   });
 });

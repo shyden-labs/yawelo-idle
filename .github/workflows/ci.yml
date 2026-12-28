@@ -8,11 +8,10 @@
 # deploy-dev.yml before each dev deploy, so develop never deploys a tree that
 # has not passed here.
 #
-# A docs-only change (HANDOVER.md and Markdown under docs/, #360) runs
-# checkout, install, Format and the unit suite; `classify` decides, and every
-# other step skips only on its `docs-only` verdict, so the required check
-# still reports and anything else runs in full. deploy-dev's call is a push,
-# which is always full (tests/unit/ci-fast-path.test.ts).
+# Every job and step runs on every pull request, documentation-only ones
+# included (#1364; Shyden 2026-12-07, repo-template's CI and environments
+# design retired #360's docs-only fast path): a check is green only if it ran
+# and passed (tests/unit/ci-runs-everything.test.ts).
 name: build-and-test
 # deploy-dev calls it until step 7; pull requests run the template checks in pull-request.yml (#1219).
 on:
@@ -35,15 +34,14 @@ jobs:
     # the digest pins it (both enforced by tests/unit/supply-chain.test.ts).
     # It runs as uid 1001, the runner's own user, as probed in run 36923761040.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --user 1001
     steps:
       # GitHub raises Dependabot security fixes against the default branch
       # only, and reads dependabot.yml and the issue forms from it, so it must
       # be the branch this gate guards (#460): develop, or main once main
-      # takes over from develop (repo-template v0.4.0, #1219). First, and
-      # outside the docs-only skips, so a wrong default fails every run in
-      # seconds.
+      # takes over from develop (repo-template v0.4.0, #1219). First, so a
+      # wrong default fails every run in seconds.
       - name: The default branch is develop or main
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -55,8 +53,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          # The commit and its parents: classify diffs HEAD^1..HEAD.
-          fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -64,14 +60,11 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Node's download, kept between runs under its exact version (#1118,
-      # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
-      # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@v6.1.0
-        timeout-minutes: 5
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
         with:
-          path: /__t/node/${{ steps.node.outputs.version }}
-          key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@v7.2.0
         timeout-minutes: 5
         with:
@@ -80,18 +73,13 @@ jobs:
       # Dates and language names come from Node's built-in ICU and CLDR, so the
       # run records which ones it used (#942 AC4).
       - name: Print Node's ICU and CLDR versions (#942)
-        run: node -p "'icu ' + process.versions.icu + ' cldr ' + process.versions.cldr"
-      - name: Classify the change as docs-only or full (#360)
-        id: classify
-        env:
-          EVENT: ${{ github.event_name }}
-        run: node scripts/ci-scope.ts
+        run: node -p '`icu ${process.versions.icu} cldr ${process.versions.cldr}`'
       # A pull request into develop merges by squash alone (#679, Shyden
       # 2026-10-18), so fetched floors go in as a normal commit and the commit
       # that lands is the tree this job judged. It reads the rules GitHub
       # applies to develop with the run's own token (they are public), needs
-      # no install, and runs on docs-only too: a ruleset can change between
-      # any two pull requests.
+      # no install, and runs on every pull request: a ruleset can change
+      # between any two.
       # develop's ruleset goes when main takes over (#1219), so the check
       # judges develop alone: a pull request into it, or a push to it.
       - name: Develop merges by squash only (#679)
@@ -104,7 +92,7 @@ jobs:
         run: scripts/fail-on-warnings.sh npm ci
       # Any advisory in the install fails the build unless scripts/npm-audit.ts
       # records it with a reason and an expiry (#720, #873). It runs on
-      # docs-only too: an advisory can land on any day.
+      # every pull request: an advisory can land on any day.
       - name: Audit (an advisory without a current exception fails it)
         run: node scripts/npm-audit.ts
       - name: Format
@@ -114,15 +102,14 @@ jobs:
       # svelte-check), in that order. This run is the proof the hook passes
       # clean code with the real tools, so the integration suite no longer
       # copies the repository to prove it (that case took 200-255 s of the
-      # Integration step's 5 minutes). Format also runs above, for docs-only.
+      # Integration step's 5 minutes).
       # CI has no ~/.claude test lock, so the hook runs straight through.
       - name: 'Pre-push hook, run as is: format, lint, typecheck (#1182)'
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: .githooks/pre-push
       - name: Unit tests
         run: npm run test:unit
-      # Tests that read or parse the whole repository (#475), docs-only
-      # changes included: some read every file. One measured limit.
+      # Tests that read or parse the whole repository (#475): some read every
+      # file. One measured limit.
       - name: Guards (whole-repo checks)
         timeout-minutes: 1
         run: npm run test:guards
@@ -142,7 +129,6 @@ jobs:
       # runs' times are on #1182.
       - name: Integration tests
         timeout-minutes: 5
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:integration
       # Every fast-check property at its count from before any cut to fit the
       # unit limit, drawing fresh cases on every run (#543). A red property is
@@ -150,7 +136,6 @@ jobs:
       # its first 3 runs, 2026-10-12).
       - name: Properties (every property at its full count)
         timeout-minutes: 1
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:properties
       # The personas play the real core and the spec's pacing targets are
       # checked (#35). AC7 asked for under 5 minutes; its one measured limit
@@ -158,13 +143,12 @@ jobs:
       - name: Pacing bots (under 2 minutes)
         id: pacing
         timeout-minutes: 2
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:pacing
       # Only after a pacing run that passed or failed: a step before it that
       # failed skips the suite, and an upload then would fail on a report
       # nothing wrote, a second red step that misleads (#353).
       - name: Upload the pacing report
-        if: ${{ !cancelled() && steps.classify.outputs.scope != 'docs-only' && (steps.pacing.outcome == 'success' || steps.pacing.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.pacing.outcome == 'success' || steps.pacing.outcome == 'failure') }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: pacing-report
@@ -176,28 +160,22 @@ jobs:
       # suite (2026-11-10), so 3 times the slowest is over 2 minutes: 3.
       - name: Worker tests (sync in workerd + local D1, site and game through the asset router, the roadmap in workerd)
         timeout-minutes: 3
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run test:worker
       - name: Build (a warning fails it)
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: scripts/fail-on-warnings.sh npm run build
       # No page built for production or either dev copy loads a file from a
       # free shared domain such as r2.dev, which Indonesian providers block
       # (#768). The holding page and its dev copy are built as deploy-dev.yml
       # builds them, then every built file is read.
       - name: Build the holding page
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: npm run build:holding --workspace @yawelo-idle/site
       - name: Make its dev copy
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: node scripts/holding-dev.ts
       - name: No built page loads from a free shared domain
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: node scripts/free-hosts.ts apps/site/dist apps/site/dist-holding apps/site/dist-holding-dev
       # No built page shows an email address or a mailto: link: support
       # requests come only through the support form (#1090).
       - name: No built page shows an email address
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: node scripts/no-email.ts
 
   # The browsers job lives in browsers.yml (#1219), called here for deploy-dev.
@@ -207,19 +185,17 @@ jobs:
   # Every suite pull-request CI runs, under coverage, one after another, in a
   # job of its own so the unit step above keeps coverage off (#728). It fails
   # below the overall thresholds in scripts/coverage.ts (#795), and is a
-  # required check, so like build-and-test it reports on a docs-only change
-  # without measuring.
+  # required check.
   coverage:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --user 1001
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -227,31 +203,21 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # Node's download, kept between runs under its exact version (#1118,
-      # shyden-labs/repo-template#224): a Dockerfile bump misses this cache,
-      # so the new version downloads. In a container the tool cache is /__t.
-      - uses: actions/cache@v6.1.0
-        timeout-minutes: 5
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
         with:
-          path: /__t/node/${{ steps.node.outputs.version }}
-          key: node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
       - uses: actions/setup-node@v7.2.0
         timeout-minutes: 5
         with:
           node-version: ${{ steps.node.outputs.version }}
           cache: 'npm'
-      - name: Classify the change as docs-only or full (#360)
-        id: classify
-        env:
-          EVENT: ${{ github.event_name }}
-        run: node scripts/ci-scope.ts
       - name: Install (a warning fails it)
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         run: scripts/fail-on-warnings.sh npm ci
       # The Worker suites run inside it too, and judge the Worker code (#1103).
       - name: Measure coverage (every suite pull-request CI runs, the Worker suites included)
         id: measure
-        if: ${{ steps.classify.outputs.scope != 'docs-only' }}
         timeout-minutes: 20
         run: npm run test:coverage
       # Only after a measure that ran: an upload after a skipped one would fail

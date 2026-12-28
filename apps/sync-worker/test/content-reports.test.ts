@@ -1,34 +1,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
-import { SECRETS, throughDoor } from './door';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
+import { throughDoor } from './door';
+import { migrated, SYNC } from './server';
 import { windowOf } from '../src/limit';
 
 /**
  * POST /v1/content-reports against real local D1 (#52 AC1 to AC4, AC6 to AC8;
  * design §B): the daily quota, the one open report per item, the rollback of a
  * refused report and the limit under concurrency, all measured, none assumed.
- * Served by wrangler's harness from the real wrangler.jsonc (#506). Each test
+ * Served by Cloudflare's test server from the real `cf` build (#506). Each test
  * uses its own install id, so tests share the database without meeting.
  */
-const ROOT = new URL('..', import.meta.url).pathname;
-
-const server = createTestHarness({
-  root: ROOT,
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: SECRETS,
-    },
-  ],
-});
+const server = createWorkerServer(SYNC);
 
 let db: D1Database;
 
 beforeAll(async () => {
-  await server.listen();
-  const worker = server.getWorker<Env>();
-  await worker.applyD1Migrations('DB');
-  db = (await worker.getEnv()).DB;
+  db = await migrated(server);
 });
 
 afterAll(async () => {

@@ -1,0 +1,127 @@
+/*
+ * The game's look (#125; spec §7): every colour, space, size and motion as a
+ * token, then the base rules that use them. Components name tokens and write
+ * no colour of their own. The game is dark in either system scheme.
+ *
+ * The bases and region shades are Shyden's (2026-11-16): batik dyes for
+ * learning Indonesian, a country's own colour for each region of learning
+ * English. England and the USA are lightened to 3:1 on navy, as that ruling
+ * allows. Accents mark and edge things; words are --ink, --ink-muted or
+ * --gold.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1026;
+  --surface: #171d3a;
+  --ink: #f4f1e6;
+  --ink-muted: #b9bdd0;
+  --gold: #f2c45a;
+  --line: #7c83a3;
+
+  --jawa-accent: #b5651d;
+  --bali-accent: #2e8b8b;
+  --sumatra-accent: #b03a2e;
+  --england-accent: #2c7d50;
+  --usa-accent: #4a6fa8;
+  --australia-accent: #c46a2b;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --radius-1: 0.25rem;
+  --radius-2: 0.75rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-title: 2rem;
+  --motif-strength: 0.2;
+  --motion-quick: 150ms;
+  --motion-slow: 400ms;
+}
+
+:root[data-course='id-en'] {
+  --bg: #0e1a33;
+  --surface: #1a2848;
+  --gold: #d4af37;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  color: var(--gold);
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+a {
+  color: var(--gold);
+}
+
+button,
+input,
+select,
+textarea {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  accent-color: var(--gold);
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Paper: light ground, dark ink, darker accents, and controls as outlines. */
+@media print {
+  :root,
+  :root[data-course='id-en'] {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --ink: #1a1a1a;
+    --ink-muted: #4d4d4d;
+    --gold: #6b4e00;
+    --line: #595959;
+
+    --jawa-accent: #8a4a12;
+    --bali-accent: #1f6666;
+    --sumatra-accent: #8f2c22;
+    --england-accent: #1f5e3b;
+    --usa-accent: #3b5b8c;
+    --australia-accent: #8f4a1a;
+  }
+
+  [data-screen-only] {
+    display: none;
+  }
+}

@@ -94,7 +94,7 @@ describe('resolves', () => {
     ['site §6.1', true],
     ['site §14', false],
     ['D2', true],
-    ['D19', false],
+    ['D99', false],
     ['W9', true],
     ['W17', true],
     ['W99', false],

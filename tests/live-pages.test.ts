@@ -72,6 +72,26 @@ describe('a dev page against its live page (#1173 AC3)', () => {
     expect(missingFromDev(LIVE, dev)).toEqual([]);
   });
 
+  it('matches a stylesheet whose name carries Astro 7.5’s scope hash, which differs between dev and live', () => {
+    const live = LIVE.replace(
+      STYLE,
+      '<link rel="stylesheet" href="/_astro/VoyageMap-6db8c48b.Ym0K-rua.css">',
+    );
+    const dev = LIVE.replace(
+      STYLE,
+      '<link rel="stylesheet" href="/_site/VoyageMap-b63f4237.Ym0K-rua.css">',
+    );
+    expect(missingFromDev(live, dev)).toEqual([]);
+  });
+
+  it('names a stylesheet with Astro 7.5’s scope hash that dev does not load', () => {
+    const live = LIVE.replace(
+      STYLE,
+      `${STYLE}<link rel="stylesheet" href="/_astro/VoyageMap-6db8c48b.Ym0K-rua.css">`,
+    );
+    expect(missingFromDev(live, LIVE)).toEqual(['stylesheet: VoyageMap']);
+  });
+
   it('names a dev page with no main part at all', () => {
     expect(missingFromDev(LIVE, '<html><body>Hi</body></html>')).toContain(
       'text: Yawelo Idle',

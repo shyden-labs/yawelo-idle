@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { instrumentWorker, lcovFrom } from '../../scripts/worker-coverage.ts';
 
 /**
- * #1093: a Worker run by wrangler's test harness is counted by an
+ * #1093: a Worker run by Cloudflare's test server is counted by an
  * istanbul-instrumented bundle, read over the harness's RPC. These tests run
  * the instrumented code in this process, with the runtime's WorkerEntrypoint
  * stood in, so nothing outside the test starts.

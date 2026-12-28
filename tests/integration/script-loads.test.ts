@@ -31,10 +31,10 @@ const SCRIPTS = [
   'scripts/board-progress.ts',
   'scripts/board-setup.ts',
   'scripts/build-content.ts',
-  'scripts/ci-scope.ts',
+  'scripts/build-workers.ts',
+  'scripts/capture-previews.ts',
   'scripts/content.ts',
   'scripts/coverage.ts',
-  'scripts/d1-binding.ts',
   'scripts/dependabot-check.ts',
   'scripts/dev-behind-develop.ts',
   'scripts/dev-secrets.ts',
@@ -51,6 +51,7 @@ const SCRIPTS = [
   'scripts/one-suite-check.ts',
   'scripts/prod-bundle-check.ts',
   'scripts/prod-version.ts',
+  'scripts/smoke-saves.ts',
   'scripts/sync-secrets.ts',
   'scripts/third-party-notices.ts',
   'scripts/token-reach.ts',
@@ -61,8 +62,8 @@ const SCRIPTS = [
   'scripts/verify-door.ts',
   'scripts/verify-prod.ts',
   'scripts/verify-roadmap.ts',
-  'scripts/worker-coverage-build.ts',
   'scripts/worker-coverage-report.ts',
+  'scripts/worker-schedules.ts',
 ] as const;
 
 describe('the scripts load under Node’s own loader (#391)', () => {

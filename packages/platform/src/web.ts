@@ -1,4 +1,10 @@
-import type { Outcome, Platform, PlatformStorage } from './platform';
+import { createWebAudio, type AudioHost } from './audio';
+import type {
+  Outcome,
+  Platform,
+  PlatformLifecycle,
+  PlatformStorage,
+} from './platform';
 
 /**
  * What the web platform reads from the browser, passed in so the unit tests
@@ -12,7 +18,12 @@ export interface WebHost {
   >;
   readonly window: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   readonly navigator: { readonly share?: (data: ShareData) => Promise<void> };
+  /** The Web Audio API and the files' addresses; gestures and visibility come from the document. */
+  readonly audio: Pick<AudioHost, 'createContext' | 'fetch' | 'url' | 'log'>;
 }
+
+/** The events that count as the player's first gesture (#290 AC2). */
+const GESTURES = ['pointerdown', 'keydown'] as const;
 
 const DATABASE = 'yawelo-idle';
 const STORE = 'kv';
@@ -95,6 +106,7 @@ function indexedDbStorage(indexedDB: IDBFactory): PlatformStorage {
 
 export function createWebPlatform(host: WebHost): Platform {
   const { document, window, navigator } = host;
+  const lifecycle = webLifecycle(document, window);
   return {
     storage: indexedDbStorage(host.indexedDB),
     notifications: {
@@ -117,32 +129,55 @@ export function createWebPlatform(host: WebHost): Platform {
       },
     },
     haptics: { pulse: () => NO_HAPTICS },
-    lifecycle: {
-      onVisibility(listener) {
-        let visible = document.visibilityState === 'visible';
-        const changed = (): void => {
-          const now = document.visibilityState === 'visible';
-          if (now === visible) return;
-          visible = now;
-          listener(now);
-        };
-        document.addEventListener('visibilitychange', changed);
+    lifecycle,
+    audio: createWebAudio({
+      ...host.audio,
+      onGesture(listener) {
+        for (const kind of GESTURES) document.addEventListener(kind, listener);
         return () => {
-          document.removeEventListener('visibilitychange', changed);
+          for (const kind of GESTURES)
+            document.removeEventListener(kind, listener);
         };
       },
-      onPageHide(listener) {
-        const hidden = (): void => {
-          listener();
-        };
-        window.addEventListener('pagehide', hidden);
-        return () => {
-          window.removeEventListener('pagehide', hidden);
-        };
-      },
+      onVisibility: (listener) => lifecycle.onVisibility(listener),
+    }),
+  };
+}
+
+function webLifecycle(
+  document: WebHost['document'],
+  window: WebHost['window'],
+): PlatformLifecycle {
+  return {
+    onVisibility(listener) {
+      let visible = document.visibilityState === 'visible';
+      const changed = (): void => {
+        const now = document.visibilityState === 'visible';
+        if (now === visible) return;
+        visible = now;
+        listener(now);
+      };
+      document.addEventListener('visibilitychange', changed);
+      return () => {
+        document.removeEventListener('visibilitychange', changed);
+      };
+    },
+    onPageHide(listener) {
+      const hidden = (): void => {
+        listener();
+      };
+      window.addEventListener('pagehide', hidden);
+      return () => {
+        window.removeEventListener('pagehide', hidden);
+      };
     },
   };
 }
+
+/** Whether this browser plays Opus in WebM; Safari before 17 takes the AAC fallback. */
+const OPUS =
+  typeof Audio !== 'undefined' &&
+  new Audio().canPlayType('audio/webm; codecs=opus') !== '';
 
 /** The web platform over this browser's own globals. */
 export function webPlatform(): Platform {
@@ -151,5 +186,13 @@ export function webPlatform(): Platform {
     document: globalThis.document,
     window: globalThis.window,
     navigator: globalThis.navigator,
+    audio: {
+      createContext: () => new AudioContext(),
+      fetch: (url) => globalThis.fetch(url),
+      url: (id) => `/audio/${id}.${OPUS ? 'webm' : 'm4a'}`,
+      log: (message) => {
+        console.warn(message);
+      },
+    },
   });
 }

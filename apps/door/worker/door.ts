@@ -25,7 +25,7 @@ import {
 
 export { DOOR_CLIENT_HEADER, DOOR_HOST_HEADER, DOOR_SECRET_HEADER };
 
-export { DOORS, type Door, type Environment } from './doors';
+export { DOORS } from './doors';
 
 /** What the deploy gives the door: no binding, only these four values. */
 export interface DoorEnv {

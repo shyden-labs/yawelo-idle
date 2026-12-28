@@ -1,0 +1,93 @@
+/*
+ * The look of every page on the Base layout (#1249): the privacy notice and
+ * the support pages. The colours are the game's (#125; Shyden, 2026-12-27:
+ * "Move site to game's palette"), taken from packages/ui/src/theme.css:
+ * light by default, the game's own light redefinition (its print block);
+ * dark under the visitor's dark setting, the game's indigo and gold night.
+ * tests/unit/site-palette.test.ts holds each token to the game's;
+ * tests/unit/base-contrast.test.ts measures each pair against WCAG 2.2 AA in
+ * both schemes, and tests/site/base-look.spec.ts renders them on dev.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #1a1a1a;
+  --muted: #4d4d4d;
+  --link: #6b4e00;
+  --on-link: #ffffff;
+  --border: #595959;
+  --focus: #6b4e00;
+  --error: #a3001b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1026;
+    --surface: #171d3a;
+    --text: #f4f1e6;
+    --muted: #b9bdd0;
+    --link: #f2c45a;
+    --on-link: #0b1026;
+    --border: #7c83a3;
+    --focus: #f2c45a;
+    --error: #ff9b9b;
+  }
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0 auto;
+  max-width: 42rem;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dev-strip {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+/*
+ * ShyDesk's piece on the support pages: its colours come from its own
+ * --shydesk-* properties, as the page's CSS does not reach into its shadow
+ * root (shyden-labs/shydesk#266).
+ */
+shydesk-support {
+  display: block;
+  --shydesk-font: system-ui, sans-serif;
+  --shydesk-text: var(--text);
+  --shydesk-background: var(--surface);
+  --shydesk-accent: var(--link);
+  --shydesk-accent-text: var(--on-link);
+  --shydesk-border: var(--border);
+  --shydesk-error: var(--error);
+}
+
+[data-support-failed] {
+  color: var(--error);
+}

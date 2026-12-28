@@ -1,5 +1,5 @@
 /**
- * Writes a Worker's secrets file for `wrangler deploy --secrets-file`, shared
+ * Writes a Worker's secrets file for `cf deploy --secrets-file`, shared
  * by the dev site's deploy (scripts/dev-secrets.ts) and the front door's
  * (scripts/door-secrets.ts). Each Worker secret comes from one GitHub
  * environment secret, named in `sources`; a missing or empty one stops the

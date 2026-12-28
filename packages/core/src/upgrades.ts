@@ -19,6 +19,7 @@ import {
 import type { Course, Encounter } from './course.ts';
 import { purchaseCost } from './encounters.ts';
 import { Num } from './num.ts';
+import { everEarnedMultiplier } from './prestige.ts';
 import { ownedCount, type GameState } from './state.ts';
 
 export type UpgradeCurrency = 'insight' | 'stamps';
@@ -236,7 +237,14 @@ export function startingUnderstanding(state: GameState): number {
   );
 }
 
-/** The global production multiplier: +10% per stamp ever earned (parent §3.1). */
+/**
+ * The global production multiplier: +10% per stamp ever earned this voyage
+ * (parent §3.1), times +10% per souvenir ever earned (layered prestige §3.2,
+ * #1368). Each layer's bonus multiplies the one below it.
+ */
 export function globalMultiplier(state: GameState): number {
-  return 1 + state.stampsEarned * BALANCE.stamps.globalBonusPerStamp;
+  return (
+    everEarnedMultiplier(BALANCE.prestige.sail, state) *
+    everEarnedMultiplier(BALANCE.prestige.homecoming, state)
+  );
 }

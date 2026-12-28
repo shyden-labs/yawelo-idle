@@ -8,7 +8,7 @@
     "erasableSyntaxOnly": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["node", "../../worker/worker-configuration.d.ts"]
+    "types": ["node", "../../.cloudflare/types/index.d.ts"]
   },
   "include": ["*.ts"]
 }

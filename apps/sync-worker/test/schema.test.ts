@@ -1,33 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
-import { SECRETS } from './door';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
+import { migrated, SYNC } from './server';
 
 /**
  * The first server tables (#162, spec §6.6 and §6.7): the migrations in
- * ../migrations, applied in order by wrangler's own migration runner to the
- * real local D1 of the real wrangler.jsonc (spec §12.4, nothing stood in), and the
+ * ../migrations, applied in order by Cloudflare's own migration runner to the
+ * real local D1 of the real `cf` build (spec §12.4, nothing stood in), and the
  * schema read back from SQLite itself.
  */
-const ROOT = new URL('..', import.meta.url).pathname;
-
-const server = createTestHarness({
-  root: ROOT,
-  // The key request counts are hashed under (#164 AC2), as the deploy sets it.
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: SECRETS,
-    },
-  ],
-});
+const server = createWorkerServer(SYNC);
 
 let db: D1Database;
 
 beforeAll(async () => {
-  await server.listen();
-  const worker = server.getWorker<Env>();
-  await worker.applyD1Migrations('DB');
-  db = (await worker.getEnv()).DB;
+  db = await migrated(server);
 });
 
 afterAll(async () => {

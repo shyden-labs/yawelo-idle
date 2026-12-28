@@ -1,34 +1,21 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
-import { SECRETS, throughDoor } from './door';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
+import { throughDoor } from './door';
+import { migrated, SYNC } from './server';
 
 /**
  * POST /v1/devices (#163; spec §6.6, D6): an anonymous device registers and
  * gets `playerId` and a token, returned once; D1 keeps only the token's
- * SHA-256. Served by wrangler's harness from the real wrangler.jsonc, on a
+ * SHA-256. Served by Cloudflare's test server from the real `cf` build, on a
  * real local D1 (#506).
  */
-const ROOT = new URL('..', import.meta.url).pathname;
-
-const server = createTestHarness({
-  root: ROOT,
-  // The key request counts are hashed under (#164 AC2), as the deploy sets it.
-  workers: [
-    {
-      configPath: './wrangler.jsonc',
-      secrets: SECRETS,
-    },
-  ],
-});
+const server = createWorkerServer(SYNC);
 
 let db: D1Database;
 
 beforeAll(async () => {
-  await server.listen();
-  const worker = server.getWorker<Env>();
-  await worker.applyD1Migrations('DB');
-  db = (await worker.getEnv()).DB;
+  db = await migrated(server);
 });
 
 // Registration is limited to 10 an hour per network (#164 AC2); every test

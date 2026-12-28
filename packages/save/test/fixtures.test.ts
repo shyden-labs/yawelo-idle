@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { stateHash } from '@yawelo-idle/core';
+import { canonicalHash, initialStats } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
 import { load, MIGRATIONS, SAVE_VERSION } from '../src/index.ts';
 import { CONTENT_VERSION } from './states.ts';
@@ -49,9 +49,57 @@ describe('the golden fixtures', () => {
     expect(result.ok && result.save.contentVersion).toBe(CONTENT_VERSION);
   });
 
-  it('reads the v1 fixture back to the state it was written from', () => {
+  it('reads the v1 fixture back to the state it was written from, nothing counted yet', () => {
     const result = load(fixture(1));
-    expect(result.ok && stateHash(result.save.state)).toBe(V1_STATE_HASH);
+    if (!result.ok) throw new Error('the v1 fixture was refused');
+    // Version 3 moved Set Sail's six fields into its record (#1367), and
+    // version 4 dropped the Mastery replays (#1368), which version 1 wrote
+    // empty: put them back where version 1 kept them to compare with what
+    // it wrote. The homecoming's record, added at version 4, is set aside.
+    const { stats, layers, ...rest } = result.save.state;
+    const { held, earned, own } = layers.sail;
+    expect(layers.homecoming).toEqual({
+      timesDone: 0,
+      held: 0,
+      earned: 0,
+      own: {},
+    });
+    expect(
+      canonicalHash({
+        ...rest,
+        stamps: held,
+        stampsEarned: earned,
+        ...own,
+        replays: {},
+      }),
+    ).toBe(V1_STATE_HASH);
+    expect(stats).toEqual(initialStats());
+  });
+});
+
+describe('a v1 save that does not hold together', () => {
+  const v1 = (): Record<string, Record<string, unknown>> =>
+    fixture(1) as Record<string, Record<string, unknown>>;
+
+  it('whose state was changed after it was hashed is still refused', () => {
+    const { state, ...rest } = v1();
+    expect(load({ ...rest, state: { ...state, stamps: 999_999 } })).toEqual({
+      ok: false,
+      refusal: { kind: 'headMismatch' },
+    });
+  });
+
+  it.each([
+    ['no state', { state: undefined }, 'state: '],
+    ['no log head', { logHead: undefined }, 'logHead: '],
+    ['a number that is not finite', { state: { sim: Infinity } }, 'state.sim'],
+  ])('with %s is refused, naming it', (_name, change, issue) => {
+    const result = load({ ...v1(), ...change });
+    expect(
+      !result.ok &&
+        result.refusal.kind === 'notASave' &&
+        result.refusal.issues.some((each) => each.startsWith(issue)),
+    ).toBe(true);
   });
 });
 

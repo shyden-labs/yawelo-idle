@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
  * Stamps the commit a build came from into index.html, so the dev deploy's
  * verify job can prove the bytes it serves are the bytes this commit built.
  *
- * `wrangler pages deploy` exiting 0 only says an upload happened. A verify that
+ * A deploy exiting 0 only says an upload happened. A verify that
  * reads this stamp back off the live URL and compares it to `github.sha` is
  * the only check that the live site is THIS commit, not the previous one.
  */

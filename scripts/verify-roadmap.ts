@@ -3,12 +3,11 @@
  * (#708), from deploy-dev's verify-roadmap job.
  *
  * `DEPLOYED_AT` is the time the deploy job stamped as its last step, after
- * the site Worker's `wrangler deploy` and every step behind it had returned:
+ * the site Worker's `cf deploy` and every step behind it had returned:
  * a check that began in between is waited past, so the margin costs time,
- * never a false pass. The site reads the board every 10 minutes
- * (`*\/10` in apps/site/wrangler.jsonc), so this waits for the first check at
- * or after that time, then judges it as verify-dev judged the roadmap before
- * (Shyden, 2026-10-20, on #708: wait for the next reading, no new endpoint).
+ * never a false pass. So this waits for the first check at or after that
+ * time, then judges it as verify-dev judged the roadmap before (Shyden, 2026-10-20,
+ * on #708: wait for the next reading, no new endpoint).
  */
 import { required, verifyRoadmap } from './verify-dev.ts';
 

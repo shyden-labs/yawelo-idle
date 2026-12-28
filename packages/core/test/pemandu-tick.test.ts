@@ -6,6 +6,7 @@ import { Num } from '../src/num';
 import { producedBetween } from '../src/production';
 import { createStreams } from '../src/rng';
 import type { GameState } from '../src/state';
+import { initialStats } from '../src/stats';
 import { encounterPrice } from '../src/upgrades';
 import {
   START,
@@ -153,22 +154,26 @@ describe('nextPurchaseTick (AC3)', () => {
       insight: Num.toTuple(Num.from(0)),
       words: {},
       memorySince: simMs(0),
-      stamps: 0,
-      stampsEarned: 0,
       upgrades: {},
       rng: createStreams(1, ['cards']),
       journeys: [null, null, null],
       cards: [],
       tutorialJourneyUsed: false,
-      destination: 0,
-      reached: 0,
-      finale: false,
-      replays: {},
       runSpent: Num.toTuple(Num.from(0)),
       playableRegions: 3,
       grammar: [],
       automation: { enabled: true, intervalMs },
       seq: 0,
+      stats: initialStats(),
+      layers: {
+        sail: {
+          timesDone: 0,
+          held: 0,
+          earned: 0,
+          own: { destination: 0, reached: 0, finale: false },
+        },
+        homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
+      },
     };
   }
 
@@ -415,22 +420,26 @@ describe('nextPurchaseTick (AC3)', () => {
       insight: [0, 0],
       words: {},
       memorySince: anchor,
-      stamps: 0,
-      stampsEarned: 0,
       upgrades: { encounterDiscount: 1 },
       rng: createStreams(1, ['cards']),
       journeys: [null, null, null],
       cards: [],
       tutorialJourneyUsed: false,
-      destination: 0,
-      reached: 0,
-      finale: false,
-      replays: {},
       runSpent: [0, 0],
       playableRegions: 3,
       grammar: [],
       automation: { enabled: true, intervalMs: 1000 },
       seq: 0,
+      stats: initialStats(),
+      layers: {
+        sail: {
+          timesDone: 0,
+          held: 0,
+          earned: 0,
+          own: { destination: 0, reached: 0, finale: false },
+        },
+        homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
+      },
     };
     expect(
       checkNextPurchase({

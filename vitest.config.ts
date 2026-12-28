@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { SVELTE_PLUGINS } from './scripts/svelte-plugin.ts';
+import { unitWorkers } from './scripts/unit-workers.ts';
 
 /**
  * The unit suite: tests/unit and every workspace that runs in plain Node.
- * apps/sync-worker is not included: its tests drive wrangler's harness,
+ * apps/sync-worker is not included: its tests drive the built Worker,
  * under its own config (npm run test:worker).
  *
  * Every unit test runs in under 1 s, and no limit is ever raised (global
@@ -20,6 +21,10 @@ export default defineConfig({
   test: {
     testTimeout: 1_000,
     hookTimeout: 1_000,
+    // One worker per performance core on a Mac with two core kinds, so no
+    // test runs on the slower cores (#1312); every other machine, CI
+    // included, keeps Vitest's default.
+    maxWorkers: unitWorkers(),
     setupFiles: ['tests/unit/setup.ts'],
     include: [
       'tests/**/*.test.ts',
@@ -28,7 +33,7 @@ export default defineConfig({
       'packages/*/test/**/*.test.ts',
     ],
     // apps/web/test and apps/site/test drive the built dev Workers through
-    // wrangler's harness, so they run after a build, under each workspace's
+    // Cloudflare's test server, so they run after a build, under each workspace's
     // own config.
     exclude: [
       '**/node_modules/**',

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COPY } from '../src/copy';
 import type { Locale } from '../src/i18n';
 import { inlineTags, startTags } from '../../../tests/inline-tags';
+import { expectedPreviewTags, previewTagsIn } from './preview-tags';
 
 /**
  * The built holding page (#621 AC1, AC2), read from dist-holding/ after
@@ -90,6 +91,17 @@ describe.each(HOMES)('the holding home page %s', (file, locale) => {
     );
   });
 });
+
+describe.each(HOMES)(
+  'the holding home page %s’s link preview (#966)',
+  (file, locale) => {
+    it('carries its link preview tags', () => {
+      expect(previewTagsIn(html(file))).toEqual(
+        expectedPreviewTags(locale, 'home', COPY[locale].titles.home),
+      );
+    });
+  },
+);
 
 describe.each(NOT_FOUND)('the holding 404 page %s', (file, locale) => {
   it('says the page is not found and links home, in its language', () => {

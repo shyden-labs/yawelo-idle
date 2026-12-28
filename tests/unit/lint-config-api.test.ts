@@ -39,6 +39,7 @@ const importsOf = (sf: ts.SourceFile): string[] =>
 describe('eslint.config.js uses no deprecated API', () => {
   it('imports defineConfig and includeIgnoreFile from eslint/config, and nothing from @eslint/compat', () => {
     expect(importsOf(parse())).toEqual([
+      'node:fs: existsSync, readdirSync',
       'node:url: fileURLToPath',
       'eslint/config: defineConfig, includeIgnoreFile',
       '@eslint/js: js',
@@ -46,6 +47,7 @@ describe('eslint.config.js uses no deprecated API', () => {
       'eslint-plugin-svelte: svelte',
       'eslint-plugin-astro: astro',
       'globals: globals',
+      'eslint-plugin-import-x: importX',
       './apps/web/svelte.config.js: svelteConfig',
       './eslint.core-determinism.ts: coreDeterminismBlock',
       './eslint.platform-only.ts: platformOnlyBlock',

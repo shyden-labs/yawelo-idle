@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { HOUR_MS } from '../src/clock';
 import { checkJourneySplit, inFlight } from '../test/journeys-laws';
 
@@ -10,10 +10,10 @@ import { checkJourneySplit, inFlight } from '../test/journeys-laws';
  */
 
 describe('the return (AC2)', () => {
-  it('falls at the same time however integrate is split, with Journeys in flight', () => {
+  it('falls at the same time however integrate is split, with Journeys in flight', async () => {
     const out = inFlight();
     const gap = fc.integer({ min: 0, max: 30 * HOUR_MS });
-    fc.assert(
+    await fc.assert(
       fc.property(gap, gap, (a, b) => {
         checkJourneySplit(out, a, b);
       }),

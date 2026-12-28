@@ -30,13 +30,19 @@ const defaultRandom: RandomSource = (bytes) => {
 };
 
 /** Bytes as unpadded base64url, safe in a header and a URL. */
-function base64url(bytes: Uint8Array): string {
+export function base64url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary)
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replaceAll('=', '');
+}
+
+/** The bytes of unpadded base64url text, as `base64url` writes it. */
+export function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
 /** A new device token: 32 random bytes as unpadded base64url (43 characters). */
@@ -67,7 +73,12 @@ export function sameHash(a: Uint8Array, b: Uint8Array): boolean {
 export type FindPlayer = (hash: Uint8Array) => Promise<string | null>;
 
 export type Authenticated =
-  | { readonly ok: true; readonly playerId: string }
+  | {
+      readonly ok: true;
+      readonly playerId: string;
+      /** The token's hash: which device sent it, for its count (#164 AC2). */
+      readonly tokenHash: Uint8Array;
+    }
   | { readonly ok: false; readonly response: Response };
 
 /** One body for every refusal, so a refusal never says why. */
@@ -91,10 +102,11 @@ export async function authenticate(
     authorization?.startsWith(BEARER) === true
       ? authorization.slice(BEARER.length)
       : '';
-  const playerId = await find(await hashToken(token));
+  const tokenHash = await hashToken(token);
+  const playerId = await find(tokenHash);
   return playerId === null
     ? { ok: false, response: unauthorised() }
-    : { ok: true, playerId };
+    : { ok: true, playerId, tokenHash };
 }
 
 /** The rows one registration adds: a new player and its first device. */
@@ -117,7 +129,8 @@ export interface RegisterDeps {
   readonly signups: string | undefined;
 }
 
-const json = (
+/** A JSON answer that no cache keeps. */
+export const json = (
   body: unknown,
   status: number,
   headers: Record<string, string> = {},

@@ -12,6 +12,7 @@ import { simMs, type SimMs, type WallMs } from './clock.ts';
 import type { WordMemory } from './memory.ts';
 import { Num, type NumTuple } from './num.ts';
 import { createStreams, type RngStreams } from './rng.ts';
+import { initialStats, type Stats } from './stats.ts';
 
 /** The state's own random streams, one per purpose (design §3). */
 export const RNG_STREAMS = ['cards'] as const;
@@ -31,6 +32,56 @@ export interface Automation {
   /** The tick interval, one of those owned; kept while Pemandu is off. */
   readonly intervalMs: number;
 }
+
+/** Plain JSON: what a layer record this build does not know may hold. */
+export type Json =
+  | null
+  | boolean
+  | number
+  | string
+  | readonly Json[]
+  | { readonly [key: string]: Json };
+
+/**
+ * A prestige layer's record (#1367; layered prestige design §2.1): how many
+ * times it has been done, its currency held and ever earned, and its own state.
+ */
+export type LayerRecord<Own> = {
+  readonly timesDone: number;
+  /** The layer's currency held: what its upgrades are paid from. */
+  readonly held: number;
+  /**
+   * Every unit of the currency ever earned: the global production bonus
+   * counts these, so spending never lowers it (operator, 2026-10-02, #29).
+   */
+  readonly earned: number;
+  readonly own: Own;
+};
+
+/** Set Sail's own state: where the route is (design §5, #31). */
+export type SailOwn = {
+  /**
+   * The current destination's number: the course's destinations counted
+   * region by region in course order, from 0.
+   */
+  readonly destination: number;
+  /** The furthest destination sailed to: every one up to it has been visited. */
+  readonly reached: number;
+  /** Whether the Mudik finale, the first homecoming, has been done (parent §4.7, #1368). */
+  readonly finale: boolean;
+};
+
+/** The homecoming's own state (#1368): none yet; the souvenir tree adds its own (#1369). */
+export type HomecomingOwn = Readonly<Record<string, never>>;
+
+/** The records of the layers this build knows. */
+export type KnownLayers = {
+  readonly sail: LayerRecord<SailOwn>;
+  readonly homecoming: LayerRecord<HomecomingOwn>;
+};
+
+/** Every layer's record: the known ones, and any other id's as it was saved. */
+export type Layers = KnownLayers & { readonly [id: string]: Json };
 
 export interface Anchor {
   /** The simulated time the stored quantities hold at. */
@@ -57,13 +108,12 @@ export interface GameState {
    * bucket's start, whichever is later (design §2.2 item 3).
    */
   readonly memorySince: SimMs;
-  /** Passport Stamps held: what stamp upgrades are paid from. */
-  readonly stamps: number;
   /**
-   * Every stamp ever earned: the global production bonus counts these, so
-   * spending stamps never lowers it (operator, 2026-10-02, #29).
+   * One record per prestige layer, by layer id (#1367; layered prestige
+   * design §2.1). A record for a layer this build does not know, kept from a
+   * save written by a later one, is carried untouched.
    */
-  readonly stampsEarned: number;
+  readonly layers: Layers;
   /** Upgrade levels, by upgrade id. An id that is absent is at level 0. */
   readonly upgrades: Readonly<Record<string, number>>;
   /** The random streams, named by `RNG_STREAMS`, so a replay draws the same. */
@@ -74,17 +124,6 @@ export interface GameState {
   readonly cards: readonly string[];
   /** Whether the once-per-game tutorial Journey has been started. */
   readonly tutorialJourneyUsed: boolean;
-  /**
-   * The current destination's number: the course's destinations counted
-   * region by region in course order, from 0 (design §5, #31).
-   */
-  readonly destination: number;
-  /** The furthest destination sailed to: every one up to it has been visited. */
-  readonly reached: number;
-  /** Whether the course's last destination has been completed (parent §4.7). */
-  readonly finale: boolean;
-  /** Mastery replays, by destination id. An id that is absent has had none. */
-  readonly replays: Readonly<Record<string, number>>;
   /**
    * Understanding this run has spent on Encounters and pick-ups: with what is
    * held, it makes the Understanding earned this run (`U_run`).
@@ -98,11 +137,13 @@ export interface GameState {
   readonly automation: Automation;
   /** The last accepted event's `seq`, 0 before any (#34): the next must be above it. */
   readonly seq: number;
+  /** The lifetime counters (parent §4.8, #300): no sail resets them. */
+  readonly stats: Stats;
 }
 
 /**
  * A new game at wall time `wall` whose draws come from `seed`: nothing owned,
- * no currency, no words, no upgrades or grammar, every Journey slot empty, Pemandu
+ * no currency, no words, no upgrades or grammar, nothing counted, every Journey slot empty, Pemandu
  * off at its starting interval, at the first destination, able to sail through the first `playableRegions` regions.
  */
 export function initialState(
@@ -124,17 +165,20 @@ export function initialState(
     insight: Num.toTuple(Num.from(0)),
     words: {},
     memorySince: start,
-    stamps: 0,
-    stampsEarned: 0,
+    layers: {
+      sail: {
+        timesDone: 0,
+        held: 0,
+        earned: 0,
+        own: { destination: 0, reached: 0, finale: false },
+      },
+      homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
+    },
     upgrades: {},
     rng: createStreams(seed, RNG_STREAMS),
     journeys: Array.from({ length: BALANCE.journeys.maxSlots }, () => null),
     cards: [],
     tutorialJourneyUsed: false,
-    destination: 0,
-    reached: 0,
-    finale: false,
-    replays: {},
     runSpent: Num.toTuple(Num.from(0)),
     playableRegions,
     grammar: [],
@@ -143,6 +187,24 @@ export function initialState(
       intervalMs: BALANCE.automation.intervalsMs[0],
     },
     seq: 0,
+    stats: initialStats(),
+  };
+}
+
+/** A change to Set Sail's record: counts to set, and own state to merge in. */
+export type SailChange = Partial<Omit<LayerRecord<SailOwn>, 'own'>> & {
+  readonly own?: Partial<SailOwn>;
+};
+
+/** The state with Set Sail's record changed by `change`, every other layer and field kept. */
+export function withSail(state: GameState, change: SailChange): GameState {
+  const record = state.layers.sail;
+  return {
+    ...state,
+    layers: {
+      ...state.layers,
+      sail: { ...record, ...change, own: { ...record.own, ...change.own } },
+    },
   };
 }
 

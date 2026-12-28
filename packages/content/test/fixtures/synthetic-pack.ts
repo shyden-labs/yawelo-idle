@@ -37,23 +37,42 @@ export function packOf(course: CourseData): Record<string, unknown> {
     id: course.id,
     sourceLang: 'en',
     targetLang: 'id',
-    regions: regions.map(({ id }) => ({ id })),
+    regions: regions.map(({ id }) => ({ id, motifs: [] })),
     destinations: inRegions((region) => region.destinations).map(
-      (destination) => ({ ...destination, lexicon: ids(destination.lexicon) }),
+      (destination) => ({
+        ...destination,
+        ...provenance,
+        name: destination.id,
+        beat: destination.id,
+        lexicon: ids(destination.lexicon),
+      }),
     ),
-    encounters: inRegions((region) => region.encounters),
+    encounters: inRegions((region) => region.encounters).map((encounter) => ({
+      ...encounter,
+      ...provenance,
+      name: encounter.id,
+    })),
     lexicon: words.map((word) => ({
       ...word,
       ...provenance,
       target: word.id,
       translations: [word.id],
       pos: 'noun',
-      example: { target: word.id, translation: word.id },
+      register: 'neutral' as const,
+      example: {
+        target: word.id,
+        translation: word.id,
+        register: 'neutral' as const,
+      },
     })),
     cardSets: inRegions((region) => region.cardSets),
     cultureCards: inRegions((region) => region.cultureCards).map((card) => ({
       ...card,
       ...provenance,
+      name: card.id,
+      kind: 'custom' as const,
+      fact: card.id,
+      sensitivity: 'Made up for the tests.',
       phrasePack: ids(card.phrasePack),
     })),
     grammarNodes: inRegions((region) => region.grammarNodes).map((node) => ({
@@ -63,5 +82,6 @@ export function packOf(course: CourseData): Record<string, unknown> {
     })),
     motifs: [],
     story: [],
+    currencies: [],
   };
 }

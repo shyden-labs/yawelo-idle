@@ -37,13 +37,14 @@ const RESTORE = 'Restore the Edge download';
 const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
-const NOT_DOCS = "steps.classify.outputs.scope != 'docs-only'";
-const SHA = 'v6.1.0';
-const CACHE_SHA = SHA;
+// Named by its exact tag; .github/workflows/actions.lock holds its commit (#1393).
+const TAG = 'v6.1.0';
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.
-const CACHED = '/root/edge-debs\n/var/lib/apt/lists\n';
+// The downloads sit under /var/cache/apt, where apt's sandbox user `_apt`
+// can reach them (#1419): under /root apt warned it ran unsandboxed.
+const CACHED = '/var/cache/apt/edge-debs\n/var/lib/apt/lists\n';
 // A new prefix: the old `msedge-debs-` entry matched the installed version, so
 // it would never be saved again with the lists in it.
 
@@ -64,16 +65,25 @@ describe('the Edge install in the browsers job (#1092)', () => {
   it('points apt at the cache folder, keeps what it downloads, and removes the image rule that deletes it', () => {
     const run = runOf(step(KEEP));
     expect(run).toContain('rm -f /etc/apt/apt.conf.d/docker-clean');
-    expect(run).toContain('mkdir -p /root/edge-debs/partial');
-    expect(run).toContain('Dir::Cache::Archives "/root/edge-debs";');
+    expect(run).toContain(
+      'install -d -o _apt -g root -m 700 /var/cache/apt/edge-debs/partial',
+    );
+    expect(run).toContain('Dir::Cache::Archives "/var/cache/apt/edge-debs";');
     expect(run).toContain('Binary::apt::APT::Keep-Downloaded-Packages "true";');
     expect(run).toContain('/etc/apt/apt.conf.d/99-edge-cache');
+  });
+
+  // #1419: apt keeps its download sandbox; it is never turned off.
+  it('keeps apt’s download sandbox: no folder under /root, no sandbox user override', () => {
+    const yml = readFileSync('.github/workflows/browsers.yml', 'utf8');
+    expect(yml).not.toContain('/root/edge-debs');
+    expect(yml).not.toContain('APT::Sandbox::User');
   });
 
   it('restores the newest saved download, by prefix', () => {
     const s = step(RESTORE);
     expect(s.id).toBe('edge-cache');
-    expect(s.uses).toBe(`actions/cache/restore@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/restore@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ github.run_id }}');
     expect(s.with?.['restore-keys']).toBe('msedge-apt-');
@@ -99,31 +109,31 @@ describe('the Edge install in the browsers job (#1092)', () => {
       "version=$(dpkg-query -W -f='${Version}' microsoft-edge-stable)",
     );
     expect(run).toContain(
-      'find /root/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
+      'find /var/cache/apt/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
     );
     expect(run).toContain('echo "version=$version" >> "$GITHUB_OUTPUT"');
   });
 
   it('saves only when the restored download is not this version', () => {
     const s = step(SAVE);
-    expect(s.uses).toBe(`actions/cache/save@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/save@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ steps.edge.outputs.version }}');
     expect(s.if).toBe(
-      `\${{ ${NOT_DOCS} && steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
+      `\${{ steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
     );
   });
 
   it.each([KEEP, RESTORE, INSTALL, VERSION])(
-    'skips "%s" on a docs-only change',
+    'runs "%s" on every pull request (#1364)',
     (name) => {
-      expect(step(name).if).toBe(`\${{ ${NOT_DOCS} }}`);
+      expect(step(name).if).toBeUndefined();
     },
   );
 
-  it('carries the version comment on both cache pins in the file', () => {
+  it('names both cache actions by their exact tag in the file', () => {
     const text = readFileSync('.github/workflows/browsers.yml', 'utf8');
-    expect(text).toContain(`actions/cache/restore@${CACHE_SHA}`);
-    expect(text).toContain(`actions/cache/save@${CACHE_SHA}`);
+    expect(text).toContain(`actions/cache/restore@${TAG}`);
+    expect(text).toContain(`actions/cache/save@${TAG}`);
   });
 });

@@ -148,8 +148,9 @@ class FakeSocket extends EventTarget {
     FakeSocket.opened.push(this);
   }
   close(): void {
-    // As a browser's socket does, closing it fires its close event.
-    this.drop();
+    // As a browser's socket does, closing it fires its close event. The map
+    // closes it while being torn down, when Svelte takes no flush (#1303).
+    this.dispatchEvent(new Event('close'));
   }
   /** The connection drops, as the server or the network ends it. */
   drop(): void {

@@ -9,7 +9,7 @@ import { throughDoor, roadmapWorld, sign, type RoadmapWorld } from './harness';
  * `/hooks/github` (outside the dev password, guarded by its signature), the
  * three `/api/roadmap*` paths behind the password (R6, measured 2026-10-06:
  * every engine sends cached Basic credentials on the socket upgrade). There
- * is no cron (#1074): the roadmap reads on visit. Called through wrangler's harness (#506) with a dev hostname so the
+ * is no cron (#1074): the roadmap reads on visit. Called through the built Worker (#506) with a dev hostname so the
  * gate applies; each call returns once the work it handed to `waitUntil` is
  * done (test/roadmap-worker/test-worker.ts).
  */

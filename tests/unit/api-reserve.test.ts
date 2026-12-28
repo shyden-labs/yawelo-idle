@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { headerRules } from '../../scripts/headers-file';
-import { readDeployConfig } from './wrangler-configs';
 import {
   apiProblems,
   apiVerdict,
@@ -19,36 +18,15 @@ import type { Probe } from '../../scripts/verify-dev';
  * api.yaweloidle.com is held by an assets-only Worker under the name the real
  * one will take, `yawelo-idle-sync`. Every path answers 404 "not open yet",
  * hidden from search engines, and `commit.txt` names the release so the
- * verify can tell this deploy from the last.
+ * verify can tell this deploy from the last. The Worker's settings are held by
+ * sync-worker-config.test.ts (#1238).
  */
 const ROOT = new URL('../..', import.meta.url).pathname;
 const RESERVE = 'apps/sync-worker/reserve';
 const read = (path: string): string =>
   readFileSync(join(ROOT, RESERVE, path), 'utf8');
-const config = () => readDeployConfig(join(ROOT, RESERVE, 'wrangler.jsonc'));
 
 describe('the API reserve Worker (#1013 AC1)', () => {
-  it('takes the name the production sync Worker will use', () => {
-    expect(config().name).toBe('yawelo-idle-sync');
-  });
-
-  it('is reached only at api.yaweloidle.com, as a Custom Domain, with no workers.dev or preview address', () => {
-    expect(config().routes).toEqual([
-      { pattern: 'api.yaweloidle.com', custom_domain: true },
-    ]);
-    expect(config().workers_dev).toBe(false);
-    expect(config().preview_urls).toBe(false);
-  });
-
-  it('serves its own files only, every unknown path as the 404 page, and runs no script', () => {
-    expect(config().assets).toEqual({
-      directory: './public',
-      not_found_handling: '404-page',
-    });
-    expect(config().main).toBeUndefined();
-    expect(config().vars).toEqual({});
-  });
-
   it('tells every crawler to stay out', () => {
     expect(read('public/robots.txt')).toBe('User-agent: *\nDisallow: /\n');
   });

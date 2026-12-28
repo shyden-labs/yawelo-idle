@@ -16,6 +16,17 @@ export const en = {
   'save.allDamaged': 'Your save and all its backups are damaged.',
   'save.startNew': 'Start a new game',
   'save.keepAndClose': 'Keep the damaged save and close',
+  'number.timesTenToThe': '{mantissa} times ten to the power of {exponent}',
+  'start.course': 'What do you want to learn?',
+  'start.learnIndonesian': 'Learn Indonesian',
+  'start.learnEnglish': 'Learn English',
+  'start.language': 'Game language',
+  'start.play': 'Start playing',
+  'language.en': 'English',
+  'language.id': 'Bahasa Indonesia',
+  'break.message':
+    "You've been playing for an hour. A short break might feel good.",
+  'break.keepPlaying': 'Keep playing',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -32,9 +43,20 @@ export const id: Record<UiKey, string> = {
   'save.allDamaged': 'Data simpanan Anda dan semua cadangannya rusak.',
   'save.startNew': 'Mulai permainan baru',
   'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
+  'number.timesTenToThe': '{mantissa} kali sepuluh pangkat {exponent}',
+  'start.course': 'Apa yang ingin Anda pelajari?',
+  'start.learnIndonesian': 'Belajar bahasa Indonesia',
+  'start.learnEnglish': 'Belajar bahasa Inggris',
+  'start.language': 'Bahasa permainan',
+  'start.play': 'Mulai bermain',
+  'language.en': 'English',
+  'language.id': 'Bahasa Indonesia',
+  'break.message':
+    'Anda sudah bermain selama satu jam. Istirahat sebentar mungkin terasa menyenangkan.',
+  'break.keepPlaying': 'Lanjutkan bermain',
 };
 
-export const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
+const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
   en,
   id,
 };

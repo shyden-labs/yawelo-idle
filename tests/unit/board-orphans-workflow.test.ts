@@ -51,10 +51,10 @@ describe('board-orphans.yml (#580)', () => {
       j['runs-on'],
       j.container,
       j['timeout-minutes'],
-    ]).toEqual(['board-read', 'ubuntu-26.04', undefined, 5]);
+    ]).toEqual(['board-read', 'ubuntu-26.04', undefined, 10]);
   });
 
-  it('runs its steps in order: key check, mint, checkout, node, the check', () => {
+  it('runs its steps in order: key check, mint, checkout, node (fetched, then set up), the check', () => {
     expect(
       (job().steps ?? []).map((s) => s.name ?? s.uses?.split('@')[0]),
     ).toEqual([
@@ -62,6 +62,7 @@ describe('board-orphans.yml (#580)', () => {
       'Mint the board token (read-only roadmap App)',
       'actions/checkout',
       'Read the exact Node version (docker/node/Dockerfile)',
+      'shyden-labs/repo-template/.github/actions/fetch-node',
       'actions/setup-node',
       'No ticket is In Progress without a branch or open pull request',
     ]);

@@ -12,7 +12,7 @@ import { eventWitness } from './witness';
 import { declaredOverCap, readUpToCap } from './body';
 
 export interface SiteEnv extends RoadmapEnv {
-  /** Secrets, so `wrangler types` cannot see them; absent means refused. */
+  /** A secret a deploy can arrive without; absent means refused. */
   readonly ROADMAP_WEBHOOK_SECRET?: string;
   /** This environment's door secret (#784), which every door request carries. */
   readonly DOOR_SECRET?: string;
