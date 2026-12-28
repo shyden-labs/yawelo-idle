@@ -1,6 +1,10 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectTouchTargets } from './targets';
+import {
+  expectLegibleText,
+  expectNoSidewaysScroll,
+  expectTouchTargets,
+} from './targets';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -187,6 +191,13 @@ for (const scheme of SCHEMES) {
       'the first-launch screen',
       reloadUntilShown(page, courseQuestion),
     );
+    // Eight texts, measured on run 52213536472 (#323 AC9).
+    await expectLegibleText(
+      page,
+      'the first-launch screen',
+      8,
+      reloadUntilShown(page, courseQuestion),
+    );
     await expectLooksLikeItsPicture(
       page,
       errors,
@@ -227,6 +238,13 @@ for (const scheme of SCHEMES) {
     await expectNoSidewaysScroll(
       page,
       'the Indonesian first-launch screen',
+      reloadUntilShown(page, courseQuestion),
+    );
+    // Eight texts, measured on run 52213536472 (#323 AC9).
+    await expectLegibleText(
+      page,
+      'the Indonesian first-launch screen',
+      8,
       reloadUntilShown(page, courseQuestion),
     );
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
