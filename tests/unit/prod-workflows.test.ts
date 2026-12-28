@@ -120,7 +120,7 @@ describe('the production release (#621 AC4)', () => {
         'Prove the production token reaches the production account alone',
       ),
     ).toBeLessThan(
-      names.indexOf('Build the holding page, stamped with this commit'),
+      names.indexOf('Build the production site, stamped with this commit'),
     );
     expect(
       step(
@@ -131,29 +131,79 @@ describe('the production release (#621 AC4)', () => {
     ).toBe('node scripts/token-reach.ts');
   });
 
-  it('builds the holding page stamped with the released commit', () => {
+  it('builds the production site stamped with the released commit (#426 AC1)', () => {
     const build = step(
       'deploy-prod.yml',
       'deploy',
-      'Build the holding page, stamped with this commit',
+      'Build the production site, stamped with this commit',
     );
-    expect(build.run).toBe(
-      'npm run build:holding --workspace @yawelo-idle/site',
-    );
+    // #425's build: the coming-soon pages, the roadmap and the holding
+    // page's public files, into dist-prod.
+    expect(build.run).toBe('npm run build:prod --workspace @yawelo-idle/site');
     expect(build.env).toEqual({ YAWELO_IDLE_COMMIT: '${{ github.sha }}' });
   });
 
-  it('deploys the holding page it built, tagged with the commit so a rollback can find it', () => {
+  it('writes the site secrets file from production environment secrets alone, after the build (#426 AC1)', () => {
+    const write = step(
+      'deploy-prod.yml',
+      'deploy',
+      "Write the site's secrets file",
+    );
+    expect(write.env).toEqual({
+      ROADMAP_WEBHOOK_SECRET: '${{ secrets.ROADMAP_WEBHOOK_SECRET }}',
+      ROADMAP_APP_KEY: '${{ secrets.ROADMAP_APP_KEY }}',
+    });
+    expect(write.id).toBe('site-secrets');
+    expect(write.run).toBe(
+      'path="$(node scripts/prod-secrets.ts)"\necho "path=$path" >> "$GITHUB_OUTPUT"\n',
+    );
+    const names = (job('deploy-prod.yml', 'deploy').steps ?? []).map(
+      (each) => each.name,
+    );
+    expect(names.indexOf("Write the site's secrets file")).toBeGreaterThan(
+      names.indexOf('Build the production site, stamped with this commit'),
+    );
+  });
+
+  it('deploys the production site Worker it built, with its secrets, tagged with the commit so a rollback can find it (#426 AC1)', () => {
     const deploy = step(
       'deploy-prod.yml',
       'deploy',
-      'Deploy the holding page, tagged with this commit',
+      'Deploy the production site, tagged with this commit',
     );
-    // cf reads the config of the folder it runs in (#1238).
+    // cf reads the config of the folder it runs in (#1238): apps/site's
+    // cloudflare.config.ts, mode prod (#425).
     expect(deploy['working-directory']).toBe('apps/site');
+    expect(deploy.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+      SECRETS_FILE: '${{ steps.site-secrets.outputs.path }}',
+    });
     expect(deploy.run).toBe(
-      'npx --no cf deploy --prebuilt --mode holding --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
+      'npx --no cf deploy --prebuilt --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
     );
+  });
+
+  it('no longer deploys the holding page alone (#426 AC1)', () => {
+    const runs = (job('deploy-prod.yml', 'deploy').steps ?? []).map(
+      (each) => each.run ?? '',
+    );
+    expect(runs.filter((run) => run.includes('--mode holding'))).toEqual([]);
+    expect(runs.filter((run) => run.includes('build:holding'))).toEqual([]);
+  });
+
+  it('checks the site Worker runs no cron its config does not declare (#1306, #426)', () => {
+    // The site now has code, so cf could leave an old cron on it.
+    const check = step(
+      'deploy-prod.yml',
+      'deploy',
+      'Check the site Worker runs no cron its config does not declare',
+    );
+    expect(check.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+    });
+    expect(check.run).toBe('node scripts/worker-schedules.ts yawelo-idle-site');
   });
 
   it('verifies the live page from outside after the deploy', () => {
@@ -294,7 +344,8 @@ describe('the front door deploys with the release, after the site is verified (#
 
   it('deploys the door only after every site and API check, then checks the door', () => {
     const order = [
-      'Deploy the holding page, tagged with this commit',
+      'Deploy the production site, tagged with this commit',
+      'Check the site Worker runs no cron its config does not declare',
       'Deploy the API reserve, tagged with this commit',
       'Verify production serves this commit, its headers, 404 pages and the video',
       'Verify the API address is reserved, serving this commit',
