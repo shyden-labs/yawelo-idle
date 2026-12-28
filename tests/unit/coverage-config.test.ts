@@ -12,6 +12,7 @@ import coverageUnit from '../../vitest.coverage.unit.config.ts';
 import {
   BUDGET_TESTS,
   COVERAGE_EXCLUDE,
+  PLAYWRIGHT_ONLY,
   COVERAGE_SUITES,
   coverageConfigFile,
 } from '../../scripts/coverage-config.ts';
@@ -184,6 +185,7 @@ describe('the provider excludes only what is not ours (#728, #863)', () => {
       '**/.build/**',
       'coverage/**',
       'apps/*/test/**',
+      ...PLAYWRIGHT_ONLY,
     ]);
   });
 });
