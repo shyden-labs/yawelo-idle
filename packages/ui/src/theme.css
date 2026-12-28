@@ -48,6 +48,14 @@
   --gold: #d4af37;
 }
 
+/* Wide screens are read from further away: at 1920 px and up the body text
+   is 1.3rem, about 20.8 px, over XAG 101's 18 px PC minimum (#323 AC9). */
+@media (min-width: 1920px) {
+  :root {
+    --text-body: 1.3rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-quick: 0ms;
