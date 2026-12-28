@@ -18,6 +18,17 @@ export const DEFAULT_NOTATION: Notation = 'short';
  */
 export const DEFAULT_BREAK_REMINDER = true;
 
+/**
+ * How much the game animates (#144 AC2): `system` follows the device's
+ * `prefers-reduced-motion`, `reduce` stops non-essential animation whatever
+ * the device says, and `full` keeps it whatever the device says.
+ */
+export const MOTIONS = ['system', 'reduce', 'full'] as const;
+export type Motion = (typeof MOTIONS)[number];
+
+/** Before the player picks, the device's own preference is honoured (AC2). */
+export const DEFAULT_MOTION: Motion = 'system';
+
 export interface SettingsStore {
   /** Svelte's store contract: `run` gets the notation now and on every change. */
   subscribe(run: (notation: Notation) => void): () => void;
@@ -29,6 +40,10 @@ export interface SettingsStore {
   subscribeBreakReminder(run: (on: boolean) => void): () => void;
   /** Switches the break reminder on or off at once, then stores it. */
   setBreakReminder(on: boolean): Promise<void>;
+  /** `run` gets the motion setting, now and on every change. */
+  subscribeMotion(run: (motion: Motion) => void): () => void;
+  /** Applies `motion` at once, then stores it. */
+  setMotion(motion: Motion): Promise<void>;
 }
 
 function isNotation(value: unknown): value is Notation {
@@ -108,6 +123,14 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       }
       applyReminder(on);
       await save();
+    },
+
+    subscribeMotion() {
+      throw new Error('subscribeMotion: not built yet (#144 AC2)');
+    },
+
+    setMotion() {
+      throw new Error('setMotion: not built yet (#144 AC2)');
     },
 
     async setNotation(next) {
