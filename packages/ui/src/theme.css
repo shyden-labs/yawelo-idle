@@ -95,6 +95,11 @@ textarea {
   font: inherit;
 }
 
+/* MUTATION (#323 AC14): a 15 px input; the journey must fail. */
+input {
+  font-size: 15px;
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
