@@ -27,6 +27,16 @@ export const en = {
   'break.message':
     "You've been playing for an hour. A short break might feel good.",
   'break.keepPlaying': 'Keep playing',
+  'settings.open': 'Settings',
+  'settings.title': 'Settings',
+  'settings.close': 'Done',
+  'settings.notation': 'Big numbers',
+  'settings.notationHelp': 'How large numbers are written.',
+  'settings.notation.words': 'Words (1.2 million)',
+  'settings.notation.short': 'Short (1.2M)',
+  'settings.notation.scientific': 'Scientific (1.2e6)',
+  'settings.breakReminder': 'Break reminder',
+  'settings.breakReminderHelp': 'After an hour of play, suggest a short break.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -54,6 +64,17 @@ export const id: Record<UiKey, string> = {
   'break.message':
     'Anda sudah bermain selama satu jam. Istirahat sebentar mungkin terasa menyenangkan.',
   'break.keepPlaying': 'Lanjutkan bermain',
+  'settings.open': 'Pengaturan',
+  'settings.title': 'Pengaturan',
+  'settings.close': 'Selesai',
+  'settings.notation': 'Angka besar',
+  'settings.notationHelp': 'Cara penulisan angka yang besar.',
+  'settings.notation.words': 'Kata (1,2 juta)',
+  'settings.notation.short': 'Singkat (1,2 jt)',
+  'settings.notation.scientific': 'Ilmiah (1,2e6)',
+  'settings.breakReminder': 'Pengingat istirahat',
+  'settings.breakReminderHelp':
+    'Setelah satu jam bermain, sarankan istirahat sebentar.',
 };
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
