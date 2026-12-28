@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expectNoSidewaysScroll, expectTouchTargets } from './targets';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -47,33 +48,75 @@ async function choiceKept(page: Page): Promise<boolean> {
 }
 
 /**
- * No sideways scroll, from the narrowest phone to a desktop (#127's
- * definition of done), each width set and the page reloaded, as the shell's
- * journey does; the viewport is put back afterwards.
+ * A reload, then the screen shown again: the game mounts after its storage
+ * reads, after load (apps/web/src/game.ts), so a picture taken next could
+ * otherwise catch a blank page (#1445).
  */
-async function expectNoSidewaysScroll(
-  page: Page,
-  shown: Locator,
-): Promise<void> {
-  const size = page.viewportSize();
-  for (const width of [320, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
+function reloadUntilShown(page: Page, shown: Locator): () => Promise<void> {
+  return async () => {
     await page.reload();
-    await expect.soft(shown).toBeVisible();
+    await expect(shown).toBeVisible();
+  };
+}
+
+/**
+ * Every form field is at least 16 px, so iOS Safari does not zoom in when
+ * one takes focus (#323 AC7). The fields are counted, and the count is
+ * checked against the form roles in the accessibility tree, so a field
+ * the selector missed, or no fields at all, fails here.
+ */
+async function expectFormFieldsAtLeast16px(
+  page: Page,
+  floor: number,
+): Promise<void> {
+  const fields = page.locator('input, textarea, select');
+  const sizes = await fields.evaluateAll((elements) =>
+    elements.map((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    ),
+  );
+  const roles: readonly Parameters<Page['getByRole']>[0][] = [
+    'radio',
+    'checkbox',
+    'textbox',
+    'combobox',
+    'listbox',
+  ];
+  const counts = await Promise.all(
+    roles.map((role) => page.getByRole(role, { includeHidden: true }).count()),
+  );
+  expect
+    .soft(sizes.length, 'form fields on the screen')
+    .toBeGreaterThanOrEqual(floor);
+  expect
+    .soft(sizes.length, 'form fields against the accessibility tree')
+    .toBe(counts.reduce((sum, count) => sum + count, 0));
+  for (const [index, size] of sizes.entries())
     expect
-      .soft(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        ),
-        `sideways scroll at ${String(width)} px`,
-      )
-      .toBeLessThanOrEqual(0);
-  }
-  if (size !== null) await page.setViewportSize(size);
-  await page.reload();
-  // The game mounts after its storage reads, after load (apps/web/src/game.ts):
-  // wait for the screen, or a picture taken next may catch a blank page (#1445).
-  await expect(shown).toBeVisible();
+      .soft(size, `form field ${String(index + 1)}'s font size`)
+      .toBeGreaterThanOrEqual(16);
+}
+
+/**
+ * Every control a player taps computes `touch-action: manipulation`, so a
+ * rapid double tap on iOS Safari does not zoom the page (#323 AC6). The
+ * controls are sanitize.css's list of tappable elements, counted.
+ */
+async function expectTapsDoNotZoom(page: Page, floor: number): Promise<void> {
+  const actions = await page
+    .locator(
+      'a, area, button, input, label, select, summary, textarea, [tabindex]',
+    )
+    .evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).touchAction),
+    );
+  expect
+    .soft(actions.length, 'tappable controls on the screen')
+    .toBeGreaterThanOrEqual(floor);
+  for (const [index, action] of actions.entries())
+    expect
+      .soft(action, `tappable control ${String(index + 1)}'s touch-action`)
+      .toBe('manipulation');
 }
 
 /**
@@ -114,7 +157,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -130,7 +173,17 @@ for (const scheme of SCHEMES) {
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(play).toBeDisabled();
     await expectAxeClean(page);
-    await expectNoSidewaysScroll(page, courseQuestion);
+    // Two courses and two languages, measured 2026-12-28.
+    await expectFormFieldsAtLeast16px(page, 4);
+    // Four radios, their four labels and the play button, measured 2026-12-28.
+    await expectTapsDoNotZoom(page, 9);
+    // Four radios and the play button, measured 2026-12-28.
+    await expectTouchTargets(page, 'the first-launch screen', 5);
+    await expectNoSidewaysScroll(
+      page,
+      'the first-launch screen',
+      reloadUntilShown(page, courseQuestion),
+    );
     await expectLooksLikeItsPicture(
       page,
       errors,
@@ -168,7 +221,11 @@ for (const scheme of SCHEMES) {
     await expectAxeClean(page);
 
     // The Indonesian screen, whose words run longer, at every width too.
-    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectNoSidewaysScroll(
+      page,
+      'the Indonesian first-launch screen',
+      reloadUntilShown(page, courseQuestion),
+    );
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
     await expectLooksLikeItsPicture(
       page,
