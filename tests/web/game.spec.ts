@@ -77,6 +77,44 @@ async function expectNoSidewaysScroll(
 }
 
 /**
+ * Every form field is at least 16 px, so iOS Safari does not zoom in when
+ * one takes focus (#323 AC7). The fields are counted, and the count is
+ * checked against the form roles in the accessibility tree, so a field
+ * the selector missed, or no fields at all, fails here.
+ */
+async function expectFormFieldsAtLeast16px(
+  page: Page,
+  floor: number,
+): Promise<void> {
+  const fields = page.locator('input, textarea, select');
+  const sizes = await fields.evaluateAll((elements) =>
+    elements.map((element) =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    ),
+  );
+  const roles: readonly Parameters<Page['getByRole']>[0][] = [
+    'radio',
+    'checkbox',
+    'textbox',
+    'combobox',
+    'listbox',
+  ];
+  const counts = await Promise.all(
+    roles.map((role) => page.getByRole(role, { includeHidden: true }).count()),
+  );
+  expect
+    .soft(sizes.length, 'form fields on the screen')
+    .toBeGreaterThanOrEqual(floor);
+  expect
+    .soft(sizes.length, 'form fields against the accessibility tree')
+    .toBe(counts.reduce((sum, count) => sum + count, 0));
+  for (const [index, size] of sizes.entries())
+    expect
+      .soft(size, `form field ${String(index + 1)}'s font size`)
+      .toBeGreaterThanOrEqual(16);
+}
+
+/**
  * The first-launch screen against its picture, kept per platform and
  * browser in `pictures/start-screen/<platform>/<browser>/`, as the token
  * sheet's are (#125): same browser, same container, so only antialiasing
@@ -114,7 +152,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -130,6 +168,8 @@ for (const scheme of SCHEMES) {
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(play).toBeDisabled();
     await expectAxeClean(page);
+    // Two courses and two languages, measured 2026-12-28.
+    await expectFormFieldsAtLeast16px(page, 4);
     await expectNoSidewaysScroll(page, courseQuestion);
     await expectLooksLikeItsPicture(
       page,
