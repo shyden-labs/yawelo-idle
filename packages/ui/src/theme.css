@@ -95,6 +95,23 @@ textarea {
   font: inherit;
 }
 
+/*
+ * Taps on a control never zoom the page: a rapid double tap on iOS Safari
+ * zooms anything left at touch-action: auto (#323 AC6). The list is
+ * sanitize.css's set of tappable elements.
+ */
+a,
+area,
+button,
+input,
+label,
+select,
+summary,
+textarea,
+[tabindex] {
+  touch-action: manipulation;
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
