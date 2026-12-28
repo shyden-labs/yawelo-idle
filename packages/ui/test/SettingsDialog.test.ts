@@ -175,6 +175,16 @@ describe('the Settings dialog (#144 slice 1)', () => {
     expect(onclose).toHaveBeenCalledTimes(1);
   });
 
+  it('stays open on any other key, so moving between settings never closes it', () => {
+    const { root, onclose } = view();
+    root
+      .querySelector('[role="dialog"]')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+      );
+    expect(onclose).not.toHaveBeenCalled();
+  });
+
   it('starts the keyboard on the first setting (AC5)', () => {
     const { root } = view();
     expect(document.activeElement).toBe(radio(root, 'short'));

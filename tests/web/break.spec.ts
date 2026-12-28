@@ -133,7 +133,7 @@ for (const [locale, browserLocale] of LOCALES) {
           .click();
         await expect(settings).toHaveCount(0);
 
-        await page.clock.fastForward('61:00');
+        await page.clock.fastForward('01:01:00');
         await expect(dialog).toHaveCount(0);
       });
     }
