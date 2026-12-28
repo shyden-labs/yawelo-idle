@@ -304,13 +304,43 @@ describe('the production rollback (#621 AC6)', () => {
     );
   });
 
-  it('builds the page of the commit it returned to, for the verify to compare with', () => {
+  it('refuses a version from before the roadmap’s Durable Object, before moving any traffic (#426 AC2)', () => {
+    const refuse = step(
+      'rollback-prod.yml',
+      'rollback',
+      'Refuse a version from before the roadmap’s Durable Object',
+    );
+    expect(refuse.env?.['VERSION']).toBe('${{ steps.version.outputs.id }}');
+    expect(refuse.run).toBe(
+      [
+        'npx --no cf workers versions get "$VERSION" --worker yawelo-idle-site > "$RUNNER_TEMP/version.json"',
+        'node scripts/prod-version.ts --carries-roadmap "$RUNNER_TEMP/version.json"',
+        '',
+      ].join('\n'),
+    );
+    const names = (job('rollback-prod.yml', 'rollback').steps ?? []).map(
+      ({ name }) => name,
+    );
+    expect(
+      names.indexOf(
+        'Refuse a version from before the roadmap’s Durable Object',
+      ),
+    ).toBe(names.indexOf('Find the version tagged with that commit') + 1);
+    expect(names.indexOf('Roll production back to it')).toBe(
+      names.indexOf(
+        'Refuse a version from before the roadmap’s Durable Object',
+      ) + 1,
+    );
+  });
+
+  it('builds the production site of the commit it returned to, for the verify to compare with (#426)', () => {
     const build = step(
       'rollback-prod.yml',
       'verify',
-      'Build the holding page that commit released',
+      'Build the production site that commit released',
     );
     expect(build.env).toEqual({ YAWELO_IDLE_COMMIT: '${{ inputs.commit }}' });
+    expect(build.run).toBe('npm run build:prod --workspace @yawelo-idle/site');
   });
 
   it('verifies production serves the commit it returned to', () => {
