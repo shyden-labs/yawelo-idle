@@ -8,6 +8,9 @@
     "skipLibCheck": false,
     "erasableSyntaxOnly": true,
     "target": "ES2023",
+    // The default libraries for ES2023 named, plus Temporal, which ts-fsrs's
+    // types use (#1471).
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "esnext.temporal"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
