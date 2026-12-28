@@ -125,13 +125,3 @@ textarea {
     display: none;
   }
 }
-
-/* Planted for #323's red run, removed in the next commit. */
-.planted-hover:hover {
-  display: block;
-}
-
-.planted-bar {
-  position: fixed;
-  bottom: 0;
-}
