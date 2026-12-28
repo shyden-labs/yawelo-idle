@@ -115,6 +115,28 @@ async function expectFormFieldsAtLeast16px(
 }
 
 /**
+ * Every control a player taps computes `touch-action: manipulation`, so a
+ * rapid double tap on iOS Safari does not zoom the page (#323 AC6). The
+ * controls are sanitize.css's list of tappable elements, counted.
+ */
+async function expectTapsDoNotZoom(page: Page, floor: number): Promise<void> {
+  const actions = await page
+    .locator(
+      'a, area, button, input, label, select, summary, textarea, [tabindex]',
+    )
+    .evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).touchAction),
+    );
+  expect
+    .soft(actions.length, 'tappable controls on the screen')
+    .toBeGreaterThanOrEqual(floor);
+  for (const [index, action] of actions.entries())
+    expect
+      .soft(action, `tappable control ${String(index + 1)}'s touch-action`)
+      .toBe('manipulation');
+}
+
+/**
  * The first-launch screen against its picture, kept per platform and
  * browser in `pictures/start-screen/<platform>/<browser>/`, as the token
  * sheet's are (#125): same browser, same container, so only antialiasing
@@ -152,7 +174,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -170,6 +192,8 @@ for (const scheme of SCHEMES) {
     await expectAxeClean(page);
     // Two courses and two languages, measured 2026-12-28.
     await expectFormFieldsAtLeast16px(page, 4);
+    // Four radios, their four labels and the play button, measured 2026-12-28.
+    await expectTapsDoNotZoom(page, 9);
     await expectNoSidewaysScroll(page, courseQuestion);
     await expectLooksLikeItsPicture(
       page,
