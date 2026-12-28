@@ -57,18 +57,31 @@
   };
 </script>
 
+<!-- The Settings button's bar comes first, so the button sits in the top
+     corner of every screen, never over its heading. -->
+{#if spoken !== undefined}
+  <div class="game-bar">
+    <button
+      type="button"
+      {@attach takeFocusBack}
+      onclick={() => void openSettings()}
+    >
+      {t(spoken, 'settings.open')}
+    </button>
+  </div>
+{/if}
 <StartScreen locale={opening} {onstart} onlocale={told} />
 {#if spoken !== undefined}
   <BreakWatch locale={spoken} {settings} />
-  <button
-    type="button"
-    class="settings-open"
-    {@attach takeFocusBack}
-    onclick={() => void openSettings()}
-  >
-    {t(spoken, 'settings.open')}
-  </button>
   {#if settingsOpen && SettingsDialog}
     <SettingsDialog locale={spoken} {settings} onclose={closeSettings} />
   {/if}
 {/if}
+
+<style>
+  .game-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-2) var(--space-3) 0;
+  }
+</style>
