@@ -1,0 +1,84 @@
+<script lang="ts">
+  // The Settings dialog, slice 1 (#144): number notation (#129) and the
+  // break reminder (#1415 AC4), each with a visible label and a description
+  // (AC5), applied at once through the settings store (AC4). Done or Escape
+  // closes it; the keyboard starts on the chosen notation.
+  import type { Attachment } from 'svelte/attachments';
+  import { NOTATIONS, type Notation } from './format-num';
+  import { t, type UiLocale } from './i18n/catalogue';
+  import {
+    DEFAULT_BREAK_REMINDER,
+    DEFAULT_NOTATION,
+    type SettingsStore,
+  } from './settings-store';
+
+  interface Props {
+    locale: UiLocale;
+    settings: SettingsStore;
+    onclose: () => void;
+  }
+
+  const { locale, settings, onclose }: Props = $props();
+
+  let notation = $state<Notation>(DEFAULT_NOTATION);
+  let breakReminder = $state(DEFAULT_BREAK_REMINDER);
+
+  $effect(() => settings.subscribe((next) => (notation = next)));
+  $effect(() => settings.subscribeBreakReminder((on) => (breakReminder = on)));
+
+  const LABELS = {
+    words: 'settings.notation.words',
+    short: 'settings.notation.short',
+    scientific: 'settings.notation.scientific',
+  } as const satisfies Record<Notation, string>;
+
+  const focusChosen: Attachment<HTMLInputElement> = (input) => {
+    if (input.checked) input.focus();
+  };
+
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') onclose();
+  }
+</script>
+
+<div
+  role="dialog"
+  aria-labelledby="settings-title"
+  lang={locale}
+  tabindex="-1"
+  {onkeydown}
+>
+  <h2 id="settings-title">{t(locale, 'settings.title')}</h2>
+
+  <fieldset aria-describedby="settings-notation-help">
+    <legend>{t(locale, 'settings.notation')}</legend>
+    <p id="settings-notation-help">{t(locale, 'settings.notationHelp')}</p>
+    {#each NOTATIONS as value (value)}
+      <label>
+        <input
+          type="radio"
+          name="notation"
+          {value}
+          checked={notation === value}
+          onchange={() => void settings.setNotation(value)}
+          {@attach focusChosen}
+        />
+        {t(locale, LABELS[value])}
+      </label>
+    {/each}
+  </fieldset>
+
+  <label>
+    <input
+      type="checkbox"
+      checked={breakReminder}
+      aria-describedby="settings-break-help"
+      onchange={(event) =>
+        void settings.setBreakReminder(event.currentTarget.checked)}
+    />
+    {t(locale, 'settings.breakReminder')}
+  </label>
+  <p id="settings-break-help">{t(locale, 'settings.breakReminderHelp')}</p>
+
+  <button type="button" onclick={onclose}>{t(locale, 'settings.close')}</button>
+</div>

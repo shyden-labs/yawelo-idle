@@ -37,6 +37,9 @@ const checkedStart = checkedOn('2026-12-26T13:35:00Z', '#127');
 /** The break reminder (docs/translations/2026-12-27-break-reminder-id.md). */
 const checkedBreak = checkedOn('2026-12-27T14:45:00Z', '#1415');
 
+/** The Settings dialog, slice 1 (docs/translations/2026-12-28-settings-id.md). */
+const checkedSettings = checkedOn('2026-12-28T13:19:00Z', '#144');
+
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 
@@ -165,5 +168,65 @@ export const review: Readonly<Record<UiKey, Review>> = {
     'Continue playing',
     'The reminder’s one button, read next to its message; no other button uses the same words.',
     'KBBI: melanjutkan “meneruskan”; bermain “melakukan sesuatu untuk bersenang-senang”. Google’s own rendering was Teruslah bermain; -lah adds urging the English does not have.',
+  ),
+  'settings.open': checkedSettings(
+    ['kbbi:atur', 'google:en-id'],
+    'Arrangement',
+    'In context: “Buka Pengaturan untuk mengubah cara angka besar ditulis.” → “Go to Settings to change how capital numbers are written.”; “Tombol Pengaturan ada di pojok atas layar.” → “The Settings button is in the top corner of the screen.” The button that opens Settings; the dialog it opens has the same name.',
+    'KBBI: pengaturan “proses, cara, perbuatan mengatur”. Google’s own rendering of “Settings” is Pengaturan.',
+  ),
+  'settings.title': checkedSettings(
+    ['kbbi:atur', 'google:en-id'],
+    'Arrangement',
+    'In context: “Buka Pengaturan untuk mengubah cara angka besar ditulis.” → “Go to Settings to change how capital numbers are written.”; “Tombol Pengaturan ada di pojok atas layar.” → “The Settings button is in the top corner of the screen.” The dialog’s title, the same word as the button that opens it.',
+    'KBBI: pengaturan “proses, cara, perbuatan mengatur”. Google’s own rendering of “Settings” is Pengaturan.',
+  ),
+  'settings.close': checkedSettings(
+    ['kbbi:selesai', 'google:en-id'],
+    'Finished',
+    'In context: “Ketuk Selesai untuk menutup Pengaturan.” → “Tap Done to close Settings.” The dialog’s one button.',
+    'KBBI: selesai “sudah jadi (tentang sesuatu yang dibuat); habis dikerjakan”. Google’s own rendering of “Done” is Selesai.',
+  ),
+  'settings.notation': checkedSettings(
+    ['kbbi:angka', 'google:en-id'],
+    'Big numbers',
+    'The notation group’s legend, read with its description below it; Google’s own rendering is the same.',
+    'KBBI: angka “tanda atau lambang sebagai pengganti bilangan; nomor”.',
+  ),
+  'settings.notationHelp': checkedSettings(
+    ['kbbi:tulis', 'kbbi:angka', 'google:en-id'],
+    'How to write large numbers.',
+    null,
+    'KBBI: penulisan “proses, cara, perbuatan menulis atau menuliskan”. Google’s own rendering drops yang; yang keeps besar on the numbers.',
+  ),
+  'settings.notation.words': checkedSettings(
+    ['kbbi:kata', 'google:en-id'],
+    'Words (1.2 million)',
+    'A choice in the notation group, its example as the formatter prints it in Indonesian (1,23 juta).',
+    'KBBI: kata “unsur bahasa yang diucapkan atau dituliskan …”. Google’s own rendering is the same.',
+  ),
+  'settings.notation.short': checkedSettings(
+    ['kbbi:singkat', 'google:en-id'],
+    'Short (1.2 million)',
+    'A choice in the notation group; jt is the formatter’s abbreviation of juta, which Google expanded.',
+    'KBBI: singkat “pendek (tentang umur, waktu, dan sebagainya)”. Google’s own rendering, Film pendek, read Short as a short film.',
+  ),
+  'settings.notation.scientific': checkedSettings(
+    ['kbbi:ilmiah', 'google:en-id'],
+    'Scientific (1,2e6)',
+    'A choice in the notation group, its example with the Indonesian decimal comma the formatter prints.',
+    'KBBI: ilmiah “bersifat ilmu; secara ilmu pengetahuan …”. Google’s own rendering is the same word.',
+  ),
+  'settings.breakReminder': checkedSettings(
+    ['kbbi:ingat', 'kbbi:istirahat', 'google:en-id'],
+    'Break reminder',
+    'The switch’s label, read with its description; Google gives the same words both ways.',
+    'KBBI: ingat “berada dalam pikiran; tidak lupa”; pengingat is its peng- noun, which the edition read has no entry for. istirahat as in the break reminder.',
+  ),
+  'settings.breakReminderHelp': checkedSettings(
+    ['kbbi:saran', 'kbbi:sebentar', 'google:en-id'],
+    'After an hour of playing, suggest taking a short break.',
+    null,
+    'KBBI: menyarankan “memberikan saran (anjuran dan sebagainya); menganjurkan”. sebentar as in the break reminder, where Google chose sejenak.',
   ),
 };

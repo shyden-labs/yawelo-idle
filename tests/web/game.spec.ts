@@ -170,7 +170,10 @@ for (const scheme of SCHEMES) {
 
     const html = page.locator('html');
     const courseQuestion = page.locator('fieldset legend').first();
-    const play = page.getByRole('button');
+    // Named: the Settings button is on the screen too (#144).
+    const play = page.getByRole('button', {
+      name: /^(Start playing|Mulai bermain)$/,
+    });
 
     await expect(courseQuestion).toBeVisible();
     await expect(courseQuestion).toHaveText('What do you want to learn?');

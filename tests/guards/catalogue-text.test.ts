@@ -20,6 +20,7 @@ const COMPONENTS = [
   'packages/ui/src/Game.svelte',
   'packages/ui/src/Motif.svelte',
   'packages/ui/src/SaveNotice.svelte',
+  'packages/ui/src/SettingsDialog.svelte',
   'packages/ui/src/Shell.svelte',
   'packages/ui/src/ShownNum.svelte',
   'packages/ui/src/StartScreen.svelte',
