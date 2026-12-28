@@ -97,38 +97,33 @@ textarea {
 
 /*
  * Every control is a 44 x 44 CSS px target on phones and tablets (#323 AC5,
- * Apple's Human Interface Guidelines and WCAG 2.2 2.5.5). A field inside a
- * label is pressed through the label, so the label is the target.
+ * Apple's Human Interface Guidelines and WCAG 2.2 2.5.5). A label is part
+ * of its field's target (a press on it reaches the field), so every label
+ * is a 44 px row too.
  */
 button,
 select,
 textarea,
 input:not([type='radio'], [type='checkbox']) {
-  min-block-size: 2.75rem;
-  min-inline-size: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 
-label:has(> input, > select, > textarea) {
+label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-block-size: 2.75rem;
+  min-height: 2.75rem;
 }
 
 /*
- * Taps on a control never zoom the page: a rapid double tap on iOS Safari
- * zooms anything left at touch-action: auto (#323 AC6). The list is
- * sanitize.css's set of tappable elements.
+ * Taps never zoom the page: a rapid double tap on iOS Safari zooms anything
+ * left at touch-action: auto (#323 AC6). manipulation still allows panning
+ * and pinch zoom, so a player can still zoom in; it drops double-tap zoom
+ * alone. Set on every element, as the shortest rule: the first paint's
+ * budget (#123 AC4) has 0 bytes to spare.
  */
-a,
-area,
-button,
-input,
-label,
-select,
-summary,
-textarea,
-[tabindex] {
+* {
   touch-action: manipulation;
 }
 
