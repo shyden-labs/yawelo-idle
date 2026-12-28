@@ -1,5 +1,6 @@
 import { cpus } from 'node:os';
 import { describe, expect, it } from 'vitest';
+import { PEMANDU_CEILING_US } from './pemandu-budget';
 import {
   lateGameReturn,
   regionOneReturn,
@@ -78,10 +79,12 @@ describe('a 72 h return with Pemandu at 1 s (#33 AC5)', () => {
  * about 2x slower and vary: seven CI runs gave 18.2, 24.6, 27.3, 27.6, 32.9,
  * 35.0 and 48.4 µs, and 48.4 failed a 40 µs ceiling. 100 µs is about twice
  * the slowest CI figure and, by the laptop's 8x, under half the old code's
- * cost on CI (estimated about 240 µs, not measured there).
+ * cost on CI (estimated about 240 µs, not measured there). Runners have
+ * since slowed and vary by CPU model, so the ceiling is now set from 60
+ * runs' spread in `pemandu-budget.ts` (#1453).
  */
 const CATCH_UPS = 6;
-const CEILING_US = 100;
+const CEILING_US = PEMANDU_CEILING_US;
 
 describe('a late-game catch-up with Pemandu at 1 s (#297 AC3)', () => {
   it(`buys at under ${String(CEILING_US)} µs of CPU a purchase, the fastest of ${String(CATCH_UPS)}`, () => {
