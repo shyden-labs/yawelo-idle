@@ -9,6 +9,7 @@
   import StartScreen from './StartScreen.svelte';
   import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
+  import { markMotion } from './motion-mark';
   import type { StartChoice } from './start';
 
   interface Props {
@@ -51,6 +52,10 @@
     settingsOpen = false;
     closes += 1;
   }
+
+  // The page follows the player's motion setting (#144 AC2) while the game
+  // is open; theme.css reads the mark.
+  $effect(() => markMotion(settings, document.documentElement));
 
   const takeFocusBack: Attachment<HTMLButtonElement> = (button) => {
     if (closes > 0) button.focus();

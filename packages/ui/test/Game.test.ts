@@ -113,3 +113,41 @@ describe('the Settings button (#144 slice 1)', () => {
     expect(root.querySelectorAll('[role="dialog"]')).toHaveLength(1);
   });
 });
+
+describe('the motion mark (#144 AC2)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.motion;
+  });
+
+  it('marks <html> with the motion setting, and follows a change', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    const first = document.documentElement.dataset.motion;
+    await settings.setMotion('reduce');
+    flushSync();
+    expect({ first, after: document.documentElement.dataset.motion }).toEqual({
+      first: 'system',
+      after: 'reduce',
+    });
+  });
+
+  it('stops following once the game is gone', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    const game = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    await unmount(game);
+    await settings.setMotion('full');
+    expect(document.documentElement.dataset.motion).toBe('system');
+  });
+});

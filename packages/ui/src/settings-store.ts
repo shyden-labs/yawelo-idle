@@ -18,6 +18,17 @@ export const DEFAULT_NOTATION: Notation = 'short';
  */
 export const DEFAULT_BREAK_REMINDER = true;
 
+/**
+ * How much the game animates (#144 AC2): `system` follows the device's
+ * `prefers-reduced-motion`, `reduce` stops non-essential animation whatever
+ * the device says, and `full` keeps it whatever the device says.
+ */
+export const MOTIONS = ['system', 'reduce', 'full'] as const;
+export type Motion = (typeof MOTIONS)[number];
+
+/** Before the player picks, the device's own preference is honoured (AC2). */
+export const DEFAULT_MOTION: Motion = 'system';
+
 export interface SettingsStore {
   /** Svelte's store contract: `run` gets the notation now and on every change. */
   subscribe(run: (notation: Notation) => void): () => void;
@@ -29,6 +40,14 @@ export interface SettingsStore {
   subscribeBreakReminder(run: (on: boolean) => void): () => void;
   /** Switches the break reminder on or off at once, then stores it. */
   setBreakReminder(on: boolean): Promise<void>;
+  /** `run` gets the motion setting, now and on every change. */
+  subscribeMotion(run: (motion: Motion) => void): () => void;
+  /** Applies `motion` at once, then stores it. */
+  setMotion(motion: Motion): Promise<void>;
+}
+
+function isMotion(value: unknown): value is Motion {
+  return (MOTIONS as readonly unknown[]).includes(value);
 }
 
 function isNotation(value: unknown): value is Notation {
@@ -38,6 +57,7 @@ function isNotation(value: unknown): value is Notation {
 interface Stored {
   readonly notation?: unknown;
   readonly breakReminder?: unknown;
+  readonly motion?: unknown;
 }
 
 /** The stored settings, each field as found; unreadable bytes give none. */
@@ -56,6 +76,13 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   let breakReminder = DEFAULT_BREAK_REMINDER;
   const runs = new Set<(notation: Notation) => void>();
   const reminderRuns = new Set<(on: boolean) => void>();
+  let motion: Motion = DEFAULT_MOTION;
+  const motionRuns = new Set<(motion: Motion) => void>();
+
+  function applyMotion(next: Motion): void {
+    motion = next;
+    for (const run of motionRuns) run(motion);
+  }
 
   function apply(next: Notation): void {
     notation = next;
@@ -71,7 +98,9 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   function save(): Promise<void> {
     return storage.set(
       SETTINGS_KEY,
-      new TextEncoder().encode(JSON.stringify({ notation, breakReminder })),
+      new TextEncoder().encode(
+        JSON.stringify({ notation, breakReminder, motion }),
+      ),
     );
   }
 
@@ -90,6 +119,7 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       if (isNotation(found.notation)) apply(found.notation);
       if (typeof found.breakReminder === 'boolean')
         applyReminder(found.breakReminder);
+      if (isMotion(found.motion)) applyMotion(found.motion);
     },
 
     subscribeBreakReminder(run) {
@@ -107,6 +137,22 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
         );
       }
       applyReminder(on);
+      await save();
+    },
+
+    subscribeMotion(run) {
+      motionRuns.add(run);
+      run(motion);
+      return () => {
+        motionRuns.delete(run);
+      };
+    },
+
+    async setMotion(next) {
+      if (!isMotion(next)) {
+        throw new RangeError(`setMotion: unknown motion ${String(next)}`);
+      }
+      applyMotion(next);
       await save();
     },
 
