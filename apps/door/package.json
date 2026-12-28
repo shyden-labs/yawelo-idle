@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run -c vitest.harness.config.ts",
-    "typecheck": "tsc --noEmit -p worker && tsc --noEmit",
+    "typecheck": "tsc --noEmit -p worker && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.node.json",
     "types": "cf workers types --mode prod"
   },
   "devDependencies": {

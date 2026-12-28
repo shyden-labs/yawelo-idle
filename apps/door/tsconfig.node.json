@@ -1,0 +1,5 @@
+{
+  // The Node files: tests and tool configs, with Node's types (#1471).
+  "extends": "./tsconfig.json",
+  "include": ["test/**/*.ts", "vite.config.ts", "vitest.harness.config.ts"]
+}
