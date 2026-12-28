@@ -98,7 +98,9 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   function save(): Promise<void> {
     return storage.set(
       SETTINGS_KEY,
-      new TextEncoder().encode(JSON.stringify({ notation, breakReminder, motion })),
+      new TextEncoder().encode(
+        JSON.stringify({ notation, breakReminder, motion }),
+      ),
     );
   }
 
