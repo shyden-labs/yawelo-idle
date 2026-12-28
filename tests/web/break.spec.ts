@@ -56,7 +56,7 @@ for (const [locale, browserLocale] of LOCALES) {
     test.use({ locale: browserLocale });
 
     for (const scheme of SCHEMES) {
-      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean, and Keep playing by a real key press takes it away (#1415 AC3)`, async ({
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean, and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6)`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -94,6 +94,28 @@ for (const [locale, browserLocale] of LOCALES) {
           .toEqual([]);
 
         await page.keyboard.press('Enter');
+        await expect(dialog).toHaveCount(0);
+
+        // Switched off in Settings by real clicks (#144 AC6): the reminder
+        // above is the control, so another hour in front showing none proves
+        // the switch, not a reminder that never comes.
+        await page
+          .getByRole('button', { name: t(locale, 'settings.open') })
+          .click();
+        const settings = page.getByRole('dialog');
+        await expect(settings).toBeVisible();
+        const reminder = settings.getByRole('checkbox', {
+          name: t(locale, 'settings.breakReminder'),
+        });
+        await expect(reminder).toBeChecked();
+        await reminder.click();
+        await expect(reminder).not.toBeChecked();
+        await settings
+          .getByRole('button', { name: t(locale, 'settings.close') })
+          .click();
+        await expect(settings).toHaveCount(0);
+
+        await page.clock.fastForward('61:00');
         await expect(dialog).toHaveCount(0);
       });
     }
