@@ -8,8 +8,8 @@ import siteConfig from '../../apps/site/cloudflare.config';
  * TEST (#784 AC2, AC5; Shyden, 2026-11-17): each frozen release/* cut is
  * deployed to TEST, in the non-PROD account, before the same cut goes to
  * PROD. TEST holds exactly what PROD deploys, which today is the holding page
- * alone, as its locked-down copy (crawlers blocked, noindex) at its own
- * workers.dev address. Its deploy key is limited to TEST's own Workers.
+ * alone, as its locked-down copy (crawlers blocked, noindex), reached only
+ * through its door (#784 AC4). Its deploy key is limited to TEST's own Workers.
  */
 const ROOT = new URL('../../', import.meta.url).pathname;
 const WORKFLOW = join(ROOT, '.github/workflows/deploy-test.yml');

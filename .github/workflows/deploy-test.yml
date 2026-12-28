@@ -1,8 +1,9 @@
 # Deploys each frozen release/* cut to TEST (#784 AC2, AC5; Shyden,
 # 2026-11-17), before the same cut goes to production through main. TEST holds
 # exactly what production deploys, which is the holding page alone today, as
-# its locked-down copy (crawlers blocked, noindex) in the non-PROD account at
-# its own workers.dev address; it grows as production grows.
+# its locked-down copy (crawlers blocked, noindex) in the non-PROD account,
+# reached only through its door, test.yaweloidle.com (#784 AC4); it grows as
+# production grows.
 #
 # Its Cloudflare key is a `test` ENVIRONMENT secret, limited to TEST's own
 # Workers (Shyden, 2026-11-17), so it can reach nothing of DEV's or PROD's
@@ -34,7 +35,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: test
-      url: https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev/
+      url: https://test.yaweloidle.com/
     env:
       CF_SEND_TELEMETRY: 'false'
     steps:
@@ -68,12 +69,22 @@ jobs:
       - name: Build TEST's Worker from it
         working-directory: apps/site
         run: npx --no vite build --mode holding-test
+      # The page answers only what TEST's door sends (#784 AC4): its secret goes
+      # up with the version in a secrets file, written outside the checkout.
+      - name: Write TEST's secrets file (the door secret)
+        id: test-secrets
+        env:
+          TEST_DOOR_SECRET: ${{ secrets.TEST_DOOR_SECRET }}
+        run: |
+          path="$(node scripts/test-secrets.ts)"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
       - name: Deploy TEST's holding page, tagged with this commit
         working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no cf deploy --prebuilt --mode holding-test --no-provision --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
+          SECRETS_FILE: ${{ steps.test-secrets.outputs.path }}
+        run: npx --no cf deploy --prebuilt --mode holding-test --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
       # cf never clears a cron (#1306): TEST's Worker may run none.
       - name: Check TEST's Worker runs no cron its config does not declare
         env:
@@ -113,6 +124,6 @@ jobs:
         run: node scripts/holding-dev.ts
       - name: Verify TEST serves this commit, noindex, crawlers blocked
         env:
-          DEV_HOLDING_URL: https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev
+          DEV_HOLDING_URL: https://test.yaweloidle.com
           EXPECTED_SHA: ${{ github.sha }}
         run: node scripts/verify-prod.ts --dev-copy
