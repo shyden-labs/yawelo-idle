@@ -21,8 +21,11 @@ export function writeSecretsFile(
   return writeSecretsFileFrom('test-secrets', SOURCES, values);
 }
 
-if (import.meta.main) {
-  console.log(
-    writeSecretsFile({ DOOR_SECRET: process.env['TEST_DOOR_SECRET'] }),
-  );
+/** The secrets file from the deploy step's environment, as CI runs it. */
+export function fromEnvironment(
+  environment: Readonly<Record<string, string | undefined>>,
+): string {
+  return writeSecretsFile({ DOOR_SECRET: environment['TEST_DOOR_SECRET'] });
 }
+
+if (import.meta.main) console.log(fromEnvironment(process.env));

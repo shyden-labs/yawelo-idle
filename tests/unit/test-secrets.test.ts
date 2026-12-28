@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { writeSecretsFile } from '../../scripts/test-secrets';
+import { fromEnvironment, writeSecretsFile } from '../../scripts/test-secrets';
 
 /**
  * TEST's holding page's secrets file (#784 AC4): the deploy uploads the door
@@ -52,5 +52,18 @@ describe('writeSecretsFile', () => {
       'TEST_DOOR_SECRET is not set',
     );
     expect(testDirectories()).toStrictEqual(before);
+  });
+});
+
+describe('fromEnvironment', () => {
+  it('reads the door secret from TEST_DOOR_SECRET, as the deploy step sets it', () => {
+    const path = fromEnvironment({ TEST_DOOR_SECRET: 'from-the-step' });
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toStrictEqual({
+      DOOR_SECRET: 'from-the-step',
+    });
+  });
+
+  it('refuses when the step set no TEST_DOOR_SECRET, naming it', () => {
+    expect(() => fromEnvironment({})).toThrow('TEST_DOOR_SECRET is not set');
   });
 });
