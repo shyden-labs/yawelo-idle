@@ -107,9 +107,13 @@ for (const [locale, browserLocale] of LOCALES) {
         // Switched off in Settings by real clicks (#144 AC6): the reminder
         // above is the control, so another hour in front showing none proves
         // the switch, not a reminder that never comes.
-        await page
-          .getByRole('button', { name: t(locale, 'settings.open') })
-          .click();
+        // Seen first: a click waits with no limit (#476), an expect gives up
+        // and names what it missed.
+        const open = page.getByRole('button', {
+          name: t(locale, 'settings.open'),
+        });
+        await expect(open).toBeVisible();
+        await open.click();
         const settings = page.getByRole('dialog');
         await expect(settings).toBeVisible();
         const reminder = settings.getByRole('checkbox', {
