@@ -46,6 +46,10 @@ export interface SettingsStore {
   setMotion(motion: Motion): Promise<void>;
 }
 
+function isMotion(value: unknown): value is Motion {
+  return (MOTIONS as readonly unknown[]).includes(value);
+}
+
 function isNotation(value: unknown): value is Notation {
   return (NOTATIONS as readonly unknown[]).includes(value);
 }
@@ -53,6 +57,7 @@ function isNotation(value: unknown): value is Notation {
 interface Stored {
   readonly notation?: unknown;
   readonly breakReminder?: unknown;
+  readonly motion?: unknown;
 }
 
 /** The stored settings, each field as found; unreadable bytes give none. */
@@ -71,6 +76,13 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   let breakReminder = DEFAULT_BREAK_REMINDER;
   const runs = new Set<(notation: Notation) => void>();
   const reminderRuns = new Set<(on: boolean) => void>();
+  let motion: Motion = DEFAULT_MOTION;
+  const motionRuns = new Set<(motion: Motion) => void>();
+
+  function applyMotion(next: Motion): void {
+    motion = next;
+    for (const run of motionRuns) run(motion);
+  }
 
   function apply(next: Notation): void {
     notation = next;
@@ -86,7 +98,7 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   function save(): Promise<void> {
     return storage.set(
       SETTINGS_KEY,
-      new TextEncoder().encode(JSON.stringify({ notation, breakReminder })),
+      new TextEncoder().encode(JSON.stringify({ notation, breakReminder, motion })),
     );
   }
 
@@ -105,6 +117,7 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       if (isNotation(found.notation)) apply(found.notation);
       if (typeof found.breakReminder === 'boolean')
         applyReminder(found.breakReminder);
+      if (isMotion(found.motion)) applyMotion(found.motion);
     },
 
     subscribeBreakReminder(run) {
@@ -125,12 +138,20 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       await save();
     },
 
-    subscribeMotion() {
-      throw new Error('subscribeMotion: not built yet (#144 AC2)');
+    subscribeMotion(run) {
+      motionRuns.add(run);
+      run(motion);
+      return () => {
+        motionRuns.delete(run);
+      };
     },
 
-    setMotion() {
-      throw new Error('setMotion: not built yet (#144 AC2)');
+    async setMotion(next) {
+      if (!isMotion(next)) {
+        throw new RangeError(`setMotion: unknown motion ${String(next)}`);
+      }
+      applyMotion(next);
+      await save();
     },
 
     async setNotation(next) {
