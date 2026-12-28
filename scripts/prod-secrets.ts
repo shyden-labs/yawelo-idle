@@ -19,7 +19,7 @@ const SOURCES = {
 } as const;
 
 export function writeSecretsFile(
-  values: Partial<Record<keyof typeof SOURCES, string>>,
+  values: Partial<Record<keyof typeof SOURCES, string | undefined>>,
 ): string {
   return writeSecretsFileFrom('prod-secrets', SOURCES, values);
 }
