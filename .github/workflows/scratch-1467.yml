@@ -13,7 +13,7 @@ permissions:
 jobs:
   old-vs-new:
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 75
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --user 1001
@@ -37,18 +37,16 @@ jobs:
           grep -m1 'model name' /proc/cpuinfo
           nproc
           node --version
-      - name: Install both trees
+      - name: Measure each tree twice, one at a time (October again last, for drift)
+        env:
+          COMMITS: 53f335c0 b3d56c07 2a2bb8ba e58a0d1f d35415e1 a6861970 612d4469 68c1207c e09d3f3d 8f93f962 d477510f 73571922 c4a9fc85 44ca6f80 9d70869a 00d2c9ad 947f5046 ede542ce 49ce5e9d 53f335c0
         run: |
-          mkdir -p ../old ../new
-          git archive 53f335c0 | tar -x -C ../old
-          git archive origin/develop | tar -x -C ../new
-          (cd ../old && npm ci --no-audit --no-fund --ignore-scripts)
-          (cd ../new && npm ci --no-audit --no-fund --ignore-scripts)
-      - name: Measure each tree three times, alternating
-        run: |
-          for round in 1 2 3; do
-            for tree in old new; do
-              echo "== round $round: $tree"
-              (cd ../$tree && npx vitest run -c vitest.pacing.config.ts packages/bots/pacing/pemandu-perf.test.ts 2>&1 | grep -E '#297 AC3|Test Files|Tests ' || true)
+          for c in $COMMITS; do
+            rm -rf ../t && mkdir -p ../t
+            git archive $c | tar -x -C ../t
+            (cd ../t && npm ci --no-audit --no-fund --ignore-scripts --loglevel=error)
+            for round in 1 2; do
+              echo "== $c round $round"
+              (cd ../t && npx vitest run -c vitest.pacing.config.ts packages/bots/pacing/pemandu-perf.test.ts 2>&1 | grep -E '#297 AC3|Tests ' || true)
             done
           done
