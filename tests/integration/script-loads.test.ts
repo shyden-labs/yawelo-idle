@@ -50,6 +50,7 @@ const SCRIPTS = [
   'scripts/npm-audit.ts',
   'scripts/one-suite-check.ts',
   'scripts/prod-bundle-check.ts',
+  'scripts/prod-secrets.ts',
   'scripts/prod-version.ts',
   'scripts/release-cut.ts',
   'scripts/smoke-saves.ts',

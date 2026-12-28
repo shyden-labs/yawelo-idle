@@ -4,8 +4,9 @@
 # release versions/tags"). Shyden starts this by hand on a v* tag; any other
 # ref is refused by name before the tests or the approval. It runs the whole
 # build-and-test suite on that commit, then the deploy job waits for
-# Shyden's approval in the `production` environment. It deploys the holding
-# page as the assets-only Worker yawelo-idle-site in the production account,
+# Shyden's approval in the `production` environment. It deploys the production
+# site (#425, #426: the coming-soon pages and the live roadmap) as the Worker
+# yawelo-idle-site in the production account, with the roadmap's secrets,
 # tagged with the commit so rollback-prod.yml can return to it, and verifies
 # it from outside. Only when every check passes does it deploy the front
 # door (apps/door, #784) and check that from outside too. All of it is one
@@ -113,18 +114,38 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/token-reach.ts
-      - name: Build the holding page, stamped with this commit
+      # #425's production site: the coming-soon pages, the live roadmap's two
+      # pages and the holding page's public files, built into dist-prod.
+      - name: Build the production site, stamped with this commit
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
-        run: npm run build:holding --workspace @yawelo-idle/site
+        run: npm run build:prod --workspace @yawelo-idle/site
+      # The roadmap's webhook secret and read-only App key, from this
+      # environment's secrets (#759 AC3), uploaded with the Worker version
+      # itself. A missing one stops the release, naming it.
+      - name: Write the site's secrets file
+        id: site-secrets
+        env:
+          ROADMAP_WEBHOOK_SECRET: ${{ secrets.ROADMAP_WEBHOOK_SECRET }}
+          ROADMAP_APP_KEY: ${{ secrets.ROADMAP_APP_KEY }}
+        run: |
+          path="$(node scripts/prod-secrets.ts)"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
       # cf reads the config of the folder it runs in, in the mode named, and
       # uploads the build above (#1238).
-      - name: Deploy the holding page, tagged with this commit
+      - name: Deploy the production site, tagged with this commit
         working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no cf deploy --prebuilt --mode holding --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+          SECRETS_FILE: ${{ steps.site-secrets.outputs.path }}
+        run: npx --no cf deploy --prebuilt --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+      # cf never clears a cron (#1306), and the site now runs code.
+      - name: Check the site Worker runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-site
       # The production API address, reserved until the production sync Worker
       # exists (#1013 AC1, #252). Its files are static, so the commit stamp the
       # verify waits for is written here and never committed.
@@ -136,7 +157,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --no cf deploy --mode reserve --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
-      # The checks compare production with the holding page built above,
+      # The checks compare production with the site built above,
       # from this commit, and hold no secret.
       - name: Verify production serves this commit, its headers, 404 pages and the video
         env:
@@ -170,8 +191,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.door-secrets.outputs.path }}
         run: npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
-      # cf never clears a cron (#1306): the door, production's one Worker with
-      # code, may run none. The holding page and the API reserve are assets.
+      # cf never clears a cron (#1306): the door may run none. The API reserve
+      # is assets alone.
       - name: Check the front door runs no cron its config does not declare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

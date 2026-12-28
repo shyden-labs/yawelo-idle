@@ -64,6 +64,18 @@ jobs:
         run: |
           npx --no cf workers versions list --worker yawelo-idle-site --per-page 100 > "$RUNNER_TEMP/versions.json"
           echo "id=$(node scripts/prod-version.ts "$RUNNER_TEMP/versions.json" "$COMMIT")" >> "$GITHUB_OUTPUT"
+      # Cloudflare refuses a rollback across a Durable Object class change
+      # (Workers > Rollbacks > Limits), and the first site release created the
+      # Roadmap class: a version from before it is refused here, naming why,
+      # before any traffic moves (#426 AC2).
+      - name: Refuse a version from before the roadmap’s Durable Object
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION: ${{ steps.version.outputs.id }}
+        run: |
+          npx --no cf workers versions get "$VERSION" --worker yawelo-idle-site > "$RUNNER_TEMP/version.json"
+          node scripts/prod-version.ts --carries-roadmap "$RUNNER_TEMP/version.json"
       # All traffic to that version. A secret changed since it was deployed
       # does not stop the rollback. Cloudflare's answer names the author's
       # email and this log is public, so only the fields named are printed.
@@ -106,10 +118,10 @@ jobs:
           node-version: ${{ steps.node.outputs.version }}
           cache: 'npm'
       - run: npm ci
-      - name: Build the holding page that commit released
+      - name: Build the production site that commit released
         env:
           YAWELO_IDLE_COMMIT: ${{ inputs.commit }}
-        run: npm run build:holding --workspace @yawelo-idle/site
+        run: npm run build:prod --workspace @yawelo-idle/site
       - name: Verify production serves the commit it was rolled back to
         env:
           PROD_URL: https://yaweloidle.com
