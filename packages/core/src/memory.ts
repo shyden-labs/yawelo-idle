@@ -107,6 +107,15 @@ interface Trace {
   readonly weight: number;
 }
 
+/** ln(w25), which the fast trace's scale divides by its decay. */
+const LN_W25 = ln(weight(25));
+
+/** The slow trace's decay, a model constant. */
+const SLOW_DECAY = clamp(weight(24), 0.01, 0.95);
+
+/** w26^(-1/δ) - 1 for the slow trace, before D's factor (#1467: once, not per word). */
+const SLOW_SCALE_BASE = expm1(-ln(weight(26)) / SLOW_DECAY);
+
 function traces(state: MemoryState): readonly [Trace, Trace] {
   const bounds = FSRS7_MODEL_BOUNDS;
   const s = clamp(state.stability, bounds.sMin, bounds.sMax);
@@ -123,11 +132,8 @@ function traces(state: MemoryState): readonly [Trace, Trace] {
   );
   // w25^(-1/δ) - 1, as expm1 so it keeps its digits near zero.
   const fastScale =
-    expm1(Math.min(-ln(weight(25)) / fastDecay, FAST_EXPONENT_CAP)) / sFast;
-  const slowDecay = clamp(weight(24), 0.01, 0.95);
-  const slowScale =
-    (expm1(-ln(weight(26)) / slowDecay) * exp((d - 5) * (weight(32) - 0.3))) /
-    s;
+    expm1(Math.min(-LN_W25 / fastDecay, FAST_EXPONENT_CAP)) / sFast;
+  const slowScale = (SLOW_SCALE_BASE * exp((d - 5) * (weight(32) - 0.3))) / s;
   return [
     {
       decay: fastDecay,
@@ -135,7 +141,7 @@ function traces(state: MemoryState): readonly [Trace, Trace] {
       weight: weight(27) * pow(sFast, -weight(29)),
     },
     {
-      decay: slowDecay,
+      decay: SLOW_DECAY,
       scale: slowScale,
       weight:
         weight(28) * pow(s, weight(30)) * exp((d - 5) * (weight(31) - 0.5)),
