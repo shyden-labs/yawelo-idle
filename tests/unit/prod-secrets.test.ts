@@ -14,7 +14,8 @@ import { fromEnvironment, writeSecretsFile } from '../../scripts/prod-secrets';
 
 const VALUES = {
   ROADMAP_WEBHOOK_SECRET: 'd2ViaG9vaw+/=',
-  ROADMAP_APP_KEY: '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n',
+  ROADMAP_APP_KEY:
+    '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n',
 };
 const prodDirectories = () =>
   readdirSync(tmpdir()).filter((entry) => entry.startsWith('prod-secrets-'));
