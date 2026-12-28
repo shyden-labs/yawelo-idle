@@ -1,0 +1,54 @@
+# Temporary: measures October's code and develop's on one runner for
+# shyden-labs/yawelo-idle#1467 AC1. Lives only on a draft pull request, which is
+# closed unmerged once the figures are read.
+name: scratch-1467
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  old-vs-new:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the exact Node version (docker/node/Dockerfile)
+        id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7.2.0
+        timeout-minutes: 5
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+      - name: The runner's CPU
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          nproc
+          node --version
+      - name: Install both trees
+        run: |
+          mkdir -p ../old ../new
+          git archive 53f335c0 | tar -x -C ../old
+          git archive origin/develop | tar -x -C ../new
+          (cd ../old && npm ci --no-audit --no-fund --ignore-scripts)
+          (cd ../new && npm ci --no-audit --no-fund --ignore-scripts)
+      - name: Measure each tree three times, alternating
+        run: |
+          for round in 1 2 3; do
+            for tree in old new; do
+              echo "== round $round: $tree"
+              (cd ../$tree && npx vitest run -c vitest.pacing.config.ts packages/bots/pacing/pemandu-perf.test.ts 2>&1 | grep -E '#297 AC3|Test Files|Tests ' || true)
+            done
+          done
