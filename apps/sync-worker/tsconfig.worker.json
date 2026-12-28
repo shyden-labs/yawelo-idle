@@ -1,0 +1,13 @@
+{
+  // The sync Worker's cf config, its bindings check and the test-only
+  // injected Worker (a Worker itself, run in workerd), against the Workers
+  // types `cf workers types` writes. tsconfig.json checks src and the harness
+  // tests under Node, without those types: the two sets declare the same
+  // globals (shyden-labs/repo-template#519, workers/front-door's pattern).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["./.cloudflare/types/index.d.ts"]
+  },
+  "include": ["cloudflare.config.ts", "worker-env.ts", "test/injected-worker.ts"],
+  "exclude": []
+}

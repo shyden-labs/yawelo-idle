@@ -16,7 +16,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noEmit": true,
-    "types": ["./.cloudflare/types/index.d.ts"]
+    "types": ["node"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "*.ts"]
+  // A solution file (repo-template workers/front-door/tsconfig.json): it
+  // checks nothing itself; `npm run typecheck` checks each part with -p, and
+  // the parts extend these options (#1471).
+  "files": [],
+  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.worker.json" }]
 }
