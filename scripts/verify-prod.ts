@@ -1,6 +1,6 @@
 /**
- * Verifies a production deploy of the holding page from the outside (#621
- * AC5), against what this commit builds:
+ * Verifies a production deploy of the site from the outside (#621 AC5,
+ * #426), against what this commit builds:
  *
  * 1. `/` and `/id/` answer 200 HTML that is byte-for-byte the page this
  *    commit builds (its commit stamp included), with exactly the headers
@@ -12,8 +12,12 @@
  *    for byte the copy in apps/site/media/, then 206 of exactly the bytes
  *    `bytes=0-1` asks for, then 416 for a range past its end, each with the
  *    headers the host must send.
+ * 5. Production only (#426 AC3): `/roadmap` and `/id/roadmap` answer 200 HTML
+ *    reporting this commit; `/api/roadmap.json` is a 200 no-store JSON
+ *    snapshot; `/api/roadmap/health` and `/api/private/docs` answer 404 on
+ *    the public host (#846); none sets a cookie.
  *
- *     npm run build:holding --workspace @yawelo-idle/site   # stamped with EXPECTED_SHA
+ *     npm run build:prod --workspace @yawelo-idle/site   # stamped with EXPECTED_SHA
  *     PROD_URL=https://yaweloidle.com EXPECTED_SHA=… node scripts/verify-prod.ts
  *
  * It reads the build, not the site's source, so it runs under Node's own
@@ -80,6 +84,15 @@ const statusCheck = (
       : `${path}: status ${String(answer.status)}, expected ${String(expected)}`,
 });
 
+/** No cookie on an answer. */
+const cookieCheck = (path: string, answer: Probe): Check => ({
+  name: `${path} cookie`,
+  problem: () =>
+    answer.headers.get('set-cookie') === null
+      ? undefined
+      : `${path}: sets a cookie`,
+});
+
 /** The body is the built file, byte for byte. */
 const bodyCheck = (path: string, answer: Probe, built: string): Check => ({
   name: `${path} body`,
@@ -121,13 +134,7 @@ export function pageJudgement(
     },
     bodyCheck(path, answer, built),
     ...headerChecks(path, answer, rules),
-    {
-      name: `${path} cookie`,
-      problem: () =>
-        answer.headers.get('set-cookie') === null
-          ? undefined
-          : `${path}: sets a cookie`,
-    },
+    cookieCheck(path, answer),
     ...(indexable
       ? [
           {
@@ -165,6 +172,128 @@ export const notFoundProblems = (
 ): readonly string[] => notFoundJudgement(...args).problems;
 
 /** A media answer with its body as bytes, which decoding as text would mangle. */
+/**
+ * A live roadmap page (#426 AC3): 200 HTML reporting this commit, no cookie.
+ * Its body carries the board read at request time (worker/carry.ts), so it
+ * is never compared with the build byte for byte.
+ */
+export function roadmapPageJudgement(
+  path: string,
+  answer: Probe,
+  sha: string,
+): Judgement {
+  const type = answer.headers.get('content-type') ?? '';
+  const commit = reportedCommit(answer.body);
+  return judge([
+    statusCheck(path, answer, 200),
+    {
+      name: `${path} content-type`,
+      problem: () =>
+        type.startsWith('text/html')
+          ? undefined
+          : `${path}: content-type ${type}, expected text/html`,
+    },
+    {
+      name: `${path} commit`,
+      problem: () =>
+        commit === sha
+          ? undefined
+          : `${path}: serves commit ${commit ?? 'none'}, expected ${sha}`,
+    },
+    cookieCheck(path, answer),
+  ]);
+}
+
+export const roadmapPageProblems = (
+  ...args: Parameters<typeof roadmapPageJudgement>
+): readonly string[] => roadmapPageJudgement(...args).problems;
+
+/** The roadmap's public snapshot. */
+export const SNAPSHOT_PATH = '/api/roadmap.json';
+
+/** Each field of a PublicSnapshot (packages/progress), and what it must be. */
+const SNAPSHOT_FIELDS: readonly [
+  string,
+  string,
+  (value: unknown) => boolean,
+][] = [
+  ['version', 'a number', (value) => typeof value === 'number'],
+  ['readAt', 'a string', (value) => typeof value === 'string'],
+  ['items', 'an array', (value) => Array.isArray(value)],
+  [
+    'progress',
+    'an object',
+    (value) =>
+      typeof value === 'object' && value !== null && !Array.isArray(value),
+  ],
+];
+
+/** The parsed body, or undefined when it is not JSON. */
+function parsed(body: string): { value: unknown } | undefined {
+  try {
+    return { value: JSON.parse(body) as unknown };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The roadmap snapshot (#426 AC3): 200 JSON in PublicSnapshot's shape, never
+ * cached (a cache would serve an old board), with no cookie.
+ */
+export function roadmapJsonJudgement(answer: Probe): Judgement {
+  const path = SNAPSHOT_PATH;
+  const type = answer.headers.get('content-type') ?? '';
+  const cache = answer.headers.get('cache-control');
+  const json = parsed(answer.body);
+  const field = (name: string): unknown =>
+    typeof json?.value === 'object' &&
+    json.value !== null &&
+    !Array.isArray(json.value)
+      ? (json.value as Record<string, unknown>)[name]
+      : undefined;
+  return judge([
+    statusCheck(path, answer, 200),
+    {
+      name: `${path} json`,
+      gate: true,
+      problem: () => (json === undefined ? `${path}: is not JSON` : undefined),
+    },
+    {
+      name: `${path} content-type`,
+      problem: () =>
+        type.startsWith('application/json')
+          ? undefined
+          : `${path}: content-type ${type}, expected application/json`,
+    },
+    ...SNAPSHOT_FIELDS.map(([name, kind, holds]) => ({
+      name: `${path} ${name}`,
+      problem: () =>
+        holds(field(name)) ? undefined : `${path}: ${name} is not ${kind}`,
+    })),
+    {
+      name: `${path} cache-control`,
+      problem: () =>
+        cache === 'no-store'
+          ? undefined
+          : `${path}: Cache-Control is "${cache ?? 'missing'}", expected "no-store"`,
+    },
+    cookieCheck(path, answer),
+  ]);
+}
+
+export const roadmapJsonProblems = (answer: Probe): readonly string[] =>
+  roadmapJsonJudgement(answer).problems;
+
+/** A private path on the public host (#846): 404, with no cookie. */
+export function privateJudgement(path: string, answer: Probe): Judgement {
+  return judge([statusCheck(path, answer, 404), cookieCheck(path, answer)]);
+}
+
+export const privateProblems = (
+  ...args: Parameters<typeof privateJudgement>
+): readonly string[] => privateJudgement(...args).problems;
+
 export interface MediaProbe {
   status: number;
   headers: Headers;
@@ -347,6 +476,10 @@ const MISSING: readonly [string, string][] = [
   ['/no-such-page', '404.html'],
   ['/id/no-such-page', 'id/404.html'],
 ];
+/** The live roadmap's two pages (#425), served by the Worker. */
+const ROADMAP_PAGES = ['/roadmap', '/id/roadmap'] as const;
+/** Paths only the private host serves (#846, #589): 404 on the public one. */
+const PRIVATE = ['/api/roadmap/health', '/api/private/docs'] as const;
 /** The tracked promo files, which every media host must serve byte for byte. */
 const MEDIA_FOLDER = new URL('../apps/site/media/', import.meta.url);
 
@@ -380,6 +513,7 @@ export async function verifyProd(
   wait: Wait,
   indexable = true,
   media: MediaHost = PROD_MEDIA,
+  roadmapChecks = false,
 ): Promise<string[]> {
   const built = (file: string): string =>
     readFileSync(new URL(file, dist), 'utf8');
@@ -416,6 +550,30 @@ export async function verifyProd(
       ? [robots]
       : robotsProblems(robots, built('robots.txt'))),
   );
+  if (roadmapChecks) {
+    for (const path of ROADMAP_PAGES) {
+      const answer = await look(path);
+      problems.push(
+        ...(typeof answer === 'string'
+          ? [answer]
+          : roadmapPageProblems(path, answer, sha)),
+      );
+    }
+    const snapshot = await look(SNAPSHOT_PATH);
+    problems.push(
+      ...(typeof snapshot === 'string'
+        ? [snapshot]
+        : roadmapJsonProblems(snapshot)),
+    );
+    for (const path of PRIVATE) {
+      const answer = await look(path);
+      problems.push(
+        ...(typeof answer === 'string'
+          ? [answer]
+          : privateProblems(path, answer)),
+      );
+    }
+  }
   const ask = async (
     url: string,
     range?: string,
@@ -454,6 +612,17 @@ export async function verifyProd(
   }
   return problems;
 }
+
+/**
+ * The build a run compares against: the production site (#425, built by
+ * `build:prod` into dist-prod), or for `--dev-copy` the holding page's noindex
+ * dev copy (dist-holding-dev, made by scripts/holding-dev.ts).
+ */
+export const builtFolder = (devCopy: boolean): URL =>
+  new URL(
+    devCopy ? '../apps/site/dist-holding-dev/' : '../apps/site/dist-prod/',
+    import.meta.url,
+  );
 
 function required(name: string): string {
   const value = process.env[name];
@@ -508,20 +677,18 @@ export function printVerdict(
 }
 
 if (import.meta.main) {
-  // `--dev-copy` checks the holding page's noindex dev copy (#621 AC8) against
-  // dist-holding-dev, made by scripts/holding-dev.ts; otherwise production.
+  // `--dev-copy` checks the holding page's noindex dev copy (#621 AC8), which
+  // has no roadmap; otherwise production, roadmap included (#426 AC3).
   const dev = process.argv.includes('--dev-copy');
   // A new Custom Domain's DNS and certificate: up to 10 minutes (60 looks, 10 s apart).
   const problems = await verifyProd(
     required(dev ? 'DEV_HOLDING_URL' : 'PROD_URL'),
     required('EXPECTED_SHA'),
-    new URL(
-      dev ? '../apps/site/dist-holding-dev/' : '../apps/site/dist-holding/',
-      import.meta.url,
-    ),
+    builtFolder(dev),
     { polls: 60, pollMs: 10_000 },
     !dev,
     dev ? DEV_MEDIA : PROD_MEDIA,
+    !dev,
   );
   process.exitCode = printVerdict(dev, problems, console);
 }
