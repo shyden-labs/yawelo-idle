@@ -27,9 +27,7 @@ vi.mock('../src/det-math.ts', async (importOriginal) => {
   };
 });
 
-const { meanRetrievability, retrievability } = await import(
-  '../src/memory.ts'
-);
+const { meanRetrievability, retrievability } = await import('../src/memory.ts');
 
 const STATE = { stability: 12, stabilityFast: 0.8, difficulty: 6 };
 
