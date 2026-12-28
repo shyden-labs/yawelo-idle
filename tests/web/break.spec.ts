@@ -89,8 +89,8 @@ for (const [locale, browserLocale] of LOCALES) {
         // The reminder is shown by a timer, so each size is set without a
         // reload.
         await expectNoSidewaysScroll(page, 'the break reminder');
-        // The floor is set from the first measured run (#323 AC9).
-        await expectLegibleText(page, 'the break reminder', 1);
+        // Ten texts, measured on run 52213536472 (#323 AC9).
+        await expectLegibleText(page, 'the break reminder', 10);
         await expect(button).toBeFocused();
 
         const { text, ground } = await colours(page);

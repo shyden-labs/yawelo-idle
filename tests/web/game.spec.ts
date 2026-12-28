@@ -188,11 +188,11 @@ for (const scheme of SCHEMES) {
       'the first-launch screen',
       reloadUntilShown(page, courseQuestion),
     );
-    // The floor is set from the first measured run (#323 AC9).
+    // Eight texts, measured on run 52213536472 (#323 AC9).
     await expectLegibleText(
       page,
       'the first-launch screen',
-      1,
+      8,
       reloadUntilShown(page, courseQuestion),
     );
     await expectLooksLikeItsPicture(
@@ -237,11 +237,11 @@ for (const scheme of SCHEMES) {
       'the Indonesian first-launch screen',
       reloadUntilShown(page, courseQuestion),
     );
-    // The floor is set from the first measured run (#323 AC9).
+    // Eight texts, measured on run 52213536472 (#323 AC9).
     await expectLegibleText(
       page,
       'the Indonesian first-launch screen',
-      1,
+      8,
       reloadUntilShown(page, courseQuestion),
     );
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
