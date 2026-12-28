@@ -227,7 +227,7 @@ describe('scanWorkflow', () => {
   // and checks its SHA-256. Here it restores nothing: a cache a pull request
   // could have written must not reach a job holding a write token.
   const FETCH_NODE =
-    'shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2';
+    'shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0';
   const fetchNode = (uses: string, cache: string) =>
     `${checkout()}      - id: node\n        run: echo "version=1" >> "$GITHUB_OUTPUT"\n      - uses: ${uses}\n        with:\n          node-version: \${{ steps.node.outputs.version }}\n          cache: '${cache}'\n`;
 
