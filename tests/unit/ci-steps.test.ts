@@ -24,6 +24,7 @@ interface Job {
   uses?: string;
   with?: Record<string, unknown>;
   steps?: Step[];
+  concurrency?: unknown;
 }
 
 interface Workflow {
@@ -172,4 +173,20 @@ describe('the default-branch step (#460 AC2; its shell runs in tests/integration
       DEFAULT_BRANCH: '${{ github.event.repository.default_branch }}',
     });
   });
+});
+
+describe('the pull request checks (repo-template v0.5.0)', () => {
+  it('a push stops the checks on older commits, and a title edit stops none (shyden-labs/repo-template#432)', () => {
+    expect(read('pull-request.yml').jobs['checks']?.concurrency).toEqual({
+      group: 'checks-${{ github.event.pull_request.number }}',
+      'cancel-in-progress': "${{ github.event.action == 'synchronize' }}",
+    });
+  });
+
+  it.each(['sonarcloud', 'workflow-lint', 'dependabot-automerge', 'browsers'])(
+    'leaves %s uncancelled, as the template does',
+    (job) => {
+      expect(read('pull-request.yml').jobs[job]?.concurrency).toBeUndefined();
+    },
+  );
 });

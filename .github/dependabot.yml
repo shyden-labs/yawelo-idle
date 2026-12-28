@@ -14,6 +14,10 @@ updates:
     # dependabot-cooldown audit); security updates are not delayed.
     cooldown:
       default-days: 7
+      # Our own packages arrive at once (Shyden, 2026-11-20: every project moves
+      # to the latest version every time; shyden-labs/repo-template#426).
+      exclude:
+        - '@shyden-labs/*'
     open-pull-requests-limit: 10
     ignore:
       # typescript-eslint and svelte-check both declare typescript <6.1.
@@ -47,6 +51,10 @@ updates:
     # dependabot-cooldown audit); security updates are not delayed.
     cooldown:
       default-days: 7
+      # The template's own releases are proven by its self-test and arrive at once;
+      # the wait is for other people's releases (shyden-labs/repo-template#413).
+      exclude:
+        - 'shyden-labs/*'
     open-pull-requests-limit: 10
     groups:
       # CONFIGURED, not described. Dependabot treats actions/cache,

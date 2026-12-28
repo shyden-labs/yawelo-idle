@@ -620,6 +620,20 @@ describe('every catch-all group excludes every pattern group (#705)', () => {
   );
 });
 
+describe('Dependabot brings our own releases at once (repo-template v0.5.0)', () => {
+  // The 7-day wait is for other people's releases; ours are proven before
+  // they ship (shyden-labs/repo-template#413, #426).
+  it.each([
+    ['npm', '@shyden-labs/*'],
+    ['github-actions', 'shyden-labs/*'],
+  ])('%s waits 7 days for everything but %s', (ecosystem, ours) => {
+    expect(updateFor(ecosystem).cooldown).toEqual({
+      'default-days': 7,
+      exclude: [ours],
+    });
+  });
+});
+
 describe('Dependabot bumps the Node pin (#793)', () => {
   it('watches the Dockerfile for main and never offers a new Node major', () => {
     expect(updateFor('docker')).toEqual({

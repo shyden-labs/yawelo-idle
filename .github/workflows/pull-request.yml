@@ -12,12 +12,17 @@ on:
 permissions: {}
 
 jobs:
+  # A push cancels the checks on the pull request's older commits; a title edit, which starts a run on the same commit,
+  # cancels none (shyden-labs/repo-template#432). Set on this job alone: nothing else here is cancelled.
   checks:
+    concurrency:
+      group: checks-${{ github.event.pull_request.number }}
+      cancel-in-progress: ${{ github.event.action == 'synchronize' }}
     permissions:
       contents: read
       pull-requests: read
       id-token: write
-    uses: shyden-labs/repo-template/.github/workflows/checks.yml@892bd9e2015e871368263fc0d5718189d58faafe # v0.4.3
+    uses: shyden-labs/repo-template/.github/workflows/checks.yml@cd050cce1f3906d9792c67333297e4f148b51768 # v0.5.2
     secrets:
       codecov-token: ${{ secrets.CODECOV_TOKEN }}
 
@@ -28,7 +33,7 @@ jobs:
       actions: read # the called workflow downloads this run's artifact
       contents: read
       pull-requests: read
-    uses: shyden-labs/repo-template/.github/workflows/sonarcloud.yml@892bd9e2015e871368263fc0d5718189d58faafe # v0.4.3
+    uses: shyden-labs/repo-template/.github/workflows/sonarcloud.yml@cd050cce1f3906d9792c67333297e4f148b51768 # v0.5.2
     with:
       sonar-organization: shyden-labs
       sonar-project-key: shyden-labs_yawelo-idle
@@ -42,14 +47,14 @@ jobs:
   workflow-lint:
     permissions:
       contents: read
-    uses: shyden-labs/repo-template/.github/workflows/workflow-lint.yml@892bd9e2015e871368263fc0d5718189d58faafe # v0.4.3
+    uses: shyden-labs/repo-template/.github/workflows/workflow-lint.yml@cd050cce1f3906d9792c67333297e4f148b51768 # v0.5.2
 
   # Dependabot's patch and minor updates merge themselves once every required check passes.
   dependabot-automerge:
     permissions:
       contents: write # the squash merge, when auto-merge fires
       pull-requests: write # turning auto-merge on
-    uses: shyden-labs/repo-template/.github/workflows/dependabot-automerge.yml@892bd9e2015e871368263fc0d5718189d58faafe # v0.4.3
+    uses: shyden-labs/repo-template/.github/workflows/dependabot-automerge.yml@cd050cce1f3906d9792c67333297e4f148b51768 # v0.5.2
 
   # Yawelo's two pre-merge browser suites, until the template's browsers.yml ships (repo-template#379).
   browsers:
