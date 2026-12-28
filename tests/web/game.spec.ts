@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectTouchTargets } from './targets';
+import { expectNoSidewaysScroll, expectTouchTargets } from './targets';
 
 /**
  * The game at /play/game/ (#127), which DEV serves and TEST and production
@@ -48,33 +48,15 @@ async function choiceKept(page: Page): Promise<boolean> {
 }
 
 /**
- * No sideways scroll, from the narrowest phone to a desktop (#127's
- * definition of done), each width set and the page reloaded, as the shell's
- * journey does; the viewport is put back afterwards.
+ * A reload, then the screen shown again: the game mounts after its storage
+ * reads, after load (apps/web/src/game.ts), so a picture taken next could
+ * otherwise catch a blank page (#1445).
  */
-async function expectNoSidewaysScroll(
-  page: Page,
-  shown: Locator,
-): Promise<void> {
-  const size = page.viewportSize();
-  for (const width of [320, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
+function reloadUntilShown(page: Page, shown: Locator): () => Promise<void> {
+  return async () => {
     await page.reload();
-    await expect.soft(shown).toBeVisible();
-    expect
-      .soft(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        ),
-        `sideways scroll at ${String(width)} px`,
-      )
-      .toBeLessThanOrEqual(0);
-  }
-  if (size !== null) await page.setViewportSize(size);
-  await page.reload();
-  // The game mounts after its storage reads, after load (apps/web/src/game.ts):
-  // wait for the screen, or a picture taken next may catch a blank page (#1445).
-  await expect(shown).toBeVisible();
+    await expect(shown).toBeVisible();
+  };
 }
 
 /**
@@ -197,7 +179,11 @@ for (const scheme of SCHEMES) {
     await expectTapsDoNotZoom(page, 9);
     // Four radios and the play button, measured 2026-12-28.
     await expectTouchTargets(page, 'the first-launch screen', 5);
-    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectNoSidewaysScroll(
+      page,
+      'the first-launch screen',
+      reloadUntilShown(page, courseQuestion),
+    );
     await expectLooksLikeItsPicture(
       page,
       errors,
@@ -235,7 +221,11 @@ for (const scheme of SCHEMES) {
     await expectAxeClean(page);
 
     // The Indonesian screen, whose words run longer, at every width too.
-    await expectNoSidewaysScroll(page, courseQuestion);
+    await expectNoSidewaysScroll(
+      page,
+      'the Indonesian first-launch screen',
+      reloadUntilShown(page, courseQuestion),
+    );
     await expect(courseQuestion).toHaveText('Apa yang ingin Anda pelajari?');
     await expectLooksLikeItsPicture(
       page,

@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { t, type UiLocale } from '../../packages/ui/src/i18n/catalogue';
-import { expectTouchTargets } from './targets';
+import { expectNoSidewaysScroll, expectTouchTargets } from './targets';
 
 /**
  * The break reminder in the game at /play/game/ (#1415 AC3; Komdigi AD01):
@@ -82,6 +82,9 @@ for (const [locale, browserLocale] of LOCALES) {
         // Keep playing, and the first-launch screen's four radios and play
         // button behind it, measured 2026-12-28.
         await expectTouchTargets(page, 'the break reminder', 6);
+        // The reminder is shown by a timer, so each size is set without a
+        // reload.
+        await expectNoSidewaysScroll(page, 'the break reminder');
         await expect(button).toBeFocused();
 
         const { text, ground } = await colours(page);
