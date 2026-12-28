@@ -18,6 +18,8 @@ describe("Pemandu's CI budget (#1453)", () => {
   });
 
   it('refuses a slide back to the code before #297, even on the fastest runner measured', () => {
-    expect(FASTEST_CI_US * OLD_CODE_SLOWDOWN).toBeGreaterThan(PEMANDU_CEILING_US);
+    expect(FASTEST_CI_US * OLD_CODE_SLOWDOWN).toBeGreaterThan(
+      PEMANDU_CEILING_US,
+    );
   });
 });
