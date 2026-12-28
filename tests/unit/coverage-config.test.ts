@@ -187,6 +187,9 @@ describe('the provider excludes only what is not ours (#728, #863)', () => {
       '**/node_modules/**',
       '**/dist/**',
       '**/.build/**',
+      // cf's build output (#1238): on PR #1253's run 52219526657, which
+      // builds before measuring, its bundles were counted (83,364 statements).
+      '**/.cloudflare/**',
       'coverage/**',
       'apps/*/test/**',
     ]);

@@ -53,6 +53,8 @@ export const COVERAGE_EXCLUDE: readonly string[] = [
   '**/node_modules/**',
   '**/dist/**',
   '**/.build/**',
+  // cf writes each Worker's build here (#1238), as Vite does to dist.
+  '**/.cloudflare/**',
   'coverage/**',
   'apps/*/test/**',
 ];

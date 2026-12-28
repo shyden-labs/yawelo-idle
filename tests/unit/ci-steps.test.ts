@@ -102,8 +102,10 @@ describe('the ICU and CLDR print (#942 AC4)', () => {
     const print = steps().find(
       (s) => idOf(s) === "Print Node's ICU and CLDR versions (#942)",
     );
+    // No `$` inside single quotes, which shellcheck reads as a mistake
+    // (SC2016, workflow-lint on PR #1253's run 52219526657).
     expect(print?.run).toBe(
-      "node -p '`icu ${process.versions.icu} cldr ${process.versions.cldr}`'",
+      `node -e 'console.log("icu", process.versions.icu, "cldr", process.versions.cldr)'`,
     );
   });
 });
