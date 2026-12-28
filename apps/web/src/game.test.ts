@@ -75,7 +75,7 @@ const choiceStored = async (): Promise<void> => {
 };
 
 const start = (): void => {
-  document.querySelector<HTMLButtonElement>('#app button')?.click();
+  document.querySelector<HTMLButtonElement>('#app main button')?.click();
   flushSync();
 };
 
@@ -109,7 +109,7 @@ describe('the game page at /play/game/ (#127)', () => {
     page('en-GB');
     await load();
     choose('course', 'id-en');
-    document.querySelector<HTMLButtonElement>('#app button')?.click();
+    document.querySelector<HTMLButtonElement>('#app main button')?.click();
     flushSync();
     expect(document.documentElement.lang).toBe('id');
   });

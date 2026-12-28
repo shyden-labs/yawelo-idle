@@ -1,6 +1,11 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { t, type UiLocale } from '../../packages/ui/src/i18n/catalogue';
+import {
+  expectLegibleText,
+  expectNoSidewaysScroll,
+  expectTouchTargets,
+} from './targets';
 
 /**
  * The break reminder in the game at /play/game/ (#1415 AC3; Komdigi AD01):
@@ -56,7 +61,7 @@ for (const [locale, browserLocale] of LOCALES) {
     test.use({ locale: browserLocale });
 
     for (const scheme of SCHEMES) {
-      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean, and Keep playing by a real key press takes it away (#1415 AC3)`, async ({
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6)`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -78,6 +83,15 @@ for (const [locale, browserLocale] of LOCALES) {
           name: t(locale, 'break.keepPlaying'),
         });
         await expect(button).toBeFocused();
+        // Keep playing, and the first-launch screen's four radios and play
+        // button behind it, measured 2026-12-28.
+        await expectTouchTargets(page, 'the break reminder', 6);
+        // The reminder is shown by a timer, so each size is set without a
+        // reload.
+        await expectNoSidewaysScroll(page, 'the break reminder');
+        // Ten texts, measured on run 52213536472 (#323 AC9).
+        await expectLegibleText(page, 'the break reminder', 10);
+        await expect(button).toBeFocused();
 
         const { text, ground } = await colours(page);
         const [lighter, darker] = [luminance(text), luminance(ground)].sort(
@@ -94,6 +108,32 @@ for (const [locale, browserLocale] of LOCALES) {
           .toEqual([]);
 
         await page.keyboard.press('Enter');
+        await expect(dialog).toHaveCount(0);
+
+        // Switched off in Settings by real clicks (#144 AC6): the reminder
+        // above is the control, so another hour in front showing none proves
+        // the switch, not a reminder that never comes.
+        // Seen first: a click waits with no limit (#476), an expect gives up
+        // and names what it missed.
+        const open = page.getByRole('button', {
+          name: t(locale, 'settings.open'),
+        });
+        await expect(open).toBeVisible();
+        await open.click();
+        const settings = page.getByRole('dialog');
+        await expect(settings).toBeVisible();
+        const reminder = settings.getByRole('checkbox', {
+          name: t(locale, 'settings.breakReminder'),
+        });
+        await expect(reminder).toBeChecked();
+        await reminder.click();
+        await expect(reminder).not.toBeChecked();
+        await settings
+          .getByRole('button', { name: t(locale, 'settings.close') })
+          .click();
+        await expect(settings).toHaveCount(0);
+
+        await page.clock.fastForward('01:01:00');
         await expect(dialog).toHaveCount(0);
       });
     }

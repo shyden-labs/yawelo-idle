@@ -42,7 +42,7 @@ jobs:
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
-      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
         with:
           node-version: ${{ steps.node.outputs.version }}
           cache: 'false'
@@ -100,7 +100,7 @@ jobs:
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
-      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.2
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
         with:
           node-version: ${{ steps.node.outputs.version }}
           cache: 'true'

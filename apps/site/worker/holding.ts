@@ -3,8 +3,7 @@
  * files are served only to a request carrying the dev door secret, which the
  * door adds. Run before its files (`runWorkerFirst`), so no file, nor the
  * 404 page, answers without the check (apps/door/worker/origin.ts). The dev
- * copy requires its door (#1078 AC3); TEST's admits every request until its
- * own door goes live (#784 AC4).
+ * copy requires its door (#1078 AC3), and so does TEST's (#784 AC4).
  *
  * Its types are declared here rather than taken from the Workers types: the
  * root typecheck reads this file, through its unit test, with Node's.

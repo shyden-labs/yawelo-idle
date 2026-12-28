@@ -62,8 +62,13 @@ const HOLDING_TEST = {
     workersDev: true,
     previewUrls: false,
     assets: { runWorkerFirst: true, notFoundHandling: '404-page' as const },
-    // Open until TEST's own door goes live (#784 AC4).
-    env: { ASSETS: bindings.assets(), DOOR_REQUIRED: bindings.text('false') },
+    // Only what TEST's door sends (#784 AC4): its secret comes from the
+    // deploy's secrets file (scripts/test-secrets.ts).
+    env: {
+      ASSETS: bindings.assets(),
+      DOOR_REQUIRED: bindings.text('true'),
+      DOOR_SECRET: bindings.secret(),
+    },
   },
 };
 

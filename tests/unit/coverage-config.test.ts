@@ -12,6 +12,7 @@ import coverageUnit from '../../vitest.coverage.unit.config.ts';
 import {
   BUDGET_TESTS,
   COVERAGE_EXCLUDE,
+  PLAYWRIGHT_ONLY,
   COVERAGE_SUITES,
   UNIT_BUCKET,
   coverageConfigFile,
@@ -192,6 +193,7 @@ describe('the provider excludes only what is not ours (#728, #863)', () => {
       '**/.cloudflare/**',
       'coverage/**',
       'apps/*/test/**',
+      ...PLAYWRIGHT_ONLY,
     ]);
   });
 });

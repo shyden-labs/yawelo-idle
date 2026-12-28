@@ -49,6 +49,23 @@ export const coverageConfigFile = (name: string): string =>
  * count as untested (#863, route (a), Shyden 2026-11-05). `apps/*\/test/**`
  * covers `apps/sync-worker/test/**` too; the Workers' own source stays in.
  */
+/**
+ * The files only Playwright runs (#1452; Shyden, 2026-12-28: "Leave them
+ * out"). No measured suite runs them, so each journey line counted as
+ * untested, as the harness test files did before #863. The Playwright configs
+ * the unit suite imports (engines, prod-site, web) and tests/site/e2e-config.ts
+ * run there and stay in; tests/guards/playwright-coverage.test.ts holds both
+ * lists to the files on disk.
+ */
+export const PLAYWRIGHT_ONLY: readonly string[] = [
+  'tests/web/**',
+  'tests/engines/**',
+  'tests/prod-site/**',
+  'tests/site/**/*.spec.ts',
+  'tests/site/beacon.ts',
+  'playwright.site.config.ts',
+];
+
 export const COVERAGE_EXCLUDE: readonly string[] = [
   '**/node_modules/**',
   '**/dist/**',
@@ -57,6 +74,7 @@ export const COVERAGE_EXCLUDE: readonly string[] = [
   '**/.cloudflare/**',
   'coverage/**',
   'apps/*/test/**',
+  ...PLAYWRIGHT_ONLY,
 ];
 
 /**
