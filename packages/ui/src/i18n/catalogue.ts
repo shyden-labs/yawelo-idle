@@ -1,81 +1,25 @@
 /**
- * The game's UI strings in English and Indonesian (#104; spec §6.3, §8). The
- * English is the source; `id` must hold every key `en` does, so a missing or
- * unknown key fails to compile. Each `id` string's evidence is in
+ * The game's UI strings in English and Indonesian (#104; spec §6.3, §8), kept
+ * as one JSON message file per language (#144: two mirrored objects in one
+ * file read as duplicated code). The English is the source; `id` must hold every key `en` does: a missing key
+ * fails to compile, and an unknown one fails the catalogue test. Each `id` string's evidence is in
  * ./review.ts, and a string the same in both is allow-listed in
  * ./same-in-both.ts. A `{slot}` is filled by `t` or split out by `parts`.
  */
-export const en = {
-  'game.name': 'Yawelo Idle',
-  'shell.comingSoon': 'Coming soon.',
-  'shell.next': '{roadmap} or {launchList}.',
-  'shell.followRoadmap': 'Follow the roadmap',
-  'shell.joinLaunchList': 'join the launch list',
-  'save.restored':
-    'Your latest save was damaged, so the backup saved {when} was loaded.',
-  'save.allDamaged': 'Your save and all its backups are damaged.',
-  'save.startNew': 'Start a new game',
-  'save.keepAndClose': 'Keep the damaged save and close',
-  'number.timesTenToThe': '{mantissa} times ten to the power of {exponent}',
-  'start.course': 'What do you want to learn?',
-  'start.learnIndonesian': 'Learn Indonesian',
-  'start.learnEnglish': 'Learn English',
-  'start.language': 'Game language',
-  'start.play': 'Start playing',
-  'language.en': 'English',
-  'language.id': 'Bahasa Indonesia',
-  'break.message':
-    "You've been playing for an hour. A short break might feel good.",
-  'break.keepPlaying': 'Keep playing',
-  'settings.open': 'Settings',
-  'settings.title': 'Settings',
-  'settings.close': 'Done',
-  'settings.notation': 'Big numbers',
-  'settings.notationHelp': 'How large numbers are written.',
-  'settings.notation.words': 'Words (1.2 million)',
-  'settings.notation.short': 'Short (1.2M)',
-  'settings.notation.scientific': 'Scientific (1.2e6)',
-  'settings.breakReminder': 'Break reminder',
-  'settings.breakReminderHelp': 'After an hour of play, suggest a short break.',
-} as const;
+import enStrings from './en.json' with { type: 'json' };
+import idStrings from './id.json' with { type: 'json' };
+
+/** The English strings, `en.json`: the source, and the list of keys. */
+export const en = enStrings;
 
 export type UiKey = keyof typeof en;
 export type UiLocale = 'en' | 'id';
 
-export const id: Record<UiKey, string> = {
-  'game.name': 'Yawelo Idle',
-  'shell.comingSoon': 'Segera hadir.',
-  'shell.next': '{roadmap} atau {launchList}.',
-  'shell.followRoadmap': 'Ikuti peta jalan',
-  'shell.joinLaunchList': 'bergabung dengan daftar peluncuran',
-  'save.restored':
-    'Data simpanan terakhir Anda rusak, jadi cadangan yang disimpan {when} telah dimuat.',
-  'save.allDamaged': 'Data simpanan Anda dan semua cadangannya rusak.',
-  'save.startNew': 'Mulai permainan baru',
-  'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
-  'number.timesTenToThe': '{mantissa} kali sepuluh pangkat {exponent}',
-  'start.course': 'Apa yang ingin Anda pelajari?',
-  'start.learnIndonesian': 'Belajar bahasa Indonesia',
-  'start.learnEnglish': 'Belajar bahasa Inggris',
-  'start.language': 'Bahasa permainan',
-  'start.play': 'Mulai bermain',
-  'language.en': 'English',
-  'language.id': 'Bahasa Indonesia',
-  'break.message':
-    'Anda sudah bermain selama satu jam. Istirahat sebentar mungkin terasa menyenangkan.',
-  'break.keepPlaying': 'Lanjutkan bermain',
-  'settings.open': 'Pengaturan',
-  'settings.title': 'Pengaturan',
-  'settings.close': 'Selesai',
-  'settings.notation': 'Angka besar',
-  'settings.notationHelp': 'Cara penulisan angka yang besar.',
-  'settings.notation.words': 'Kata (1,2 juta)',
-  'settings.notation.short': 'Singkat (1,2 jt)',
-  'settings.notation.scientific': 'Ilmiah (1,2e6)',
-  'settings.breakReminder': 'Pengingat istirahat',
-  'settings.breakReminderHelp':
-    'Setelah satu jam bermain, sarankan istirahat sebentar.',
-};
+/**
+ * The Indonesian strings, `id.json`: one for every English key, as typed here
+ * and as the catalogue test checks (extra keys too).
+ */
+export const id: Record<UiKey, string> = idStrings;
 
 const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
   en,
