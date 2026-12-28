@@ -1,0 +1,58 @@
+# Temporary: measures develop before and after shyden-labs/yawelo-idle#1472 on
+# one runner, for shyden-labs/yawelo-idle#1467 AC3. Lives only on a draft pull request, which is
+# closed unmerged once the figures are read.
+name: scratch-1467
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  old-vs-new:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 75
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the exact Node version (docker/node/Dockerfile)
+        id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7.2.0
+        timeout-minutes: 5
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+      - name: The runner's CPU
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          nproc
+          node --version
+      - name: Install each candidate tree once
+        env:
+          COMMITS: 16094c2d cdb46ea1
+        run: |
+          for c in $COMMITS; do
+            mkdir -p ../t-$c
+            git archive $c | tar -x -C ../t-$c
+            (cd ../t-$c && npm ci --no-audit --no-fund --ignore-scripts --loglevel=error)
+          done
+      - name: Measure the candidates in turn, eight rounds, interleaved
+        env:
+          COMMITS: 16094c2d cdb46ea1
+        run: |
+          for round in 1 2 3 4 5 6 7 8; do
+            for c in $COMMITS; do
+              echo "== $c round $round"
+              (cd ../t-$c && npx vitest run -c vitest.pacing.config.ts packages/bots/pacing/pemandu-perf.test.ts 2>&1 | grep -E '#297 AC3|Tests ' || true)
+            done
+          done
