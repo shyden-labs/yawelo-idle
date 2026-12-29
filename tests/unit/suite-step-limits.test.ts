@@ -28,6 +28,15 @@ const SUITES = [
     runs: [52165702435, 52168889572, 52171754390, 52181784490],
     slowestSeconds: 58,
   },
+  {
+    file: '.github/workflows/ci.yml',
+    step: 'Production site in light and dark (the built site in a local Worker, on every desktop browser)',
+    // The browsers job's step on 26 green pull-request runs, 2026-12-28 to
+    // 2026-12-29: 30 s to 49 s (#1502). The slowest three: 49 s on 296b27e3,
+    // 47 s on 4fffd5b0, 47 s on f7c53d11.
+    runs: [52426244801, 52486224105, 52489686191],
+    slowestSeconds: 49,
+  },
 ] as const;
 
 /** Every step of every job in a workflow file. */
