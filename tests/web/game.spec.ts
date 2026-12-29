@@ -226,6 +226,12 @@ for (const scheme of SCHEMES) {
     await expect(play).toBeDisabled();
     await expect(html).toHaveAttribute('lang', 'id');
     await expect.poll(() => choiceKept(page)).toBe(true);
+    // The play screen opens on the course's first phrase (#130) once its
+    // pack has come. Reloading before then aborts the pack's download,
+    // which Firefox and WebKit log as a failed import (run 52575166712).
+    await expect(
+      page.getByRole('button', { name: 'good morning', exact: true }),
+    ).toBeVisible();
 
     // A later launch, in this English-speaking browser, opens in the
     // language chosen (AC1).
