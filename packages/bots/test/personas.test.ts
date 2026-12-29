@@ -4,12 +4,13 @@ import { CASUAL_SEED, PERSONAS, persona } from '../src/personas';
 /** The personas (#35 AC1, M1 design §6), each fact written out. */
 
 describe('the personas', () => {
-  it('are the five asserted and the two report-only buyers, in order', () => {
+  it('are the six asserted and the two report-only buyers, in order', () => {
     expect(PERSONAS.map((p) => `${p.name}:${String(p.asserted)}`)).toEqual([
       'idler:true',
       'casual:true',
       'diligent:true',
       'clicker:true',
+      'autoclicker:true',
       'nonlearner:true',
       'capped:false',
       'random:false',
@@ -55,6 +56,14 @@ describe('the personas', () => {
     });
   });
 
+  it('the Auto-clicker is the Casual Learner tapping Listen 50 times a second (#1491 AC3)', () => {
+    expect(persona('autoclicker')).toEqual({
+      ...persona('casual'),
+      name: 'autoclicker',
+      tapsPerSecond: 50,
+    });
+  });
+
   it('the Non-learner is the Casual Learner never reviewing', () => {
     expect(persona('nonlearner')).toEqual({
       ...persona('casual'),
@@ -84,7 +93,7 @@ describe('the personas', () => {
 
   it('gives the Idler and the Diligent Learner seeds of their own', () => {
     const seeds = PERSONAS.map((p) => p.seed);
-    expect(seeds.filter((s) => s === CASUAL_SEED)).toHaveLength(5);
+    expect(seeds.filter((s) => s === CASUAL_SEED)).toHaveLength(6);
     expect(persona('idler').seed).not.toBe(CASUAL_SEED);
     expect(persona('diligent').seed).not.toBe(CASUAL_SEED);
   });

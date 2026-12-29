@@ -60,6 +60,7 @@ export const PERSONAS: readonly Persona[] = [
   casual,
   { ...casual, name: 'diligent', opensPerDay: 5, openMinutes: 8, seed: 37 },
   { ...casual, name: 'clicker', tapsPerSecond: 10 },
+  { ...casual, name: 'autoclicker', tapsPerSecond: 50 },
   { ...casual, name: 'nonlearner', reviews: false },
   {
     ...casual,

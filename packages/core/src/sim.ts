@@ -78,6 +78,7 @@ export type Rejection =
       readonly held: NumTuple;
     }
   | { readonly kind: 'unknownSlot'; readonly slot: number }
+  | { readonly kind: 'tapTooSoon'; readonly last: WallMs; readonly at: WallMs }
   | {
       readonly kind: 'slotLocked';
       readonly slot: number;
@@ -296,8 +297,24 @@ function advanceAfresh(
   };
 }
 
-/** One Listen tap: +1 Understanding (design §5). */
+/**
+ * Why a tap at `state.wall` earns nothing (#1491, DN10): less than
+ * `1000 / maxTapsPerSecond` ms have passed since the last credited tap. Null
+ * when it would be credited. The log refuses such a tap with this.
+ */
+export function tapTooSoon(state: GameState): Rejection | null {
+  const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+  if (state.lastTap === null || state.wall - state.lastTap >= gap) return null;
+  return { kind: 'tapTooSoon', last: state.lastTap, at: state.wall };
+}
+
+/**
+ * One Listen tap: +`understandingPerTap` Understanding (design §5), credited
+ * only when `tapTooSoon` finds no reason against it; a faster tap leaves the
+ * state as it was.
+ */
 export function listen(course: Course, state: GameState): GameState {
+  if (tapTooSoon(state) !== null) return state;
   const anchored = reanchor(course, state);
   const { stats } = anchored;
   const given = Num.from(BALANCE.listen.understandingPerTap);
@@ -307,6 +324,7 @@ export function listen(course: Course, state: GameState): GameState {
       ...anchored.anchor,
       understanding: plus(anchored.anchor.understanding, given),
     },
+    lastTap: state.wall,
     stats: {
       ...stats,
       listens: stats.listens + 1,

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { canonicalHash, type Json } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
-import { load, loadBlob, save, SAVE_VERSION, toBlob } from '../src/index.ts';
+import { load, loadBlob, save, toBlob } from '../src/index.ts';
 import { CONTENT_VERSION, played } from './states.ts';
 
 /**
@@ -40,10 +40,6 @@ function loaded(raw: unknown) {
 }
 
 describe('the save holds one record per layer (AC1)', () => {
-  it('is version 4 (#1368)', () => {
-    expect(SAVE_VERSION).toBe(4);
-  });
-
   it('writes the homecoming record beside Set Sail, and no Mastery replays', () => {
     const state = loaded(save(played(), {}, CONTENT_VERSION)).state;
     expect(state.layers.homecoming).toEqual({
@@ -154,8 +150,9 @@ describe('the migration from v2 (AC2)', () => {
     const before = Object.entries(v2().state).filter(
       ([key]) => !moved.has(key),
     );
+    // lastTap is version 5's (#1491), not this step's.
     const after = Object.entries(loaded(v2()).state).filter(
-      ([key]) => key !== 'layers',
+      ([key]) => key !== 'layers' && key !== 'lastTap',
     );
     expect(Object.fromEntries(after)).toEqual(Object.fromEntries(before));
   });
@@ -231,9 +228,12 @@ describe('the migration from v3 (#1368)', () => {
   });
 
   it('keeps every other field of the state as it was', () => {
+    // lastTap is version 5's (#1491), not this step's.
     const strip = (state: object) =>
       Object.fromEntries(
-        Object.entries(state).filter(([key]) => key !== 'layers'),
+        Object.entries(state).filter(
+          ([key]) => key !== 'layers' && key !== 'lastTap',
+        ),
       );
     expect(strip(loaded(v3()).state)).toEqual(strip(v3().state));
   });

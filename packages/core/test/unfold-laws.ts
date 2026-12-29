@@ -5,7 +5,9 @@ import { collectJourney, startJourney } from '../src/journeys';
 import { isDue } from '../src/memory';
 import { Num } from '../src/num';
 import { setSail } from '../src/sail';
+import { BALANCE } from '../src/balance';
 import {
+  advance,
   answerReview,
   buyEncounter,
   integrate,
@@ -132,8 +134,13 @@ function act(s: GameState, a: Step): GameState {
   switch (a.kind) {
     case 'listen': {
       let next = s;
-      // one scenario: a burst of taps is one action.
-      for (let k = 0; k < a.taps; k++) next = listen(course, next);
+      // one scenario: a burst of taps is one action, tapped at the fastest
+      // rate that is credited (#1491), so every tap counts.
+      const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+      for (let k = 0; k < a.taps; k++) {
+        if (k > 0) next = advance(course, next, wallMs(next.wall + gap)).state;
+        next = listen(course, next);
+      }
       return next;
     }
     case 'wait':
