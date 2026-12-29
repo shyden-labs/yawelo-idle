@@ -92,6 +92,48 @@ shydesk-support {
   --shydesk-error: var(--error);
 }
 
+/*
+ * The contact form's own height, kept from first paint so nothing below it
+ * moves when the form arrives (#1475). Each figure is the tallest of
+ * Chromium, Firefox, WebKit and Edge at the band's narrowest width (320, 375,
+ * 640 px; from 704 px the piece is at its full 672 px), measured by
+ * tests/site/support.spec.ts on DEV (run 52430882969): the browsers differ
+ * by at most 0.5 px. Indonesian wraps more, so it has its own figures.
+ */
+shydesk-support[view='contact'] {
+  min-height: 901px;
+}
+
+shydesk-support[view='contact'][lang='id'] {
+  min-height: 973px;
+}
+
+@media (min-width: 375px) {
+  shydesk-support[view='contact'] {
+    min-height: 877px;
+  }
+
+  shydesk-support[view='contact'][lang='id'] {
+    min-height: 949px;
+  }
+}
+
+@media (min-width: 640px) {
+  shydesk-support[view='contact'] {
+    min-height: 829px;
+  }
+
+  shydesk-support[view='contact'][lang='id'] {
+    min-height: 853px;
+  }
+}
+
+@media (min-width: 704px) {
+  shydesk-support[view='contact'][lang='id'] {
+    min-height: 829px;
+  }
+}
+
 [data-support-failed] {
   color: var(--error);
 }
