@@ -118,10 +118,12 @@ jobs:
         with:
           name: sonar-coverage
           path: coverage/
-      # The scanner is kept in the cache and its download tried again (#1504):
-      # binaries.sonarsource.com once answered the action's own download with
-      # a 403, which the action does not try again. The action's own default
-      # version, so a Dependabot bump of the action still brings a newer one.
+      # The scanner's download is tried again (#1504): binaries.sonarsource.com
+      # once answered the action's own download with a 403, which the action
+      # does not try again. The action's own default version, so a Dependabot
+      # bump of the action still brings a newer one. This job holds SONAR_TOKEN,
+      # so it restores nothing from the Actions cache (Shyden, 2026-12-29:
+      # "Drop the cache"; zizmor's cache-poisoning audit).
       - name: Read the Sonar scanner's version from the scan action
         id: scanner
         run: |
@@ -137,30 +139,16 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # One step restores and, after a successful job on a miss, saves: no
-      # step is skipped (#1364's rule). The job succeeds only once the
-      # signature check below passed, so only a checked download is saved.
-      - name: Keep the Sonar scanner download in the cache
-        id: scanner-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ${{ runner.temp }}/sonar-scanner-download
-          key: sonar-scanner-${{ steps.scanner.outputs.version }}-linux-x64
       - name: Download the Sonar scanner
         env:
-          HIT: ${{ steps.scanner-cache.outputs.cache-hit }}
           VERSION: ${{ steps.scanner.outputs.version }}
           FOLDER: ${{ runner.temp }}/sonar-scanner-download
         run: |
-          if [ "$HIT" = true ]; then
-            echo "The Sonar scanner $VERSION and its signature came from the cache; nothing to download."
-            exit 0
-          fi
           url="https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$VERSION-linux-x64.zip"
           mkdir -p "$FOLDER"
           node scripts/try-download.ts "Sonar scanner" 3 120 15 curl -fsSL -o "$FOLDER/scanner.zip" "$url"
           node scripts/try-download.ts "Sonar scanner signature" 3 60 15 curl -fsSL -o "$FOLDER/scanner.zip.asc" "$url.asc"
-      # Every run, cached or not: SonarSource's key (fingerprint as the scan
+      # Every run: SonarSource's key (fingerprint as the scan
       # action's own gpg-verification.js names it) signs this zip. The action
       # checks a signature only on its own download, which this replaces.
       - name: Check the Sonar scanner's signature and put it where the action looks
