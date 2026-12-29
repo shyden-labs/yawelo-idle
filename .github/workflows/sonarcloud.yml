@@ -118,11 +118,76 @@ jobs:
         with:
           name: sonar-coverage
           path: coverage/
+      # The scanner is kept in the cache and its download tried again (#1504):
+      # binaries.sonarsource.com once answered the action's own download with
+      # a 403, which the action does not try again. The action's own default
+      # version, so a Dependabot bump of the action still brings a newer one.
+      - name: Read the Sonar scanner's version from the scan action
+        id: scanner
+        run: |
+          shopt -s nullglob
+          copies=("$RUNNER_WORKSPACE"/../_actions/SonarSource/sonarqube-scan-action/*/)
+          if [ "${#copies[@]}" -ne 1 ]; then
+            echo "::error title=Sonar scanner version::expected one copy of the scan action on the runner, found ${#copies[@]}"
+            exit 1
+          fi
+          version=$(awk '/^  scannerVersion:/ { found = 1 } found && /^    default:/ { print $2; exit }' "${copies[0]}action.yml")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error title=Sonar scanner version::no scannerVersion default in ${copies[0]}action.yml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the Sonar scanner download
+        id: scanner-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ runner.temp }}/sonar-scanner-download
+          key: sonar-scanner-${{ steps.scanner.outputs.version }}-linux-x64
+      - name: Download the Sonar scanner
+        if: steps.scanner-cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.scanner.outputs.version }}
+          FOLDER: ${{ runner.temp }}/sonar-scanner-download
+        run: |
+          url="https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$VERSION-linux-x64.zip"
+          mkdir -p "$FOLDER"
+          node scripts/try-download.ts "Sonar scanner" 3 120 15 curl -fsSL -o "$FOLDER/scanner.zip" "$url"
+          node scripts/try-download.ts "Sonar scanner signature" 3 60 15 curl -fsSL -o "$FOLDER/scanner.zip.asc" "$url.asc"
+      # Every run, cached or not: SonarSource's key (fingerprint as the scan
+      # action's own gpg-verification.js names it) signs this zip. The action
+      # checks a signature only on its own download, which this replaces.
+      - name: Check the Sonar scanner's signature and put it where the action looks
+        env:
+          VERSION: ${{ steps.scanner.outputs.version }}
+          FOLDER: ${{ runner.temp }}/sonar-scanner-download
+        run: |
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          fingerprint=$(gpg --show-keys --with-colons .github/sonar/sonarsource-public.key | awk -F: '$1 == "fpr" { print $10; exit }')
+          if [ "$fingerprint" != 679F1EE92B19609DE816FDE81DB198F93525EC1A ]; then
+            echo "::error title=Sonar scanner key::.github/sonar/sonarsource-public.key has fingerprint $fingerprint, not SonarSource's"
+            exit 1
+          fi
+          gpg --batch --import .github/sonar/sonarsource-public.key
+          gpg --batch --verify "$FOLDER/scanner.zip.asc" "$FOLDER/scanner.zip"
+          unpacked=$(mktemp -d)
+          unzip -q "$FOLDER/scanner.zip" -d "$unpacked"
+          tool="$RUNNER_TOOL_CACHE/sonar-scanner-cli/${VERSION%.*}-build.${VERSION##*.}/linux-x64"
+          mkdir -p "$(dirname "$tool")"
+          mv "$unpacked/sonar-scanner-$VERSION-linux-x64" "$tool"
+          touch "$tool.complete"
+      - name: Save the Sonar scanner download for later runs
+        if: steps.scanner-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ runner.temp }}/sonar-scanner-download
+          key: sonar-scanner-${{ steps.scanner.outputs.version }}-linux-x64
       - name: Scan
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
+          scannerVersion: ${{ steps.scanner.outputs.version }}
           args: >
             -Dsonar.organization=shyden-labs
             -Dsonar.projectKey=shyden-labs_yawelo-idle
