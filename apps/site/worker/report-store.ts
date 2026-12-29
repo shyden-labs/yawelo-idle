@@ -20,7 +20,9 @@ export const RETENTION_DAYS = 365;
 
 /** The UTC day `RETENTION_DAYS` before `day` (both `YYYY-MM-DD`). */
 export function retiredBefore(day: string): string {
-  throw new Error(`not yet: ${day}`);
+  const from = new Date(`${day}T00:00:00.000Z`);
+  from.setUTCDate(from.getUTCDate() - RETENTION_DAYS);
+  return from.toISOString().slice(0, 10);
 }
 
 /** Both report tables' column names, read from SQLite. */
