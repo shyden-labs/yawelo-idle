@@ -156,21 +156,40 @@ describe('listen is credited at most 10 times a second (#1491 AC1, DN10)', () =>
     },
   );
 
-  it('a tap stamped before the last credited one earns nothing', () => {
+  /** Two taps through the log: the first at START + 500, the second `ms` after START. */
+  function twoTaps(ms: number): ReturnType<typeof apply> {
     const first = apply(course, initialState(START, 1), {
       type: 'listen',
       seq: 1,
       wallMs: wallMs(START + 500),
     });
     if (!first.ok) throw new Error('the first tap was refused');
-    const second = apply(course, first.state, {
+    return apply(course, first.state, {
       type: 'listen',
       seq: 2,
-      wallMs: wallMs(START + 450),
+      wallMs: wallMs(START + ms),
     });
+  }
+
+  it.each([
+    { name: 'stamped before the last credited one', ms: 450, at: 500 },
+    { name: '99 ms after the last credited one', ms: 599, at: 599 },
+  ])('the log refuses a tap $name as tapTooSoon', ({ ms, at }) => {
+    expect(twoTaps(ms)).toEqual({
+      ok: false,
+      rejection: {
+        kind: 'tapTooSoon',
+        last: wallMs(START + 500),
+        at: wallMs(START + at),
+      },
+    });
+  });
+
+  it('the log accepts a tap 100 ms after the last credited one, and credits it', () => {
+    const second = twoTaps(600);
     if (!second.ok) throw new Error('the second tap was refused');
-    expect(u(second.state)).toEqual(Num.toTuple(Num.from(0.25)));
-    expect(second.state.stats.listens).toBe(1);
+    expect(u(second.state)).toEqual(Num.toTuple(Num.from(0.5)));
+    expect(second.state.stats.listens).toBe(2);
   });
 });
 
