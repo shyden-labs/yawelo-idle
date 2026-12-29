@@ -150,8 +150,9 @@ describe('the migration from v2 (AC2)', () => {
     const before = Object.entries(v2().state).filter(
       ([key]) => !moved.has(key),
     );
+    // lastTap is version 5's (#1491), not this step's.
     const after = Object.entries(loaded(v2()).state).filter(
-      ([key]) => key !== 'layers',
+      ([key]) => key !== 'layers' && key !== 'lastTap',
     );
     expect(Object.fromEntries(after)).toEqual(Object.fromEntries(before));
   });
@@ -227,9 +228,12 @@ describe('the migration from v3 (#1368)', () => {
   });
 
   it('keeps every other field of the state as it was', () => {
+    // lastTap is version 5's (#1491), not this step's.
     const strip = (state: object) =>
       Object.fromEntries(
-        Object.entries(state).filter(([key]) => key !== 'layers'),
+        Object.entries(state).filter(
+          ([key]) => key !== 'layers' && key !== 'lastTap',
+        ),
       );
     expect(strip(loaded(v3()).state)).toEqual(strip(v3().state));
   });

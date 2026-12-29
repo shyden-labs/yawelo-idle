@@ -187,6 +187,7 @@ const state = z.strictObject({
     intervalMs: z.int().positive(),
   }),
   seq: count,
+  lastTap: wall.nullable(),
   stats,
 });
 
