@@ -34,7 +34,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(
       'Yogyakarta',
     );
-    await expect(page.getByText('1 of 8', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 of 9', { exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: 'Next' }).click();
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Market');

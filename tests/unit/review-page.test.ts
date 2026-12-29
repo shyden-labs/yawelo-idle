@@ -99,6 +99,7 @@ describe('each kind, as a player reads it', () => {
     ['motifs', ['Kawung', 'Javanese batik', 'bg', 'gold']],
     ['story', ['arrival']],
     ['currencies', ['Oleh-oleh']],
+    ['prizes', ['Kartu pos wayang', 'collectible, rare', 'jawa']],
   ])('%s', (kind, texts) => {
     const reply = open(`/course/en-id?kind=${kind}`);
     expect(reply.status).toBe(200);
@@ -145,7 +146,7 @@ describe('each kind, as a player reads it', () => {
 describe('moving through items', () => {
   it('opens the first of every item, and says how many there are', () => {
     const text = seen(open('/course/en-id'));
-    expect(text).toContain('1 of 9');
+    expect(text).toContain('1 of 10');
     expect(text).toContain('Yogyakarta');
   });
 
@@ -179,7 +180,7 @@ describe('filters', () => {
     ['tag=market', '1 of 1'],
     ['tag=home', '1 of 3'],
     ['kind=lexicon&tag=home', '1 of 1'],
-    ['kind=&status=&tag=', '1 of 9'],
+    ['kind=&status=&tag=', '1 of 10'],
   ])('%s', (query, position) => {
     const pack = twoWords();
     for (const items of Object.values(pack))

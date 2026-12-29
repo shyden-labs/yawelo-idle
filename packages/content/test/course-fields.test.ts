@@ -269,3 +269,83 @@ describe("a layer currency's name (#1368 AC5)", () => {
     ]);
   });
 });
+
+describe('a prize in the catalogue (#1515 AC1, AC3, AC5, AC6)', () => {
+  it.each(['Two\nlines.', ' ', ''])('refuses the name %j', (name) => {
+    expect(refused(withItem('prizes', { name }))).toEqual([
+      ['prizes', 'wayang-postcard', 'name', 'bad value'],
+    ]);
+  });
+
+  it.each(['id', 'kind', 'rarity', 'name'])('requires its %s', (field) => {
+    expect(refused(withItem('prizes', { [field]: undefined }))).toEqual([
+      ['prizes', field === 'id' ? '#0' : 'wayang-postcard', field, 'bad value'],
+    ]);
+  });
+
+  it.each([
+    ['kind', 'ticket'],
+    ['rarity', 'legendary'],
+  ])('refuses the %s %j, which the game does not have', (field, value) => {
+    expect(refused(withItem('prizes', { [field]: value }))).toEqual([
+      ['prizes', 'wayang-postcard', field, 'bad value'],
+    ]);
+  });
+
+  it('refuses a collectible with no book chapter (AC6)', () => {
+    expect(refused(withItem('prizes', { chapter: undefined }))).toEqual([
+      ['prizes', 'wayang-postcard', 'chapter', 'bad value'],
+    ]);
+  });
+
+  it('refuses a collectible whose chapter names no region (AC6)', () => {
+    expect(refused(withItem('prizes', { chapter: 'bali' }))).toEqual([
+      ['prizes', 'wayang-postcard', 'chapter', 'bad value'],
+    ]);
+  });
+
+  it.each(['cosmetic', 'title', 'badge', 'boost'])(
+    'refuses a book chapter on a %s, which no page holds (AC6)',
+    (kind) => {
+      expect(refused(withItem('prizes', { kind }))).toEqual([
+        ['prizes', 'wayang-postcard', 'chapter', 'bad value'],
+      ]);
+    },
+  );
+
+  it.each(['cosmetic', 'title', 'badge', 'boost'])(
+    'takes a %s with no chapter',
+    (kind) => {
+      expect(refused(withItem('prizes', { kind, chapter: undefined }))).toEqual(
+        [],
+      );
+    },
+  );
+
+  it("refuses a supporter-pack cosmetic, never in the lottery's pool (AC3)", () => {
+    expect(refused(withItem('prizes', { supporter: true }))).toEqual([
+      ['prizes', 'wayang-postcard', 'supporter', 'unknown key'],
+    ]);
+  });
+
+  it('needs a label audit, as a name of three words or fewer (AC5)', () => {
+    const unaudited = {
+      status: 'claude-checked',
+      reviewer: 'claude',
+      reviewedAt: '2026-12-30T00:00:00Z',
+      notes: null,
+      sources: [
+        'https://id.wikipedia.org/wiki/Wayang',
+        'https://kbbi.kemendikdasmen.go.id/entri/kartu%20pos',
+      ],
+      backTranslation: 'Wayang postcard',
+      labelAudit: null,
+      history: [
+        { at: '2026-12-30T00:00:00Z', by: 'claude', change: 'checked' },
+      ],
+    };
+    expect(refused(withItem('prizes', { review: unaudited }))).toEqual([
+      ['prizes', 'wayang-postcard', 'review.labelAudit', 'bad value'],
+    ]);
+  });
+});

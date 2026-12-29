@@ -83,5 +83,6 @@ export function packOf(course: CourseData): Record<string, unknown> {
     motifs: [],
     story: [],
     currencies: [],
+    prizes: [],
   };
 }

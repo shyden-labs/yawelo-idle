@@ -37,6 +37,7 @@ const KINDS = [
   'motifs',
   'story',
   'currencies',
+  'prizes',
 ] as const;
 
 const item = (licence: string, source = 'original') => ({
@@ -192,7 +193,7 @@ describe('licenceChecks: every kind of a course, each with its population (AC3)'
     expect(found?.errors).toEqual([]);
   });
 
-  it('checks exactly the eight content kinds, in order', () => {
+  it('checks exactly the nine content kinds, in order', () => {
     expect(licenceChecks(load(enId)).map((each) => each.name)).toEqual(
       KINDS.map((kind) => `licences: ${kind}`),
     );

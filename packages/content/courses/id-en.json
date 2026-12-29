@@ -11719,5 +11719,415 @@
         ]
       }
     }
+  ],
+  "prizes": [
+    {
+      "id": "blue-sail",
+      "kind": "cosmetic",
+      "rarity": "common",
+      "name": "Blue sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sail",
+          "https://dictionary.cambridge.org/dictionary/english/sail"
+        ],
+        "backTranslation": "Layar biru",
+        "labelAudit": "A blue sail for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "striped-sail",
+      "kind": "cosmetic",
+      "rarity": "rare",
+      "name": "Striped sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/striped",
+          "https://dictionary.cambridge.org/dictionary/english/striped"
+        ],
+        "backTranslation": "Layar bergaris",
+        "labelAudit": "A sail with stripes, for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "golden-sail",
+      "kind": "cosmetic",
+      "rarity": "super-rare",
+      "name": "Golden sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/golden",
+          "https://dictionary.cambridge.org/dictionary/english/golden"
+        ],
+        "backTranslation": "Layar emas",
+        "labelAudit": "A gold-coloured sail for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sailor",
+      "kind": "title",
+      "rarity": "common",
+      "name": "Sailor",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sailor",
+          "https://dictionary.cambridge.org/dictionary/english/sailor"
+        ],
+        "backTranslation": "Pelaut",
+        "labelAudit": "A title shown beside the player's name: one who sails.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "skipper",
+      "kind": "title",
+      "rarity": "rare",
+      "name": "Skipper",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/skipper",
+          "https://dictionary.cambridge.org/dictionary/english/skipper"
+        ],
+        "backTranslation": "Juragan",
+        "labelAudit": "A title shown beside the player's name: the master of a small boat (KBBI's \"juragan\" is the master of a small ship).",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ocean-explorer",
+      "kind": "title",
+      "rarity": "super-rare",
+      "name": "Ocean explorer",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/explorer",
+          "https://dictionary.cambridge.org/dictionary/english/explorer"
+        ],
+        "backTranslation": "Penjelajah samudra",
+        "labelAudit": "A title shown beside the player's name: one who explores the oceans.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchor-badge",
+      "kind": "badge",
+      "rarity": "common",
+      "name": "Anchor badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/anchor",
+          "https://dictionary.cambridge.org/dictionary/english/anchor"
+        ],
+        "backTranslation": "Lencana jangkar",
+        "labelAudit": "A badge with an anchor on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "compass-badge",
+      "kind": "badge",
+      "rarity": "rare",
+      "name": "Compass badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/compass",
+          "https://dictionary.cambridge.org/dictionary/english/compass"
+        ],
+        "backTranslation": "Lencana kompas",
+        "labelAudit": "A badge with a compass on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "starfish-badge",
+      "kind": "badge",
+      "rarity": "super-rare",
+      "name": "Starfish badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/starfish",
+          "https://dictionary.cambridge.org/dictionary/english/starfish"
+        ],
+        "backTranslation": "Lencana bintang laut",
+        "labelAudit": "A badge with a starfish on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-ben-postcard",
+      "kind": "collectible",
+      "rarity": "common",
+      "chapter": "england",
+      "name": "Big Ben postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/Big_Ben"
+        ],
+        "backTranslation": "Kartu pos Big Ben",
+        "labelAudit": "A postcard of Big Ben, the clock tower in London, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "stonehenge-postcard",
+      "kind": "collectible",
+      "rarity": "rare",
+      "chapter": "england",
+      "name": "Stonehenge postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/Stonehenge"
+        ],
+        "backTranslation": "Kartu pos Stonehenge",
+        "labelAudit": "A postcard of Stonehenge, the stone circle in Wiltshire, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "white-cliffs-postcard",
+      "kind": "collectible",
+      "rarity": "super-rare",
+      "chapter": "england",
+      "name": "White cliffs postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/White_Cliffs_of_Dover"
+        ],
+        "backTranslation": "Kartu pos tebing putih",
+        "labelAudit": "A postcard of the white cliffs of Dover, on England's south-east coast, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-breeze",
+      "kind": "boost",
+      "rarity": "common",
+      "name": "Light breeze",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/breeze",
+          "https://dictionary.cambridge.org/dictionary/english/breeze"
+        ],
+        "backTranslation": "Angin sepoi-sepoi",
+        "labelAudit": "A stored boost the player switches on: a gentle wind that speeds the voyage a little.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tailwind",
+      "kind": "boost",
+      "rarity": "rare",
+      "name": "Tailwind",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/tailwind",
+          "https://dictionary.cambridge.org/dictionary/english/tailwind"
+        ],
+        "backTranslation": "Angin belakang",
+        "labelAudit": "A stored boost the player switches on: a wind from behind the boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "steady-wind",
+      "kind": "boost",
+      "rarity": "super-rare",
+      "name": "Steady wind",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/steady",
+          "https://dictionary.cambridge.org/dictionary/english/steady"
+        ],
+        "backTranslation": "Angin stabil",
+        "labelAudit": "A stored boost the player switches on: a wind that keeps blowing the same way.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    }
   ]
 }
