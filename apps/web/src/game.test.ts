@@ -178,6 +178,38 @@ describe('the game page at /play/game/ (#127)', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it('keeps a language changed in Settings at a later launch, before the player starts again (AC1)', async () => {
+    page('en-GB');
+    await load();
+    choose('course', 'id-en');
+    start();
+    await choiceStored();
+
+    page('en-GB');
+    await load();
+    [...document.querySelectorAll('button')]
+      .find((found) => found.textContent.trim() === 'Pengaturan')
+      ?.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    }, 500);
+    flushSync();
+    choose('settings-locale', 'en');
+    await vi.waitFor(() => {
+      const kept = browser.held.get('start-choice');
+      expect(kept && JSON.parse(new TextDecoder().decode(kept))).toEqual({
+        course: 'id-en',
+        locale: 'en',
+      });
+    }, 500);
+
+    page('en-GB');
+    await load();
+    expect(document.querySelector('#app legend')?.textContent).toBe(
+      'What do you want to learn?',
+    );
+  });
+
   it('still opens the first-launch screen, and starts, when the browser refuses storage', async () => {
     page('en-GB');
     browser.refuses = true;

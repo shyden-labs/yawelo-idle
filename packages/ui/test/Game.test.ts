@@ -232,4 +232,26 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
       changed: [[{ course: 'en-id', locale: 'id' }]],
     });
   });
+
+  it('hands a change on to be kept with the course an earlier launch kept', async () => {
+    const onchange = vi.fn();
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: {
+        locale: 'id',
+        kept: { course: 'id-en', locale: 'id' },
+        settings: createSettingsStore(memoryStorage()),
+        onstart: vi.fn(),
+        onchange,
+      },
+    });
+    flushSync();
+    await openSettings(target, 'Pengaturan');
+    pick(target, settingsLanguage('en'));
+    expect(onchange.mock.calls).toEqual([
+      [{ course: 'id-en', locale: 'en' }],
+    ]);
+  });
 });
