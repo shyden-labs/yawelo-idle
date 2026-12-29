@@ -195,8 +195,9 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
     await openSettings(root);
     pick(root, settingsLanguage('id'));
     expect(
-      root.querySelector<HTMLInputElement>('main input[name="locale"][value="id"]')
-        ?.checked,
+      root.querySelector<HTMLInputElement>(
+        'main input[name="locale"][value="id"]',
+      )?.checked,
     ).toBe(true);
   });
 
