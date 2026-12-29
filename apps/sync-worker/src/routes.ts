@@ -595,7 +595,7 @@ export const ROUTES: Readonly<
     query: NO_QUERY,
     limit: CODE_CLAIM_LIMIT,
     v6Bits: 48,
-    failureLimit: CODE_FAILURE_LIMIT,
+    failureLimit: { ...CODE_FAILURE_LIMIT, requests: 1_000_000 },
     whenLimited: unknownCode,
     whenUncounted: 'refuse',
     handle: codeClaim,
