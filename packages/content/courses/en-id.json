@@ -5,6 +5,7 @@
   "regions": [
     {
       "id": "jawa",
+      "country": "id",
       "motifs": ["kawung", "parang", "mega-mendung", "truntum", "songket"]
     }
   ],
@@ -10820,6 +10821,9 @@
     {
       "id": "gudeg",
       "name": "Gudeg",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Gudeg is young jackfruit simmered for hours with palm sugar and coconut milk. It comes from Yogyakarta, and it is sweet.",
       "sensitivity": "An everyday dish sold all over the city. Nothing sacred or restricted.",
@@ -10853,6 +10857,9 @@
     {
       "id": "rawon",
       "name": "Rawon",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Rawon is a beef soup from East Java. A nut called keluak turns it black and gives it a nutty taste.",
       "sensitivity": "An everyday dish. It is beef, which some players do not eat, so the fact says so and asks nothing of them.",
@@ -10886,6 +10893,9 @@
     {
       "id": "nasi-liwet",
       "name": "Nasi liwet",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Nasi liwet is rice cooked in coconut milk, with chicken and egg on top. It comes from Solo in Central Java.",
       "sensitivity": "An everyday dish. Nothing sacred or restricted.",
@@ -10919,6 +10929,9 @@
     {
       "id": "lumpia-semarang",
       "name": "Lumpia Semarang",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Spring rolls from Semarang are filled with bamboo shoots. The recipe grew out of Chinese and Javanese cooking.",
       "sensitivity": "Credits both the Chinese and the Javanese side. The story of the couple said to have invented it is left out, as its sources disagree.",
@@ -10952,6 +10965,9 @@
     {
       "id": "tempe",
       "name": "Tempe",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Tempe is fermented soybeans pressed into a firm block, first made on Java. It can be fried, grilled or stewed.",
       "sensitivity": "An everyday food. Nothing sacred or restricted.",
@@ -10985,6 +11001,9 @@
     {
       "id": "angklung",
       "name": "Angklung",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "An angklung is made of bamboo tubes in a frame, and you shake it to play. Each angklung sounds a single note or chord, so a tune takes a group of players.",
       "sensitivity": "Named as a Sundanese instrument by its sources. The card speaks of playing it together, which is open to anyone, and not of its older use in rice rituals.",
@@ -11018,6 +11037,9 @@
     {
       "id": "jamu",
       "name": "Jamu",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Jamu is a herbal drink made from roots, leaves and spices. Women traditionally sell it from bottles carried in a basket.",
       "sensitivity": "Makes no claim that jamu cures anything. Describes the sellers with respect, as UNESCO and Wikipedia do.",
@@ -11051,6 +11073,9 @@
     {
       "id": "mega-mendung",
       "name": "Mega mendung",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "motif",
       "fact": "Mega mendung means rain clouds. This batik pattern from Cirebon layers them from white to deep blue, and shows Chinese influence.",
       "sensitivity": "A public pattern from the north coast, on no palace list of restricted patterns (#110).",
@@ -11084,6 +11109,9 @@
     {
       "id": "gedung-sate",
       "name": "Gedung Sate",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "This office building in Bandung is named after satay: the ornament on its roof looks like a skewer. The governor of West Java works here.",
       "sensitivity": "A government building. It was built under Dutch rule, which the fact neither praises nor hides behind a date.",
@@ -11117,6 +11145,9 @@
     {
       "id": "suramadu",
       "name": "Suramadu",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "This bridge joins Surabaya to the island of Madura. It opened in 2009, is over five kilometres long, and takes its name from both ends.",
       "sensitivity": "A road bridge. Nothing sacred or restricted.",
@@ -11150,6 +11181,9 @@
     {
       "id": "tujuh-belas-agustus",
       "name": "17 Agustus",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "festival",
       "fact": "Indonesia declared its independence on 17 August 1945. Every year, streets and villages hold games, such as eating a prawn cracker off a string with no hands.",
       "sensitivity": "A national day for everyone, not a religious one. The games are told as the fun they are.",
@@ -11183,6 +11217,9 @@
     {
       "id": "mudik",
       "name": "Mudik",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Before Lebaran, the holiday that ends Ramadan, millions of people leave the cities for their home towns. The trip is called mudik.",
       "sensitivity": "Tells of the journey home, not of worship. Lebaran is named and explained in neutral words.",
