@@ -178,6 +178,7 @@ export function caseOf(r: CaseRecord): Case {
   const base: GameState = {
     sim: anchor,
     wall: wallMs(wall),
+    lastTap: null,
     anchor: { sim: anchor, understanding: Num.toTuple(Num.from(0)) },
     owned: {
       tea: r.tea,

@@ -8,7 +8,7 @@ import { apply, replay } from '../src/log';
 import { reviewQueue, type WordMemory } from '../src/memory';
 import { nextFloat, nextInt, seedRng, type RngState } from '../src/rng';
 import { sailPreview } from '../src/sail';
-import { advance } from '../src/sim';
+import { advance, tapTooSoon } from '../src/sim';
 import { initialState, type GameState } from '../src/state';
 import {
   journeySlots,
@@ -426,9 +426,14 @@ class Player {
       yield step('pass', pass);
       if (this.t >= end) return;
       if (clockBack && pass === 1) {
-        // The device clock steps back: clamped, never refused (DN21).
+        // The device clock steps back: clamped, never refused for it
+        // (DN21). The tap lands at the last event's time, so the tap cap
+        // refuses it when that event was a credited tap (#1491); the log
+        // keeps it either way.
         this.t -= 5 * MINUTE_MS;
-        this.try((s) => ({ type: 'listen', ...s }));
+        const tooSoon = tapTooSoon(this.seen()) !== null;
+        if (tooSoon) this.send({ type: 'listen', ...this.stamp() }, true);
+        else this.try((s) => ({ type: 'listen', ...s }));
         this.t += 5 * MINUTE_MS;
       }
       this.purchases();
