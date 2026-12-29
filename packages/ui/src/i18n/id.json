@@ -27,5 +27,14 @@
   "settings.notation.short": "Singkat (1,2 jt)",
   "settings.notation.scientific": "Ilmiah (1,2e6)",
   "settings.breakReminder": "Pengingat istirahat",
-  "settings.breakReminderHelp": "Setelah satu jam bermain, sarankan istirahat sebentar."
+  "settings.breakReminderHelp": "Setelah satu jam bermain, sarankan istirahat sebentar.",
+  "play.understanding": "Pemahaman",
+  "play.insight": "Wawasan",
+  "tab.encounters": "Pertemuan",
+  "tab.words": "Kata",
+  "tab.review": "Ulangi",
+  "tab.upgrades": "Peningkatan",
+  "tab.journeys": "Perjalanan",
+  "tab.culture": "Budaya",
+  "tab.goal": "Tujuan"
 }

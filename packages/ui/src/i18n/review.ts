@@ -43,6 +43,29 @@ const checkedSettings = checkedOn('2026-12-28T13:19:00Z', '#144');
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 
+/**
+ * The unfolding screen's words (#130), drafted 2026-12-29 and waiting for
+ * Shyden's approval of the English (question on #130), so they cannot ship
+ * yet: the catalogue test refuses a draft. Each holds Google's id→en
+ * read-back of the drafted Indonesian.
+ */
+const draftUnfolding = (backTranslation: string): Review => ({
+  status: 'draft',
+  reviewer: null,
+  reviewedAt: null,
+  notes: 'Waiting for the English to be approved (#130).',
+  sources: [],
+  backTranslation,
+  labelAudit: null,
+  history: [
+    {
+      at: '2026-12-29T07:00:00Z',
+      by: 'claude',
+      change: 'Drafted; read back by Google Cloud Translation (#130).',
+    },
+  ],
+});
+
 export const review: Readonly<Record<UiKey, Review>> = {
   'game.name': checked(
     ['operator:do-not-translate', 'site-copy:titles.home'],
@@ -229,4 +252,13 @@ export const review: Readonly<Record<UiKey, Review>> = {
     null,
     'KBBI: menyarankan “memberikan saran (anjuran dan sebagainya); menganjurkan”. sebentar as in the break reminder, where Google chose sejenak.',
   ),
+  'play.understanding': draftUnfolding('Understanding'),
+  'play.insight': draftUnfolding('Outlook'),
+  'tab.encounters': draftUnfolding('Meeting'),
+  'tab.words': draftUnfolding('Say'),
+  'tab.review': draftUnfolding('Repeat'),
+  'tab.upgrades': draftUnfolding('Improvement'),
+  'tab.journeys': draftUnfolding('Journey'),
+  'tab.culture': draftUnfolding('Culture'),
+  'tab.goal': draftUnfolding('Objective'),
 };
