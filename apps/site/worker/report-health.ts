@@ -41,11 +41,58 @@ export interface HealthDeps {
   log(line: string): void;
 }
 
+const HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+};
+
+/** Whether a table's columns are exactly the migration's, by name. */
+function sameColumns(
+  columns: readonly TableColumn[],
+  table: string,
+  want: readonly string[],
+): boolean {
+  const names = columns.filter((c) => c.tbl === table).map((c) => c.name);
+  return names.length === want.length && want.every((n) => names.includes(n));
+}
+
+/** The first reason the store is unhealthy, or `null` when it is healthy. */
+async function failure(deps: HealthDeps): Promise<string | null> {
+  if (!deps.hasDatabase) return 'binding-missing';
+  if (deps.limits === 'invalid') return 'limits-invalid';
+  if (deps.limits === 'on' && (deps.secret ?? '').length < SECRET_MIN_LENGTH) {
+    return 'secret-missing';
+  }
+  let columns: readonly TableColumn[];
+  try {
+    columns = await deps.columns();
+  } catch {
+    return 'database';
+  }
+  if (!sameColumns(columns, 'reports', REPORT_COLUMNS)) {
+    return 'the reports table does not match the migration';
+  }
+  if (!sameColumns(columns, 'report_counts', COUNT_COLUMNS)) {
+    return 'the report_counts table does not match the migration';
+  }
+  return null;
+}
+
 /** Answers one request to `/api/report/health`. */
 export async function handleHealth(
-  _request: Request,
-  _deps: HealthDeps,
+  request: Request,
+  deps: HealthDeps,
 ): Promise<Response> {
-  await Promise.resolve();
-  throw new Error('handleHealth: not written yet (#855)');
+  if (request.method !== 'GET') {
+    return new Response(null, {
+      status: 405,
+      headers: { ...HEADERS, Allow: 'GET' },
+    });
+  }
+  const reason = await failure(deps);
+  if (reason !== null) deps.log(`report health: ${reason}`);
+  return new Response(JSON.stringify({ ok: reason === null }), {
+    status: reason === null ? 200 : 503,
+    headers: { ...HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+  });
 }
