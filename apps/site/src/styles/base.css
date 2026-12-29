@@ -79,6 +79,10 @@ nav {
  */
 shydesk-support {
   display: block;
+  /* Room for the piece before its script runs, so the page does not jump:
+     ShyDesk holds every state at least its 3em status line
+     (shyden-labs/shydesk#465, #1475). */
+  min-height: 3em;
   --shydesk-font: system-ui, sans-serif;
   --shydesk-text: var(--text);
   --shydesk-background: var(--surface);

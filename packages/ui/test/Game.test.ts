@@ -113,3 +113,143 @@ describe('the Settings button (#144 slice 1)', () => {
     expect(root.querySelectorAll('[role="dialog"]')).toHaveLength(1);
   });
 });
+
+describe('the motion mark (#144 AC2)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.motion;
+  });
+
+  it('marks <html> with the motion setting, and follows a change', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    const first = document.documentElement.dataset.motion;
+    await settings.setMotion('reduce');
+    flushSync();
+    expect({ first, after: document.documentElement.dataset.motion }).toEqual({
+      first: 'system',
+      after: 'reduce',
+    });
+  });
+
+  it('stops following once the game is gone', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    const game = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    await unmount(game);
+    await settings.setMotion('full');
+    expect(document.documentElement.dataset.motion).toBe('system');
+  });
+});
+
+describe('the game language in Settings (#127 AC1, AC3)', () => {
+  function playing(onlocale = vi.fn(), onstart = vi.fn(), onchange = vi.fn()) {
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: {
+        locale: 'en',
+        settings: createSettingsStore(memoryStorage()),
+        onstart,
+        onlocale,
+        onchange,
+      },
+    });
+    flushSync();
+    return { root: target, onlocale, onstart, onchange };
+  }
+
+  const pick = (root: HTMLElement, selector: string) => {
+    root.querySelector<HTMLInputElement>(selector)?.click();
+    flushSync();
+  };
+  const settingsLanguage = (id: UiLocale) =>
+    `[role="dialog"] input[name="settings-locale"][value="${id}"]`;
+
+  it('re-speaks the whole page at once, the dialog staying open where it was', async () => {
+    const { root, onlocale } = playing();
+    await openSettings(root);
+    pick(root, settingsLanguage('id'));
+    await tick();
+    expect({
+      button: button(root, 'Pengaturan') !== undefined,
+      screen: root.querySelector('main')?.getAttribute('lang'),
+      dialog: root.querySelector('[role="dialog"]')?.getAttribute('lang'),
+      told: onlocale.mock.lastCall,
+    }).toEqual({ button: true, screen: 'id', dialog: 'id', told: ['id'] });
+  });
+
+  it('moves the start screen’s own language choice with it', async () => {
+    const { root } = playing();
+    await openSettings(root);
+    pick(root, settingsLanguage('id'));
+    expect(
+      root.querySelector<HTMLInputElement>(
+        'main input[name="locale"][value="id"]',
+      )?.checked,
+    ).toBe(true);
+  });
+
+  it('keeps a language picked on the start screen when Settings opens', async () => {
+    const { root } = playing();
+    pick(root, 'main input[name="locale"][value="id"]');
+    await openSettings(root, 'Pengaturan');
+    expect(
+      root.querySelector<HTMLInputElement>(settingsLanguage('id'))?.checked,
+    ).toBe(true);
+  });
+
+  it('asks for no keeping before the player has started', async () => {
+    const { root, onchange } = playing();
+    await openSettings(root);
+    pick(root, settingsLanguage('id'));
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it('after the start, hands the changed choice on to be kept with its course', async () => {
+    const { root, onstart, onchange } = playing();
+    pick(root, 'main input[name="course"][value="en-id"]');
+    button(root, 'Start playing')?.click();
+    flushSync();
+    await openSettings(root);
+    pick(root, settingsLanguage('id'));
+    expect({
+      started: onstart.mock.calls,
+      changed: onchange.mock.calls,
+    }).toEqual({
+      started: [[{ course: 'en-id', locale: 'en' }]],
+      changed: [[{ course: 'en-id', locale: 'id' }]],
+    });
+  });
+
+  it('hands a change on to be kept with the course an earlier launch kept', async () => {
+    const onchange = vi.fn();
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: {
+        locale: 'id',
+        kept: { course: 'id-en', locale: 'id' },
+        settings: createSettingsStore(memoryStorage()),
+        onstart: vi.fn(),
+        onchange,
+      },
+    });
+    flushSync();
+    await openSettings(target, 'Pengaturan');
+    pick(target, settingsLanguage('en'));
+    expect(onchange.mock.calls).toEqual([[{ course: 'id-en', locale: 'en' }]]);
+  });
+});

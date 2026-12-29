@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { Notation } from '../src/format-num';
 import {
   createSettingsStore,
+  DEFAULT_MOTION,
   DEFAULT_NOTATION,
+  MOTIONS,
+  type Motion,
   SETTINGS_KEY,
 } from '../src/settings-store';
 
@@ -175,6 +178,98 @@ describe('the break reminder setting (#1415 AC4)', () => {
     ).rejects.toThrow(RangeError);
     expect({ on: reminderOn(store), keys: await storage.keys() }).toEqual({
       on: true,
+      keys: [],
+    });
+  });
+});
+
+function motionNow(store: {
+  subscribeMotion(run: (m: Motion) => void): () => void;
+}): Motion {
+  let seen: Motion | undefined;
+  store.subscribeMotion((m) => (seen = m))();
+  if (seen === undefined)
+    throw new Error('subscribeMotion did not call run at once');
+  return seen;
+}
+
+describe('the reduced motion override (#144 AC2)', () => {
+  it('starts on system, honouring the device by default', () => {
+    expect({
+      constant: DEFAULT_MOTION,
+      store: motionNow(createSettingsStore(memoryStorage())),
+    }).toEqual({ constant: 'system', store: 'system' });
+  });
+
+  it('offers exactly system, reduce and full', () => {
+    expect(MOTIONS).toEqual(['system', 'reduce', 'full']);
+  });
+
+  it.each(['system', 'reduce', 'full'] as const)(
+    'stores %s, so a fresh store loads it',
+    async (motion) => {
+      const storage = memoryStorage();
+      const store = createSettingsStore(storage);
+      await store.setMotion(motion);
+      const fresh = createSettingsStore(storage);
+      await fresh.load();
+      expect({ now: motionNow(store), fresh: motionNow(fresh) }).toEqual({
+        now: motion,
+        fresh: motion,
+      });
+    },
+  );
+
+  it('applies a new motion setting to subscribers before it is stored', () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: Motion[] = [];
+    const stop = store.subscribeMotion((m) => seen.push(m));
+    void store.setMotion('reduce');
+    stop();
+    expect(seen).toEqual(['system', 'reduce']);
+  });
+
+  it('stops calling a subscriber once it unsubscribes', async () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: Motion[] = [];
+    store.subscribeMotion((m) => seen.push(m))();
+    await store.setMotion('full');
+    expect(seen).toEqual(['system']);
+  });
+
+  it('keeps every other setting when motion changes, and motion when they do', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await store.setMotion('reduce');
+    await store.setNotation('words');
+    await store.setBreakReminder(false);
+    await store.setMotion('full');
+    const fresh = createSettingsStore(storage);
+    await fresh.load();
+    expect({
+      motion: motionNow(fresh),
+      notation: current(fresh),
+      on: reminderOn(fresh),
+    }).toEqual({ motion: 'full', notation: 'words', on: false });
+  });
+
+  it.each([
+    ['an unknown word', '{"motion":"slow"}'],
+    ['a boolean', '{"motion":true}'],
+    ['null', '{"motion":null}'],
+    ['nothing', '{"notation":"words"}'],
+  ])('stays on system when the stored value is %s', async (_, text) => {
+    const store = createSettingsStore(memoryStorage({ [SETTINGS_KEY]: text }));
+    await store.load();
+    expect(motionNow(store)).toBe('system');
+  });
+
+  it('refuses a motion setting it does not know, changing nothing', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await expect(store.setMotion('slow' as Motion)).rejects.toThrow(RangeError);
+    expect({ motion: motionNow(store), keys: await storage.keys() }).toEqual({
+      motion: 'system',
       keys: [],
     });
   });

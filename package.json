@@ -11,7 +11,7 @@
     "packages/*"
   ],
   "scripts": {
-    "prepare": "husky",
+    "prepare": "husky || true",
     "postinstall": "npm run --silent types",
     "types": "npm run types --workspace @yawelo-idle/sync-worker --workspace @yawelo-idle/web --workspace @yawelo-idle/site --workspace @yawelo-idle/door",
     "test:unit": "vitest run",
@@ -86,7 +86,7 @@
     "jose": "^6.3.1",
     "jsdom": "^31.3.0",
     "jsonc-parser": "^3.3.1",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-svelte": "^4.2.0",

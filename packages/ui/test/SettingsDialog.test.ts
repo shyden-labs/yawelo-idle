@@ -44,12 +44,13 @@ function view(
   const target = document.createElement('div');
   document.body.append(target);
   const onclose = vi.fn();
+  const onlanguage = vi.fn<(next: UiLocale) => void>();
   mounted = mount(SettingsDialog, {
     target,
-    props: { locale, settings, onclose },
+    props: { locale, settings, onclose, onlanguage },
   });
   flushSync();
-  return { root: target, settings, onclose };
+  return { root: target, settings, onclose, onlanguage };
 }
 
 const radio = (root: HTMLElement, value: string) =>
@@ -188,5 +189,58 @@ describe('the Settings dialog (#144 slice 1)', () => {
   it('starts the keyboard on the first setting (AC5)', () => {
     const { root } = view();
     expect(document.activeElement).toBe(radio(root, 'short'));
+  });
+});
+
+/** The game-language radio for `id`, by its group's name. */
+const languageRadio = (root: HTMLElement, id: UiLocale) =>
+  root.querySelector<HTMLInputElement>(
+    `input[type="radio"][name="settings-locale"][value="${id}"]`,
+  );
+
+describe('the game language in Settings (#127 AC1)', () => {
+  it.each([
+    ['en', 'Game language'],
+    ['id', 'Bahasa permainan'],
+  ] as const)(
+    'is a group headed in the dialog’s language (%s: “%s”)',
+    (locale, legend) => {
+      const { root } = view(locale);
+      const group = languageRadio(root, 'en')?.closest('fieldset');
+      expect(group?.querySelector('legend')?.textContent.trim()).toBe(legend);
+    },
+  );
+
+  it.each([
+    ['en', 'English'],
+    ['id', 'Bahasa Indonesia'],
+  ] as const)(
+    'names %s in its own language (“%s”), marked with that language',
+    (id, name) => {
+      const { root } = view('en');
+      const label = languageRadio(root, id)?.closest('label');
+      expect({
+        text: label?.textContent.trim(),
+        lang: label?.getAttribute('lang'),
+      }).toEqual({ text: name, lang: id });
+    },
+  );
+
+  it.each(['en', 'id'] as const)(
+    'has the language the dialog speaks (%s) chosen',
+    (locale) => {
+      const { root } = view(locale);
+      expect({
+        en: languageRadio(root, 'en')?.checked,
+        id: languageRadio(root, 'id')?.checked,
+      }).toEqual({ en: locale === 'en', id: locale === 'id' });
+    },
+  );
+
+  it('tells the game the language the player picks', () => {
+    const { root, onlanguage } = view('en');
+    languageRadio(root, 'id')?.click();
+    flushSync();
+    expect(onlanguage.mock.calls).toEqual([['id']]);
   });
 });

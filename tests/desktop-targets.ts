@@ -31,6 +31,8 @@ export function desktopSuite(
     projects: desktopProjects(DESKTOP_BROWSERS),
     reporter: [
       ['list'],
+      // Names each test and step as it begins, so a hung one is named (#1484).
+      ['./tests/started-reporter.ts'],
       ['json', { outputFile: `one-suite/${suite}/report.json` }],
       [
         '@shyden-labs/playwright-devices/assertion-counter',

@@ -11,6 +11,7 @@ import {
   type MediaHost,
 } from '../../apps/site/src/media';
 import {
+  builtFolder,
   mediaJudgement,
   mediaProblems,
   notFoundJudgement,
@@ -25,6 +26,9 @@ import {
   robotsJudgement,
   robotsProblems,
   printVerdict,
+  privateProblems,
+  roadmapJsonProblems,
+  roadmapPageProblems,
   verdictLines,
   verifyProd,
   type MediaProbe,
@@ -600,5 +604,280 @@ describe('verifyProd, against a stand-in origin and media host (#1078, #1178)', 
     );
     const atMedia = seen.filter(({ url }) => url.startsWith(DEV_MEDIA.origin));
     expect(atMedia).toHaveLength(PROMO.length * 3);
+  });
+});
+
+describe('a live roadmap page on production (#426 AC3)', () => {
+  const html = { 'content-type': 'text/html; charset=utf-8' };
+
+  it('passes when it is 200 HTML reporting this commit, with no cookie', () => {
+    expect(
+      roadmapPageProblems('/roadmap', answer(200, page('board'), html), SHA),
+    ).toEqual([]);
+  });
+
+  it('names a status other than 200, and judges nothing else', () => {
+    expect(
+      roadmapPageProblems('/roadmap', answer(404, 'gone', html), SHA),
+    ).toEqual(['/roadmap: status 404, expected 200']);
+  });
+
+  it('names an answer that is not HTML', () => {
+    expect(
+      roadmapPageProblems(
+        '/id/roadmap',
+        answer(200, page('board'), { 'content-type': 'text/plain' }),
+        SHA,
+      ),
+    ).toEqual(['/id/roadmap: content-type text/plain, expected text/html']);
+  });
+
+  it('names another commit', () => {
+    expect(
+      roadmapPageProblems(
+        '/roadmap',
+        answer(200, page('board', 'b'.repeat(40)), html),
+        SHA,
+      ),
+    ).toEqual([`/roadmap: serves commit ${'b'.repeat(40)}, expected ${SHA}`]);
+  });
+
+  it('names a page with no commit stamp', () => {
+    expect(
+      roadmapPageProblems('/roadmap', answer(200, '<p>board</p>', html), SHA),
+    ).toEqual([`/roadmap: serves commit none, expected ${SHA}`]);
+  });
+
+  it('names a cookie', () => {
+    expect(
+      roadmapPageProblems(
+        '/roadmap',
+        answer(200, page('board'), { ...html, 'set-cookie': 'a=1' }),
+        SHA,
+      ),
+    ).toEqual(['/roadmap: sets a cookie']);
+  });
+});
+
+describe('the roadmap snapshot on production (#426 AC3)', () => {
+  const json = {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+  };
+  const SNAPSHOT = {
+    version: 3,
+    readAt: '2026-12-29T00:00:00.000Z',
+    items: [],
+    progress: {},
+  };
+  const body = (value: unknown): string => JSON.stringify(value);
+
+  it('passes when it is a 200 no-store JSON snapshot, with no cookie', () => {
+    expect(roadmapJsonProblems(answer(200, body(SNAPSHOT), json))).toEqual([]);
+  });
+
+  it('names a status other than 200, such as an unread board, and judges nothing else', () => {
+    expect(
+      roadmapJsonProblems(answer(503, body({ error: 'unreadable' }), json)),
+    ).toEqual(['/api/roadmap.json: status 503, expected 200']);
+  });
+
+  it('names an answer that is not JSON, and judges nothing after it', () => {
+    expect(roadmapJsonProblems(answer(200, '<html>', { ...json }))).toEqual([
+      '/api/roadmap.json: is not JSON',
+    ]);
+  });
+
+  it('names a content-type other than JSON', () => {
+    expect(
+      roadmapJsonProblems(
+        answer(200, body(SNAPSHOT), { ...json, 'content-type': 'text/html' }),
+      ),
+    ).toEqual([
+      '/api/roadmap.json: content-type text/html, expected application/json',
+    ]);
+  });
+
+  it.each([
+    ['version', { ...SNAPSHOT, version: '3' }, 'a number'],
+    ['readAt', { ...SNAPSHOT, readAt: 7 }, 'a string'],
+    ['items', { ...SNAPSHOT, items: {} }, 'an array'],
+    ['progress', { ...SNAPSHOT, progress: null }, 'an object'],
+  ])('names a %s that is not %s', (field, snapshot, kind) => {
+    expect(roadmapJsonProblems(answer(200, body(snapshot), json))).toEqual([
+      `/api/roadmap.json: ${field} is not ${kind}`,
+    ]);
+  });
+
+  it('names a snapshot that is not an object', () => {
+    expect(roadmapJsonProblems(answer(200, body([1]), json))).toEqual([
+      '/api/roadmap.json: version is not a number',
+      '/api/roadmap.json: readAt is not a string',
+      '/api/roadmap.json: items is not an array',
+      '/api/roadmap.json: progress is not an object',
+    ]);
+  });
+
+  it('names a Cache-Control other than no-store, which would let a cache serve an old board', () => {
+    expect(
+      roadmapJsonProblems(
+        answer(200, body(SNAPSHOT), { ...json, 'cache-control': 'max-age=60' }),
+      ),
+    ).toEqual([
+      '/api/roadmap.json: Cache-Control is "max-age=60", expected "no-store"',
+    ]);
+  });
+
+  it('names a cookie', () => {
+    expect(
+      roadmapJsonProblems(
+        answer(200, body(SNAPSHOT), { ...json, 'set-cookie': 'a=1' }),
+      ),
+    ).toEqual(['/api/roadmap.json: sets a cookie']);
+  });
+});
+
+describe('a private path on the public host (#426 AC3, #846)', () => {
+  it.each(['/api/roadmap/health', '/api/private/docs'])(
+    '%s passes when it is 404 with no cookie',
+    (path) => {
+      expect(privateProblems(path, answer(404, ''))).toEqual([]);
+    },
+  );
+
+  it('names a private path that answers', () => {
+    expect(privateProblems('/api/roadmap/health', answer(200, '{}'))).toEqual([
+      '/api/roadmap/health: status 200, expected 404',
+    ]);
+  });
+
+  it('names a cookie', () => {
+    expect(
+      privateProblems(
+        '/api/private/docs',
+        answer(404, '', { 'set-cookie': 'a=1' }),
+      ),
+    ).toEqual(['/api/private/docs: sets a cookie']);
+  });
+});
+
+describe('builtFolder (#426 AC3): the build each run compares against', () => {
+  it('a production run reads the production site build', () => {
+    expect(builtFolder(false).href).toMatch(/\/apps\/site\/dist-prod\/$/);
+  });
+
+  it('a dev-copy run reads the holding page dev copy', () => {
+    expect(builtFolder(true).href).toMatch(/\/apps\/site\/dist-holding-dev\/$/);
+  });
+});
+
+describe('verifyProd on production also checks the roadmap (#426 AC3)', () => {
+  const ORIGIN = 'https://prod-origin.example';
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const builtSite = (): string => {
+    const dist = mkdtempSync(join(tmpdir(), 'verify-prod-roadmap-'));
+    mkdirSync(join(dist, 'id'));
+    for (const file of [
+      'index.html',
+      'id/index.html',
+      '404.html',
+      'id/404.html',
+    ])
+      writeFileSync(join(dist, file), BUILT);
+    writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\n');
+    writeFileSync(
+      join(dist, '_headers'),
+      '/*\n  X-Content-Type-Options: nosniff\n',
+    );
+    return dist;
+  };
+
+  it('looks at both roadmap pages, the snapshot and both private paths after the holding checks', async () => {
+    const dist = builtSite();
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => {
+      seen.push(url);
+      return Promise.resolve(new Response(BUILT, { status: 200 }));
+    });
+    await verifyProd(
+      ORIGIN,
+      SHA,
+      pathToFileURL(`${dist}/`),
+      { polls: 1, pollMs: 0 },
+      true,
+      PROD_MEDIA,
+      true,
+    );
+    expect(
+      seen
+        .filter((url) => url.startsWith(ORIGIN))
+        .map((url) => url.slice(ORIGIN.length))
+        .slice(6),
+    ).toEqual([
+      '/roadmap',
+      '/id/roadmap',
+      '/api/roadmap.json',
+      '/api/roadmap/health',
+      '/api/private/docs',
+    ]);
+  });
+
+  it('names every roadmap failure it finds, and a request that fails', async () => {
+    const dist = builtSite();
+    vi.stubGlobal('fetch', (url: string) => {
+      if (url === `${ORIGIN}/api/private/docs`)
+        return Promise.reject(new Error('connection reset'));
+      if (url === `${ORIGIN}/api/roadmap/health`)
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      if (url === `${ORIGIN}/api/roadmap.json`)
+        return Promise.resolve(new Response('{}', { status: 503 }));
+      if (url.endsWith('/roadmap'))
+        return Promise.resolve(new Response('gone', { status: 404 }));
+      return Promise.resolve(
+        new Response(BUILT, {
+          status: 200,
+          headers: { 'X-Content-Type-Options': 'nosniff' },
+        }),
+      );
+    });
+    const problems = await verifyProd(
+      ORIGIN,
+      SHA,
+      pathToFileURL(`${dist}/`),
+      { polls: 1, pollMs: 0 },
+      true,
+      PROD_MEDIA,
+      true,
+    );
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        '/roadmap: status 404, expected 200',
+        '/id/roadmap: status 404, expected 200',
+        '/api/roadmap.json: status 503, expected 200',
+        '/api/roadmap/health: status 200, expected 404',
+        '/api/private/docs: request failed: connection reset',
+      ]),
+    );
+  });
+
+  it('a dev-copy run, which has no roadmap, looks at none of its paths', async () => {
+    const dist = builtSite();
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => {
+      seen.push(url);
+      return Promise.resolve(new Response(BUILT, { status: 200 }));
+    });
+    await verifyProd(
+      ORIGIN,
+      SHA,
+      pathToFileURL(`${dist}/`),
+      { polls: 1, pollMs: 0 },
+      false,
+      DEV_MEDIA,
+    );
+    expect(seen.some((url) => url.includes('roadmap'))).toBe(false);
   });
 });
