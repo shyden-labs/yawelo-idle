@@ -58,6 +58,7 @@ describe('initialState', () => {
       journeys: [null, null, null],
       cards: [],
       tutorialJourneyUsed: false,
+      lastTap: null,
       runSpent: [0, 0],
       playableRegions: 3,
       grammar: [],
@@ -399,7 +400,10 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
   // #543): a game that listens, buys within its means and beyond, steps its
   // clock back and is away past the cap. What it reached is pinned.
   const STEPS: Step[] = [
-    ...Array.from({ length: 40 }, (): Step => ({ kind: 'listen' })),
+    ...Array.from({ length: 40 }, (): Step[] => [
+      { kind: 'listen' },
+      { kind: 'advance', deltaMs: 100 },
+    ]).flat(),
     { kind: 'buy', id: 'tea', count: 1 },
     { kind: 'buy', id: 'market', count: 20 },
     { kind: 'advance', deltaMs: -DAY_MS },
@@ -418,7 +422,7 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
       'buy-refused': 2,
       'clock-back': 1,
       clipped: 1,
-      checked: 313,
+      checked: 553,
     });
   });
 });

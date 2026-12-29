@@ -85,6 +85,12 @@ export interface Balance {
   readonly listen: {
     /** Understanding per Listen tap (design §5). */
     readonly understandingPerTap: number;
+    /**
+     * At most this many taps a second are credited; a faster one earns
+     * nothing (#1491). The Clicker rate DN10's pacing bound is measured at
+     * (M1 design §6 assertion 7), so no auto-clicker outpaces it.
+     */
+    readonly maxTapsPerSecond: number;
   };
   readonly encounters: {
     /** The n-th purchase costs c0 x costGrowth^n (parent §3.2). */
@@ -211,7 +217,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 export const BALANCE: Balance = deepFreeze({
-  listen: { understandingPerTap: 0.25 },
+  listen: { understandingPerTap: 0.25, maxTapsPerSecond: 10 },
   encounters: {
     costGrowth: 1.15,
     milestones: [10, 25, 50, 100],

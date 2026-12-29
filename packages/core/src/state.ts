@@ -137,6 +137,8 @@ export interface GameState {
   readonly automation: Automation;
   /** The last accepted event's `seq`, 0 before any (#34): the next must be above it. */
   readonly seq: number;
+  /** The wall time of the last credited Listen tap, `null` before any (#1491). */
+  readonly lastTap: WallMs | null;
   /** The lifetime counters (parent §4.8, #300): no sail resets them. */
   readonly stats: Stats;
 }
@@ -187,6 +189,7 @@ export function initialState(
       intervalMs: BALANCE.automation.intervalsMs[0],
     },
     seq: 0,
+    lastTap: null,
     stats: initialStats(),
   };
 }

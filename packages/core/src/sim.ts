@@ -296,8 +296,14 @@ function advanceAfresh(
   };
 }
 
-/** One Listen tap: +1 Understanding (design §5). */
+/**
+ * One Listen tap: +`understandingPerTap` Understanding (design §5), credited
+ * only once `1000 / maxTapsPerSecond` ms have passed since the last credited
+ * tap (#1491); a faster tap leaves the state as it was.
+ */
 export function listen(course: Course, state: GameState): GameState {
+  const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+  if (state.lastTap !== null && state.wall - state.lastTap < gap) return state;
   const anchored = reanchor(course, state);
   const { stats } = anchored;
   const given = Num.from(BALANCE.listen.understandingPerTap);
@@ -307,6 +313,7 @@ export function listen(course: Course, state: GameState): GameState {
       ...anchored.anchor,
       understanding: plus(anchored.anchor.understanding, given),
     },
+    lastTap: state.wall,
     stats: {
       ...stats,
       listens: stats.listens + 1,
