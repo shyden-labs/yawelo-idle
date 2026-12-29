@@ -15,19 +15,34 @@
   interface Props {
     /** The language the game opens in, before any choice. */
     locale: UiLocale;
+    /** The choice an earlier launch kept, if any: a change in Settings keeps its course. */
+    kept?: StartChoice;
     settings: SettingsStore;
     onstart: (choice: StartChoice) => void;
     /** Told the language the screen speaks: as it opens, and at each change. */
     onlocale?: (locale: UiLocale) => void;
+    /** After the start, the choice changed (a new language) and is to be kept. */
+    onchange?: (choice: StartChoice) => void;
   }
 
   interface DialogProps {
     locale: UiLocale;
     settings: SettingsStore;
     onclose: () => void;
+    onlanguage: (next: UiLocale) => void;
   }
 
-  const { locale: opening, settings, onstart, onlocale }: Props = $props();
+  const {
+    locale: opening,
+    kept,
+    settings,
+    onstart,
+    onlocale,
+    onchange,
+  }: Props = $props();
+
+  let picked = $state<UiLocale | undefined>();
+  let chosen: StartChoice | undefined;
 
   // StartScreen tells the language it speaks as it opens, so the watch
   // starts then, in that language, and follows each change.
@@ -41,6 +56,20 @@
   function told(next: UiLocale): void {
     spoken = next;
     onlocale?.(next);
+  }
+
+  function started(choice: StartChoice): void {
+    chosen = choice;
+    onstart(choice);
+  }
+
+  function relanguage(next: UiLocale): void {
+    picked = next;
+    // Before this launch's start, the change keeps an earlier launch's course.
+    const base = chosen ?? kept;
+    if (base === undefined) return;
+    chosen = { ...base, locale: next };
+    onchange?.(chosen);
   }
 
   async function openSettings(): Promise<void> {
@@ -75,11 +104,16 @@
     </button>
   </div>
 {/if}
-<StartScreen locale={opening} {onstart} onlocale={told} />
+<StartScreen locale={opening} onstart={started} onlocale={told} bind:picked />
 {#if spoken !== undefined}
   <BreakWatch locale={spoken} {settings} />
   {#if settingsOpen && SettingsDialog}
-    <SettingsDialog locale={spoken} {settings} onclose={closeSettings} />
+    <SettingsDialog
+      locale={spoken}
+      {settings}
+      onclose={closeSettings}
+      onlanguage={relanguage}
+    />
   {/if}
 {/if}
 

@@ -71,6 +71,7 @@ describe('the desktop browsers (#1003)', () => {
 function reporters(suite: string): PlaywrightTestConfig['reporter'] {
   return [
     ['list'],
+    ['./tests/started-reporter.ts'],
     ['json', { outputFile: `one-suite/${suite}/report.json` }],
     [
       '@shyden-labs/playwright-devices/assertion-counter',
