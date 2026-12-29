@@ -54,9 +54,17 @@ export const course: Course = {
       id: 'r0',
       destinations: [destination(0), destination(1)],
       encounters: [{ id: 'e0', tags: ['food'], c0: 10, p0: 1 }],
+      country: 'zz',
       cardSets: [{ id: 's0', bonus: 0.1 }],
       cultureCards: [
-        { id: 'c0', setId: 's0', tags: ['food'], bonus: 0.05, phrasePack: [] },
+        {
+          id: 'c0',
+          setId: 's0',
+          tags: ['food'],
+          bonus: 0.05,
+          scope: { kind: 'region' },
+          phrasePack: [],
+        },
       ],
       grammarNodes: [],
     },

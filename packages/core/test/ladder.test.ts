@@ -24,6 +24,7 @@ function region(id: string, encounters: readonly EncounterData[]): RegionData {
       },
     ],
     encounters,
+    country: 'zz',
     cardSets: [{ id: `${id}-set`, bonus: 0.25 }],
     cultureCards: [],
     grammarNodes: [],
