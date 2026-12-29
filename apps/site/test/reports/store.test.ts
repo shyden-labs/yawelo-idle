@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createWorkerServer } from '../../../../tests/support/create-covered-server';
 import {
   type StoredReport,
+  storeCounted,
   storeUncounted,
   tableColumns,
 } from '../../worker/report-store';
@@ -149,5 +150,130 @@ describe('storeUncounted (#855 AC2)', () => {
     expect((await db.prepare('SELECT id FROM reports').all()).results).toEqual(
       [],
     );
+  });
+});
+
+/** Today's counts, sorted, as the limits read them. */
+const counts = async () =>
+  (
+    await db
+      .prepare(
+        'SELECT day, counter, count FROM report_counts ORDER BY day, counter',
+      )
+      .all()
+  ).results;
+
+const ids = async () =>
+  (await db.prepare('SELECT id FROM reports ORDER BY id').all()).results;
+
+/** The counter of one connection: shaped like counterKey's 64 hex digits. */
+const CONNECTION = 'a'.repeat(64);
+const OTHER = 'b'.repeat(64);
+const LIMITS = { total: 3, connection: 2 };
+
+describe('storeCounted (#855 AC3)', () => {
+  it('stores the report, counts it for the day and the connection, and keeps only today’s counts and a year of reports', async () => {
+    await db.batch([
+      db.prepare(
+        "INSERT INTO report_counts (day, counter, count) VALUES ('2026-12-28', 'all', 9)",
+      ),
+      db.prepare(
+        "INSERT INTO reports (id, received_at, locale, page, quote, keys) VALUES ('old', '2025-12-28T23:59:59.999Z', 'en', 'home', 'x', '[\"k\"]')",
+      ),
+    ]);
+    expect(
+      await storeCounted(
+        db,
+        report('d1', '2026-12-29T08:00:00.000Z'),
+        '2026-12-29',
+        LIMITS,
+        CONNECTION,
+      ),
+    ).toBe('sent');
+    expect(await ids()).toEqual([{ id: 'd1' }]);
+    expect(await counts()).toEqual([
+      { day: '2026-12-29', counter: CONNECTION, count: 1 },
+      { day: '2026-12-29', counter: 'all', count: 1 },
+    ]);
+    expect(
+      await storeCounted(
+        db,
+        report('d2', '2026-12-29T08:01:00.000Z'),
+        '2026-12-29',
+        LIMITS,
+        CONNECTION,
+      ),
+    ).toBe('sent');
+    expect(await counts()).toEqual([
+      { day: '2026-12-29', counter: CONNECTION, count: 2 },
+      { day: '2026-12-29', counter: 'all', count: 2 },
+    ]);
+  });
+
+  it('refuses a connection at its cap, storing and counting nothing, while another connection still gets through', async () => {
+    await db.batch([
+      db.prepare(
+        `INSERT INTO report_counts (day, counter, count) VALUES ('2026-12-29', 'all', 2), ('2026-12-29', '${CONNECTION}', 2)`,
+      ),
+    ]);
+    expect(
+      await storeCounted(
+        db,
+        report('e1', '2026-12-29T08:00:00.000Z'),
+        '2026-12-29',
+        LIMITS,
+        CONNECTION,
+      ),
+    ).toBe('connection-full');
+    expect(await ids()).toEqual([]);
+    expect(await counts()).toEqual([
+      { day: '2026-12-29', counter: CONNECTION, count: 2 },
+      { day: '2026-12-29', counter: 'all', count: 2 },
+    ]);
+    expect(
+      await storeCounted(
+        db,
+        report('e2', '2026-12-29T08:01:00.000Z'),
+        '2026-12-29',
+        LIMITS,
+        OTHER,
+      ),
+    ).toBe('sent');
+    expect(await ids()).toEqual([{ id: 'e2' }]);
+  });
+
+  it('refuses everyone once the day’s total is reached, storing and counting nothing', async () => {
+    await db.batch([
+      db.prepare(
+        "INSERT INTO report_counts (day, counter, count) VALUES ('2026-12-29', 'all', 3)",
+      ),
+    ]);
+    expect(
+      await storeCounted(
+        db,
+        report('f1', '2026-12-29T08:00:00.000Z'),
+        '2026-12-29',
+        LIMITS,
+        OTHER,
+      ),
+    ).toBe('form-full');
+    expect(await ids()).toEqual([]);
+    expect(await counts()).toEqual([
+      { day: '2026-12-29', counter: 'all', count: 3 },
+    ]);
+  });
+
+  it('counts nothing when the report breaks a table rule', async () => {
+    await expect(
+      storeCounted(
+        db,
+        { ...report('g1', '2026-12-29T08:00:00.000Z'), quote: '' },
+        '2026-12-29',
+        LIMITS,
+        CONNECTION,
+      ),
+    ).rejects.toThrow(/CHECK constraint failed/);
+    expect(await ids()).toEqual([]);
+    expect(await counts()).toEqual([]);
   });
 });

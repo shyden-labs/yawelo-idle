@@ -72,3 +72,26 @@ export async function storeUncounted(
   ]);
   return 'sent';
 }
+
+/** The day's limits: reports in all, and reports from one connection. */
+export interface ReportLimits {
+  total: number;
+  connection: number;
+}
+
+/** What a counted write did: stored it, or refused it at a limit. */
+export type CountedOutcome = 'sent' | 'form-full' | 'connection-full';
+
+/**
+ * Stores a report with the limits on (#855 AC3). Not written yet: its tests
+ * come first (red on CI).
+ */
+export function storeCounted(
+  _db: D1Database,
+  _report: StoredReport,
+  _day: string,
+  _limits: ReportLimits,
+  _counter: string,
+): Promise<CountedOutcome> {
+  return Promise.reject(new Error('storeCounted is not written yet'));
+}
