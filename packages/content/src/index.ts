@@ -386,6 +386,8 @@ export const courseSchema = z
     motifs: z.array(motif),
     story: z.array(storyLine),
     currencies: z.array(currency),
+    // Stub for #1515's red tests to compile; the catalogue replaces it.
+    prizes: z.array(z.never()).default([]),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
