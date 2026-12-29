@@ -161,6 +161,23 @@ describe('handleReport: the request', () => {
     expect(response.status).toBe(413);
   });
 
+  it('refuses a streamed body one byte over 64 KiB with 413', async () => {
+    const base = new URLSearchParams(FIELDS).toString() + '&note=';
+    const body = base + 'a'.repeat(MAX_BODY_BYTES + 1 - base.length);
+    expect(new TextEncoder().encode(body).length).toBe(MAX_BODY_BYTES + 1);
+    const request = new Request(URL_, {
+      method: 'POST',
+      headers: {
+        Origin: ORIGIN,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new Blob([body]).stream(),
+      duplex: 'half',
+    } as RequestInit);
+    const response = await handleReport(request, deps());
+    expect(response.status).toBe(413);
+  });
+
   it('takes a body of exactly 64 KiB', async () => {
     const base = new URLSearchParams(FIELDS).toString() + '&website=';
     const body = base + 'a'.repeat(MAX_BODY_BYTES - base.length);
@@ -392,6 +409,10 @@ describe('matchingKeys', () => {
     ['text the page does not show', 'tidak ada'],
     ['a run of a string with under two characters of fixed wording', '·'],
     ['the filled-in number', '12 pemain menunggu'],
+    [
+      'the whole display of a string with under two characters of fixed wording',
+      '{a}·{b}',
+    ],
   ])('does not match %s', (_why, quote) => {
     expect(matchingKeys(quote, STRINGS, 'id')).toEqual([]);
   });
