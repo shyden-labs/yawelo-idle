@@ -95,15 +95,13 @@ jobs:
         run: node scripts/npm-audit.ts
       - name: Format
         run: npm run format:check
-      # The real pre-push hook, run on this checkout (#1182, Shyden's route A,
-      # 2026-12-01): format, lint (zero warnings) and typecheck (tsc,
-      # svelte-check), in that order. This run is the proof the hook passes
-      # clean code with the real tools, so the integration suite no longer
-      # copies the repository to prove it (that case took 200-255 s of the
-      # Integration step's 5 minutes).
-      # CI has no ~/.claude test lock, so the hook runs straight through.
-      - name: 'Pre-push hook, run as is: format, lint, typecheck (#1182)'
-        run: .githooks/pre-push
+      # The checks the old pre-push hook ran, each its own step (#1479): the
+      # pre-commit hook now formats and lints only the staged files, so CI
+      # runs every check over the whole repository on every pull request.
+      - name: Lint (zero warnings)
+        run: npm run lint
+      - name: Typecheck (tsc, svelte-check)
+        run: npm run typecheck
       - name: Unit tests
         run: npm run test:unit
       # Tests that read or parse the whole repository (#475): some read every
@@ -113,18 +111,10 @@ jobs:
         run: npm run test:guards
       # Tests where a process is the thing tested: shell scripts, the git
       # hook, git on fixture repositories, scripts loading under Node (#490).
-      # A unit test starts no process. One measured limit. Since #818 the
-      # suite runs the real pre-push hook on four copies of the repository
-      # (a break at each gate). Measured on PR #821's first run, 2026-10-31:
-      # the step took 3 min 40 s, the pre-push file 217 s of it; by
-      # 2026-11-14 the file took 290 s and the step timed out (#969), so the
-      # copies run at once. By 2026-11-30 the step took 178-296 s over 17
-      # runs and one hit 300 s (#1182; Shyden kept 5 min and chose a faster
-      # test). The type-stop case breaks the first tsc in the chain (206 ->
-      # 154 s on CI); `tsc --incremental` saved nothing, so it is not used.
-      # The clean-copy case moved to the step above (route A, 2026-12-01):
-      # the slowest case left is type-stop, 154-196 s measured. The next 10
-      # runs' times are on #1182.
+      # A unit test starts no process. One measured limit, set when the suite
+      # still ran the old pre-push hook on copies of the repository (#1182);
+      # the pre-commit hook's test (#1479) runs lint-staged on one scratch
+      # repository.
       - name: Integration tests
         timeout-minutes: 5
         run: npm run test:integration

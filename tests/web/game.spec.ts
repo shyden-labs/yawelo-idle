@@ -161,7 +161,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, the language changed later in Settings and kept, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -254,6 +254,26 @@ for (const scheme of SCHEMES) {
       testInfo.project.name,
       `${scheme}-id`,
     );
+
+    // The language changed later in Settings (AC1): the whole page speaks
+    // it at once, without a reload, the dialog staying open (AC3).
+    await page.getByRole('button', { name: 'Pengaturan' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('lang', 'id');
+    await dialog.getByLabel('English', { exact: true }).click();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
+    await expect(dialog).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expectAxeClean(page);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+
+    // Kept with the course: a later launch opens in English.
+    await page.reload();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
     expect(errors).toEqual([]);
   });
 }

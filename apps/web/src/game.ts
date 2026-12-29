@@ -43,19 +43,24 @@ await settings.load().catch(() => {
 
 // The page speaks the language the screen speaks, from the moment it opens
 // (#127 AC3), so a screen reader reads it in that language.
+/** Keeps the player's choice, at the start and after each change in Settings. */
+function keep(choice: StartChoice): void {
+  keepChoice(storage, choice).catch(() => {
+    // A browser that refuses storage still plays; the next launch
+    // asks again, and nothing else is lost.
+  });
+}
+
 export default mount(Game, {
   target,
   props: {
     locale: opening,
+    kept: earlier,
     settings,
     onlocale: (spoken: UiLocale) => {
       document.documentElement.lang = spoken;
     },
-    onstart: (choice: StartChoice) => {
-      keepChoice(storage, choice).catch(() => {
-        // A browser that refuses storage still plays; the next launch
-        // asks again, and nothing else is lost.
-      });
-    },
+    onstart: keep,
+    onchange: keep,
   },
 });

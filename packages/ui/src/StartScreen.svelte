@@ -17,8 +17,15 @@
     onstart: (choice: StartChoice) => void;
     /** Told the language the screen speaks: as it opens, and at each change. */
     onlocale?: (locale: UiLocale) => void;
+    /** The language the player picked, here or in Settings (#127 AC1). */
+    picked?: UiLocale;
   }
-  const { locale: opening, onstart, onlocale }: Props = $props();
+  let {
+    locale: opening,
+    onstart,
+    onlocale,
+    picked = $bindable(),
+  }: Props = $props();
   // The language the screen speaks, told as it opens and each time it
   // changes: `locale` is derived, so a choice that leaves it the same is
   // not told again.
@@ -33,7 +40,6 @@
   const LOCALES: readonly UiLocale[] = ['en', 'id'];
 
   let course = $state<CourseId | undefined>();
-  let picked = $state<UiLocale | undefined>();
   let started = $state(false);
 
   const locale = $derived(
