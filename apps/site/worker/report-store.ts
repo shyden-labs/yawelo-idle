@@ -25,19 +25,50 @@ export function retiredBefore(day: string): string {
   return from.toISOString().slice(0, 10);
 }
 
+/** Both report tables' column names, read from SQLite, reports first. */
+const COLUMNS =
+  "SELECT 'reports' AS tbl, name FROM pragma_table_info('reports') " +
+  "UNION ALL SELECT 'report_counts' AS tbl, name FROM pragma_table_info('report_counts')";
+
+/** Deletes every count but today's: the limits count one day at a time. */
+const PRUNE = 'DELETE FROM report_counts WHERE day <> ?1';
+
+/** Deletes the reports received before the day `RETENTION_DAYS` back. */
+const RETIRE = 'DELETE FROM reports WHERE received_at < ?1';
+
+const INSERT =
+  'INSERT INTO reports (id, received_at, locale, page, quote, keys, suggestion, note) ' +
+  'VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)';
+
 /** Both report tables' column names, read from SQLite. */
-export function tableColumns(_db: D1Database): Promise<TableColumn[]> {
-  return Promise.reject(new Error('not yet'));
+export async function tableColumns(db: D1Database): Promise<TableColumn[]> {
+  return (await db.prepare(COLUMNS).all<TableColumn>()).results;
 }
 
 /**
  * Stores a report with the limits off: today's counts alone are kept, the
  * report is written, and reports older than a year are deleted.
  */
-export function storeUncounted(
-  _db: D1Database,
-  _report: StoredReport,
-  _day: string,
+export async function storeUncounted(
+  db: D1Database,
+  report: StoredReport,
+  day: string,
 ): Promise<'sent'> {
-  return Promise.reject(new Error('not yet'));
+  await db.batch([
+    db.prepare(PRUNE).bind(day),
+    db
+      .prepare(INSERT)
+      .bind(
+        report.id,
+        report.receivedAt,
+        report.locale,
+        report.page,
+        report.quote,
+        JSON.stringify(report.keys),
+        report.suggestion,
+        report.note,
+      ),
+    db.prepare(RETIRE).bind(retiredBefore(day)),
+  ]);
+  return 'sent';
 }
