@@ -33,9 +33,13 @@ export interface Deps {
 /** What `timeout` exits with when it stops a command, or has to kill it. */
 const STOPPED: ReadonlySet<number> = new Set([124, 137]);
 
-/** apt's and curl's own words for a download that did not come. */
+/**
+ * apt's and curl's own words for a download that did not come. A host's
+ * refusal that can pass (403, 408, 429, 5xx) counts; a 404 does not (#1504:
+ * binaries.sonarsource.com answered 403 once and served the file minutes later).
+ */
 const NETWORK_ERROR =
-  /^.*(?:Failed to fetch|Temporary failure resolving|Could not resolve host|Unable to connect to|Connection (?:timed out|reset|refused|failed)|Operation timed out).*$/m;
+  /^.*(?:Failed to fetch|Temporary failure resolving|Could not resolve host|Unable to connect to|Connection (?:timed out|reset|refused|failed)|Operation timed out|The requested URL returned error: (?:403|408|429|5\d\d)\b).*$/m;
 
 /**
  * Whether the download is what failed: a network error in the output, or a
