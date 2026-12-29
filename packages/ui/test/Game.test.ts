@@ -250,8 +250,6 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
     flushSync();
     await openSettings(target, 'Pengaturan');
     pick(target, settingsLanguage('en'));
-    expect(onchange.mock.calls).toEqual([
-      [{ course: 'id-en', locale: 'en' }],
-    ]);
+    expect(onchange.mock.calls).toEqual([[{ course: 'id-en', locale: 'en' }]]);
   });
 });

@@ -55,6 +55,7 @@ export default mount(Game, {
   target,
   props: {
     locale: opening,
+    kept: earlier,
     settings,
     onlocale: (spoken: UiLocale) => {
       document.documentElement.lang = spoken;

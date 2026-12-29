@@ -15,6 +15,8 @@
   interface Props {
     /** The language the game opens in, before any choice. */
     locale: UiLocale;
+    /** The choice an earlier launch kept, if any: a change in Settings keeps its course. */
+    kept?: StartChoice;
     settings: SettingsStore;
     onstart: (choice: StartChoice) => void;
     /** Told the language the screen speaks: as it opens, and at each change. */
@@ -32,6 +34,7 @@
 
   const {
     locale: opening,
+    kept,
     settings,
     onstart,
     onlocale,
@@ -62,8 +65,10 @@
 
   function relanguage(next: UiLocale): void {
     picked = next;
-    if (chosen === undefined) return;
-    chosen = { ...chosen, locale: next };
+    // Before this launch's start, the change keeps an earlier launch's course.
+    const base = chosen ?? kept;
+    if (base === undefined) return;
+    chosen = { ...base, locale: next };
     onchange?.(chosen);
   }
 
