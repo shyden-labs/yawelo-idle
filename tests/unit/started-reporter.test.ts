@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  TestCase,
-  TestResult,
-  TestStep,
-} from '@playwright/test/reporter';
+import type { TestCase, TestResult, TestStep } from '@playwright/test/reporter';
 import StartedReporter from '../started-reporter';
 import { desktopSuite, type Suite } from '../desktop-targets';
 
