@@ -3,6 +3,8 @@
   // break watch over it, speaking the language the screen speaks, and the
   // Settings button over every screen (#144), whose dialog is fetched only
   // when first opened, so it costs the first paint nothing (#123 AC4).
+  // After the start, the play screen takes the start screen's place,
+  // fetched then for the same reason (#130 slice d).
   import type { Component } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import BreakWatch from './BreakWatch.svelte';
@@ -10,7 +12,8 @@
   import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
   import { markMotion } from './motion-mark';
-  import type { StartChoice } from './start';
+  import type { PlayDeps } from './play';
+  import type { CourseId, StartChoice } from './start';
 
   interface Props {
     /** The language the game opens in, before any choice. */
@@ -23,6 +26,15 @@
     onlocale?: (locale: UiLocale) => void;
     /** After the start, the choice changed (a new language) and is to be kept. */
     onchange?: (choice: StartChoice) => void;
+    /** What the play screen runs on, after the start. */
+    play: PlayDeps;
+  }
+
+  interface PlayProps {
+    course: CourseId;
+    locale: UiLocale;
+    settings: SettingsStore;
+    play: PlayDeps;
   }
 
   interface DialogProps {
@@ -39,6 +51,7 @@
     onstart,
     onlocale,
     onchange,
+    play,
   }: Props = $props();
 
   let picked = $state<UiLocale | undefined>();
@@ -48,6 +61,8 @@
   // starts then, in that language, and follows each change.
   let spoken = $state<UiLocale | undefined>();
   let SettingsDialog = $state<Component<DialogProps> | undefined>();
+  let Play = $state<Component<PlayProps> | undefined>();
+  let playing = $state<CourseId | undefined>();
   let settingsOpen = $state(false);
   // Counts the dialog's closes: each one gives the keyboard back to the
   // button (WAI-ARIA dialog pattern), never the first render.
@@ -61,6 +76,12 @@
   function started(choice: StartChoice): void {
     chosen = choice;
     onstart(choice);
+    void openPlay(choice.course);
+  }
+
+  async function openPlay(course: CourseId): Promise<void> {
+    Play ??= (await import('./Play.svelte')).default;
+    playing = course;
   }
 
   function relanguage(next: UiLocale): void {
@@ -104,7 +125,11 @@
     </button>
   </div>
 {/if}
-<StartScreen locale={opening} onstart={started} onlocale={told} bind:picked />
+{#if Play && playing !== undefined && spoken !== undefined}
+  <Play course={playing} locale={spoken} {settings} {play} />
+{:else}
+  <StartScreen locale={opening} onstart={started} onlocale={told} bind:picked />
+{/if}
 {#if spoken !== undefined}
   <BreakWatch locale={spoken} {settings} />
   {#if settingsOpen && SettingsDialog}

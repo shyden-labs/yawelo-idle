@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { PlatformStorage } from '@yawelo-idle/platform';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Game from '../src/Game.svelte';
 import type { UiLocale } from '../src/i18n/catalogue';
@@ -281,6 +281,13 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
 });
 
 describe('the play screen after the start (#130 slice d)', () => {
+  // The game page fetches the play screen only after the start. Loading
+  // the module here first keeps its one-off compile out of each case's
+  // wait, so a case waits only on the screen's own promises.
+  beforeAll(async () => {
+    await import('../src/Play.svelte');
+  });
+
   function starting(course: CourseId, locale: UiLocale) {
     const clock = { at: 1_000_000 };
     const play = playDeps(clock);
