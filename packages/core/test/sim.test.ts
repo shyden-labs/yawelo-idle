@@ -5,6 +5,8 @@ import { Num } from '../src/num';
 import { encounterRate, understandingNow } from '../src/production';
 import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { view } from '../src/view';
+import { apply } from '../src/log';
+import { BALANCE } from '../src/balance';
 import { createStreams } from '../src/rng';
 import { initialState, ownedCount, type GameState } from '../src/state';
 import { initialStats } from '../src/stats';
@@ -121,10 +123,53 @@ describe('listen (AC1)', () => {
     expect(after.anchor.sim).toBe(s.sim);
   });
 
-  it('1,000 taps on a new game hold exactly 250', () => {
+  it('1,000 taps 100 ms apart on a new game hold exactly 250', () => {
     let s = initialState(START, 1);
-    for (let i = 0; i < 1000; i++) s = listen(course, s);
+    for (let i = 0; i < 1000; i++) s = tapAt(s, i * 100);
     expect(u(s)).toEqual(Num.toTuple(Num.from(250)));
+  });
+});
+
+/** A tap `ms` after START, the state first advanced to that wall time. */
+function tapAt(s: GameState, ms: number): GameState {
+  return listen(course, advance(course, s, wallMs(START + ms)).state);
+}
+
+describe('listen is credited at most 10 times a second (#1491 AC1, DN10)', () => {
+  it('caps taps at the Clicker rate the pacing bound is measured at', () => {
+    expect(BALANCE.listen.maxTapsPerSecond).toBe(10);
+  });
+
+  it.each([
+    { gap: 0, earned: 0.25, listens: 1 },
+    { gap: 99, earned: 0.25, listens: 1 },
+    { gap: 100, earned: 0.5, listens: 2 },
+    { gap: 250, earned: 0.5, listens: 2 },
+  ])(
+    'a second tap $gap ms after the first leaves $earned earned and $listens listens',
+    ({ gap, earned, listens }) => {
+      const s = tapAt(tapAt(initialState(START, 1), 0), gap);
+      expect(u(s)).toEqual(Num.toTuple(Num.from(earned)));
+      expect(s.stats.listens).toBe(listens);
+      expect(s.stats.earned).toEqual(Num.toTuple(Num.from(earned)));
+    },
+  );
+
+  it('a tap stamped before the last credited one earns nothing', () => {
+    const first = apply(course, initialState(START, 1), {
+      type: 'listen',
+      seq: 1,
+      wallMs: wallMs(START + 500),
+    });
+    if (!first.ok) throw new Error('the first tap was refused');
+    const second = apply(course, first.state, {
+      type: 'listen',
+      seq: 2,
+      wallMs: wallMs(START + 450),
+    });
+    if (!second.ok) throw new Error('the second tap was refused');
+    expect(u(second.state)).toEqual(Num.toTuple(Num.from(0.25)));
+    expect(second.state.stats.listens).toBe(1);
   });
 });
 
