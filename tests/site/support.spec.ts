@@ -55,11 +55,11 @@ const WIDTHS = [320, 375, 640, 3440] as const;
 const MODES = ['light', 'dark'] as const;
 /**
  * How much the reserve may exceed the ready form in one browser: the page
- * reserves the tallest browser's form, and ShyDesk measured Firefox 12 to
- * 17 px over Chromium and Edge, WebKit shorter still (docs/embedding.md).
- * Provisional until this suite's first run measures our own form (#1475).
+ * reserves the tallest browser's form. This suite's first run measured our
+ * own form on DEV (run 52430882969): Chromium, Firefox, WebKit and Edge
+ * differ by at most 0.5 px at every width, locale and mode (#1475).
  */
-const RESERVE_SLACK = 24;
+const RESERVE_SLACK = 1;
 
 /**
  * Records every height ShyDesk's piece takes, from the first render after
