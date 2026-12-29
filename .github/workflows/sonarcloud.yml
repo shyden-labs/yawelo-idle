@@ -137,18 +137,25 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Restore the Sonar scanner download
+      # One step restores and, after a successful job on a miss, saves: no
+      # step is skipped (#1364's rule). The job succeeds only once the
+      # signature check below passed, so only a checked download is saved.
+      - name: Keep the Sonar scanner download in the cache
         id: scanner-cache
-        uses: actions/cache/restore@v6.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ runner.temp }}/sonar-scanner-download
           key: sonar-scanner-${{ steps.scanner.outputs.version }}-linux-x64
       - name: Download the Sonar scanner
-        if: steps.scanner-cache.outputs.cache-hit != 'true'
         env:
+          HIT: ${{ steps.scanner-cache.outputs.cache-hit }}
           VERSION: ${{ steps.scanner.outputs.version }}
           FOLDER: ${{ runner.temp }}/sonar-scanner-download
         run: |
+          if [ "$HIT" = true ]; then
+            echo "The Sonar scanner $VERSION and its signature came from the cache; nothing to download."
+            exit 0
+          fi
           url="https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$VERSION-linux-x64.zip"
           mkdir -p "$FOLDER"
           node scripts/try-download.ts "Sonar scanner" 3 120 15 curl -fsSL -o "$FOLDER/scanner.zip" "$url"
@@ -176,12 +183,6 @@ jobs:
           mkdir -p "$(dirname "$tool")"
           mv "$unpacked/sonar-scanner-$VERSION-linux-x64" "$tool"
           touch "$tool.complete"
-      - name: Save the Sonar scanner download for later runs
-        if: steps.scanner-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
-        with:
-          path: ${{ runner.temp }}/sonar-scanner-download
-          key: sonar-scanner-${{ steps.scanner.outputs.version }}-linux-x64
       - name: Scan
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:

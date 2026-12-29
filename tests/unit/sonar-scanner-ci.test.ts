@@ -14,7 +14,10 @@ import { runOf } from './workflow-steps';
  * SonarSource's key committed in .github/sonar before putting the scanner
  * where the action looks (`tc.find('sonar-scanner-cli', <semver>,
  * 'linux-x64')`), so the action downloads nothing. The workflow is read as
- * parsed YAML, so a comment cannot stand in for a step.
+ * parsed YAML, so a comment cannot stand in for a step. No step is skipped
+ * (#1364's rule: a step is green only if it ran): one actions/cache step
+ * restores, and saves after a successful job on a miss, and the download step
+ * always runs, saying which way it went.
  */
 
 interface Step {
@@ -35,11 +38,10 @@ const at = (name: string): number => steps.findIndex((s) => s.name === name);
 const step = (name: string): Step => steps[at(name)] ?? {};
 
 const VERSION = "Read the Sonar scanner's version from the scan action";
-const RESTORE = 'Restore the Sonar scanner download';
+const CACHE = 'Keep the Sonar scanner download in the cache';
 const DOWNLOAD = 'Download the Sonar scanner';
 const VERIFY =
   "Check the Sonar scanner's signature and put it where the action looks";
-const SAVE = 'Save the Sonar scanner download for later runs';
 const SCAN = 'Scan';
 // Named by its exact tag; .github/workflows/actions.lock holds its commit (#1393).
 const TAG = 'v6.1.0';
@@ -52,8 +54,8 @@ const URL =
   'https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$VERSION-linux-x64.zip';
 
 describe('the Sonar scanner in the sonarcloud job (#1504)', () => {
-  it('runs version, restore, download, verify and save in that order, before the scan', () => {
-    const order = [VERSION, RESTORE, DOWNLOAD, VERIFY, SAVE, SCAN].map(at);
+  it('runs version, cache, download and verify in that order, before the scan', () => {
+    const order = [VERSION, CACHE, DOWNLOAD, VERIFY, SCAN].map(at);
     expect(
       order.every((i) => i >= 0),
       order.join(','),
@@ -72,21 +74,29 @@ describe('the Sonar scanner in the sonarcloud job (#1504)', () => {
     expect(run).toContain('echo "version=$version" >> "$GITHUB_OUTPUT"');
   });
 
-  it('restores and saves the zip and its signature under a key naming the version', () => {
-    const restore = step(RESTORE);
-    expect(restore.uses).toBe(`actions/cache/restore@${TAG}`);
-    expect(restore.id).toBe('scanner-cache');
-    expect(restore.with).toEqual({ path: FOLDER, key: KEY });
-    const save = step(SAVE);
-    expect(save.uses).toBe(`actions/cache/save@${TAG}`);
-    expect(save.if).toBe("steps.scanner-cache.outputs.cache-hit != 'true'");
-    expect(save.with).toEqual({ path: FOLDER, key: KEY });
+  it('keeps the zip and its signature in one cache step, under a key naming the version', () => {
+    const cache = step(CACHE);
+    expect(cache.uses).toBe(`actions/cache@${TAG}`);
+    expect(cache.id).toBe('scanner-cache');
+    expect(cache.with).toEqual({ path: FOLDER, key: KEY });
   });
 
-  it('downloads only on a miss, each file through try-download so a failed download is tried again', () => {
+  it('skips no step: none of the scanner steps carries an if (#1364)', () => {
+    expect(
+      [VERSION, CACHE, DOWNLOAD, VERIFY, SCAN].map((n) => step(n).if),
+    ).toEqual([undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  it('always runs the download step, which downloads only on a miss, each file through try-download so a failed download is tried again', () => {
     const download = step(DOWNLOAD);
-    expect(download.if).toBe("steps.scanner-cache.outputs.cache-hit != 'true'");
+    expect(download.env?.['HIT']).toBe(
+      '${{ steps.scanner-cache.outputs.cache-hit }}',
+    );
     const run = runOf(download);
+    expect(run).toContain('if [ "$HIT" = true ]; then');
+    expect(run).toContain(
+      'echo "The Sonar scanner $VERSION and its signature came from the cache; nothing to download."',
+    );
     expect(run).toContain(`url="${URL}"`);
     expect(run).toContain(
       'node scripts/try-download.ts "Sonar scanner" 3 120 15 curl -fsSL -o "$FOLDER/scanner.zip" "$url"',
