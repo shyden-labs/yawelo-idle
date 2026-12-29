@@ -59,6 +59,7 @@ export const course: Course = {
         { id: 'd1', lexicon: [{ id: 'later', tags: ['food'], cefr: 'A1' }] },
       ],
       encounters: [tea, bus, stall],
+      country: 'zz',
       cardSets: [],
       cultureCards: [],
       grammarNodes: [],

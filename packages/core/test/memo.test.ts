@@ -24,6 +24,7 @@ function courseOf(p0: number): Course {
         id: 'r0',
         destinations: [],
         encounters: [tea],
+        country: 'zz',
         cardSets: [],
         cultureCards: [],
         grammarNodes: [],

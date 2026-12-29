@@ -68,9 +68,20 @@ export interface FestivalWindow {
   readonly endWallMs: number;
 }
 
+/**
+ * Where a Journey can draw a card (layered prestige design §10, #1375): anywhere
+ * in its region's country, in its region, or in one town, a destination of its
+ * region named by id.
+ */
+export type CardScope =
+  | { readonly kind: 'country' }
+  | { readonly kind: 'region' }
+  | { readonly kind: 'town'; readonly town: string };
+
 /** A culture card a Journey returns (parent §4.2). */
 export interface CultureCard {
   readonly id: string;
+  readonly scope: CardScope;
   readonly setId: string;
   readonly tags: readonly string[];
   /** Permanent production bonus on the card's tags while held. */
@@ -104,6 +115,8 @@ export interface Destination {
 /** A region, its Encounters as content gives them (`E = EncounterData`) or priced. */
 export interface RegionOf<E> {
   readonly id: string;
+  /** Its country, an ISO 3166-1 alpha-2 code in lower case, such as `id` or `gb`. */
+  readonly country: string;
   readonly destinations: readonly Destination[];
   readonly encounters: readonly E[];
   readonly cardSets: readonly CardSet[];

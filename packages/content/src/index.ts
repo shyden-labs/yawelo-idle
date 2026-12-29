@@ -193,8 +193,17 @@ const lexiconItem = z
   })
   .refine(namesItsRegion, REGION_RULE);
 
-/** A region: the ids of the motifs its art draws (#110 AC4). */
-const region = z.strictObject({ id: contentId, motifs: z.array(contentId) });
+/**
+ * A region: its country, an ISO 3166-1 alpha-2 code in lower case such as `id`
+ * or `gb` (#1375 AC1), and the ids of the motifs its art draws (#110 AC4).
+ */
+const region = z.strictObject({
+  id: contentId,
+  country: z.string().regex(/^[a-z]{2}$/, {
+    error: 'is not an ISO 3166-1 alpha-2 code in lower case',
+  }),
+  motifs: z.array(contentId),
+});
 
 /** A design token's name, such as `gold`: the CSS property without its dashes. */
 const tokenName = z
@@ -310,9 +319,21 @@ export const CARD_KINDS = [
   'motif',
 ] as const;
 
+/**
+ * Where a Journey can draw a card (#1375 AC1; layered prestige design §10):
+ * anywhere in its region's country, in its region, or in one town, a
+ * destination of its region.
+ */
+const cardScope = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('country') }),
+  z.strictObject({ kind: z.literal('region') }),
+  z.strictObject({ kind: z.literal('town'), town: contentId }),
+]);
+
 const cultureCard = z.strictObject({
   id: contentId,
   name: visible,
+  scope: cardScope,
   kind: z.enum(CARD_KINDS),
   // What the player learns, in the language they already speak.
   fact: oneLine,
