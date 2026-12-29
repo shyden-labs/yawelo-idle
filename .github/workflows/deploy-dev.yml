@@ -505,10 +505,9 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Drive the roadmap page on dev (every supported target, through the site's dev door)
         id: suite
-        # At least 3 times its slowest run (#476, #1507): 77 of its 80 tests
-        # took 180 s in run 52559369372 (2026-12-29) before the old 3-minute
-        # limit stopped it, so the full run is over 180 s; 10 minutes is
-        # 3 times 200 s.
+        # At least 3 times its slowest run (#476, #1507): the slowest full
+        # run measured, all 80 tests, took 191 s in run 52569857393
+        # (2026-12-29); 10 minutes is 3.1 times that.
         timeout-minutes: 10
         env:
           SITE_SMOKE_URL: https://dev.yaweloidle.com/
