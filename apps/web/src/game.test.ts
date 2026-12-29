@@ -36,7 +36,12 @@ vi.mock('@yawelo-idle/platform', () => {
     },
     keys: () => Promise.resolve([...browser.held.keys()].sort()),
   };
-  return { webPlatform: () => ({ storage }) };
+  const lifecycle = {
+    onVisibility: () => () => {},
+    onPageHide: () => () => {},
+  };
+  const audio = { playSfx: () => {} };
+  return { webPlatform: () => ({ storage, lifecycle, audio }) };
 });
 
 /** Svelte's flush, from the same fresh copy of Svelte the page loaded. */
@@ -294,4 +299,37 @@ describe('the break reminder on the game page (#1415)', () => {
     play(HOUR);
     expect(reminder()?.getAttribute('lang')).toBe('en');
   });
+});
+
+describe('the play screen on the game page (#130 slice d)', () => {
+  it.each([
+    ['en-id', 'selamat pagi', 'id'],
+    ['id-en', 'good morning', 'en'],
+  ] as const)(
+    '%s: after the start, shows the course’s first phrase in place of the start screen',
+    async (course, phrase, lang) => {
+      page('en-GB');
+      await load();
+      choose('course', course);
+      start();
+      let card: HTMLButtonElement | null = null;
+      await vi.waitFor(() => {
+        card = document.querySelector<HTMLButtonElement>(
+          '#app section.first button',
+        );
+        expect(card).not.toBeNull();
+      }, 500);
+      flushSync();
+      expect({
+        phrase: (card as unknown as HTMLButtonElement).textContent
+          .trim()
+          .toLowerCase()
+          .startsWith(phrase),
+        lang: document
+          .querySelector('#app section.first [lang]')
+          ?.getAttribute('lang'),
+        startScreen: document.querySelector('#app input[name="course"]'),
+      }).toEqual({ phrase: true, lang, startScreen: null });
+    },
+  );
 });
