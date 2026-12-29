@@ -316,10 +316,12 @@ jobs:
           path: test-results/
           retention-days: 14
           if-no-files-found: error
-      # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
-      # is over 3 times it (#476).
+      # #425 AC8: 18 s on PR #1172's first green run (46261159854). By
+      # 2026-12-29 it took 30 s to 49 s over 26 green pull-request runs, the
+      # slowest 49 s (52426244801), 47 s (52486224105) and 47 s (52489686191),
+      # so 3 minutes is over 3 times the slowest (#476, #1502).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
-        timeout-minutes: 1
+        timeout-minutes: 3
         run: npm run test:prod-site
       # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
       # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the
