@@ -36,5 +36,7 @@
   "tab.upgrades": "Peningkatan",
   "tab.journeys": "Perjalanan",
   "tab.culture": "Budaya",
-  "tab.goal": "Berlayar"
+  "tab.goal": "Berlayar",
+  "play.packFailed": "Kursus tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.",
+  "play.tryAgain": "Coba lagi"
 }

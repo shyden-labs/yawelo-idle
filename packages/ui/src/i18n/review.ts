@@ -46,6 +46,9 @@ const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 /** The unfolding screen's words (docs/translations/2026-12-29-unfolding-id.md). */
 const checkedUnfolding = checkedOn('2026-12-29T14:51:00Z', '#130');
 
+/** The play screen's failed-download message (docs/translations/2026-12-30-pack-failed-id.md). */
+const checkedPackFailed = checkedOn('2026-12-29T18:13:53Z', '#1510');
+
 export const review: Readonly<Record<UiKey, Review>> = {
   'game.name': checked(
     ['operator:do-not-translate', 'site-copy:titles.home'],
@@ -285,5 +288,17 @@ export const review: Readonly<Record<UiKey, Review>> = {
     'Sail',
     'The goal tab, named Set Sail as Shyden approved (2026-12-29); one word, Google’s own en→id of Set Sail is the same word and reads back as Sail.',
     'KBBI: berlayar “memakai (menggunakan) layar”, the usual verb for setting off by ship.',
+  ),
+  'play.packFailed': checkedPackFailed(
+    ['kbbi:muat', 'kbbi:periksa', 'kbbi:coba', 'google:en-id'],
+    'The course could not be loaded. Please check your connection and try again.',
+    null,
+    'Google’s own en→id is the same sentence. KBBI III (read at kbbi.web.id, 2026-12-30; the official site did not resolve): periksa “lihat dengan teliti”; coba (v) “silakan; sudilah; tolong (untuk menghaluskan suruhan atau ajakan)”. Dimuat, passive of memuat, as in save.restored.',
+  ),
+  'play.tryAgain': checkedPackFailed(
+    ['kbbi:coba', 'google:en-id'],
+    'Try again',
+    'A button label, two words: read back exactly as “Try again”, and Google’s own en→id is the same words.',
+    'KBBI III (read at kbbi.web.id, 2026-12-30): coba (v) “silakan; sudilah; tolong (untuk menghaluskan suruhan atau ajakan)”. Google’s own en→id of Try again is Coba lagi.',
   ),
 };
