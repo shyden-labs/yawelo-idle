@@ -43,28 +43,8 @@ const checkedSettings = checkedOn('2026-12-28T13:19:00Z', '#144');
 /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
 const checkedNumber = checkedOn('2026-12-26T09:20:00Z', '#129');
 
-/**
- * The unfolding screen's words (#130), drafted 2026-12-29 and waiting for
- * Shyden's approval of the English (question on #130), so they cannot ship
- * yet: the catalogue test refuses a draft. Each holds Google's id→en
- * read-back of the drafted Indonesian.
- */
-const draftUnfolding = (backTranslation: string): Review => ({
-  status: 'draft',
-  reviewer: null,
-  reviewedAt: null,
-  notes: 'Waiting for the English to be approved (#130).',
-  sources: [],
-  backTranslation,
-  labelAudit: null,
-  history: [
-    {
-      at: '2026-12-29T07:00:00Z',
-      by: 'claude',
-      change: 'Drafted; read back by Google Cloud Translation (#130).',
-    },
-  ],
-});
+/** The unfolding screen's words (docs/translations/2026-12-29-unfolding-id.md). */
+const checkedUnfolding = checkedOn('2026-12-29T14:51:00Z', '#130');
 
 export const review: Readonly<Record<UiKey, Review>> = {
   'game.name': checked(
@@ -252,13 +232,58 @@ export const review: Readonly<Record<UiKey, Review>> = {
     null,
     'KBBI: menyarankan “memberikan saran (anjuran dan sebagainya); menganjurkan”. sebentar as in the break reminder, where Google chose sejenak.',
   ),
-  'play.understanding': draftUnfolding('Understanding'),
-  'play.insight': draftUnfolding('Outlook'),
-  'tab.encounters': draftUnfolding('Meeting'),
-  'tab.words': draftUnfolding('Say'),
-  'tab.review': draftUnfolding('Repeat'),
-  'tab.upgrades': draftUnfolding('Improvement'),
-  'tab.journeys': draftUnfolding('Journey'),
-  'tab.culture': draftUnfolding('Culture'),
-  'tab.goal': draftUnfolding('Objective'),
+  'play.understanding': checkedUnfolding(
+    ['kbbi:paham', 'google:en-id'],
+    'Understanding',
+    'A currency name, one word; Google reads it back as the English.',
+    'KBBI: pemahaman “proses, cara, perbuatan memahami atau memahamkan”. Google’s own rendering is Memahami, the verb; the noun suits a currency name.',
+  ),
+  'play.insight': checkedUnfolding(
+    ['kbbi:wawas', 'google:en-id'],
+    'Outlook',
+    'A currency name, one word; Google’s read-back Outlook is a near sense, and its own en→id is the same word.',
+    'KBBI: wawasan “hasil mewawas; tinjauan; pandangan”. Google’s own rendering is the same word.',
+  ),
+  'tab.encounters': checkedUnfolding(
+    ['kbbi:temu', 'google:en-id'],
+    'Meeting',
+    'A tab name, one word; read alone Google gives Meeting, a sense of the same word, and its own en→id is the same word.',
+    'KBBI: pertemuan “perbuatan (hal dan sebagainya) bertemu; perjumpaan”. Google’s own rendering is the same word.',
+  ),
+  'tab.words': checkedUnfolding(
+    ['kbbi:kata', 'google:en-id'],
+    'Say',
+    'A tab name, one word; alone Google reads Kata as the verb Say, but as a tab beside the others it names words, as KBBI’s noun sense does; Google’s own Kata-kata is the plural, longer for a tab.',
+    'KBBI: kata “unsur bahasa yang diucapkan atau dituliskan yang merupakan perwujudan kesatuan perasaan dan pikiran …”. The Settings dialog already uses Kata for Words.',
+  ),
+  'tab.review': checkedUnfolding(
+    ['kbbi:ulang', 'google:en-id'],
+    'Repeat',
+    'A tab name, one word, the imperative of mengulangi: the tab is where the player goes over words again, so Repeat is the intended sense; Google’s own Tinjauan means a review of a document.',
+    'KBBI: mengulangi “beberapa kali atau selalu mengulang; melakukan kembali hal yang dahulu”; ulangi is its imperative form, which KBBI has no separate entry for.',
+  ),
+  'tab.upgrades': checkedUnfolding(
+    ['kbbi:tingkat', 'google:en-id'],
+    'Improvement',
+    'A tab name, one word; Google reads it back as Improvement and its own en→id is the same word.',
+    'KBBI: peningkatan “proses, cara, perbuatan meningkatkan (usaha, kegiatan, dan sebagainya)”. Google’s own rendering is the same word.',
+  ),
+  'tab.journeys': checkedUnfolding(
+    ['kbbi:jalan', 'google:en-id'],
+    'Journey',
+    'A tab name, one word; Google reads it back as Journey and its own en→id is the same word.',
+    'KBBI: perjalanan “perihal (cara, gerakan, dan sebagainya) berjalan”. Google’s own rendering is the same word.',
+  ),
+  'tab.culture': checkedUnfolding(
+    ['kbbi:budaya', 'google:en-id'],
+    'Culture',
+    'A tab name, one word; Google gives the same word both ways.',
+    'KBBI: budaya “pikiran; akal budi”. Google’s own rendering is the same word.',
+  ),
+  'tab.goal': checkedUnfolding(
+    ['kbbi:layar', 'google:en-id'],
+    'Sail',
+    'The goal tab, named Set Sail as Shyden approved (2026-12-29); one word, Google’s own en→id of Set Sail is the same word and reads back as Sail.',
+    'KBBI: berlayar “memakai (menggunakan) layar”, the usual verb for setting off by ship.',
+  ),
 };
