@@ -14,6 +14,7 @@ import {
 import {
   CODE_CLAIM_LIMIT,
   CODE_FAILURE_LIMIT,
+  codeHash,
 } from '../../apps/sync-worker/src/pairing-codes';
 import {
   ROUTES,
@@ -1057,5 +1058,101 @@ describe('a code pairing on D1 (#170 AC1)', () => {
     const d1 = batchesFailing('not an error');
     await expect(uploadCode(d1.withEnv)).rejects.toBe('not an error');
     expect(d1.batches()).toBe(1);
+  });
+});
+
+/** A guess's code: the sweep `000000`, `000001`, … an attacker would send. */
+const guessed = (index: number) => String(index).padStart(6, '0');
+
+/** Hex of a hash, so a fake D1 can key its rows by it. */
+const hexOf = (bytes: ArrayBuffer | Uint8Array) =>
+  Buffer.from(
+    bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
+  ).toString('hex');
+
+describe('a brute-force sweep of code claims (#170 AC5)', () => {
+  // 1,250 networks (IPv6 /48s) each send 8 guesses, 10,000 in all, sweeping
+  // 000000 to 009999 in one window. The live codes sit only where a limit
+  // must stop the sweep: the 6th guess of each of the first 100 networks
+  // (past its network's 5) and guesses from 1,600 on (past the 1,000
+  // failures every network shares). Without either limit some are found.
+  const NETWORKS = 1250;
+  const PER_NETWORK = 8;
+  const behindNetworkLimit = Array.from(
+    { length: 100 },
+    (_, n) => n * PER_NETWORK + CODE_CLAIM_LIMIT.requests,
+  );
+  const behindFailureCap = Array.from({ length: 100 }, (_, m) => 1600 + m * 84);
+  const LIVE = [...behindNetworkLimit, ...behindFailureCap].map(guessed);
+
+  it('lets 10,000 guesses from 1,250 networks reach D1 at most 1,000 times, finds no live code, and answers every one alike', async () => {
+    const live = new Map<string, string>();
+    for (const code of LIVE)
+      live.set(hexOf(await codeHash(code, 'the-rate-key')), code);
+    const lookups = new Map<string, number>();
+    const found: string[] = [];
+    let network = '';
+    const withEnv: SyncEnv = {
+      ...env,
+      DB: {
+        ...env.DB,
+        prepare: (query) => {
+          if (!query.startsWith('DELETE FROM pairings WHERE secret_hash'))
+            return env.DB.prepare(query);
+          const consume: ReturnType<SyncEnv['DB']['prepare']> = {
+            ...statement,
+            bind: (hash) => {
+              lookups.set(network, (lookups.get(network) ?? 0) + 1);
+              const code = live.get(hexOf(hash as Uint8Array));
+              return code === undefined
+                ? statement
+                : {
+                    ...statement,
+                    first: () => {
+                      found.push(code);
+                      live.delete(hexOf(hash as Uint8Array));
+                      return Promise.resolve({
+                        player_id: 'player-a',
+                        save_key: new Uint8Array(32).buffer,
+                        expires_at: Date.now() + 600_000,
+                      });
+                    },
+                  };
+            },
+          };
+          return consume;
+        },
+      },
+    };
+    const counts = memoryCounts();
+    const answers = new Set<string>();
+    for (let n = 0; n < NETWORKS; n += 1) {
+      network = `2001:db8:${n.toString(16)}::1`;
+      for (let g = 0; g < PER_NETWORK; g += 1) {
+        const response = await send('/v1/pairings/code/claim', {
+          method: 'POST',
+          body: JSON.stringify({ code: guessed(n * PER_NETWORK + g) }),
+          headers: { 'cf-connecting-ip': network },
+          counts,
+          withEnv,
+        });
+        answers.add(
+          `${String(response.status)} ${await response.text()} ${[...response.headers.keys()].sort().join(',')}`,
+        );
+      }
+    }
+    expect({
+      reachedD1: [...lookups.values()].reduce((a, b) => a + b, 0),
+      mostFromOneNetwork: Math.max(...lookups.values()),
+      found,
+      liveLeft: live.size,
+      answers: [...answers],
+    }).toEqual({
+      reachedD1: CODE_FAILURE_LIMIT.requests,
+      mostFromOneNetwork: CODE_CLAIM_LIMIT.requests,
+      found: [],
+      liveLeft: LIVE.length,
+      answers: ['401 {"error":"unauthorised"} content-type'],
+    });
   });
 });
