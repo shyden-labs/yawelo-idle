@@ -4,12 +4,13 @@ import { CASUAL_SEED, PERSONAS, persona } from '../src/personas';
 /** The personas (#35 AC1, M1 design §6), each fact written out. */
 
 describe('the personas', () => {
-  it('are the five asserted and the two report-only buyers, in order', () => {
+  it('are the six asserted and the two report-only buyers, in order', () => {
     expect(PERSONAS.map((p) => `${p.name}:${String(p.asserted)}`)).toEqual([
       'idler:true',
       'casual:true',
       'diligent:true',
       'clicker:true',
+      'autoclicker:true',
       'nonlearner:true',
       'capped:false',
       'random:false',
@@ -52,6 +53,14 @@ describe('the personas', () => {
       ...persona('casual'),
       name: 'clicker',
       tapsPerSecond: 10,
+    });
+  });
+
+  it('the Auto-clicker is the Casual Learner tapping Listen 50 times a second (#1491 AC3)', () => {
+    expect(persona('autoclicker')).toEqual({
+      ...persona('casual'),
+      name: 'autoclicker',
+      tapsPerSecond: 50,
     });
   });
 

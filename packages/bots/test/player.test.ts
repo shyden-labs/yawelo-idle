@@ -284,6 +284,15 @@ describe('an open', () => {
     expect(taps).toBeLessThanOrEqual(600 + 300);
   });
 
+  it('the Auto-clicker taps 50 times a second and is credited no more than 10 a second (#1491 AC3)', () => {
+    const rich = holding(fresh(), 0);
+    const credited = play('autoclicker', rich, 60_000).events.filter(
+      (e) => e.type === 'listen',
+    ).length;
+    expect(credited).toBeGreaterThan(500);
+    expect(credited).toBeLessThanOrEqual(600 + 300);
+  });
+
   it('reports a decision when one is on offer', () => {
     expect(play('casual', fresh(), ONE_CHECK).decision).toBe(true);
   });
