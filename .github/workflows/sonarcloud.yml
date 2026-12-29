@@ -176,6 +176,7 @@ jobs:
             exit 1
           fi
           gpg --batch --import .github/sonar/sonarsource-public.key
+          echo x >> "$FOLDER/scanner.zip"
           gpg --batch --verify "$FOLDER/scanner.zip.asc" "$FOLDER/scanner.zip"
           unpacked=$(mktemp -d)
           unzip -q "$FOLDER/scanner.zip" -d "$unpacked"
