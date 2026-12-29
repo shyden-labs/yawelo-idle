@@ -238,14 +238,19 @@ describe('handleReport: the fields', () => {
     expect(await outcome(response)).toEqual({ outcome: 'rejected' });
   });
 
-  it('answers an unknown page without JSON with a bare 400, no redirect', async () => {
+  // No page to send the browser back to, so no redirect: a plain-text 400
+  // the private spec can document (#855 AC6).
+  it('answers an unknown page without JSON with a plain-text 400, no redirect', async () => {
     const response = await handleReport(
       post({ ...FIELDS, page: 'nowhere' }),
       deps(),
     );
     expect(response.status).toBe(400);
     expect(response.headers.get('Location')).toBeNull();
-    expect(await response.text()).toBe('');
+    expect(response.headers.get('Content-Type')).toBe(
+      'text/plain; charset=utf-8',
+    );
+    expect(await response.text()).toBe('rejected');
   });
 
   it.each([

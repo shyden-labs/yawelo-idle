@@ -187,7 +187,10 @@ export async function handleReport(
   if (!deps.locales.includes(locale) || !deps.pages.includes(page)) {
     return json
       ? Response.json({ outcome: 'rejected' }, { status: 400 })
-      : bare(400);
+      : new Response('rejected', {
+          status: 400,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
   }
   const answer = (outcome: Outcome): Response =>
     json

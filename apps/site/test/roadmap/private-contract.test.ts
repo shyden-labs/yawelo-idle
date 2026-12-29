@@ -16,6 +16,9 @@ import { privateJudge, privateSpec } from '../../api/judge';
 const DEV = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 const PROD = 'https://yaweloidle.com';
 const HEALTH = ROADMAP_PATHS.health;
+/** The translation-report endpoints (#855), judged in worker/report-contract.test.ts. */
+const REPORT = '/api/report';
+const REPORT_HEALTH = '/api/report/health';
 const { judged } = privateJudge;
 
 let world: RoadmapWorld;
@@ -61,13 +64,13 @@ async function deliver(
 }
 
 describe('the spec', () => {
-  it('documents the health report and the webhook and no other path', () => {
+  it('documents the health report, the webhook and the translation reports (#855) and no other path', () => {
     expect(Object.keys(privateSpec.paths).sort()).toEqual(
-      [HEALTH, HOOK_PATH].sort(),
+      [HEALTH, HOOK_PATH, REPORT, REPORT_HEALTH].sort(),
     );
   });
 
-  it('documents GET on the health report and POST on the webhook', () => {
+  it('documents GET on the health reports and POST on the webhook and the reports', () => {
     expect(
       Object.entries(privateSpec.paths).map(([p, ops]) => [
         p,
@@ -76,6 +79,8 @@ describe('the spec', () => {
     ).toEqual([
       [HEALTH, ['get']],
       [HOOK_PATH, ['post']],
+      [REPORT, ['post']],
+      [REPORT_HEALTH, ['get']],
     ]);
   });
 });
