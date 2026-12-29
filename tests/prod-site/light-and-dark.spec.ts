@@ -78,44 +78,50 @@ function journey(mode: Mode, locale: Locale): void {
     // one scenario: widths go inside one journey, each a step (global rule, 2026-11-13).
     for (const screen of SCREENS) {
       const size = `${String(screen.width)}×${String(screen.height)}`;
-      await page.setViewportSize(screen);
-      await page.reload();
-      await expect(link).toBeVisible();
-      const fit: Fit = await link.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        const root = document.documentElement;
-        return {
-          down: root.scrollHeight - window.innerHeight,
-          sideways: root.scrollWidth - window.innerWidth,
-          buttonTop: box.top,
-          buttonBottom: box.bottom,
-          height: window.innerHeight,
-        };
+      // Each width its own step, so the started reporter names the one a
+      // stall is in (#1484, #1502).
+      await test.step(size, async () => {
+        await page.setViewportSize(screen);
+        await page.reload();
+        await expect(link).toBeVisible();
+        const fit: Fit = await link.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const root = document.documentElement;
+          return {
+            down: root.scrollHeight - window.innerHeight,
+            sideways: root.scrollWidth - window.innerWidth,
+            buttonTop: box.top,
+            buttonBottom: box.bottom,
+            height: window.innerHeight,
+          };
+        });
+        expect
+          .soft(fit.down, `${size}: no scrolling down`)
+          .toBeLessThanOrEqual(0);
+        expect
+          .soft(fit.sideways, `${size}: no scrolling sideways`)
+          .toBeLessThanOrEqual(0);
+        expect
+          .soft(fit.buttonTop, `${size}: the button starts on screen`)
+          .toBeGreaterThanOrEqual(0);
+        expect
+          .soft(fit.buttonBottom, `${size}: the button ends on screen`)
+          .toBeLessThanOrEqual(fit.height);
       });
-      expect
-        .soft(fit.down, `${size}: no scrolling down`)
-        .toBeLessThanOrEqual(0);
-      expect
-        .soft(fit.sideways, `${size}: no scrolling sideways`)
-        .toBeLessThanOrEqual(0);
-      expect
-        .soft(fit.buttonTop, `${size}: the button starts on screen`)
-        .toBeGreaterThanOrEqual(0);
-      expect
-        .soft(fit.buttonBottom, `${size}: the button ends on screen`)
-        .toBeLessThanOrEqual(fit.height);
     }
 
-    await press(link, hasTouch);
-    await expect(page).toHaveURL(
-      new URL(pagePath(locale, 'roadmap'), baseURL).href,
-    );
-    const heading = page.getByRole('heading', {
-      level: 1,
-      name: copy.titles.roadmap,
+    await test.step('the roadmap button opens the roadmap', async () => {
+      await press(link, hasTouch);
+      await expect(page).toHaveURL(
+        new URL(pagePath(locale, 'roadmap'), baseURL).href,
+      );
+      const heading = page.getByRole('heading', {
+        level: 1,
+        name: copy.titles.roadmap,
+      });
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveText(copy.titles.roadmap);
     });
-    await expect(heading).toBeVisible();
-    await expect(heading).toHaveText(copy.titles.roadmap);
   });
 }
 
