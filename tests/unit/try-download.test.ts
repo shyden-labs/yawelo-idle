@@ -137,6 +137,26 @@ describe('what counts as a failed download (#1250)', () => {
       { status: 1, output: 'curl: (6) Could not resolve host: example.com' },
       true,
     ],
+    // #1504: binaries.sonarsource.com refused the Sonar scanner once with a
+    // 403 (sonarcloud run 52497054924) and served it minutes later.
+    ...(['403', '408', '429', '500', '502', '503', '504'] as const).map(
+      (code): [string, Outcome, boolean] => [
+        `a host that answers ${code}`,
+        {
+          status: 22,
+          output: `curl: (22) The requested URL returned error: ${code}`,
+        },
+        true,
+      ],
+    ),
+    [
+      'a file that is not there (404)',
+      {
+        status: 22,
+        output: 'curl: (22) The requested URL returned error: 404',
+      },
+      false,
+    ],
     [
       'a package that does not exist',
       { status: 100, output: 'E: Unable to locate package edge' },
