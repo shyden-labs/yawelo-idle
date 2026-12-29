@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import type { PlatformStorage } from '@yawelo-idle/platform';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// #1499: the page's modules, loaded once while the file is collected, where
+// no 1 s test limit runs. Without them the first test paid their cold load
+// (175 of its 183 ms in a full unit run) and timed out at 1037 ms under load.
+// load() still resets the modules and runs the page anew in every test.
+import 'svelte';
+import '@yawelo-idle/ui/start';
 
 /**
  * The browser's storage, stood in by a Map that outlives a page load, as
