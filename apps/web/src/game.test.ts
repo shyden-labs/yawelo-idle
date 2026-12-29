@@ -49,11 +49,24 @@ let flushSync: () => void = () => {
   throw new Error('load the page first');
 };
 
+/**
+ * Takes the loaded page down, with the same fresh copy of Svelte that
+ * mounted it, so nothing it started (the play screen it fetches after the
+ * start) lands in the next test's copy.
+ */
+let unload: () => void = () => {};
+
 /** Loads the game page's entry afresh, as a page load would. */
 const load = async (): Promise<void> => {
+  unload();
   vi.resetModules();
-  ({ flushSync } = await import('svelte'));
-  await import('./game');
+  const svelte = await import('svelte');
+  ({ flushSync } = svelte);
+  const mounted = (await import('./game')).default;
+  unload = () => {
+    void svelte.unmount(mounted);
+    unload = () => {};
+  };
 };
 
 /** A fresh browser's storage, empty, as a first launch has. */
@@ -93,6 +106,7 @@ const start = (): void => {
 beforeEach(freshStorage);
 
 afterEach(() => {
+  unload();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
