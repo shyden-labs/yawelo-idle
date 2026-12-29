@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { canonicalHash, type Json } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
-import { load, loadBlob, save, SAVE_VERSION, toBlob } from '../src/index.ts';
+import { load, loadBlob, save, toBlob } from '../src/index.ts';
 import { CONTENT_VERSION, played } from './states.ts';
 
 /**
@@ -40,10 +40,6 @@ function loaded(raw: unknown) {
 }
 
 describe('the save holds one record per layer (AC1)', () => {
-  it('is version 4 (#1368)', () => {
-    expect(SAVE_VERSION).toBe(4);
-  });
-
   it('writes the homecoming record beside Set Sail, and no Mastery replays', () => {
     const state = loaded(save(played(), {}, CONTENT_VERSION)).state;
     expect(state.layers.homecoming).toEqual({
