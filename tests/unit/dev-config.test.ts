@@ -136,6 +136,8 @@ const SYNC_DEPLOY =
 /** The game's and the site's, each uploaded as built just before it. */
 const GAME_DEPLOY = 'npx --no cf deploy --prebuilt --mode dev --no-provision';
 const SITE_DEPLOY = `${GAME_DEPLOY} --secrets-file "$SECRETS_FILE"`;
+/** The site's build, which writes the config a prebuilt deploy sends. */
+const SITE_BUILD = 'npm run build --workspace @yawelo-idle/site';
 
 /** The deploy job's steps, read as parsed YAML so no comment counts. */
 interface Step {
@@ -181,17 +183,22 @@ describe('the dev D1 database and the sync Worker, deployed by cf (#357 AC1, #39
 });
 
 describe('the site’s reports database, deployed by cf (#855)', () => {
-  it('finds or creates it, migrates it by id, then deploys the site bound to that id', () => {
+  it('finds or creates it, migrates it by id, then builds the site bound to that id before deploying it', () => {
     const steps = deploySteps();
     const find = steps.findIndex((step) => step.id === 'reports-d1');
     expect(steps.slice(find, find + 2).map(runOf)).toEqual([
       'id="$(node scripts/ensure-d1.ts yawelo-idle-reports-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
       'npx --no cf d1 migrations apply "$REPORTS_D1_ID" --mode dev --dir migrations',
     ]);
+    expect.soft(steps[find + 1]?.['working-directory']).toBe('apps/site');
+    // A prebuilt deploy sends the config the build wrote
+    // (.cloudflare/output/v1/workers/default/worker.config.json, measured
+    // 2026-12-29), so the build is what must hold the id.
+    const build = steps.findIndex((step) => runOf(step) === SITE_BUILD);
     const deploy = steps.findIndex((step) => runOf(step) === SITE_DEPLOY);
-    expect(deploy).toBeGreaterThan(find + 1);
-    for (const step of [steps[find + 1], steps[deploy]]) {
-      expect.soft(step?.['working-directory']).toBe('apps/site');
+    expect(build).toBeGreaterThan(find + 1);
+    expect(deploy).toBeGreaterThan(build);
+    for (const step of [steps[find + 1], steps[build]]) {
       expect
         .soft(step?.env)
         .toMatchObject({ REPORTS_D1_ID: '${{ steps.reports-d1.outputs.id }}' });
