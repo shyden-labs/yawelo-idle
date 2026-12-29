@@ -16,9 +16,13 @@
     locale: UiLocale;
     settings: SettingsStore;
     onclose: () => void;
+    /** The player picked `next` as the game's language (#127 AC1). */
+    onlanguage: (next: UiLocale) => void;
   }
 
-  const { locale, settings, onclose }: Props = $props();
+  const { locale, settings, onclose, onlanguage }: Props = $props();
+
+  const LOCALES: readonly UiLocale[] = ['en', 'id'];
 
   let notation = $state<Notation>(DEFAULT_NOTATION);
   let breakReminder = $state(DEFAULT_BREAK_REMINDER);
@@ -64,6 +68,26 @@
           {@attach focusChosen}
         />
         {t(locale, LABELS[value])}
+      </label>
+    {/each}
+  </fieldset>
+
+  <!-- Its own group name: the start screen's language group is "locale", and
+       two radio groups of one name in one page are one group. -->
+  <fieldset>
+    <legend>{t(locale, 'start.language')}</legend>
+    {#each LOCALES as id (id)}
+      <label lang={id}>
+        <input
+          type="radio"
+          name="settings-locale"
+          value={id}
+          checked={locale === id}
+          onchange={() => {
+            onlanguage(id);
+          }}
+        />
+        {t(id, `language.${id}`)}
       </label>
     {/each}
   </fieldset>
