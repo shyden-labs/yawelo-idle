@@ -180,6 +180,25 @@ describe('the dev D1 database and the sync Worker, deployed by cf (#357 AC1, #39
   });
 });
 
+describe('the site’s reports database, deployed by cf (#855)', () => {
+  it('finds or creates it, migrates it by id, then deploys the site bound to that id', () => {
+    const steps = deploySteps();
+    const find = steps.findIndex((step) => step.id === 'reports-d1');
+    expect(steps.slice(find, find + 2).map(runOf)).toEqual([
+      'id="$(node scripts/ensure-d1.ts yawelo-idle-reports-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
+      'npx --no cf d1 migrations apply "$REPORTS_D1_ID" --mode dev --dir migrations',
+    ]);
+    const deploy = steps.findIndex((step) => runOf(step) === SITE_DEPLOY);
+    expect(deploy).toBeGreaterThan(find + 1);
+    for (const step of [steps[find + 1], steps[deploy]]) {
+      expect.soft(step?.['working-directory']).toBe('apps/site');
+      expect
+        .soft(step?.env)
+        .toMatchObject({ REPORTS_D1_ID: '${{ steps.reports-d1.outputs.id }}' });
+    }
+  });
+});
+
 describe('the dev Cloudflare tokens, proven and held only where they are used (#395, #784)', () => {
   /**
    * The non-PROD account's token: DEV's Workers and D1 (#784 AC2). cf
@@ -223,6 +242,12 @@ describe('the dev Cloudflare tokens, proven and held only where they are used (#
       ),
       holds(SYNC_DEPLOY),
       holds(GAME_DEPLOY),
+      holds(
+        'id="$(node scripts/ensure-d1.ts yawelo-idle-reports-dev apac)"\necho "id=$id" >> "$GITHUB_OUTPUT"',
+      ),
+      holds(
+        'npx --no cf d1 migrations apply "$REPORTS_D1_ID" --mode dev --dir migrations',
+      ),
       holds(SITE_DEPLOY),
       // No DEV Worker runs a cron its config does not declare (#1306).
       holds(

@@ -1,0 +1,13 @@
+{
+  // The report tables' harness tests (#855). Typed like the Worker
+  // (../../worker/tsconfig.json), whose D1 types they read, plus Node for
+  // the harness, as ../roadmap's are.
+  "extends": "../../worker/tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["node", "../../.cloudflare/types/index.d.ts"]
+  },
+  "include": ["*.ts"]
+}

@@ -12,6 +12,7 @@
     "dist-holding-dev",
     "dist-prod",
     "worker",
+    "test/reports",
     "test/roadmap-worker",
     "test/roadmap"
   ]
