@@ -43,8 +43,76 @@ function watch(page: Page): { origins: Set<string>; refusals: string[] } {
 const pieceField = (page: Page) =>
   page.locator('shydesk-support').getByLabel('Email');
 
+/**
+ * The widths the support page is measured at (#1475): the narrowest of each
+ * band in which the piece's width changes (it is the page's width less the
+ * body's 1rem padding each side, up to the body's 42rem, so from 704 px it
+ * stops growing), and the widest the site ships. ShyDesk's guide
+ * (shyden-labs/shydesk docs/embedding.md, "Reserve its space") reserves the
+ * tallest form measured at each band's narrowest width.
+ */
+const WIDTHS = [320, 375, 640, 3440] as const;
+const MODES = ['light', 'dark'] as const;
+/**
+ * How much the reserve may exceed the ready form in one browser: the page
+ * reserves the tallest browser's form, and ShyDesk measured Firefox 12 to
+ * 17 px over Chromium and Edge, WebKit shorter still (docs/embedding.md).
+ * Provisional until this suite's first run measures our own form (#1475).
+ */
+const RESERVE_SLACK = 24;
+
+/**
+ * Records every height ShyDesk's piece takes, from the first render after
+ * the page is parsed (before its deferred script runs) to the ready form: a
+ * ResizeObserver reports the piece's box at each rendering update, the first
+ * as soon as the page's stylesheet lets it paint. The piece's box changing
+ * height moves everything below it, which is the layout shift the page must
+ * not make (web.dev, "Optimize Cumulative Layout Shift"). Measured this way,
+ * not with the Layout Instability API, which only Chromium has, so the same
+ * check runs in every desktop browser.
+ */
+function recordPieceHeights(): void {
+  const heights: number[] = [];
+  Object.assign(globalThis, { pieceHeights: heights });
+  document.addEventListener('readystatechange', () => {
+    if (document.readyState !== 'interactive') return;
+    const piece = document.querySelector('shydesk-support');
+    if (piece === null) return;
+    new ResizeObserver((entries) => {
+      for (const entry of entries)
+        heights.push(entry.borderBoxSize[0]?.blockSize ?? Number.NaN);
+    }).observe(piece);
+  });
+}
+
+/** The heights recorded by `recordPieceHeights`, rounded to a 100th of a px. */
+const pieceHeights = (page: Page) =>
+  page.evaluate(() =>
+    (globalThis as unknown as { pieceHeights: number[] }).pieceHeights.map(
+      (height) => Math.round(height * 100) / 100,
+    ),
+  );
+
+/**
+ * The ready form's own height, without the page's reserve: the piece's
+ * min-height is lifted for one read and put back.
+ */
+const formHeight = (page: Page) =>
+  page.locator('shydesk-support').evaluate((piece: HTMLElement) => {
+    piece.style.minHeight = '0px';
+    const height = piece.getBoundingClientRect().height;
+    piece.style.removeProperty('min-height');
+    return height;
+  });
+
+/** The height the page reserves for the piece, from its computed min-height. */
+const reserved = (page: Page) =>
+  page
+    .locator('shydesk-support')
+    .evaluate((piece) => Number.parseFloat(getComputedStyle(piece).minHeight));
+
 const contactPage = (locale: Locale, path: string) => {
-  test(`the ${locale} support page: ShyDesk’s form from ShyDesk’s host, the page’s words and policy, and no other host reached (#860 AC1, AC5, AC6)`, async ({
+  test(`the ${locale} support page: ShyDesk’s form from ShyDesk’s host, the page’s words and policy, and no other host reached, the page keeping still while the form loads (#860 AC1, AC5, AC6; #1475 AC2, AC3)`, async ({
     page,
   }) => {
     const seen = watch(page);
@@ -66,6 +134,40 @@ const contactPage = (locale: Locale, path: string) => {
     expect([...seen.origins].filter((o) => !ALLOWED.includes(o))).toEqual([]);
     expect(seen.origins.has(SHYDESK_DEV), 'ShyDesk’s host reached').toBe(true);
     expect(seen.refusals).toEqual([]);
+
+    // #1475 AC2 and AC3: the page holds one height for the piece from first
+    // paint to the ready form, and that height is the ready form's own.
+    await page.addInitScript(recordPieceHeights);
+    for (const mode of MODES)
+      for (const width of WIDTHS)
+        await test.step(`${String(width)} px wide, ${mode} mode: the page keeps still while ShyDesk’s form loads (#1475 AC2, AC3)`, async () => {
+          await page.emulateMedia({ colorScheme: mode });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`${DOOR}${path}`);
+          await expect(piece).toHaveAttribute('data-state', 'ready');
+          await expect(pieceField(page), 'ShyDesk’s form, drawn').toBeVisible();
+          const heights = await pieceHeights(page);
+          const form = await formHeight(page);
+          const reserve = await reserved(page);
+          console.log(
+            `#1475 ${locale} ${String(width)} px ${mode}: form ${String(form)} px, reserved ${String(reserve)} px, piece heights ${heights.join(' ')}`,
+          );
+          expect
+            .soft(
+              new Set(heights).size,
+              `one height from first paint to the ready form (seen: ${heights.join(', ')} px)`,
+            )
+            .toBe(1);
+          expect
+            .soft(reserve, 'the reserve holds the ready form')
+            .toBeGreaterThanOrEqual(form);
+          expect
+            .soft(
+              reserve - form,
+              'the reserve is the ready form’s height, not more',
+            )
+            .toBeLessThanOrEqual(RESERVE_SLACK);
+        });
   });
 };
 
