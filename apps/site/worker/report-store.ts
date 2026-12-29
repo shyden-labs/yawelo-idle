@@ -40,6 +40,44 @@ const INSERT =
   'INSERT INTO reports (id, received_at, locale, page, quote, keys, suggestion, note) ' +
   'VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)';
 
+/**
+ * Writes the report only while the day's total and the connection's count
+ * are both under their limits, so the limit test and the write are one
+ * statement; returns the id when it was written.
+ */
+const INSERT_WITHIN =
+  'INSERT INTO reports (id, received_at, locale, page, quote, keys, suggestion, note) ' +
+  'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 ' +
+  "WHERE COALESCE((SELECT count FROM report_counts WHERE day = ?9 AND counter = 'all'), 0) < ?10 " +
+  'AND COALESCE((SELECT count FROM report_counts WHERE day = ?9 AND counter = ?11), 0) < ?12 ' +
+  'RETURNING id';
+
+/** Adds one to a counter for the day, only if the report was written. */
+const COUNT =
+  'INSERT INTO report_counts (day, counter, count) ' +
+  'SELECT ?1, ?2, 1 WHERE EXISTS (SELECT 1 FROM reports WHERE id = ?3) ' +
+  'ON CONFLICT (day, counter) DO UPDATE SET count = count + 1';
+
+/** The day's total and the connection's count, after the write. */
+const READ =
+  "SELECT counter, count FROM report_counts WHERE day = ?1 AND counter IN ('all', ?2)";
+
+/** The report's eight columns, in the order INSERT and INSERT_WITHIN bind them. */
+function reportValues(
+  report: StoredReport,
+): [string, string, string, string, string, string, string, string] {
+  return [
+    report.id,
+    report.receivedAt,
+    report.locale,
+    report.page,
+    report.quote,
+    JSON.stringify(report.keys),
+    report.suggestion,
+    report.note,
+  ];
+}
+
 /** Both report tables' column names, read from SQLite. */
 export async function tableColumns(db: D1Database): Promise<TableColumn[]> {
   return (await db.prepare(COLUMNS).all<TableColumn>()).results;
@@ -56,18 +94,7 @@ export async function storeUncounted(
 ): Promise<'sent'> {
   await db.batch([
     db.prepare(PRUNE).bind(day),
-    db
-      .prepare(INSERT)
-      .bind(
-        report.id,
-        report.receivedAt,
-        report.locale,
-        report.page,
-        report.quote,
-        JSON.stringify(report.keys),
-        report.suggestion,
-        report.note,
-      ),
+    db.prepare(INSERT).bind(...reportValues(report)),
     db.prepare(RETIRE).bind(retiredBefore(day)),
   ]);
   return 'sent';
@@ -83,15 +110,41 @@ export interface ReportLimits {
 export type CountedOutcome = 'sent' | 'form-full' | 'connection-full';
 
 /**
- * Stores a report with the limits on (#855 AC3). Not written yet: its tests
- * come first (red on CI).
+ * Stores a report with the limits on (#855 AC3), as shyden.co.uk's
+ * storeReport does: in one batch, today's counts alone are kept, the report is
+ * written only while both counts are under their limits, each count goes up by
+ * one only if it was, and reports older than a year are deleted. A refused
+ * report is stored and counted nowhere; the day's total says which limit
+ * refused it.
  */
-export function storeCounted(
-  _db: D1Database,
-  _report: StoredReport,
-  _day: string,
-  _limits: ReportLimits,
-  _counter: string,
+export async function storeCounted(
+  db: D1Database,
+  report: StoredReport,
+  day: string,
+  limits: ReportLimits,
+  counter: string,
 ): Promise<CountedOutcome> {
-  return Promise.reject(new Error('storeCounted is not written yet'));
+  const [, written, , , read] = await db.batch<{
+    id?: string;
+    counter?: string;
+    count?: number;
+  }>([
+    db.prepare(PRUNE).bind(day),
+    db
+      .prepare(INSERT_WITHIN)
+      .bind(
+        ...reportValues(report),
+        day,
+        limits.total,
+        counter,
+        limits.connection,
+      ),
+    db.prepare(COUNT).bind(day, 'all', report.id),
+    db.prepare(COUNT).bind(day, counter, report.id),
+    db.prepare(READ).bind(day, counter),
+    db.prepare(RETIRE).bind(retiredBefore(day)),
+  ]);
+  if (written?.results.length === 1) return 'sent';
+  const total = read?.results.find((row) => row.counter === 'all')?.count ?? 0;
+  return total >= limits.total ? 'form-full' : 'connection-full';
 }
