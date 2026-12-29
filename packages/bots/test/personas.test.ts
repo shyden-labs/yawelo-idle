@@ -93,7 +93,7 @@ describe('the personas', () => {
 
   it('gives the Idler and the Diligent Learner seeds of their own', () => {
     const seeds = PERSONAS.map((p) => p.seed);
-    expect(seeds.filter((s) => s === CASUAL_SEED)).toHaveLength(5);
+    expect(seeds.filter((s) => s === CASUAL_SEED)).toHaveLength(6);
     expect(persona('idler').seed).not.toBe(CASUAL_SEED);
     expect(persona('diligent').seed).not.toBe(CASUAL_SEED);
   });
