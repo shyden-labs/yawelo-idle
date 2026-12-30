@@ -27,6 +27,8 @@ export const batches: Readonly<Record<string, { readonly at: string }>> = {
   '#129': { at: '2026-12-26T09:20:00Z' },
   /** The unfolding screen's words (docs/translations/2026-12-29-unfolding-id.md). */
   '#130': { at: '2026-12-29T14:51:00Z' },
+  /** The play screen's failed-download message (docs/translations/2026-12-30-pack-failed-id.md). */
+  '#1510': { at: '2026-12-29T18:13:53Z' },
 };
 
 /** One review.json entry: a string's evidence and the batch it was checked in. */

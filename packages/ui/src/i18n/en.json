@@ -36,5 +36,7 @@
   "tab.upgrades": "Upgrades",
   "tab.journeys": "Journeys",
   "tab.culture": "Culture",
-  "tab.goal": "Set Sail"
+  "tab.goal": "Set Sail",
+  "play.packFailed": "The course could not load. Check your connection and try again.",
+  "play.tryAgain": "Try again"
 }

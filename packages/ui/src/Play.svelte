@@ -9,7 +9,7 @@
   import FirstScreen from './FirstScreen.svelte';
   import Unfolding from './Unfolding.svelte';
   import { createGameStore, type GameStore, type Sample } from './game-store';
-  import type { UiLocale } from './i18n/catalogue';
+  import { t, type UiLocale } from './i18n/catalogue';
   import type { PlayDeps } from './play';
   import { firstPhrase, playCourse, readPack } from './play-course';
   import type { SettingsStore } from './settings-store';
@@ -32,11 +32,21 @@
 
   let playing = $state<Playing | undefined>();
   let sample = $state<Sample | undefined>();
+  /** The course could not be downloaded, or the pack that came was refused (#1510). */
+  let failed = $state(false);
   let stopSample: (() => void) | undefined;
   let gone = false;
 
   async function begin(): Promise<void> {
-    const pack = readPack(await play.loadPack(course));
+    let pack: CoursePack;
+    try {
+      pack = readPack(await play.loadPack(course));
+    } catch {
+      // A failed fetch or a refused pack: say so and offer Try again,
+      // never leave an unhandled rejection behind (#1510).
+      failed = true;
+      return;
+    }
     if (gone) return;
     const store = createGameStore({
       course: playCourse(pack),
@@ -53,6 +63,11 @@
   }
 
   void begin();
+
+  function retry(): void {
+    failed = false;
+    void begin();
+  }
 
   onDestroy(() => {
     gone = true;
@@ -71,5 +86,14 @@
       ontap={() => store.send({ type: 'listen' })}
     />
     <Unfolding view={sample.view} {pack} {locale} notation={$settings} />
+  </main>
+{:else if failed}
+  <main lang={locale}>
+    <div role="alert">
+      <p>{t(locale, 'play.packFailed')}</p>
+      <button type="button" onclick={retry}>
+        {t(locale, 'play.tryAgain')}
+      </button>
+    </div>
   </main>
 {/if}

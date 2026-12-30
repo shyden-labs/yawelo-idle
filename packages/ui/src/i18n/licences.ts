@@ -50,4 +50,6 @@ export const licences: Readonly<
   'tab.journeys': ORIGINAL,
   'tab.culture': ORIGINAL,
   'tab.goal': ORIGINAL,
+  'play.packFailed': ORIGINAL,
+  'play.tryAgain': ORIGINAL,
 };
