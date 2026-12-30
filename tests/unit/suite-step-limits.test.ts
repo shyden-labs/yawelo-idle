@@ -25,8 +25,9 @@ const SUITES = [
     step: 'Smoke the game on dev (every supported target, through the dev door)',
     // deploy-dev's `smoke` job on develop cfbc4dbb (run 52740288670): cut
     // off at its 3-minute limit with 47 of 56 tests run, so at least 180 s
-    // (#1545).
-    runs: [52740288670],
+    // (#1545). With the limit raised, on 1545-web-suite-limits 34f7ca65 (run
+    // 52745329179): 163 s, all 56 passed.
+    runs: [52740288670, 52745329179],
     slowestSeconds: 180,
   },
   {
