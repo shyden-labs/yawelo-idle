@@ -61,6 +61,10 @@
     padding: 1.5rem 2rem;
     font-size: clamp(1.75rem, 6vw, 3rem);
     overflow-wrap: anywhere;
+    /* MUTATION for the red run, removed next commit */
+    touch-action: auto;
+    outline: none !important;
+    margin-block-start: 120dvb;
   }
 
   .meaning {
