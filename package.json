@@ -67,7 +67,7 @@
     "@yawelo-idle/lockdown": "*",
     "@yawelo-idle/motifs": "*",
     "@yawelo-idle/progress": "*",
-    "cf": "^1.2.0",
+    "cf": "^1.4.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
