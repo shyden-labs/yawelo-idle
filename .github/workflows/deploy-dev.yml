@@ -415,7 +415,12 @@ jobs:
         # in run 52168889572: 50 s, under it. On develop 857c0536 in run
         # 52171754390: 58 s (174 s three times over, still 3 minutes).
         # On develop 9efbf046 in run 52181784490: 53 s, under it.
-        timeout-minutes: 3
+        # After #130 AC6 and #1533 grew the journey (#1545), develop cfbc4dbb
+        # in run 52740288670 was cut off at 180 s with 47 of 56 tests run:
+        # at least 540 s three times over, so 9 minutes. With 9 minutes, on
+        # 1545-web-suite-limits 34f7ca65 in run 52745329179: 163 s, all 56
+        # passed, 489 s three times over, under it.
+        timeout-minutes: 9
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev
