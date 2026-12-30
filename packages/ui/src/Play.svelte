@@ -44,7 +44,7 @@
     } catch {
       // A failed fetch or a refused pack: say so and offer Try again,
       // never leave an unhandled rejection behind (#1510).
-      failed = true;
+      failed = false; // MUTATION for the red run, restored next commit
       return;
     }
     if (gone) return;

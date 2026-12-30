@@ -283,3 +283,65 @@ for (const scheme of SCHEMES) {
     expect(errors).toEqual([]);
   });
 }
+
+/** WCAG 2.2's relative luminance of a computed `rgb()` or `rgba()` colour. */
+function luminance(colour: string): number {
+  const [r, g, b] = (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((part) => {
+    const c = Number(part) / 255;
+    return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+/** The course packs' own chunks, which the play screen downloads (#130). */
+const PACK_CHUNK = /\/play\/assets\/(?:en-id|id-en)-[^/]+\.js$/;
+
+for (const scheme of SCHEMES) {
+  test(`a course that cannot download in ${scheme} mode: the play screen says so aloud, its Try again is a 44 px target with 3:1 edges, axe clean, and Try again starts the game once the course comes (#1510)`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    // The connection drops as play starts: the pack's download fails.
+    await page.route(PACK_CHUNK, (route) =>
+      route.abort('internetdisconnected'),
+    );
+    await page.goto('/play/game/');
+    await page.getByLabel('Learn Indonesian').click();
+    await page.getByRole('button', { name: 'Start playing' }).click();
+
+    const alert = page.getByRole('alert');
+    const tryAgain = alert.getByRole('button', { name: 'Try again' });
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText(
+      'The course could not load. Check your connection and try again.',
+    );
+    await expect(tryAgain).toBeVisible();
+    await expectAxeClean(page);
+    // Try again and the Settings button, measured 2026-12-30.
+    await expectTouchTargets(page, 'the failed-download screen', 1);
+    // The button's edge against the page behind it (WCAG 2.2, 1.4.11).
+    const edges = await tryAgain.evaluate((button) => ({
+      edge: getComputedStyle(button).borderTopColor,
+      page: getComputedStyle(document.body).backgroundColor,
+    }));
+    expect
+      .soft(
+        contrast(edges.edge, edges.page),
+        `edge ${edges.edge} on ${edges.page}`,
+      )
+      .toBeGreaterThanOrEqual(3);
+
+    // The connection comes back: Try again downloads the course and plays.
+    await page.unroute(PACK_CHUNK);
+    await tryAgain.click();
+    await expect(
+      page.getByRole('button', { name: 'good morning', exact: true }),
+    ).toBeVisible();
+    await expect(alert).toBeHidden();
+  });
+}
