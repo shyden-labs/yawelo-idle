@@ -102,6 +102,16 @@ describe('the play screen when its course cannot be had (#1510)', () => {
     }
   });
 
+  it('a failed download still heads the page with the game name, its one h1 (axe page-has-heading-one)', async () => {
+    const root = view(
+      playDeps(() => Promise.reject(new TypeError('Failed to fetch'))),
+    );
+    await alertShown(root);
+    expect(
+      [...root.querySelectorAll('h1')].map((h) => h.textContent.trim()),
+    ).toEqual(['Yawelo Idle']);
+  });
+
   it('Try again fetches again and, when the pack comes, starts the game', async () => {
     let calls = 0;
     const play = playDeps(() => {
@@ -137,5 +147,23 @@ describe('the play screen when its course cannot be had (#1510)', () => {
       view(playDeps(() => Promise.resolve({ not: 'a pack' }))),
     );
     expect(refused.textContent.trim()).toBe(failedText);
+  });
+});
+
+describe('the play screen once its course has come (#130 AC6)', () => {
+  it('heads the page with the game name, its one h1, for screen readers alone (axe page-has-heading-one)', async () => {
+    const root = view(playDeps(() => Promise.resolve(enId)));
+    await vi.waitFor(
+      () => {
+        expect(root.querySelector('section.first button')).not.toBeNull();
+      },
+      { timeout: 500, interval: 5 },
+    );
+    expect(
+      [...root.querySelectorAll('h1')].map((h) => ({
+        text: h.textContent.trim(),
+        hidden: h.classList.contains('visually-hidden'),
+      })),
+    ).toEqual([{ text: 'Yawelo Idle', hidden: true }]);
   });
 });

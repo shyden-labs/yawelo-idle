@@ -7,6 +7,7 @@
   import { initialState } from '@yawelo-idle/core';
   import type { CoursePack } from '@yawelo-idle/content';
   import FirstScreen from './FirstScreen.svelte';
+  import LoadFailed from './LoadFailed.svelte';
   import Unfolding from './Unfolding.svelte';
   import { createGameStore, type GameStore, type Sample } from './game-store';
   import { t, type UiLocale } from './i18n/catalogue';
@@ -79,6 +80,7 @@
 {#if playing && sample}
   {const { pack, store } = $derived(playing)}
   <main lang={locale}>
+    <h1 class="visually-hidden">{t(locale, 'game.name')}</h1>
     <FirstScreen
       phrase={firstPhrase(pack, course)}
       lang={pack.targetLang}
@@ -88,12 +90,20 @@
     <Unfolding view={sample.view} {pack} {locale} notation={$settings} />
   </main>
 {:else if failed}
-  <main lang={locale}>
-    <div role="alert">
-      <p>{t(locale, 'play.packFailed')}</p>
-      <button type="button" onclick={retry}>
-        {t(locale, 'play.tryAgain')}
-      </button>
-    </div>
-  </main>
+  <LoadFailed {locale} onretry={retry} />
 {/if}
+
+<style>
+  /* Read by screen readers, not shown: the play screen's look has no title. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
