@@ -183,7 +183,7 @@ a:focus-visible,
 .tagline {
   margin: 0;
   max-width: 34ch;
-  color: var(--bg-glow);
+  color: var(--muted);
   font-size: clamp(1.05rem, 2.8vw, 1.35rem);
 }
 
