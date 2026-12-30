@@ -172,7 +172,7 @@ const OTHER = 'b'.repeat(64);
 const LIMITS = { total: 3, connection: 2 };
 
 describe('storeCounted (#855 AC3)', () => {
-  it('stores the report, counts it for the day and the connection, and keeps only today’s counts and a year of reports', async () => {
+  it('stores the report, counts it for the day and the connection, keeps only today’s counts and a year of reports, and a late report for the day before leaves today’s counts', async () => {
     await db.batch([
       db.prepare(
         "INSERT INTO report_counts (day, counter, count) VALUES ('2026-12-28', 'all', 9)",
@@ -205,6 +205,24 @@ describe('storeCounted (#855 AC3)', () => {
       ),
     ).toBe('sent');
     expect(await counts()).toEqual([
+      { day: '2026-12-29', counter: CONNECTION, count: 2 },
+      { day: '2026-12-29', counter: 'all', count: 2 },
+    ]);
+    // A request that read its day just before midnight stores after a newer
+    // day's report: it must never clear the newer day's counts, which would
+    // reset the limits.
+    expect(
+      await storeCounted(
+        db,
+        report('d0', '2026-12-28T23:59:59.999Z'),
+        '2026-12-28',
+        LIMITS,
+        CONNECTION,
+      ),
+    ).toBe('sent');
+    expect(await counts()).toEqual([
+      { day: '2026-12-28', counter: CONNECTION, count: 1 },
+      { day: '2026-12-28', counter: 'all', count: 1 },
       { day: '2026-12-29', counter: CONNECTION, count: 2 },
       { day: '2026-12-29', counter: 'all', count: 2 },
     ]);
