@@ -17,6 +17,13 @@ const DEV = {
   entrypoint: 'src/index.ts',
   workersDev: true,
   previewUrls: false,
+  // Errors kept (#1188) without a log per request, inside the account's
+  // Workers Logs allowance (#1530).
+  observability: {
+    enabled: true,
+    redactQueryString: true,
+    logs: { enabled: true, invocationLogs: false },
+  },
   env: {
     COMMIT: { type: 'text', value: 'local' },
     SIGNUPS: { type: 'text', value: 'open' },
