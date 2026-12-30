@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { missingEvidence, reviewSchema } from '@yawelo-idle/content';
 import { en, id, slots, type UiKey } from '../src/i18n/catalogue';
-import { review } from '../src/i18n/review';
+import evidence from '../src/i18n/review.json' with { type: 'json' };
+import { batches, fromEvidence, review } from '../src/i18n/review';
 import { sameInBoth } from '../src/i18n/same-in-both';
 
 /**
@@ -44,6 +45,27 @@ describe.each(keys)('%s', (key) => {
 
   it('carries its full evidence, a label audit included when short (AC4, AC6)', () => {
     expect(missingEvidence(review[key], id[key])).toEqual([]);
+  });
+
+  it('is dated and credited by the batch review.json names for it (#130)', () => {
+    const { batch } = evidence[key];
+    expect([review[key].reviewedAt, review[key].history]).toEqual([
+      batches[batch].at,
+      [
+        {
+          at: batches[batch].at,
+          by: 'claude',
+          change: `Drafted and checked (${batch}).`,
+        },
+      ],
+    ]);
+  });
+});
+
+describe('a review.json entry (#130)', () => {
+  it('naming a batch review.ts does not date fails, naming the batch', () => {
+    const entry = { ...evidence['game.name'], batch: '#0' };
+    expect(() => fromEvidence(entry)).toThrow('#0');
   });
 });
 
