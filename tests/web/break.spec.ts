@@ -61,7 +61,7 @@ for (const [locale, browserLocale] of LOCALES) {
     test.use({ locale: browserLocale });
 
     for (const scheme of SCHEMES) {
-      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6)`, async ({
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6); Less motion stops the motion tokens at once and after a reload, and Full motion keeps them on a device asking for less (#144 AC2, AC4)`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -135,6 +135,50 @@ for (const [locale, browserLocale] of LOCALES) {
 
         await page.clock.fastForward('01:01:00');
         await expect(dialog).toHaveCount(0);
+
+        // The Motion row (#144 AC2, AC4), by real clicks: the motion tokens
+        // as the browser computes them on <html>, first with the device
+        // asking for no reduced motion, then asking for it. Each change
+        // applies at once, and the choice survives a reload.
+        const quick = (): Promise<string> =>
+          page.evaluate(() =>
+            getComputedStyle(document.documentElement)
+              .getPropertyValue('--motion-quick')
+              .trim(),
+          );
+        const motion = (key: 'system' | 'reduce' | 'full') =>
+          settings.getByRole('radio', {
+            name: t(locale, `settings.motion.${key}`),
+          });
+        const close = settings.getByRole('button', {
+          name: t(locale, 'settings.close'),
+        });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await expect.poll(quick).toBe('150ms');
+        await open.click();
+        await expect(settings).toBeVisible();
+        await expect(motion('system')).toBeChecked();
+        await motion('reduce').click();
+        await expect(motion('reduce')).toBeChecked();
+        await expect.poll(quick).toBe('0ms');
+        await close.click();
+        await expect(settings).toHaveCount(0);
+
+        await page.reload();
+        await expect(page.locator('#app')).not.toBeEmpty();
+        await expect.poll(quick).toBe('0ms');
+        await expect(open).toBeVisible();
+        await open.click();
+        await expect(settings).toBeVisible();
+        await expect(motion('reduce')).toBeChecked();
+
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await motion('full').click();
+        await expect(motion('full')).toBeChecked();
+        await expect.poll(quick).toBe('150ms');
+        await motion('system').click();
+        await expect(motion('system')).toBeChecked();
+        await expect.poll(quick).toBe('0ms');
       });
     }
   });

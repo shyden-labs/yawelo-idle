@@ -23,6 +23,8 @@ export const batches: Readonly<Record<string, { readonly at: string }>> = {
   '#1415': { at: '2026-12-27T14:45:00Z' },
   /** The Settings dialog, slice 1 (docs/translations/2026-12-28-settings-id.md). */
   '#144': { at: '2026-12-28T13:19:00Z' },
+  /** The Settings dialog's Motion row (docs/translations/2026-12-30-settings-motion-id.md). */
+  '#144 AC2': { at: '2026-12-30T13:19:00Z' },
   /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
   '#129': { at: '2026-12-26T09:20:00Z' },
   /** The unfolding screen's words (docs/translations/2026-12-29-unfolding-id.md). */
