@@ -281,6 +281,14 @@ jobs:
           DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
           DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
         run: node scripts/smoke-saves.ts
+      # Pairing a second device by its 6-digit code on the sync Worker just
+      # deployed (#1529, for #170): a code asked for, a wrong one refused, the
+      # right one claimed for the same player and save key, then refused.
+      - name: Smoke pairing by code on dev (ask, refuse a wrong code, claim, refuse a second claim)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-pairing.ts
 
   # The live roadmap's health, from the first check the deployed site Worker
   # made (#708). The site reads the board every 10 minutes, so this waits up
