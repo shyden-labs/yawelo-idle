@@ -3,6 +3,7 @@ import type { PlatformStorage } from '@yawelo-idle/platform';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Game from '../src/Game.svelte';
+import Play from '../src/Play.svelte';
 import type { UiLocale } from '../src/i18n/catalogue';
 import { createSettingsStore } from '../src/settings-store';
 import type { PlayDeps } from '../src/play';
@@ -371,4 +372,41 @@ describe('the play screen after the start (#130 slice d)', () => {
       });
     },
   );
+});
+
+describe('the play screen closed before its course arrives (#130 slice d)', () => {
+  it('starts no game when the screen is gone before the pack loads', async () => {
+    let deliver: (pack: unknown) => void = () => {};
+    const play = {
+      ...playDeps(),
+      loadPack: vi.fn(
+        () =>
+          new Promise<unknown>((resolve) => {
+            deliver = resolve;
+          }),
+      ),
+      seed: vi.fn(() => 1),
+      every: vi.fn(() => () => {}),
+    } satisfies PlayDeps;
+    const target = document.createElement('div');
+    document.body.append(target);
+    const screen = mount(Play, {
+      target,
+      props: {
+        course: 'en-id',
+        locale: 'en',
+        settings: createSettingsStore(memoryStorage()),
+        play,
+      },
+    });
+    flushSync();
+    await unmount(screen);
+    deliver(PACKS['en-id']);
+    await tick();
+    await Promise.resolve();
+    expect(play.loadPack).toHaveBeenCalledTimes(1);
+    expect(play.seed).not.toHaveBeenCalled();
+    expect(play.every).not.toHaveBeenCalled();
+    expect(target.innerHTML).toBe('');
+  });
 });
