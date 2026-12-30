@@ -304,5 +304,40 @@
     "backTranslation": "Try again",
     "labelAudit": "A button label, two words: read back exactly as “Try again”, and Google’s own en→id is the same words.",
     "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): coba (v) “silakan; sudilah; tolong (untuk menghaluskan suruhan atau ajakan)”. Google’s own en→id of Try again is Coba lagi."
+  },
+  "settings.motion": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:gerak", "google:en-id"],
+    "backTranslation": "Movement",
+    "labelAudit": "The motion group’s legend, one word: alone it reads back as “Movement”; in “Bagian Gerakan di Pengaturan mengatur animasi dalam game.” Google reads “The Movement section in Settings controls in-game animations.” Google’s own en→id of Motion is Gerakan.",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): gerakan (n) “perbuatan atau keadaan bergerak (air, laut, mesin)”."
+  },
+  "settings.motionHelp": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:banyak", "kbbi:animasi", "google:en-id"],
+    "backTranslation": "How much movement and animation is in the game.",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): banyak “besar jumlahnya; tidak sedikit”; animasi “acara televisi yang berbentuk rangkaian lukisan atau gambar yang digerakkan secara mekanik elektronis”. seberapa has no entry on kbbi.web.id/berapa; Google’s own en→id opens with Seberapa banyak too (“Seberapa banyak permainan ini bergerak dan beranimasi.”). game, not permainan, as the catalogue’s other lines say."
+  },
+  "settings.motion.system": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:sama", "kbbi:perangkat", "google:en-id"],
+    "backTranslation": "Just like this device",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): sama “serupa (halnya, keadaannya, dan sebagainya), tidak berbeda; tidak berlainan”; perangkat “alat perlengkapan”. Google’s own en→id is the same words. In “Pilih Sama seperti perangkat ini agar game mengikuti pengaturan perangkat.” Google reads “Select Same as this device to have the game follow the device settings.”"
+  },
+  "settings.motion.reduce": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:kurang", "kbbi:gerak", "google:en-id"],
+    "backTranslation": "Reduce movement",
+    "labelAudit": "A radio label, two words: in “Pilih Kurangi gerakan di Pengaturan agar animasi berhenti.” Google reads “Select Reduce motion in Settings to stop the animation.”",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): mengurangi “mengambil (memotong) sebagian”; kurangi is its imperative. Google’s own en→id, Gerakan yang lebih sedikit, is longer; Kurangi gerakan is the usual wording of the setting on phones."
+  },
+  "settings.motion.full": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:penuh", "kbbi:gerak", "google:en-id"],
+    "backTranslation": "Full movement",
+    "labelAudit": "A radio label, two words: in “Pilih Gerakan penuh agar semua animasi tetap berjalan.” Google reads “Select Full Motion to keep all animations running.” Google’s own en→id is the same words.",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): penuh “sudah berisi seluruhnya (tidak ada yang terluang lagi)”."
   }
 }
