@@ -93,6 +93,22 @@ describe('the dev Workers’ addresses and their checks', () => {
     ]);
   });
 
+  it('smokes pairing by code right after the cloud save, at the same address with the same door secret alone (#1529)', () => {
+    const steps = verifySteps();
+    const saves = steps.findIndex(
+      (step) => runOf(step) === 'node scripts/smoke-saves.ts',
+    );
+    const smoke = steps[saves + 1] ?? {};
+    expect([saves >= 0, runOf(smoke), smoke.env]).toEqual([
+      true,
+      'node scripts/smoke-pairing.ts',
+      {
+        DEV_SYNC_URL: `https://${SYNC_DEV}.${DEV_WORKERS_SUBDOMAIN}.workers.dev`,
+        DEV_DOOR_SECRET: '${{ secrets.DEV_DOOR_SECRET }}',
+      },
+    ]);
+  });
+
   it('hands no step the retired dev password: the door is the only gate (#1078 AC3)', () => {
     const text = readFileSync(
       join(ROOT, '.github/workflows/deploy-dev.yml'),
