@@ -171,7 +171,9 @@ const withinEbu = (measured: number, expected: number) =>
  * code's interpolator).
  */
 function ebuBurst(offset: number, rate = RATE) {
-  const length = 4 * rate;
+  // 0.1 s at 4 fs: the burst, centred, with the 10 ms tapers well clear of it.
+  // A 1 s signal measured the same and cost each case ~90 ms to build (#1542).
+  const length = (4 * rate) / 10;
   const slow = (2 * Math.PI) / (6 * 4);
   const fast = (2 * Math.PI) / (4 * 4);
   // The burst starts where the slow sine crosses zero going up, so the phase
