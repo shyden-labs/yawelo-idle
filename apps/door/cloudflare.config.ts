@@ -25,6 +25,14 @@ export default defineConfig(({ mode }) => {
       ],
       workersDev: false,
       previewUrls: false,
+      // Errors kept (#1188) without a log per request, so the production
+      // account stays inside its Workers Logs allowance (#1531, as #1530);
+      // the query string can hold a support ticket's key.
+      observability: {
+        enabled: true,
+        redactQueryString: true,
+        logs: { enabled: true, invocationLogs: false },
+      },
       env: {
         ORIGIN_DOMAIN: bindings.secret(),
         DEV_PASS_KEYS: bindings.secret(),
