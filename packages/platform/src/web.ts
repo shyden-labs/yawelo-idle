@@ -196,3 +196,9 @@ export function webPlatform(): Platform {
     },
   });
 }
+
+/** Stub so the red tests compile (#1538); replaced by the real mapping. */
+export const audioUrl =
+  (_shipped: ReadonlySet<string>, _opus: boolean) =>
+  (_id: string): string | undefined =>
+    undefined;
