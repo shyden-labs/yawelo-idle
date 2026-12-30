@@ -23,12 +23,13 @@ const SUITES = [
   {
     file: '.github/workflows/deploy-dev.yml',
     step: 'Smoke the game on dev (every supported target, through the dev door)',
-    // deploy-dev's `smoke` job on develop cfbc4dbb (run 52740288670): cut
-    // off at its 3-minute limit with 47 of 56 tests run, so at least 180 s
-    // (#1545). With the limit raised, on 1545-web-suite-limits 34f7ca65 (run
-    // 52745329179): 163 s, all 56 passed.
-    runs: [52740288670, 52745329179],
-    slowestSeconds: 180,
+    // deploy-dev's `smoke` job on the first three develop deploys after
+    // #1545's 9-minute limit landed: 163 s on 343a3c0e (run 52751492886),
+    // 204 s on ffbfd155 (run 52755528759), 210 s on aa05bdfc (run
+    // 52765942211). Before it, develop cfbc4dbb (run 52740288670) was cut
+    // off at 180 s with 47 of 56 tests run.
+    runs: [52751492886, 52755528759, 52765942211],
+    slowestSeconds: 210,
   },
   {
     file: '.github/workflows/ci.yml',
