@@ -8,6 +8,8 @@
   import type { Component } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import BreakWatch from './BreakWatch.svelte';
+  import LoadFailed from './LoadFailed.svelte';
+  import { loadPlay } from './screens';
   import StartScreen from './StartScreen.svelte';
   import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
@@ -63,6 +65,8 @@
   let SettingsDialog = $state<Component<DialogProps> | undefined>();
   let Play = $state<Component<PlayProps> | undefined>();
   let playing = $state<CourseId | undefined>();
+  // Set while the play screen's code could not download: Try again.
+  let retryPlay = $state<(() => void) | undefined>();
   let settingsOpen = $state(false);
   // Counts the dialog's closes: each one gives the keyboard back to the
   // button (WAI-ARIA dialog pattern), never the first render.
@@ -80,7 +84,15 @@
   }
 
   async function openPlay(course: CourseId): Promise<void> {
-    Play ??= (await import('./Play.svelte')).default;
+    retryPlay = undefined;
+    try {
+      Play ??= (await loadPlay()).default;
+    } catch {
+      // No connection when the play screen's code downloads: say so and
+      // offer Try again (#1510).
+      retryPlay = () => void openPlay(course);
+      return;
+    }
     playing = course;
   }
 
@@ -127,6 +139,8 @@
 {/if}
 {#if Play && playing !== undefined && spoken !== undefined}
   <Play course={playing} locale={spoken} {settings} {play} />
+{:else if retryPlay !== undefined && spoken !== undefined}
+  <LoadFailed locale={spoken} onretry={retryPlay} />
 {:else}
   <StartScreen locale={opening} onstart={started} onlocale={told} bind:picked />
 {/if}

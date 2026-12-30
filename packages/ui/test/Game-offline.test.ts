@@ -106,7 +106,7 @@ describe('the play screen’s code that cannot download (#1510)', () => {
     button(root, 'Try again')?.click();
     await vi.waitFor(() => {
       flushSync();
-      expect(button(root, 'good morning')).toBeDefined();
+      expect(button(root, 'selamat pagi')).toBeDefined();
     }, WAIT);
     expect(root.querySelector('[role="alert"]')).toBeNull();
     expect(screens.loadPlay).toHaveBeenCalledTimes(2);
