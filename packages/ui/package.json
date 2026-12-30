@@ -14,7 +14,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && svelte-check --tsconfig ./test/tsconfig.json --fail-on-warnings && svelte-check --tsconfig ./properties/tsconfig.json --fail-on-warnings"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2"
