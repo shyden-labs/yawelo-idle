@@ -139,3 +139,21 @@ describe('the play screen when its course cannot be had (#1510)', () => {
     expect(refused.textContent.trim()).toBe(failedText);
   });
 });
+
+describe('the play screen once its course has come (#130 AC6)', () => {
+  it('heads the page with the game name, its one h1, for screen readers alone (axe page-has-heading-one)', async () => {
+    const root = view(playDeps(() => Promise.resolve(enId)));
+    await vi.waitFor(
+      () => {
+        expect(root.querySelector('section.first button')).not.toBeNull();
+      },
+      { timeout: 500, interval: 5 },
+    );
+    expect(
+      [...root.querySelectorAll('h1')].map((h) => ({
+        text: h.textContent.trim(),
+        hidden: h.classList.contains('visually-hidden'),
+      })),
+    ).toEqual([{ text: 'Yawelo Idle', hidden: true }]);
+  });
+});

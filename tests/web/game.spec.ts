@@ -4,6 +4,7 @@ import {
   expectLegibleText,
   expectNoSidewaysScroll,
   expectTouchTargets,
+  TARGET_SIZES,
 } from './targets';
 
 /**
@@ -21,7 +22,14 @@ const SCHEMES = ['light', 'dark'] as const;
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() !== 'error') return;
+    // A failed load names no address in its text, so the address is added.
+    const text = message.text();
+    errors.push(
+      text.startsWith('Failed to load resource')
+        ? `${text}: ${message.location().url}`
+        : text,
+    );
   });
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
@@ -161,7 +169,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, the language changed later in Settings and kept, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, the language changed later in Settings and kept, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127), and the play screen passing #323’s harness with its card used by keyboard (#130 AC6)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -229,9 +237,67 @@ for (const scheme of SCHEMES) {
     // The play screen opens on the course's first phrase (#130) once its
     // pack has come. Reloading before then aborts the pack's download,
     // which Firefox and WebKit log as a failed import (run 52575166712).
-    await expect(
-      page.getByRole('button', { name: 'good morning', exact: true }),
-    ).toBeVisible();
+    const card = page.getByRole('button', {
+      name: 'good morning',
+      exact: true,
+    });
+    await expect(card).toBeVisible();
+
+    // The play screen passes #323's harness (#130 AC6): axe clean, taps
+    // that do not zoom, 44 px targets, no sideways scroll, and the phrase
+    // card inside the first viewport in portrait and landscape.
+    await expectAxeClean(page);
+    // At least the phrase card; the accessibility tree cross-checks the rest.
+    await expectTapsDoNotZoom(page, 1);
+    await expectTouchTargets(page, 'the play screen', 1);
+    await expectNoSidewaysScroll(page, 'the play screen');
+    const opened = page.viewportSize();
+    for (const { name, width, height } of TARGET_SIZES) {
+      for (const [turn, w, h] of [
+        ['portrait', width, height],
+        ['landscape', height, width],
+      ] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        const box = await card.boundingBox();
+        expect
+          .soft(
+            box !== null && box.y >= 0 && box.y + box.height <= h,
+            `the phrase card inside the first viewport, ${name} ${turn}`,
+          )
+          .toBe(true);
+      }
+    }
+    if (opened !== null) await page.setViewportSize(opened);
+
+    // Keyboard (#130 AC6): the card is reached by Tab, its focus is seen,
+    // its name starts with the phrase, and Enter and Space each tap it,
+    // showing the translation.
+    const meaning = page.locator('.meaning');
+    for (let press = 0; press < 10; press += 1) {
+      if (await card.evaluate((button) => button === document.activeElement))
+        break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(card).toBeFocused();
+    await expect(card).toHaveAccessibleName(/^good morning/);
+    const ring = await card.evaluate((button) => {
+      const style = getComputedStyle(button);
+      return {
+        style: style.outlineStyle,
+        width: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    expect.soft(ring.style, 'the focused card’s outline').not.toBe('none');
+    expect
+      .soft(ring.width, 'the focused card’s outline width')
+      .toBeGreaterThan(0);
+    await expect(meaning).toHaveText('');
+    await page.keyboard.press('Enter');
+    await expect(meaning).not.toHaveText('');
+    // The translation hides 4 s after a tap (REVEAL_MS), then Space.
+    await expect(meaning).toHaveText('', { timeout: 10_000 });
+    await page.keyboard.press('Space');
+    await expect(meaning).not.toHaveText('');
 
     // A later launch, in this English-speaking browser, opens in the
     // language chosen (AC1).

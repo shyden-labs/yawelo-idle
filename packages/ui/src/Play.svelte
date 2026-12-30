@@ -79,6 +79,7 @@
 {#if playing && sample}
   {const { pack, store } = $derived(playing)}
   <main lang={locale}>
+    <h1 class="visually-hidden">{t(locale, 'game.name')}</h1>
     <FirstScreen
       phrase={firstPhrase(pack, course)}
       lang={pack.targetLang}
@@ -97,3 +98,18 @@
     </div>
   </main>
 {/if}
+
+<style>
+  /* Read by screen readers, not shown: the play screen's look has no title. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
