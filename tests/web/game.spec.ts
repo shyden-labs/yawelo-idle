@@ -22,7 +22,14 @@ const SCHEMES = ['light', 'dark'] as const;
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() !== 'error') return;
+    // A failed load names no address in its text, so the address is added.
+    const text = message.text();
+    errors.push(
+      text.startsWith('Failed to load resource')
+        ? `${text}: ${message.location().url}`
+        : text,
+    );
   });
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
