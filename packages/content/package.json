@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./courses/*.json": "./courses/*.json"
+    "./courses/*.json": "./courses/*.json",
+    "./audio/manifest.json": "./audio/manifest.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
