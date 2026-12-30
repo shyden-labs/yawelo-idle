@@ -82,6 +82,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         domains: ['yaweloidle.com'],
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1531, as #1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: { notFoundHandling: '404-page' },
       },
     });
@@ -123,6 +129,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         domains: ['yaweloidle.com'],
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1531, as #1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: {
           runWorkerFirst: [
             '/roadmap',
