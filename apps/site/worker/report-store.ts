@@ -30,8 +30,11 @@ const COLUMNS =
   "SELECT 'reports' AS tbl, name FROM pragma_table_info('reports') " +
   "UNION ALL SELECT 'report_counts' AS tbl, name FROM pragma_table_info('report_counts')";
 
-/** Deletes every count but today's: the limits count one day at a time. */
-const PRUNE = 'DELETE FROM report_counts WHERE day <> ?1';
+/**
+ * Deletes the counts of the days before today's: the limits count one day at a
+ * time, and a late request for an earlier day never clears a newer day's.
+ */
+const PRUNE = 'DELETE FROM report_counts WHERE day < ?1';
 
 /** Deletes the reports received before the day `RETENTION_DAYS` back. */
 const RETIRE = 'DELETE FROM reports WHERE received_at < ?1';
