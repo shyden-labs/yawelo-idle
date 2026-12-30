@@ -40,7 +40,8 @@ function limit(name: string, value: string | undefined, fallback: number) {
 
 /**
  * The `accept` step of `handleReport` for one request: `connectingIp` is its
- * `CF-Connecting-IP` header and `now` the Worker's clock. A missing secret, a
+ * `CF-Connecting-IP` header and `now` the Worker's clock, read when the
+ * report is stored, so its day is the day it is counted under. A missing secret, a
  * bad limit or an unreadable address throws, which the form answers as failed.
  */
 export function acceptReport(
@@ -48,7 +49,6 @@ export function acceptReport(
   connectingIp: string | null,
   now: () => number,
 ): (report: Report) => Promise<CountedOutcome> {
-  const began = now();
   return async (report) => {
     const secret = env.REPORT_COUNTER_SECRET ?? '';
     if (secret === '') throw new Error('REPORT_COUNTER_SECRET is not set');
@@ -68,12 +68,13 @@ export function acceptReport(
     if (connection === null) {
       throw new Error('the connection address is missing or unreadable');
     }
-    const day = utcDay(began);
+    const at = now();
+    const day = utcDay(at);
     const counter = await counterKey(secret, day, connection);
     const stored = {
       ...report,
       id: crypto.randomUUID(),
-      receivedAt: new Date(began).toISOString(),
+      receivedAt: new Date(at).toISOString(),
     };
     return storeCounted(env.REPORTS, stored, day, limits, counter);
   };
