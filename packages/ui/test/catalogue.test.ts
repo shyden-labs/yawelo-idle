@@ -49,11 +49,12 @@ describe.each(keys)('%s', (key) => {
 
   it('is dated and credited by the batch review.json names for it (#130)', () => {
     const { batch } = evidence[key];
+    const at = batches[batch]?.at;
     expect([review[key].reviewedAt, review[key].history]).toEqual([
-      batches[batch].at,
+      at,
       [
         {
-          at: batches[batch].at,
+          at,
           by: 'claude',
           change: `Drafted and checked (${batch}).`,
         },
