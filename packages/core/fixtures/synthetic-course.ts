@@ -133,6 +133,8 @@ function region(
       const card: CultureCard = {
         id,
         setId: `r${String(r)}-set-${String(s)}`,
+        // Every synthetic card is a region card: the pool the bots draw from.
+        scope: { kind: 'region' },
         tags,
         bonus: 0.05,
         phrasePack: PACK_CEFR.map((cefr, j) => ({
@@ -189,6 +191,8 @@ function region(
 
   return {
     id: `r${String(r)}`,
+    // ZZ: ISO 3166-1's user-assigned code, for a place that is no country.
+    country: 'zz',
     destinations,
     encounters,
     cardSets,

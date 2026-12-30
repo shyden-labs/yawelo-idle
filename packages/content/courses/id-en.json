@@ -5,6 +5,7 @@
   "regions": [
     {
       "id": "england",
+      "country": "gb",
       "motifs": ["tartan", "knotwork", "quilt-block"]
     }
   ],
@@ -10960,6 +10961,9 @@
     {
       "id": "fish-and-chips",
       "name": "Fish and chips",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Fish and chips adalah ikan goreng tepung dengan kentang goreng. Makanan ini sering dibeli untuk dibawa pulang, lalu diberi garam dan cuka.",
       "sensitivity": "An everyday takeaway. Nothing sacred or restricted.",
@@ -10993,6 +10997,9 @@
     {
       "id": "yorkshire-pudding",
       "name": "Yorkshire pudding",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Walaupun namanya puding, Yorkshire pudding biasanya bukan makanan penutup. Adonan telur, tepung, dan susu ini dipanggang, lalu dimakan dengan daging dan saus.",
       "sensitivity": "An everyday dish. Nothing sacred or restricted.",
@@ -11026,6 +11033,9 @@
     {
       "id": "cream-tea",
       "name": "Cream tea",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Cream tea adalah teh yang disajikan dengan scone, selai, dan krim kental. Menurut tradisi, orang Devon mengoleskan krim dulu, sedangkan orang Cornwall mengoleskan selai dulu.",
       "sensitivity": "Tells both counties' ways and takes no side.",
@@ -11059,6 +11069,9 @@
     {
       "id": "cornish-pasty",
       "name": "Cornish pasty",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Cornish pasty adalah pastel panggang berisi daging sapi, kentang, dan bawang. Dulu makanan ini menjadi bekal para penambang di Cornwall.",
       "sensitivity": "Names Cornwall as its home. It contains beef, and the fact says so.",
@@ -11092,6 +11105,9 @@
     {
       "id": "full-english-breakfast",
       "name": "Full English breakfast",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Sarapan ini berisi telur goreng, kacang dengan saus tomat, jamur, tomat, dan roti panggang. Biasanya ada juga sosis dan bakon dari daging babi.",
       "sensitivity": "It usually holds pork, which many Indonesian players do not eat. The fact says so plainly, and its words teach breakfast, sausage and mushroom, not pork.",
@@ -11125,6 +11141,9 @@
     {
       "id": "queuing",
       "name": "Antre",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Orang Inggris terkenal suka antre dengan rapi. Menyerobot antrean dianggap sangat tidak sopan.",
       "sensitivity": "A gentle picture the English draw of themselves. It mocks nobody.",
@@ -11158,6 +11177,9 @@
     {
       "id": "weather-talk",
       "name": "Obrolan tentang cuaca",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Cuaca di Inggris sering berubah, jadi orang sering membicarakannya. Mengobrol tentang cuaca adalah cara mudah untuk mulai berbicara dengan orang yang belum dikenal.",
       "sensitivity": "A gentle picture of small talk. It mocks nobody.",
@@ -11191,6 +11213,9 @@
     {
       "id": "patchwork-quilt",
       "name": "Selimut perca",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "motif",
       "fact": "Selimut perca dibuat dari potongan-potongan kain yang dijahit menjadi satu pola. Kain sisa pun bisa dipakai.",
       "sensitivity": "A household craft, open to everyone. The quilt block is already a recorded motif of this region (#110).",
@@ -11224,6 +11249,9 @@
     {
       "id": "tower-bridge",
       "name": "Tower Bridge",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "Jembatan di London ini bisa terbuka di tengah supaya kapal tinggi bisa lewat. Tower Bridge dibuka pada tahun 1894.",
       "sensitivity": "A road bridge. Nothing sacred or restricted.",
@@ -11257,6 +11285,9 @@
     {
       "id": "york-city-walls",
       "name": "Tembok Kota York",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "Kota York masih memiliki tembok dari abad pertengahan. Pengunjung bisa berjalan kaki di atasnya, kira-kira sejauh tiga kilometer.",
       "sensitivity": "A public monument that is free to walk. Nothing sacred or restricted.",
@@ -11290,6 +11321,9 @@
     {
       "id": "football",
       "name": "Sepak bola",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Aturan resmi sepak bola pertama kali dibuat di London pada tahun 1863. Di Inggris, olahraga ini disebut football, bukan soccer.",
       "sensitivity": "Claims the first official rules, which both sources give, and not that England invented every ball game.",
@@ -11323,6 +11357,9 @@
     {
       "id": "bonfire-night",
       "name": "Bonfire Night",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "festival",
       "fact": "Setiap tanggal 5 November, orang Inggris menyalakan api unggun dan kembang api. Malam ini mengenang tahun 1605, ketika rencana untuk meledakkan gedung parlemen gagal.",
       "sensitivity": "The day once carried hostility to Catholics, which has faded. The fact tells the plot and the fires, names no religion, and leaves out the burning of effigies.",
@@ -11678,6 +11715,416 @@
             "at": "2026-12-27T10:00:33Z",
             "by": "claude",
             "change": "Written from its sources; name read back by Google Cloud Translation (#1368)."
+          }
+        ]
+      }
+    }
+  ],
+  "prizes": [
+    {
+      "id": "blue-sail",
+      "kind": "cosmetic",
+      "rarity": "common",
+      "name": "Blue sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sail",
+          "https://dictionary.cambridge.org/dictionary/english/sail"
+        ],
+        "backTranslation": "Layar biru",
+        "labelAudit": "A blue sail for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "striped-sail",
+      "kind": "cosmetic",
+      "rarity": "rare",
+      "name": "Striped sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/striped",
+          "https://dictionary.cambridge.org/dictionary/english/striped"
+        ],
+        "backTranslation": "Layar bergaris",
+        "labelAudit": "A sail with stripes, for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "golden-sail",
+      "kind": "cosmetic",
+      "rarity": "super-rare",
+      "name": "Golden sail",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/golden",
+          "https://dictionary.cambridge.org/dictionary/english/golden"
+        ],
+        "backTranslation": "Layar emas",
+        "labelAudit": "A gold-coloured sail for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sailor",
+      "kind": "title",
+      "rarity": "common",
+      "name": "Sailor",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/sailor",
+          "https://dictionary.cambridge.org/dictionary/english/sailor"
+        ],
+        "backTranslation": "Pelaut",
+        "labelAudit": "A title shown beside the player's name: one who sails.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "skipper",
+      "kind": "title",
+      "rarity": "rare",
+      "name": "Skipper",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/skipper",
+          "https://dictionary.cambridge.org/dictionary/english/skipper"
+        ],
+        "backTranslation": "Juragan",
+        "labelAudit": "A title shown beside the player's name: the master of a small boat (KBBI's \"juragan\" is the master of a small ship).",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ocean-explorer",
+      "kind": "title",
+      "rarity": "super-rare",
+      "name": "Ocean explorer",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/explorer",
+          "https://dictionary.cambridge.org/dictionary/english/explorer"
+        ],
+        "backTranslation": "Penjelajah samudra",
+        "labelAudit": "A title shown beside the player's name: one who explores the oceans.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchor-badge",
+      "kind": "badge",
+      "rarity": "common",
+      "name": "Anchor badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/anchor",
+          "https://dictionary.cambridge.org/dictionary/english/anchor"
+        ],
+        "backTranslation": "Lencana jangkar",
+        "labelAudit": "A badge with an anchor on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "compass-badge",
+      "kind": "badge",
+      "rarity": "rare",
+      "name": "Compass badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/compass",
+          "https://dictionary.cambridge.org/dictionary/english/compass"
+        ],
+        "backTranslation": "Lencana kompas",
+        "labelAudit": "A badge with a compass on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "starfish-badge",
+      "kind": "badge",
+      "rarity": "super-rare",
+      "name": "Starfish badge",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/starfish",
+          "https://dictionary.cambridge.org/dictionary/english/starfish"
+        ],
+        "backTranslation": "Lencana bintang laut",
+        "labelAudit": "A badge with a starfish on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-ben-postcard",
+      "kind": "collectible",
+      "rarity": "common",
+      "chapter": "england",
+      "name": "Big Ben postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/Big_Ben"
+        ],
+        "backTranslation": "Kartu pos Big Ben",
+        "labelAudit": "A postcard of Big Ben, the clock tower in London, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "stonehenge-postcard",
+      "kind": "collectible",
+      "rarity": "rare",
+      "chapter": "england",
+      "name": "Stonehenge postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/Stonehenge"
+        ],
+        "backTranslation": "Kartu pos Stonehenge",
+        "labelAudit": "A postcard of Stonehenge, the stone circle in Wiltshire, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "white-cliffs-postcard",
+      "kind": "collectible",
+      "rarity": "super-rare",
+      "chapter": "england",
+      "name": "White cliffs postcard",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/postcard",
+          "https://en.wikipedia.org/wiki/White_Cliffs_of_Dover"
+        ],
+        "backTranslation": "Kartu pos tebing putih",
+        "labelAudit": "A postcard of the white cliffs of Dover, on England's south-east coast, kept in the book's England chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-breeze",
+      "kind": "boost",
+      "rarity": "common",
+      "name": "Light breeze",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/breeze",
+          "https://dictionary.cambridge.org/dictionary/english/breeze"
+        ],
+        "backTranslation": "Angin sepoi-sepoi",
+        "labelAudit": "A stored boost the player switches on: a gentle wind that speeds the voyage a little.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tailwind",
+      "kind": "boost",
+      "rarity": "rare",
+      "name": "Tailwind",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/tailwind",
+          "https://dictionary.cambridge.org/dictionary/english/tailwind"
+        ],
+        "backTranslation": "Angin belakang",
+        "labelAudit": "A stored boost the player switches on: a wind from behind the boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "steady-wind",
+      "kind": "boost",
+      "rarity": "super-rare",
+      "name": "Steady wind",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://en.wiktionary.org/wiki/steady",
+          "https://dictionary.cambridge.org/dictionary/english/steady"
+        ],
+        "backTranslation": "Angin stabil",
+        "labelAudit": "A stored boost the player switches on: a wind that keeps blowing the same way.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
           }
         ]
       }

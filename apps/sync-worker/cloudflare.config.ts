@@ -57,6 +57,14 @@ export default defineConfig(({ mode }) => {
       compatibilityDate,
       workersDev: true,
       previewUrls: false,
+      // Errors kept (#1188) without a log per request, so the account stays
+      // inside its Workers Logs allowance (#1530); the query string can hold
+      // a support ticket's key.
+      observability: {
+        enabled: true,
+        redactQueryString: true,
+        logs: { enabled: true, invocationLogs: false },
+      },
       env: {
         // The commit /health reports, set by the deploy.
         COMMIT: bindings.text(commit ?? 'local'),

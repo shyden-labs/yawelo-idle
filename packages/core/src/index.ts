@@ -205,6 +205,7 @@ export {
 export {
   CEFR_LEVELS,
   resolveCourse,
+  type CardScope,
   type CardSet,
   type Cefr,
   type Course,

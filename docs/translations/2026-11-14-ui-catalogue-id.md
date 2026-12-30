@@ -1,6 +1,6 @@
 # Game UI catalogue: Indonesian lines (#104)
 
-The game's shell shows five UI strings (`packages/ui/src/i18n/catalogue.ts`). Each Indonesian line was drafted by Claude (the writer) and read back into English by Google Cloud Translation (the independent reader) before it was committed, as the global rule requires. Run 2026-11-14 13:20 WIB with the shared key, on Google day 2026-11-13, counted in the shared ledger (`~/.config/shyden/google-translate-ledger.json`). Each line's review block, with the same evidence, is in `packages/ui/src/i18n/review.ts`.
+The game's shell shows five UI strings (`packages/ui/src/i18n/catalogue.ts`). Each Indonesian line was drafted by Claude (the writer) and read back into English by Google Cloud Translation (the independent reader) before it was committed, as the global rule requires. Run 2026-11-14 13:20 WIB with the shared key, on Google day 2026-11-13, counted in the shared ledger (`~/.config/shyden/google-translate-ledger.json`). Each line's review block, with the same evidence, is in `packages/ui/src/i18n/review.json`.
 
 Google's own English-to-Indonesian rendering was not run: the day's allowance had 67 characters left and the four lines need 132. The second sources are the KBBI (kbbi.kemendikdasmen.go.id, read 2026-11-14), en.wiktionary.org and the site's shipped Indonesian copy (`apps/site/src/copy.ts`), which Shyden approved.
 

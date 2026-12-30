@@ -17,6 +17,14 @@ export default defineConfig(({ mode }) => {
       // No address of its own: the site's GAME binding reaches it (#332).
       workersDev: false,
       previewUrls: false,
+      // Errors kept (#1188) without a log per request, so the account stays
+      // inside its Workers Logs allowance (#1530); the query string can hold
+      // a support ticket's key.
+      observability: {
+        enabled: true,
+        redactQueryString: true,
+        logs: { enabled: true, invocationLogs: false },
+      },
       // Its script runs before its files, so every response carries the
       // Content Security Policy (#123).
       assets: { runWorkerFirst: true },

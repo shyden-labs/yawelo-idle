@@ -22,7 +22,7 @@ The first screen's currency names and tab names (#130 AC2, AC3). Shyden approved
 
 ## Label audit (every text here is three words or fewer)
 
-Each is one word, read as a currency or tab name beside the others. The read-backs that differ from the English (Outlook, Meeting, Say, Repeat, Sail) are each a sense of the same word, explained above or in its review block's label audit in `packages/ui/src/i18n/review.ts`.
+Each is one word, read as a currency or tab name beside the others. The read-backs that differ from the English (Outlook, Meeting, Say, Repeat, Sail) are each a sense of the same word, explained above or in its review block's label audit in `packages/ui/src/i18n/review.json`.
 
 ## Sources
 

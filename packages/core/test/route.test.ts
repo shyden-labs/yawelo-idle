@@ -58,6 +58,7 @@ function card(r: number): CultureCard {
     setId: `s${String(r)}`,
     tags: ['food'],
     bonus: 0.05,
+    scope: { kind: 'region' },
     phrasePack: [{ id: `c${String(r)}p`, tags: ['food'], cefr: 'A2' as const }],
   };
 }
@@ -65,6 +66,7 @@ function card(r: number): CultureCard {
 function region(r: number): Region {
   return {
     id: `r${String(r)}`,
+    country: 'zz',
     destinations: [0, 1, 2, 3].map((d) => destination(r, d)),
     encounters: [encounter(r)],
     cardSets: [{ id: `s${String(r)}`, bonus: 0.1 }],
