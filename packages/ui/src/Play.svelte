@@ -10,7 +10,7 @@
   import LoadFailed from './LoadFailed.svelte';
   import Unfolding from './Unfolding.svelte';
   import { createGameStore, type GameStore, type Sample } from './game-store';
-  import type { UiLocale } from './i18n/catalogue';
+  import { t, type UiLocale } from './i18n/catalogue';
   import type { PlayDeps } from './play';
   import { firstPhrase, playCourse, readPack } from './play-course';
   import type { SettingsStore } from './settings-store';
