@@ -9,6 +9,11 @@ updates:
     # Never `main`. A PR opened against a protected default branch either
     # cannot merge or bypasses the dev gate entirely.
     target-branch: 'develop'
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
@@ -39,6 +44,11 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     target-branch: 'develop'
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
@@ -72,6 +82,11 @@ updates:
   - package-ecosystem: 'docker'
     directory: '/docker/node'
     target-branch: 'develop'
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     ignore:

@@ -47,6 +47,7 @@ function region(r: number): Region {
       { id: `tea${String(r)}`, tags: ['food'], c0: 10, p0: 1 },
       { id: `market${String(r)}`, tags: ['food'], c0: 100, p0: 8 },
     ],
+    country: 'zz',
     cardSets: [],
     cultureCards: [],
     grammarNodes: [],

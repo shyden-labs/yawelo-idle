@@ -28,6 +28,7 @@ function card(id: string, setId: string, extra: Partial<CultureCard> = {}) {
     setId,
     tags: ['food'],
     bonus: 0.05,
+    scope: { kind: 'region' },
     phrasePack: [],
     ...extra,
   } satisfies CultureCard;
@@ -53,6 +54,7 @@ export function courseWith(cards: readonly CultureCard[]): Course {
         id: 'r0',
         destinations: [],
         encounters: [tea],
+        country: 'zz',
         cardSets: [
           { id: 'eats', bonus: 0.25 },
           { id: 'rides', bonus: 0.5 },

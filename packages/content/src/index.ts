@@ -198,8 +198,17 @@ const lexiconItem = z
   })
   .refine(namesItsRegion, REGION_RULE);
 
-/** A region: the ids of the motifs its art draws (#110 AC4). */
-const region = z.strictObject({ id: contentId, motifs: z.array(contentId) });
+/**
+ * A region: its country, an ISO 3166-1 alpha-2 code in lower case such as `id`
+ * or `gb` (#1375 AC1), and the ids of the motifs its art draws (#110 AC4).
+ */
+const region = z.strictObject({
+  id: contentId,
+  country: z.string().regex(/^[a-z]{2}$/, {
+    error: 'is not an ISO 3166-1 alpha-2 code in lower case',
+  }),
+  motifs: z.array(contentId),
+});
 
 /** A design token's name, such as `gold`: the CSS property without its dashes. */
 const tokenName = z
@@ -271,6 +280,46 @@ const currency = z.strictObject({
   ...provenance,
 });
 
+/** What a lottery pull or a full set of shards gives (#1515; layered prestige §4.3). */
+export const PRIZE_KINDS = [
+  'cosmetic',
+  'title',
+  'badge',
+  'collectible',
+  'boost',
+] as const;
+
+/** How rare a prize is: 5, 10 or 20 shards unlock it (layered prestige §5, §7). */
+export const PRIZE_RARITIES = ['common', 'rare', 'super-rare'] as const;
+
+/**
+ * One prize, named as the course names its places (#1515 AC1). A collectible
+ * is a page of the story book and names its chapter, a region (AC6; layered
+ * prestige §6); no other kind has one. A boost's size is `balance.ts`'s, not
+ * the item's. Supporter-pack cosmetics are never here (AC3): the object is
+ * strict, so a `supporter` key is refused.
+ */
+const prize = z
+  .strictObject({
+    id: contentId,
+    kind: z.enum(PRIZE_KINDS),
+    rarity: z.enum(PRIZE_RARITIES),
+    chapter: contentId.optional(),
+    name: oneLine,
+    ...provenance,
+  })
+  .superRefine(({ kind, chapter }, context) => {
+    if ((kind === 'collectible') !== (chapter !== undefined))
+      context.addIssue({
+        code: 'custom',
+        path: ['chapter'],
+        message:
+          kind === 'collectible'
+            ? 'is required on a collectible'
+            : `is only for a collectible, not a ${kind}`,
+      });
+  });
+
 /**
  * The kinds core plays (#462). Each names the region it belongs to; `lexicon`,
  * `phrasePack` and `derived` list lexicon ids, and `setId` a card set's.
@@ -315,9 +364,21 @@ export const CARD_KINDS = [
   'motif',
 ] as const;
 
+/**
+ * Where a Journey can draw a card (#1375 AC1; layered prestige design §10):
+ * anywhere in its region's country, in its region, or in one town, a
+ * destination of its region.
+ */
+const cardScope = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('country') }),
+  z.strictObject({ kind: z.literal('region') }),
+  z.strictObject({ kind: z.literal('town'), town: contentId }),
+]);
+
 const cultureCard = z.strictObject({
   id: contentId,
   name: visible,
+  scope: cardScope,
   kind: z.enum(CARD_KINDS),
   // What the player learns, in the language they already speak.
   fact: oneLine,
@@ -370,6 +431,7 @@ export const courseSchema = z
     motifs: z.array(motif),
     story: z.array(storyLine),
     currencies: z.array(currency),
+    prizes: z.array(prize),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
@@ -390,6 +452,15 @@ export const courseSchema = z
             message,
           });
       });
+    const regions = new Set(course.regions.map(({ id }) => id));
+    course.prizes.forEach(({ chapter }, index) => {
+      if (chapter !== undefined && !regions.has(chapter))
+        context.addIssue({
+          code: 'custom',
+          path: ['prizes', index, 'chapter'],
+          message: `names no region of this course (${chapter})`,
+        });
+    });
     if (course.targetLang !== 'en') return;
     course.lexicon.forEach((item, index) => {
       if (item.pronunciation === undefined)
@@ -420,6 +491,7 @@ export const CONTENT_KINDS = [
   'motifs',
   'story',
   'currencies',
+  'prizes',
 ] as const;
 
 /**
