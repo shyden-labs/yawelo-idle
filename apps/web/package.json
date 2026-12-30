@@ -16,7 +16,7 @@
     "@cloudflare/vite-plugin": "^2.2.3",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
-    "cf": "^1.2.0",
+    "cf": "^1.4.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "vite": "^8.4.5"
