@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 import type { PlatformStorage } from '@yawelo-idle/platform';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Game from '../src/Game.svelte';
+import Play from '../src/Play.svelte';
 import type { UiLocale } from '../src/i18n/catalogue';
 import { createSettingsStore } from '../src/settings-store';
+import type { PlayDeps } from '../src/play';
+import type { CourseId } from '../src/start';
+import { wallMs } from '@yawelo-idle/core';
+import enId from '../../content/courses/en-id.json' with { type: 'json' };
+import idEn from '../../content/courses/id-en.json' with { type: 'json' };
 
 /**
  * The game page's Settings button (#144 slice 1): a labelled button over
@@ -37,6 +43,24 @@ function memoryStorage(): PlatformStorage {
   };
 }
 
+const PACKS: Readonly<Record<CourseId, unknown>> = {
+  'en-id': enId,
+  'id-en': idEn,
+};
+
+/** The play screen's pieces, on a clock the test moves (`clock.at`). */
+function playDeps(clock = { at: 1_000_000 }) {
+  return {
+    loadPack: vi.fn((course: CourseId) => Promise.resolve(PACKS[course])),
+    audio: { playSfx: vi.fn() },
+    lifecycle: { onVisibility: () => () => {}, onPageHide: () => () => {} },
+    now: () => wallMs(clock.at),
+    seed: () => 1,
+    visible: () => true,
+    every: () => () => {},
+  } satisfies PlayDeps;
+}
+
 function view(locale: UiLocale = 'en') {
   const target = document.createElement('div');
   document.body.append(target);
@@ -45,6 +69,7 @@ function view(locale: UiLocale = 'en') {
     props: {
       locale,
       settings: createSettingsStore(memoryStorage()),
+      play: playDeps(),
       onstart: vi.fn(),
     },
   });
@@ -125,7 +150,7 @@ describe('the motion mark (#144 AC2)', () => {
     document.body.append(target);
     mounted = mount(Game, {
       target,
-      props: { locale: 'en', settings, onstart: vi.fn() },
+      props: { locale: 'en', settings, onstart: vi.fn(), play: playDeps() },
     });
     flushSync();
     const first = document.documentElement.dataset.motion;
@@ -143,7 +168,7 @@ describe('the motion mark (#144 AC2)', () => {
     document.body.append(target);
     const game = mount(Game, {
       target,
-      props: { locale: 'en', settings, onstart: vi.fn() },
+      props: { locale: 'en', settings, onstart: vi.fn(), play: playDeps() },
     });
     flushSync();
     await unmount(game);
@@ -161,6 +186,7 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
       props: {
         locale: 'en',
         settings: createSettingsStore(memoryStorage()),
+        play: playDeps(),
         onstart,
         onlocale,
         onchange,
@@ -243,6 +269,7 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
         locale: 'id',
         kept: { course: 'id-en', locale: 'id' },
         settings: createSettingsStore(memoryStorage()),
+        play: playDeps(),
         onstart: vi.fn(),
         onchange,
       },
@@ -251,5 +278,135 @@ describe('the game language in Settings (#127 AC1, AC3)', () => {
     await openSettings(target, 'Pengaturan');
     pick(target, settingsLanguage('en'));
     expect(onchange.mock.calls).toEqual([[{ course: 'id-en', locale: 'en' }]]);
+  });
+});
+
+describe('the play screen after the start (#130 slice d)', () => {
+  // The game page fetches the play screen only after the start. Loading
+  // the module here first keeps its one-off compile out of each case's
+  // wait, so a case waits only on the screen's own promises.
+  beforeAll(async () => {
+    await import('../src/Play.svelte');
+  });
+
+  function starting(course: CourseId, locale: UiLocale) {
+    const clock = { at: 1_000_000 };
+    const play = playDeps(clock);
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: {
+        locale,
+        settings: createSettingsStore(memoryStorage()),
+        onstart: vi.fn(),
+        play,
+      },
+    });
+    flushSync();
+    const fetchedBefore = play.loadPack.mock.calls.length;
+    target
+      .querySelector<HTMLInputElement>(
+        `main input[name="course"][value="${course}"]`,
+      )
+      ?.click();
+    flushSync();
+    target.querySelector<HTMLButtonElement>('main button')?.click();
+    flushSync();
+    return { root: target, clock, play, fetchedBefore };
+  }
+
+  const card = async (root: HTMLElement): Promise<HTMLButtonElement> => {
+    let found: HTMLButtonElement | null = null;
+    await vi.waitFor(
+      () => {
+        found = root.querySelector<HTMLButtonElement>('section.first button');
+        expect(found).not.toBeNull();
+      },
+      { timeout: 500, interval: 5 },
+    );
+    flushSync();
+    return found as unknown as HTMLButtonElement;
+  };
+
+  it.each([
+    ['en-id', 'en', 'selamat pagi', 'id', 'Understanding'],
+    ['id-en', 'id', 'good morning', 'en', 'Pemahaman'],
+  ] as const)(
+    '%s: fetches the pack only at the start, shows its first phrase in place of the start screen, and its taps reach the first encounter',
+    async (course, locale, phrase, lang, understanding) => {
+      const { root, clock, play, fetchedBefore } = starting(course, locale);
+      const tapped = await card(root);
+      const beforeTaps = {
+        fetchedBefore,
+        fetched: play.loadPack.mock.calls,
+        phrase: tapped.textContent.trim().toLowerCase().startsWith(phrase),
+        lang: root.querySelector('section.first [lang]')?.getAttribute('lang'),
+        startScreen: root.querySelector('input[name="course"]'),
+        understanding: root
+          .querySelector('[data-currency="understanding"] dt')
+          ?.textContent.trim(),
+        encounters: root.querySelector('[data-unfold="encounters"]'),
+      };
+      // 10 Understanding at 0.25 a tap, each tap 100 ms apart (the cap).
+      for (let taps = 0; taps < 40; taps += 1) {
+        clock.at += 100;
+        tapped.click();
+        flushSync();
+      }
+      expect({
+        ...beforeTaps,
+        sounds: play.audio.playSfx.mock.calls.length,
+        encountersAfter:
+          root.querySelector('[data-unfold="encounters"]') !== null,
+      }).toEqual({
+        fetchedBefore: 0,
+        fetched: [[course]],
+        phrase: true,
+        lang,
+        startScreen: null,
+        understanding,
+        encounters: null,
+        sounds: 40,
+        encountersAfter: true,
+      });
+    },
+  );
+});
+
+describe('the play screen closed before its course arrives (#130 slice d)', () => {
+  it('starts no game when the screen is gone before the pack loads', async () => {
+    let deliver: (pack: unknown) => void = () => {};
+    const play = {
+      ...playDeps(),
+      loadPack: vi.fn(
+        () =>
+          new Promise<unknown>((resolve) => {
+            deliver = resolve;
+          }),
+      ),
+      seed: vi.fn(() => 1),
+      every: vi.fn(() => () => {}),
+    } satisfies PlayDeps;
+    const target = document.createElement('div');
+    document.body.append(target);
+    const screen = mount(Play, {
+      target,
+      props: {
+        course: 'en-id',
+        locale: 'en',
+        settings: createSettingsStore(memoryStorage()),
+        play,
+      },
+    });
+    flushSync();
+    await unmount(screen);
+    deliver(PACKS['en-id']);
+    await tick();
+    await Promise.resolve();
+    expect(play.loadPack).toHaveBeenCalledTimes(1);
+    expect(play.seed).not.toHaveBeenCalled();
+    expect(play.every).not.toHaveBeenCalled();
+    expect(target.innerHTML).toBe('');
   });
 });

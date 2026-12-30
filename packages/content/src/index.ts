@@ -18,6 +18,11 @@ import {
   type Judged,
 } from './registers.ts';
 
+// The game page's Content-Security-Policy allows no eval. Zod's jitless mode
+// skips its `new Function` probe, which Firefox reports as a blocked eval
+// even though Zod catches it (Zod's documented setting for strict CSPs).
+z.config({ jitless: true });
+
 const LANGUAGES = ['en', 'id'] as const;
 const REVIEW_STATUSES = [
   'draft',

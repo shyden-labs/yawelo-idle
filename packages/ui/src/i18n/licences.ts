@@ -41,4 +41,13 @@ export const licences: Readonly<
   'settings.notation.scientific': ORIGINAL,
   'settings.breakReminder': ORIGINAL,
   'settings.breakReminderHelp': ORIGINAL,
+  'play.understanding': ORIGINAL,
+  'play.insight': ORIGINAL,
+  'tab.encounters': ORIGINAL,
+  'tab.words': ORIGINAL,
+  'tab.review': ORIGINAL,
+  'tab.upgrades': ORIGINAL,
+  'tab.journeys': ORIGINAL,
+  'tab.culture': ORIGINAL,
+  'tab.goal': ORIGINAL,
 };
