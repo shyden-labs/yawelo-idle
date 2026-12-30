@@ -32,8 +32,8 @@ export interface AudioReply {
 export interface AudioHost {
   createContext(): AudioContext;
   fetch(url: string): Promise<AudioReply>;
-  /** Where the file for sound `id` is served. */
-  url(id: string): string;
+  /** Where the file for sound `id` is served, or undefined when the build does not ship it. */
+  url(id: string): string | undefined;
   /** Calls `listener` on each tap or key press. */
   onGesture(listener: () => void): Unsubscribe;
   onVisibility(listener: (visible: boolean) => void): Unsubscribe;
@@ -85,7 +85,8 @@ function buildGraph(
  * gesture. A loop asked for earlier starts then. A hidden page suspends the
  * context, which pauses music where it is, and drops sound effects. Each file
  * is fetched on first use and decoded once; one that fails is logged once
- * and skipped.
+ * and skipped. A sound the build does not ship (no address) is skipped
+ * without a fetch or a log.
  */
 export function createWebAudio(host: AudioHost): PlatformAudio {
   const levels: Record<AudioChannel, number> = { master: 1, music: 1, sfx: 1 };
@@ -102,10 +103,12 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
   ): Promise<AudioBuffer | undefined> => {
     const known = buffers.get(id);
     if (known !== undefined) return known;
+    const address = host.url(id);
+    if (address === undefined) return Promise.resolve(undefined);
     const loading = (async () => {
       let bytes: ArrayBuffer;
       try {
-        const reply = await host.fetch(host.url(id));
+        const reply = await host.fetch(address);
         if (!reply.ok) {
           host.log(
             `audio: ${id} failed to load (HTTP ${String(reply.status)})`,
@@ -183,6 +186,7 @@ export function createWebAudio(host: AudioHost): PlatformAudio {
     playSfx(id) {
       const on = graph;
       if (on === undefined || !visible || voices >= MAX_SFX_VOICES) return;
+      if (host.url(id) === undefined) return;
       voices += 1;
       void load(on, id).then((buffer) => {
         if (buffer === undefined) {

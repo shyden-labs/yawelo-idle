@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { describePlatformContract } from '../contract/index';
-import { createWebPlatform, webPlatform } from '../src/web';
+import { audioUrl, createWebPlatform, webPlatform } from '../src/web';
 import { standIn } from './web-host';
 
 /**
@@ -220,4 +220,22 @@ describe('the web platform’s audio (#290 AC1 to AC3)', () => {
     browser.driver.show();
     expect(browser.audio.context().state).toBe('running');
   });
+});
+
+describe('where the web platform finds each sound (#1538 AC2)', () => {
+  const shipped = new Set(['tap']);
+
+  it.each([
+    [true, '/audio/tap.webm'],
+    [false, '/audio/tap.m4a'],
+  ])('a shipped sound, Opus played %s, is served at %s', (opus, address) => {
+    expect(audioUrl(shipped, opus)('tap')).toBe(address);
+  });
+
+  it.each([true, false])(
+    'a sound the build does not ship has no address (Opus played %s)',
+    (opus) => {
+      expect(audioUrl(shipped, opus)('phrase-tap')).toBeUndefined();
+    },
+  );
 });
