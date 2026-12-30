@@ -302,8 +302,11 @@ jobs:
       # On develop 500149b7 (run 52168889572): 62 s, 186 s three times over,
       # so 4 minutes. On develop 857c0536 (run 52171754390): 47 s, under it.
       # On develop 9efbf046 (run 52181784490): 55 s, under it.
+      # After #130 AC6 and #1533 grew the game's journey (#1545): 164 s on
+      # be955881 (run 52740605912), 161 s on de2bb40d (run 52740317023), 162 s
+      # on 32c17325 (run 52734508565): 492 s three times over, so 9 minutes.
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
-        timeout-minutes: 4
+        timeout-minutes: 9
         id: web
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it
