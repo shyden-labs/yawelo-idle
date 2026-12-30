@@ -332,11 +332,12 @@ for (const scheme of SCHEMES) {
       )
       .toBeGreaterThanOrEqual(3);
 
-    // The connection comes back: Try again downloads the course and plays.
+    // The connection comes back: Try again downloads the course and plays,
+    // opening on the Indonesian course's first phrase.
     await page.context().setOffline(false);
     await tryAgain.click();
     await expect(
-      page.getByRole('button', { name: 'good morning', exact: true }),
+      page.getByRole('button', { name: 'selamat pagi', exact: true }),
     ).toBeVisible();
     await expect(alert).toBeHidden();
   });
