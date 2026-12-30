@@ -41,7 +41,7 @@ describe('acceptReport', () => {
     const accept = acceptReport(
       { REPORTS: db, REPORT_COUNTER_SECRET: SECRET },
       '203.0.113.7',
-      NOW,
+      () => NOW,
     );
     await accept(report);
     expect(stored.mock.calls[0]?.[3]).toEqual({ total: 50, connection: 5 });
@@ -56,7 +56,7 @@ describe('acceptReport', () => {
         REPORT_CONNECTION_LIMIT: '2',
       },
       '203.0.113.7',
-      NOW,
+      () => NOW,
     );
     await accept(report);
     expect(stored.mock.calls[0]?.[3]).toEqual({ total: 7, connection: 2 });
@@ -66,7 +66,7 @@ describe('acceptReport', () => {
     const accept = acceptReport(
       { REPORTS: db, REPORT_COUNTER_SECRET: SECRET },
       '2001:db8:1:2:aaaa::1',
-      NOW,
+      () => NOW,
     );
     await accept(report);
     const [givenDb, , day, , counter] = stored.mock.calls[0] ?? [];
@@ -82,7 +82,7 @@ describe('acceptReport', () => {
     const accept = acceptReport(
       { REPORTS: db, REPORT_COUNTER_SECRET: SECRET },
       '203.0.113.7',
-      NOW,
+      () => NOW,
     );
     await accept(report);
     const row = stored.mock.calls[0]?.[1];
@@ -93,6 +93,20 @@ describe('acceptReport', () => {
     );
   });
 
+  it('reads the clock when the report is stored, not when the request began', async () => {
+    let clock = NOW;
+    const accept = acceptReport(
+      { REPORTS: db, REPORT_COUNTER_SECRET: SECRET },
+      '203.0.113.7',
+      () => clock,
+    );
+    clock = NOW + 1;
+    await accept(report);
+    const [, row, day] = stored.mock.calls[0] ?? [];
+    expect(day).toBe('2026-12-31');
+    expect(row?.receivedAt).toBe('2026-12-31T00:00:00.000Z');
+  });
+
   it.each(['sent', 'form-full', 'connection-full'] as const)(
     'answers what the store did: %s',
     async (outcome) => {
@@ -100,7 +114,7 @@ describe('acceptReport', () => {
       const accept = acceptReport(
         { REPORTS: db, REPORT_COUNTER_SECRET: SECRET },
         '203.0.113.7',
-        NOW,
+        () => NOW,
       );
       await expect(accept(report)).resolves.toBe(outcome);
     },
@@ -140,7 +154,7 @@ describe('acceptReport', () => {
   ])(
     'refuses to store with %s, naming it, so the form says it failed',
     async (_case, env, header) => {
-      const accept = acceptReport(env, header, NOW);
+      const accept = acceptReport(env, header, () => NOW);
       await expect(accept(report)).rejects.toThrow(/REPORT|connection/);
       expect(stored).not.toHaveBeenCalled();
     },

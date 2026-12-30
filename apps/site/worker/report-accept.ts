@@ -46,8 +46,9 @@ function limit(name: string, value: string | undefined, fallback: number) {
 export function acceptReport(
   env: ReportEnv,
   connectingIp: string | null,
-  now: number,
+  now: () => number,
 ): (report: Report) => Promise<CountedOutcome> {
+  const began = now();
   return async (report) => {
     const secret = env.REPORT_COUNTER_SECRET ?? '';
     if (secret === '') throw new Error('REPORT_COUNTER_SECRET is not set');
@@ -67,12 +68,12 @@ export function acceptReport(
     if (connection === null) {
       throw new Error('the connection address is missing or unreadable');
     }
-    const day = utcDay(now);
+    const day = utcDay(began);
     const counter = await counterKey(secret, day, connection);
     const stored = {
       ...report,
       id: crypto.randomUUID(),
-      receivedAt: new Date(now).toISOString(),
+      receivedAt: new Date(began).toISOString(),
     };
     return storeCounted(env.REPORTS, stored, day, limits, counter);
   };
