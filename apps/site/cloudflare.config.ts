@@ -61,6 +61,14 @@ const HOLDING_TEST = {
     entrypoint: 'worker/holding.ts',
     workersDev: true,
     previewUrls: false,
+    // Errors kept (#1188) without a log per request, so the account stays
+    // inside its Workers Logs allowance (#1530); the query string can hold
+    // a support ticket's key.
+    observability: {
+      enabled: true,
+      redactQueryString: true,
+      logs: { enabled: true, invocationLogs: false },
+    },
     assets: { runWorkerFirst: true, notFoundHandling: '404-page' as const },
     // Only what TEST's door sends (#784 AC4): its secret comes from the
     // deploy's secrets file (scripts/test-secrets.ts).
@@ -115,12 +123,13 @@ export default defineConfig(({ mode }) => {
       // Reached through the dev door alone, with no route of its own (#784).
       workersDev: true,
       previewUrls: false,
-      // Kept, so an uncaught exception can be read (#1188), without the
-      // address's query, which can hold a support ticket's key.
+      // Errors kept (#1188) without a log per request, so the account stays
+      // inside its Workers Logs allowance (#1530); the query string can hold
+      // a support ticket's key.
       observability: {
         enabled: true,
         redactQueryString: true,
-        logs: { enabled: true, invocationLogs: true },
+        logs: { enabled: true, invocationLogs: false },
       },
       // The Worker runs before any file, so private pages stay private (#589).
       assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
