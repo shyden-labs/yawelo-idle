@@ -6,27 +6,28 @@ import { isRecord } from './workflow-secrets';
 /**
  * A suite step's limit is at least 3 times its slowest measured run (#476),
  * so a green suite is never cut off by its own limit (#1339). Each row names
- * the develop runs it was measured on, after #1440 added the start screen's
- * widths and pictures to the game's journey (#1441); the workflow names them
- * too, in the comment above the step.
+ * the runs it was measured on, after #130 AC6 and #1533 grew the game's
+ * journey (#1545); the workflow names them too, in the comment above the
+ * step.
  */
 const SUITES = [
   {
     file: '.github/workflows/ci.yml',
     step: 'Web end-to-end (the built game in a local Worker, on every desktop browser)',
-    // deploy-dev's `test / browsers` job on develop d860adc8: 54 s; on
-    // develop 500149b7: 62 s; on develop 857c0536: 47 s; on develop
-    // 9efbf046: 55 s.
-    runs: [52165702435, 52168889572, 52171754390, 52181784490],
-    slowestSeconds: 62,
+    // build-and-test's step after #130 AC6 and #1533 grew the game's
+    // journey (#1545): 164 s on be955881 (run 52740605912), 161 s on
+    // de2bb40d (run 52740317023), 162 s on 32c17325 (run 52734508565).
+    runs: [52740605912, 52740317023, 52734508565],
+    slowestSeconds: 164,
   },
   {
     file: '.github/workflows/deploy-dev.yml',
     step: 'Smoke the game on dev (every supported target, through the dev door)',
-    // deploy-dev's `smoke` job on develop d860adc8: 56 s; on develop
-    // 500149b7: 50 s; on develop 857c0536: 58 s; on develop 9efbf046: 53 s.
-    runs: [52165702435, 52168889572, 52171754390, 52181784490],
-    slowestSeconds: 58,
+    // deploy-dev's `smoke` job on develop cfbc4dbb (run 52740288670): cut
+    // off at its 3-minute limit with 47 of 56 tests run, so at least 180 s
+    // (#1545).
+    runs: [52740288670],
+    slowestSeconds: 180,
   },
   {
     file: '.github/workflows/ci.yml',
