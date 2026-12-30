@@ -1,10 +1,13 @@
 import { mount } from 'svelte';
+import { wallMs } from '@yawelo-idle/core';
 import { webPlatform, type PlatformStorage } from '@yawelo-idle/platform';
+import { intervalEvery } from '@yawelo-idle/ui/game-store';
 import {
   createSettingsStore,
   Game,
   keepChoice,
   readChoice,
+  type CourseId,
   type StartChoice,
   type UiLocale,
 } from '@yawelo-idle/ui/start';
@@ -32,7 +35,16 @@ async function earlierChoice(
   }
 }
 
-const { storage } = webPlatform();
+const { storage, lifecycle, audio } = webPlatform();
+
+/**
+ * Each course's pack, fetched only when the player starts it, so neither
+ * costs the first paint anything (#123 AC4).
+ */
+const PACKS: Record<CourseId, () => Promise<{ default: unknown }>> = {
+  'en-id': () => import('@yawelo-idle/content/courses/en-id.json'),
+  'id-en': () => import('@yawelo-idle/content/courses/id-en.json'),
+};
 const earlier = await earlierChoice(storage);
 const opening: UiLocale =
   earlier?.locale ?? (navigator.language.startsWith('id') ? 'id' : 'en');
@@ -62,5 +74,14 @@ export default mount(Game, {
     },
     onstart: keep,
     onchange: keep,
+    play: {
+      loadPack: async (course: CourseId) => (await PACKS[course]()).default,
+      audio,
+      lifecycle,
+      now: () => wallMs(Date.now()),
+      seed: () => Math.floor(Math.random() * 2 ** 32),
+      visible: () => document.visibilityState === 'visible',
+      every: intervalEvery,
+    },
   },
 });

@@ -19,7 +19,7 @@ const DEV = {
   observability: {
     enabled: true,
     redactQueryString: true,
-    logs: { enabled: true, invocationLogs: true },
+    logs: { enabled: true, invocationLogs: false },
   },
   // The Worker runs before any file, so private pages stay private (#589).
   assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
@@ -113,6 +113,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         entrypoint: 'worker/holding.ts',
         workersDev: true,
         previewUrls: false,
+        // Errors kept without a log per request (#1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
         env: {
           ASSETS: { type: 'assets' },

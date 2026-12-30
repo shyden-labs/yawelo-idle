@@ -189,6 +189,11 @@ describe('BALANCE', () => {
     ],
     ['design §5: in-season bonus x 2', (b) => b.seasons.inSeasonMultiplier, 2],
     [
+      'layered prestige §4.3 (#1515): a prize boost is x 1.1 production for a day',
+      (b) => b.prizes.boost,
+      { productionMultiplier: 1.1, lengthMs: 86_400_000 },
+    ],
+    [
       'design §5 (#29): Insight upgrade costs, one per level',
       (b) => b.insightUpgrades.costs,
       {

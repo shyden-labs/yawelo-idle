@@ -91,7 +91,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-svelte": "^4.2.0",
     "semver": "^7.8.6",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "svelte": "^5.63.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
@@ -109,8 +109,8 @@
   "overrides": {
     "css-what": "8.1.0",
     "domutils": "4.1.2",
-    "minimatch": "11.0.10",
-    "sharp": "0.35.5",
+    "minimatch": "11.0.31",
+    "sharp": "0.35.6",
     "cloudflare": {
       "formdata-node": "6.0.3"
     },

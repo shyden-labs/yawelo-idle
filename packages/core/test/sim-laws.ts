@@ -47,6 +47,7 @@ export const course: Course = {
       id: 'r0',
       destinations: [],
       encounters: [tea, market, odd],
+      country: 'zz',
       cardSets: [],
       cultureCards: [],
       grammarNodes: [],

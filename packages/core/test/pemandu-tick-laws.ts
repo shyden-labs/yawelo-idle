@@ -41,6 +41,7 @@ function lebaran(window: readonly [number, number]): CultureCard {
     setId: 'feasts',
     tags: ['food'],
     bonus: 0.5,
+    scope: { kind: 'region' },
     phrasePack: [],
     festival: { windows: [{ startWallMs: window[0], endWallMs: window[1] }] },
   };
@@ -68,6 +69,7 @@ function shopRegion(r: number, scale: number, card?: CultureCard): Region {
               p0: 100,
             },
           ],
+    country: 'zz',
     cardSets: card === undefined ? [] : [{ id: 'feasts', bonus: 0.25 }],
     cultureCards: card === undefined ? [] : [card],
     grammarNodes: [],

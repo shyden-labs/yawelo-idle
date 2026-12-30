@@ -37,6 +37,8 @@ const RESTORE = 'Restore the Edge download';
 const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
+const AUDIO =
+  'Start an audio server with a silent output (PulseAudio null sink)';
 // Named by its exact tag; .github/workflows/actions.lock holds its commit (#1393).
 const TAG = 'v6.1.0';
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
@@ -114,13 +116,31 @@ describe('the Edge install in the browsers job (#1092)', () => {
     expect(run).toContain('echo "version=$version" >> "$GITHUB_OUTPUT"');
   });
 
-  it('saves only when the restored download is not this version', () => {
+  // #1498: the entry saved before PulseAudio joined the job held no
+  // PulseAudio packages, and with the save keyed on Edge alone it was never
+  // saved again, so every run fetched them from the Ubuntu mirror (run
+  // 52487362483 failed there). The key names both versions.
+  it('keys the cache on both the Edge and the PulseAudio version (#1498)', () => {
+    const run = runOf(step(VERSION));
+    expect(run).toContain("audio=$(dpkg-query -W -f='${Version}' pulseaudio)");
+    expect(run).toContain('test -n "$audio"');
+    expect(run).toContain(
+      'echo "key=msedge-apt-${version}-pulseaudio-${audio}" >> "$GITHUB_OUTPUT"',
+    );
+  });
+
+  it('reads the versions after PulseAudio is installed (#1498)', () => {
+    expect(at(AUDIO)).toBeGreaterThan(-1);
+    expect(at(AUDIO)).toBeLessThan(at(VERSION));
+  });
+
+  it('saves only when the restored download is not these versions', () => {
     const s = step(SAVE);
     expect(s.uses).toBe(`actions/cache/save@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
-    expect(s.with?.key).toBe('msedge-apt-${{ steps.edge.outputs.version }}');
+    expect(s.with?.key).toBe('${{ steps.edge.outputs.key }}');
     expect(s.if).toBe(
-      `\${{ steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
+      '${{ steps.edge-cache.outputs.cache-matched-key != steps.edge.outputs.key }}',
     );
   });
 

@@ -36,7 +36,12 @@ vi.mock('@yawelo-idle/platform', () => {
     },
     keys: () => Promise.resolve([...browser.held.keys()].sort()),
   };
-  return { webPlatform: () => ({ storage }) };
+  const lifecycle = {
+    onVisibility: () => () => {},
+    onPageHide: () => () => {},
+  };
+  const audio = { playSfx: () => {} };
+  return { webPlatform: () => ({ storage, lifecycle, audio }) };
 });
 
 /** Svelte's flush, from the same fresh copy of Svelte the page loaded. */
@@ -44,11 +49,24 @@ let flushSync: () => void = () => {
   throw new Error('load the page first');
 };
 
+/**
+ * Takes the loaded page down, with the same fresh copy of Svelte that
+ * mounted it, so nothing it started (the play screen it fetches after the
+ * start) lands in the next test's copy.
+ */
+let unload: () => void = () => {};
+
 /** Loads the game page's entry afresh, as a page load would. */
 const load = async (): Promise<void> => {
+  unload();
   vi.resetModules();
-  ({ flushSync } = await import('svelte'));
-  await import('./game');
+  const svelte = await import('svelte');
+  ({ flushSync } = svelte);
+  const mounted = (await import('./game')).default;
+  unload = () => {
+    void svelte.unmount(mounted);
+    unload = () => {};
+  };
 };
 
 /** A fresh browser's storage, empty, as a first launch has. */
@@ -88,6 +106,7 @@ const start = (): void => {
 beforeEach(freshStorage);
 
 afterEach(() => {
+  unload();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
@@ -294,4 +313,37 @@ describe('the break reminder on the game page (#1415)', () => {
     play(HOUR);
     expect(reminder()?.getAttribute('lang')).toBe('en');
   });
+});
+
+describe('the play screen on the game page (#130 slice d)', () => {
+  it.each([
+    ['en-id', 'selamat pagi', 'id'],
+    ['id-en', 'good morning', 'en'],
+  ] as const)(
+    '%s: after the start, shows the course’s first phrase in place of the start screen',
+    async (course, phrase, lang) => {
+      page('en-GB');
+      await load();
+      choose('course', course);
+      start();
+      let card: HTMLButtonElement | null = null;
+      await vi.waitFor(() => {
+        card = document.querySelector<HTMLButtonElement>(
+          '#app section.first button',
+        );
+        expect(card).not.toBeNull();
+      }, 500);
+      flushSync();
+      expect({
+        phrase: (card as unknown as HTMLButtonElement).textContent
+          .trim()
+          .toLowerCase()
+          .startsWith(phrase),
+        lang: document
+          .querySelector('#app section.first [lang]')
+          ?.getAttribute('lang'),
+        startScreen: document.querySelector('#app input[name="course"]'),
+      }).toEqual({ phrase: true, lang, startScreen: null });
+    },
+  );
 });

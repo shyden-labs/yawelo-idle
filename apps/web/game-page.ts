@@ -7,7 +7,7 @@ import { commitStamp } from './commit-stamp.ts';
  * GAME_PREVIEW is on, built on its own once the coming-soon page is written.
  * One build of both pages would put the code they share, the Svelte runtime
  * the game uses included, into a chunk the coming-soon page loads, which took
- * its first paint past the 20,300-byte budget (test/bundle.test.ts, #123 AC4:
+ * its first paint past the 20,600-byte budget (test/bundle.test.ts, #123 AC4:
  * 20,946 bytes on PR #1336). Built apart, neither page fetches the other's
  * code. Its files go beside the coming-soon page's, which stay.
  */

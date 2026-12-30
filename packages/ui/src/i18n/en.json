@@ -27,5 +27,16 @@
   "settings.notation.short": "Short (1.2M)",
   "settings.notation.scientific": "Scientific (1.2e6)",
   "settings.breakReminder": "Break reminder",
-  "settings.breakReminderHelp": "After an hour of play, suggest a short break."
+  "settings.breakReminderHelp": "After an hour of play, suggest a short break.",
+  "play.understanding": "Understanding",
+  "play.insight": "Insight",
+  "tab.encounters": "Encounters",
+  "tab.words": "Words",
+  "tab.review": "Review",
+  "tab.upgrades": "Upgrades",
+  "tab.journeys": "Journeys",
+  "tab.culture": "Culture",
+  "tab.goal": "Set Sail",
+  "play.packFailed": "The course could not load. Check your connection and try again.",
+  "play.tryAgain": "Try again"
 }

@@ -302,6 +302,14 @@ jobs:
           DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
           DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
         run: node scripts/smoke-saves.ts
+      # Pairing a second device by its 6-digit code on the sync Worker just
+      # deployed (#1529, for #170): a code asked for, a wrong one refused, the
+      # right one claimed for the same player and save key, then refused.
+      - name: Smoke pairing by code on dev (ask, refuse a wrong code, claim, refuse a second claim)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-pairing.ts
 
   # The live roadmap's health, from the first check the deployed site Worker
   # made (#708). The site reads the board every 10 minutes, so this waits up
@@ -428,7 +436,12 @@ jobs:
         # in run 52168889572: 50 s, under it. On develop 857c0536 in run
         # 52171754390: 58 s (174 s three times over, still 3 minutes).
         # On develop 9efbf046 in run 52181784490: 53 s, under it.
-        timeout-minutes: 3
+        # After #130 AC6 and #1533 grew the journey (#1545), develop cfbc4dbb
+        # in run 52740288670 was cut off at 180 s with 47 of 56 tests run:
+        # at least 540 s three times over, so 9 minutes. With 9 minutes, on
+        # 1545-web-suite-limits 34f7ca65 in run 52745329179: 163 s, all 56
+        # passed, 489 s three times over, under it.
+        timeout-minutes: 9
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev
@@ -526,9 +539,10 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Drive the roadmap page on dev (every supported target, through the site's dev door)
         id: suite
-        # A first limit, until its first run is measured (#476): then at
-        # least 3 times its slowest run.
-        timeout-minutes: 3
+        # At least 3 times its slowest run (#476, #1507): the slowest full
+        # run measured, all 80 tests, took 191 s in run 52569857393
+        # (2026-12-29); 10 minutes is 3.1 times that.
+        timeout-minutes: 10
         env:
           SITE_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:site:dev
