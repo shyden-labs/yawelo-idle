@@ -102,6 +102,16 @@ describe('the play screen when its course cannot be had (#1510)', () => {
     }
   });
 
+  it('a failed download still heads the page with the game name, its one h1 (axe page-has-heading-one)', async () => {
+    const root = view(
+      playDeps(() => Promise.reject(new TypeError('Failed to fetch'))),
+    );
+    await alertShown(root);
+    expect(
+      [...root.querySelectorAll('h1')].map((h) => h.textContent.trim()),
+    ).toEqual(['Yawelo Idle']);
+  });
+
   it('Try again fetches again and, when the pack comes, starts the game', async () => {
     let calls = 0;
     const play = playDeps(() => {

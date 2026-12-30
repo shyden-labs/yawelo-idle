@@ -298,20 +298,16 @@ function contrast(a: string, b: string): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-/** The course packs' own chunks, which the play screen downloads (#130). */
-const PACK_CHUNK = /\/play\/assets\/(?:en-id|id-en)-[^/]+\.js$/;
-
 for (const scheme of SCHEMES) {
   test(`a course that cannot download in ${scheme} mode: the play screen says so aloud, its Try again is a 44 px target with 3:1 edges, axe clean, and Try again starts the game once the course comes (#1510)`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    // The connection drops as play starts: the pack's download fails.
-    await page.route(PACK_CHUNK, (route) =>
-      route.abort('internetdisconnected'),
-    );
     await page.goto('/play/game/');
     await page.getByLabel('Learn Indonesian').click();
+    // The connection drops as play starts: the browser goes offline for real,
+    // so the course's download fails.
+    await page.context().setOffline(true);
     await page.getByRole('button', { name: 'Start playing' }).click();
 
     const alert = page.getByRole('alert');
@@ -337,7 +333,7 @@ for (const scheme of SCHEMES) {
       .toBeGreaterThanOrEqual(3);
 
     // The connection comes back: Try again downloads the course and plays.
-    await page.unroute(PACK_CHUNK);
+    await page.context().setOffline(false);
     await tryAgain.click();
     await expect(
       page.getByRole('button', { name: 'good morning', exact: true }),

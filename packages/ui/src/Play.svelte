@@ -89,6 +89,7 @@
   </main>
 {:else if failed}
   <main lang={locale}>
+    <h1>{t(locale, 'game.name')}</h1>
     <div role="alert">
       <p>{t(locale, 'play.packFailed')}</p>
       <button type="button" onclick={retry}>
