@@ -7,6 +7,7 @@
   import { initialState } from '@yawelo-idle/core';
   import type { CoursePack } from '@yawelo-idle/content';
   import FirstScreen from './FirstScreen.svelte';
+  import LoadFailed from './LoadFailed.svelte';
   import Unfolding from './Unfolding.svelte';
   import { createGameStore, type GameStore, type Sample } from './game-store';
   import { t, type UiLocale } from './i18n/catalogue';
@@ -89,14 +90,7 @@
     <Unfolding view={sample.view} {pack} {locale} notation={$settings} />
   </main>
 {:else if failed}
-  <main lang={locale}>
-    <div role="alert">
-      <p>{t(locale, 'play.packFailed')}</p>
-      <button type="button" onclick={retry}>
-        {t(locale, 'play.tryAgain')}
-      </button>
-    </div>
-  </main>
+  <LoadFailed {locale} onretry={retry} />
 {/if}
 
 <style>
