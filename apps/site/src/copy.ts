@@ -10,8 +10,8 @@
  * Translation and approved by the operator on 2026-10-16
  * (docs/translations/2026-10-16-holding-page-id.md).
  */
-import { COPY_EN } from './copy-en';
-import { sectionsOf } from './sections';
+import { COPY_EN } from './copy-en.ts';
+import { sectionsOf } from './sections.ts';
 import type { LegalLocale, LegalPage, Locale, LocalisedPage } from './i18n';
 
 /**

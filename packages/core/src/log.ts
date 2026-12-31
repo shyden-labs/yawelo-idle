@@ -27,6 +27,7 @@ import {
   listen,
   pickUpWord,
   setAutomation,
+  tapTooSoon,
   type Rejection,
   type Result,
 } from './sim.ts';
@@ -49,8 +50,12 @@ function dispatch(course: Course, at: GameState, event: GameEvent): Result {
   switch (event.type) {
     case 'resume':
       return { ok: true, state: at };
-    case 'listen':
-      return { ok: true, state: listen(course, at) };
+    case 'listen': {
+      const tooSoon = tapTooSoon(at);
+      return tooSoon === null
+        ? { ok: true, state: listen(course, at) }
+        : { ok: false, rejection: tooSoon };
+    }
     case 'buyEncounter':
       return buyEncounter(course, at, event.id, event.count);
     case 'pickUpWord':

@@ -5,7 +5,9 @@ import { collectJourney, startJourney } from '../src/journeys';
 import { isDue } from '../src/memory';
 import { Num } from '../src/num';
 import { setSail } from '../src/sail';
+import { BALANCE } from '../src/balance';
 import {
+  advance,
   answerReview,
   buyEncounter,
   integrate,
@@ -52,9 +54,17 @@ export const course: Course = {
       id: 'r0',
       destinations: [destination(0), destination(1)],
       encounters: [{ id: 'e0', tags: ['food'], c0: 10, p0: 1 }],
+      country: 'zz',
       cardSets: [{ id: 's0', bonus: 0.1 }],
       cultureCards: [
-        { id: 'c0', setId: 's0', tags: ['food'], bonus: 0.05, phrasePack: [] },
+        {
+          id: 'c0',
+          setId: 's0',
+          tags: ['food'],
+          bonus: 0.05,
+          scope: { kind: 'region' },
+          phrasePack: [],
+        },
       ],
       grammarNodes: [],
     },
@@ -132,8 +142,13 @@ function act(s: GameState, a: Step): GameState {
   switch (a.kind) {
     case 'listen': {
       let next = s;
-      // one scenario: a burst of taps is one action.
-      for (let k = 0; k < a.taps; k++) next = listen(course, next);
+      // one scenario: a burst of taps is one action, tapped at the fastest
+      // rate that is credited (#1491), so every tap counts.
+      const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+      for (let k = 0; k < a.taps; k++) {
+        if (k > 0) next = advance(course, next, wallMs(next.wall + gap)).state;
+        next = listen(course, next);
+      }
       return next;
     }
     case 'wait':

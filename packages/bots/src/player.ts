@@ -18,6 +18,7 @@ import {
   type GameEvent,
   type GameState,
   type JourneyOffer,
+  type Rejection,
   type View,
 } from '@yawelo-idle/core';
 import type { Persona } from './personas';
@@ -170,18 +171,23 @@ export class Player {
 
   /** Send `action` now; on acceptance the clock moves on by `stepMs`. */
   act(action: Action, stepMs: number = STEP_MS): boolean {
+    return this.attempt(action, stepMs) === null;
+  }
+
+  /** Like `act`, answering why apply refused the action, or null if it took it. */
+  private attempt(action: Action, stepMs: number): Rejection | null {
     const event: GameEvent = {
       ...action,
       seq: this.seq + 1,
       wallMs: wallMs(this.t),
     };
     const result = apply(this.course, this.current, event);
-    if (!result.ok) return false;
+    if (!result.ok) return result.rejection;
     this.seq += 1;
     this.current = result.state;
     this.t += stepMs;
     this.watcher.applied?.(event, result.state);
-    return true;
+    return null;
   }
 
   /** Like `act`, for an action the view said would be accepted. */
@@ -235,12 +241,27 @@ export class Player {
       if (this.persona.tapsPerSecond > 0) {
         const until = Math.min(end, this.t + this.persona.checkMs);
         const gap = 1_000 / this.persona.tapsPerSecond;
-        while (this.t < until) this.must({ type: 'listen' }, gap);
+        while (this.t < until) this.tap(gap);
       } else {
         this.t += this.persona.checkMs;
       }
     }
     return decision;
+  }
+
+  /**
+   * One tap of Listen, `gap` ms before the next. A tap the core's cap would
+   * refuse (#1491, DN10: under `1000 / maxTapsPerSecond` ms since the last
+   * credited one) is refused as `tapTooSoon`, as it would be from any
+   * auto-clicker, and the clock moves on by the gap all the same.
+   */
+  private tap(gap: number): void {
+    const why = this.attempt({ type: 'listen' }, gap);
+    if (why === null) return;
+    if (why.kind !== 'tapTooSoon') {
+      throw new Error(`apply refused a Listen tap: ${JSON.stringify(why)}`);
+    }
+    this.t += gap;
   }
 
   private collect(): void {

@@ -27,7 +27,7 @@ const BODY = [
   'x',
   '## Acceptance criteria',
   '1. x',
-  '## Website',
+  '## Announce',
   'x',
   '## Definition of done',
   'x',
@@ -105,12 +105,12 @@ describe('parseStory', () => {
       'file-story: body must be text',
     ],
     [
-      'a body with no Website',
+      'a body with no Announce',
       JSON.stringify({
         ...STORY,
-        body: BODY.replace('## Website', '## Notes'),
+        body: BODY.replace('## Announce', '## Notes'),
       }),
-      'file-story: the body has no "## Website" section',
+      'file-story: the body has no "## Announce" section',
     ],
     [
       'a story with no body',

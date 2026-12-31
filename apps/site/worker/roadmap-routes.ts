@@ -9,7 +9,7 @@ import type { RoadmapEnv } from './roadmap';
 import { ROADMAP_PATHS, servesPrivate, UNREADABLE } from './routes';
 import { classifyEvent, verifySignature } from './webhook';
 import { eventWitness } from './witness';
-import { declaredOverCap, readUpToCap } from './body';
+import { declaredLengthInvalid, declaredOverCap, readUpToCap } from './body';
 
 export interface SiteEnv extends RoadmapEnv {
   /** A secret a deploy can arrive without; absent means refused. */
@@ -31,7 +31,10 @@ export async function hook(
 ): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  // A declared length is refused before reading.
+  // A declared length is refused before reading: 400 if it is not a number
+  // (RFC 9110 section 8.6), 413 if it passes the cap.
+  if (declaredLengthInvalid(request.headers))
+    return new Response(null, { status: 400 });
   if (declaredOverCap(request.headers))
     return new Response(null, { status: 413 });
   const body =

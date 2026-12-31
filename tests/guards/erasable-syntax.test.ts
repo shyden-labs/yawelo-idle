@@ -25,15 +25,24 @@ import { committableFiles } from '../unit/tracked-files';
  */
 const TSCONFIGS = [
   'apps/door/tsconfig.json',
+  'apps/door/tsconfig.node.json',
+  'apps/door/tsconfig.worker.json',
   'apps/door/worker/tsconfig.json',
+  'apps/site/test/reports/tsconfig.json',
   'apps/site/test/roadmap-worker/tsconfig.json',
   'apps/site/test/roadmap/tsconfig.json',
   'apps/site/tsconfig.json',
   'apps/site/worker/tsconfig.json',
   'apps/sync-worker/tsconfig.json',
+  'apps/sync-worker/tsconfig.node.json',
+  'apps/sync-worker/tsconfig.worker.json',
+  'apps/web/tsconfig.app.json',
   'apps/web/tsconfig.json',
+  'apps/web/tsconfig.worker.json',
   'apps/web/worker/tsconfig.json',
   'packages/bots/tsconfig.json',
+  'packages/content/properties/tsconfig.json',
+  'packages/content/test/tsconfig.json',
   'packages/content/tsconfig.json',
   'packages/core/logs/tsconfig.json',
   'packages/core/properties/tsconfig.json',
@@ -44,6 +53,7 @@ const TSCONFIGS = [
   'packages/motifs/test/tsconfig.json',
   'packages/motifs/tsconfig.json',
   'packages/platform/tsconfig.json',
+  'packages/progress/test/tsconfig.json',
   'packages/progress/tsconfig.json',
   'packages/save/properties/tsconfig.json',
   'packages/save/test/tsconfig.json',
@@ -55,7 +65,9 @@ const TSCONFIGS = [
   'tests/prod-site/tsconfig.json',
   'tests/site/tsconfig.json',
   'tests/web/tsconfig.json',
+  'tsconfig.dom.json',
   'tsconfig.json',
+  'tsconfig.node.json',
 ] as const;
 
 /** The tsconfig one typecheck command in `dir`'s package.json reads. */
@@ -81,7 +93,29 @@ function tsconfigOf(dir: string, command: string): string | undefined {
 
 type Manifest = { workspaces?: string[]; scripts?: Record<string, string> };
 
-/** Every tsconfig named by a `typecheck` script, root and workspaces. */
+/**
+ * `path` and every tsconfig it extends by a relative path, which the
+ * typecheck reads too (#1471 split each project's tsconfig into a shared base
+ * and the files the scripts name). A package's own tsconfig, such as
+ * `astro/tsconfigs/strictest`, is not ours and is not followed.
+ */
+function withWhatItExtends(path: string, read: Set<string>): void {
+  if (read.has(path)) return;
+  read.add(path);
+  const { extends: base } = parse(readFileSync(path, 'utf8')) as {
+    extends?: unknown;
+  };
+  if (base === undefined) return;
+  if (typeof base !== 'string')
+    throw new Error(`${path}: unknown extends form ${JSON.stringify(base)}`);
+  if (base.startsWith('.'))
+    withWhatItExtends(normalize(join(dirname(path), base)), read);
+}
+
+/**
+ * Every tsconfig named by a `typecheck` script, root and workspaces, with
+ * the tsconfigs each extends.
+ */
 function tsconfigsTheTypecheckReads(): string[] {
   const root = JSON.parse(readFileSync('package.json', 'utf8')) as Manifest;
   // Each workspace glob is `<dir>/*`; any other form fails, not skipped.
@@ -105,7 +139,7 @@ function tsconfigsTheTypecheckReads(): string[] {
     if (script === undefined) continue;
     for (const command of script.split('&&')) {
       const tsconfig = tsconfigOf(dirname(path), command);
-      if (tsconfig !== undefined) read.add(tsconfig);
+      if (tsconfig !== undefined) withWhatItExtends(tsconfig, read);
     }
   }
   return [...read].sort();
@@ -113,7 +147,7 @@ function tsconfigsTheTypecheckReads(): string[] {
 
 describe('erasable syntax only (#653)', () => {
   it('lists every tsconfig git has, each one the typecheck reads', () => {
-    const derived = committableFiles(['tsconfig.json', '*/tsconfig.json']);
+    const derived = committableFiles(['tsconfig*.json', '*/tsconfig*.json']);
     expect(tsconfigsTheTypecheckReads()).toEqual(derived);
     expect(TSCONFIGS).toEqual(derived);
   });

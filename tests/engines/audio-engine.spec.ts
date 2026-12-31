@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { build } from 'esbuild';
+import { build, type Plugin } from 'esbuild';
+import tones from './audio-tones/tones.json' with { type: 'json' };
 
 /**
  * The audio engine in every desktop browser (#290 AC2, AC4, AC6), over
@@ -29,6 +30,31 @@ interface EngineGlobal {
 
 let bundle = '';
 
+/**
+ * The web platform ships only the sounds its audio manifest lists (#1538).
+ * The bundle keeps the shipped code and swaps in a manifest of the test
+ * tones, plus `missing` (absent from the server) and `corrupt` (not audio),
+ * listed so the engine's failure paths are reached as a bad release would
+ * reach them.
+ */
+const testManifest: Plugin = {
+  name: 'test-audio-manifest',
+  setup(plugin) {
+    plugin.onResolve(
+      { filter: /^@yawelo-idle\/content\/audio\/manifest\.json$/ },
+      (args) => ({ path: args.path, namespace: 'test-audio-manifest' }),
+    );
+    plugin.onLoad({ filter: /.*/, namespace: 'test-audio-manifest' }, () => ({
+      contents: JSON.stringify([
+        ...tones,
+        { id: 'missing' },
+        { id: 'corrupt' },
+      ]),
+      loader: 'json',
+    }));
+  },
+};
+
 test.beforeAll(async () => {
   const result = await build({
     stdin: {
@@ -42,6 +68,7 @@ test.beforeAll(async () => {
     format: 'iife',
     globalName: 'yaweloIdleAudio',
     platform: 'browser',
+    plugins: [testManifest],
     logLevel: 'error',
   });
   bundle = result.outputFiles[0]?.text ?? '';

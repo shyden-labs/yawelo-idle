@@ -35,7 +35,16 @@ const BUNDLE = 'node_modules/.cache/yawelo-idle/pacing-play.mjs';
 const REPORT = 'pacing-report.json';
 
 /** The asserted personas, written out: a population known before the run. */
-const ASSERTED = ['idler', 'casual', 'diligent', 'clicker', 'nonlearner'];
+const ASSERTED = [
+  'idler',
+  'casual',
+  'diligent',
+  'clicker',
+  'autoclicker',
+  'nonlearner',
+];
+/** The two Clicker rates assertion (g) reads (#1491 AC3). */
+const CLICKERS = ['clicker', 'autoclicker'];
 
 function playOne(name: string): Promise<PersonaRun> {
   return new Promise((resolve, reject) => {
@@ -165,12 +174,17 @@ describe('the pacing targets (AC4), at the spec’s bounds', () => {
     ).toEqual([]);
   });
 
-  it('(g) clicking never beats idling: the Clicker takes at least 95% of the Casual Learner’s time to reach each sail’s goal', async () => {
-    const clicker = await watchingSails('clicker', 'reachedDay');
-    expect(
-      clickingNeverWins(clicker.run, await run('casual'), CI_BOUNDS),
-    ).toEqual([]);
-  });
+  // Both rates (#1491 AC3): the 10-a-second Clicker the bound was measured
+  // at, and an auto-clicker at 50 a second, which the tap cap holds to 10.
+  it.each(CLICKERS)(
+    '(g) clicking never beats idling: the %s takes at least 95% of the Casual Learner’s time to reach each sail’s goal',
+    async (name) => {
+      const clicker = await watchingSails(name, 'reachedDay');
+      expect(
+        clickingNeverWins(clicker.run, await run('casual'), CI_BOUNDS),
+      ).toEqual([]);
+    },
+  );
 
   // `views` counts every view the run judged for insane values (run.ts).
   it.each(ASSERTED)(
@@ -208,10 +222,13 @@ describe('the tuning targets the retune holds (#890)', () => {
     expect(gaps(casual.run, TUNING_TARGETS)).toEqual([]);
   });
 
-  it('(g) the Clicker takes at least 97% of the Casual Learner’s time to reach each sail’s goal', async () => {
-    const clicker = await watchingSails('clicker', 'reachedDay');
-    expect(
-      clickingNeverWins(clicker.run, await run('casual'), TUNING_TARGETS),
-    ).toEqual([]);
-  });
+  it.each(CLICKERS)(
+    '(g) the %s takes at least 97% of the Casual Learner’s time to reach each sail’s goal',
+    async (name) => {
+      const clicker = await watchingSails(name, 'reachedDay');
+      expect(
+        clickingNeverWins(clicker.run, await run('casual'), TUNING_TARGETS),
+      ).toEqual([]);
+    },
+  );
 });

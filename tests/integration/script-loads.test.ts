@@ -52,6 +52,7 @@ const SCRIPTS = [
   'scripts/prod-bundle-check.ts',
   'scripts/prod-secrets.ts',
   'scripts/prod-version.ts',
+  'scripts/smoke-pairing.ts',
   'scripts/smoke-saves.ts',
   'scripts/sync-secrets.ts',
   'scripts/test-secrets.ts',

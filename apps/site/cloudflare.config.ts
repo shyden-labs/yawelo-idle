@@ -15,6 +15,11 @@ import { bindings, defineConfig, exports } from 'cf/config';
  * Any other mode is refused. None states a cron: the roadmap reads on visit
  * (#1074).
  */
+// The config runs in Node, but the Worker's types, which read it, do not.
+declare const process: {
+  readonly env: Readonly<Record<string, string | undefined>>;
+};
+
 const NAMES = {
   dev: { name: 'yawelo-idle-site-dev', entrypoint: 'worker/index.ts' },
   'roadmap-test': {
@@ -48,6 +53,14 @@ const PRODUCTION = {
   domains: ['yaweloidle.com'],
   workersDev: false,
   previewUrls: false,
+  // Errors kept (#1188) without a log per request, so the production
+  // account stays inside its Workers Logs allowance (#1531, as #1530);
+  // the query string can hold a support ticket's key.
+  observability: {
+    enabled: true,
+    redactQueryString: true,
+    logs: { enabled: true, invocationLogs: false },
+  },
 };
 
 const HOLDING = {
@@ -61,6 +74,14 @@ const HOLDING_TEST = {
     entrypoint: 'worker/holding.ts',
     workersDev: true,
     previewUrls: false,
+    // Errors kept (#1188) without a log per request, so the account stays
+    // inside its Workers Logs allowance (#1530); the query string can hold
+    // a support ticket's key.
+    observability: {
+      enabled: true,
+      redactQueryString: true,
+      logs: { enabled: true, invocationLogs: false },
+    },
     assets: { runWorkerFirst: true, notFoundHandling: '404-page' as const },
     // Only what TEST's door sends (#784 AC4): its secret comes from the
     // deploy's secrets file (scripts/test-secrets.ts).
@@ -107,6 +128,7 @@ export default defineConfig(({ mode }) => {
       `the site Worker has no mode "${String(mode)}": build it with --mode dev`,
     );
   const { name, entrypoint } = NAMES[mode];
+  const { REPORTS_D1_ID: reportsId } = process.env;
   return {
     worker: {
       name,
@@ -115,12 +137,13 @@ export default defineConfig(({ mode }) => {
       // Reached through the dev door alone, with no route of its own (#784).
       workersDev: true,
       previewUrls: false,
-      // Kept, so an uncaught exception can be read (#1188), without the
-      // address's query, which can hold a support ticket's key.
+      // Errors kept (#1188) without a log per request, so the account stays
+      // inside its Workers Logs allowance (#1530); the query string can hold
+      // a support ticket's key.
       observability: {
         enabled: true,
         redactQueryString: true,
-        logs: { enabled: true, invocationLogs: true },
+        logs: { enabled: true, invocationLogs: false },
       },
       // The Worker runs before any file, so private pages stay private (#589).
       assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
@@ -146,8 +169,12 @@ export default defineConfig(({ mode }) => {
         DOOR_SECRET: bindings.secret(),
         ROADMAP_WEBHOOK_SECRET: bindings.secret(),
         ROADMAP_APP_KEY: bindings.secret(),
-        ...(mode === 'roadmap-test' && {
-          TEST_FAKE_GITHUB: bindings.text(''),
+        // The translation-mistake reports (#855). Bound by name, so no id is
+        // copied in by hand; the deploy adds the id it looked up, as the sync
+        // Worker's database (#391).
+        REPORTS: bindings.d1({
+          name: 'yawelo-idle-reports-dev',
+          ...(reportsId === undefined ? {} : { id: reportsId }),
         }),
       },
     },

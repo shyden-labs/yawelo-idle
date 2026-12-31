@@ -196,7 +196,10 @@ describe('an everyday word in region 1 shows its informal form (AC4)', () => {
 
   it('leaves a later region alone', () => {
     const json = packWith({ target: 'tidak' }) as Pack;
-    const regions = [{ id: 'first', motifs: [] }, ...json.regions];
+    const regions = [
+      { id: 'first', country: 'id', motifs: [] },
+      ...json.regions,
+    ];
     expect(check(NAME, { ...json, regions })).toMatchObject({
       judged: 0,
       errors: [],

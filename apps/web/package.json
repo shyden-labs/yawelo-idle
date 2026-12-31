@@ -8,20 +8,22 @@
   },
   "scripts": {
     "build": "cf build --mode dev",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --noEmit -p worker",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings && tsc --noEmit -p worker && tsc --noEmit -p tsconfig.worker.json",
     "test": "vitest run -c vitest.harness.config.ts",
     "types": "cf workers types --mode dev"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
-    "cf": "^1.2.0",
+    "cf": "^1.4.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "vite": "^8.4.5"
   },
   "dependencies": {
+    "@yawelo-idle/content": "*",
+    "@yawelo-idle/core": "*",
     "@yawelo-idle/platform": "*",
     "@yawelo-idle/ui": "*"
   }

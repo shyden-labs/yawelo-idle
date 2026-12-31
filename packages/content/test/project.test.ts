@@ -150,7 +150,7 @@ describe('a reference that resolves to nothing is refused (#462 AC4)', () => {
     expect(
       refusal({
         ...pack,
-        regions: [...pack.regions, { id: 'bali', motifs: [] }],
+        regions: [...pack.regions, { id: 'bali', country: 'id', motifs: [] }],
         cardSets: pack.cardSets.map((set) => ({ ...set, region: 'bali' })),
       }),
     ).toEqual([
@@ -161,6 +161,30 @@ describe('a reference that resolves to nothing is refused (#462 AC4)', () => {
         message: 'cultureCards batik: setId names no card set in jawa: crafts',
       },
     ]);
+  });
+
+  it('a town card whose town is no destination of its region (#1375 AC1)', () => {
+    const pack = loaded(enId);
+    expect(
+      refusal({
+        ...pack,
+        regions: [...pack.regions, { id: 'bali', country: 'id', motifs: [] }],
+        destinations: pack.destinations.map((destination) => ({
+          ...destination,
+          region: 'bali',
+        })),
+        cultureCards: pack.cultureCards.map((card) => ({
+          ...card,
+          scope: { kind: 'town' as const, town: 'yogyakarta' },
+        })),
+      }),
+    ).toContainEqual({
+      kind: 'cultureCards',
+      item: 'batik',
+      field: 'scope.town',
+      message:
+        'cultureCards batik: scope.town names no destination in jawa: yogyakarta',
+    });
   });
 
   it('a word no destination, card or grammar node teaches', () => {

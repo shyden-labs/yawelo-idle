@@ -14,12 +14,17 @@
  */
 import { markApiRequest } from '@yawelo-idle/lockdown';
 import { behindDoor, type OriginEnv } from '../../door/worker/origin';
-import { route } from './routes';
+import { route, type SyncEnv } from './routes';
 
+/**
+ * The handler names only standard fetch types and the env it reads, so the
+ * Node harness tests can import it (shyden-labs/repo-template#519's pattern).
+ * `worker-env.ts` checks that the generated `Env` fits that env.
+ */
 export default {
-  fetch(request, env): Promise<Response> {
+  fetch(request: Request, env: SyncEnv & OriginEnv): Promise<Response> {
     return behindDoor(request, env, (admitted) =>
       markApiRequest(admitted, (marked) => route(marked, env)),
     );
   },
-} satisfies ExportedHandler<Env & OriginEnv>;
+};

@@ -30,19 +30,19 @@ import {
  */
 
 /**
- * Judgements measured on the #890 retune's golden log (2026-11-06; before it
- * #874's FSRS-7 log and #35's tuned log), each floor the
+ * Judgements measured on #1491's golden log (2026-12-29, the tap cap; before it
+ * #890's retune, #874's FSRS-7 log and #35's tuned log), each floor the
  * measured figure less one, which the count must exceed. Regenerating the
  * golden log moves them, deliberately.
  */
 const FLOORS: Readonly<Record<ShopKind, ShopCount>> = {
-  encounters: { accepted: 13451, refused: 4529 },
-  pickUp: { accepted: 1036, refused: 1537 },
-  upgrades: { accepted: 345, refused: 51153 },
-  grammar: { accepted: 245, refused: 30653 },
-  journeys: { accepted: 1625, refused: 11248 },
-  pemandu: { accepted: 1463, refused: 8835 },
-  practice: { accepted: 2559, refused: 14 },
+  encounters: { accepted: 13062, refused: 5224 },
+  pickUp: { accepted: 1049, refused: 1501 },
+  upgrades: { accepted: 365, refused: 50673 },
+  grammar: { accepted: 249, refused: 30373 },
+  journeys: { accepted: 1537, refused: 11221 },
+  pemandu: { accepted: 1555, refused: 8651 },
+  practice: { accepted: 2532, refused: 18 },
 };
 
 /** The kinds `judgeShopAlong` judges, listed here so collection calls nothing (#97). */

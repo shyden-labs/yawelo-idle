@@ -639,6 +639,7 @@ describe('Dependabot bumps the Node pin (#793)', () => {
     expect(updateFor('docker')).toEqual({
       'package-ecosystem': 'docker',
       directory: '/docker/node',
+      'commit-message': { prefix: 'chore', include: 'scope' },
       schedule: { interval: 'weekly' },
       cooldown: { 'default-days': 7 },
       ignore: [

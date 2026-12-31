@@ -8,6 +8,11 @@ updates:
     directory: '/'
     # Never `main`. A PR opened against a protected default branch either
     # cannot merge or bypasses the dev gate entirely.
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     # Newly published versions wait 7 days (the template's setting, zizmor's
@@ -45,6 +50,11 @@ updates:
 
   - package-ecosystem: 'github-actions'
     directory: '/'
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     # Newly published versions wait 7 days (the template's setting, zizmor's
@@ -89,6 +99,11 @@ updates:
   # deliberate move across every project, so it is never offered.
   - package-ecosystem: 'docker'
     directory: '/docker/node'
+    # A Conventional Commits title on every pull request, never a guess (#1519,
+    # shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     schedule:
       interval: 'weekly'
     # Newly published versions wait 7 days (the template's setting, zizmor's

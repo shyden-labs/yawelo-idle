@@ -9,7 +9,7 @@
 import { canonicalHash } from '@yawelo-idle/core';
 
 /** The save shape this app writes. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** One step: a version-`from` save's body to version `from + 1`'s. */
 export interface Migration {
@@ -155,7 +155,8 @@ function withHomecoming(state: Body): Body {
  * Every migration, oldest first. Version 2 gave the state its lifetime
  * counters: an older save starts counting from its first event after it.
  * Version 3 gave each prestige layer one record (#1367); version 4 the
- * homecoming's, in place of Mastery mode (#1368).
+ * homecoming's, in place of Mastery mode (#1368); version 5 the last
+ * credited tap's time (#1491), none for an older save, so its next tap earns.
  */
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -165,6 +166,11 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   { from: 2, migrate: (body) => withState(body, withLayerRecords) },
   { from: 3, migrate: (body) => withState(body, withHomecoming) },
+  {
+    from: 4,
+    migrate: (body) =>
+      withState(body, (state) => ({ ...state, lastTap: null })),
+  },
 ];
 
 /** A chain to load through: its migrations and the version it ends at. */

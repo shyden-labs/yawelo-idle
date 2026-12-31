@@ -1,3 +1,4 @@
+import type { D1Database } from '@cloudflare/workers-types';
 import { createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DOOR_CLIENT_HEADER } from '../../door/worker/door';
@@ -334,5 +335,95 @@ describe('claims by code count an IPv6 network by its /48 (#170)', () => {
     const sameSlash48 = await claim(code, '2001:db8:1:ff::1');
     const other = await claim(code, '2001:db8:2::1');
     expect([sameSlash48.status, other.status]).toEqual([401, 201]);
+  });
+});
+
+/** A guess's code: the sweep `000000`, `000001`, … an attacker would send. */
+const guessed = (index: number) => String(index).padStart(6, '0');
+
+/** The seconds left in the 10-minute window the counts are kept in. */
+const secondsLeft = () => windowEnd() - Date.now() / 1000;
+
+/**
+ * The most a sweep may take: the run starts in a fresh window when less is
+ * left, so all 10,000 guesses meet the same counts.
+ */
+const SWEEP_MARGIN_S = 120;
+
+describe('a brute-force sweep of code claims (#170 AC5)', () => {
+  // 1,250 networks (IPv6 /48s) each send 8 guesses, 10,000 in all, sweeping
+  // 000000 to 009999 in one window. The live codes sit only where a limit
+  // must stop the sweep: the 6th guess of each of the first 100 networks
+  // (past its network's 5) and every 84th guess from 1,600 on (past the
+  // 1,000 failures every network shares). Without either limit some are
+  // found.
+  const NETWORKS = 1250;
+  const PER_NETWORK = 8;
+  const behindNetworkLimit = Array.from(
+    { length: 100 },
+    (_, n) => n * PER_NETWORK + 5,
+  );
+  const behindFailureCap = Array.from({ length: 100 }, (_, m) => 1600 + m * 84);
+  const LIVE = [...behindNetworkLimit, ...behindFailureCap].map(guessed);
+
+  it('lets 10,000 guesses from 1,250 networks fail at most 1,000 times, finds no live code, and answers every one alike', async () => {
+    const device = await newDevice();
+    const now = Date.now();
+    await db.batch(
+      LIVE.map((code) =>
+        db
+          .prepare(
+            `INSERT INTO pairings (id, player_id, kind, secret_hash, save_key, expires_at, created_at)
+             VALUES (?, ?, 'code', ?, ?, ?, ?)`,
+          )
+          .bind(
+            crypto.randomUUID(),
+            device.playerId,
+            Buffer.from(keyed(code), 'hex'),
+            randomBytes(32),
+            now + 600_000,
+            now,
+          ),
+      ),
+    );
+    // A stated wait, not a retry: the sweep needs one window to itself.
+    if (secondsLeft() < SWEEP_MARGIN_S)
+      await new Promise((resolve) =>
+        setTimeout(resolve, (secondsLeft() + 1) * 1000),
+      );
+    await db.prepare('DELETE FROM rate_counts').run();
+    const window = windowEnd();
+    const started = Date.now();
+    const answers = new Set<string>();
+    for (let n = 0; n < NETWORKS; n += 1)
+      for (let g = 0; g < PER_NETWORK; g += 1) {
+        const response = await claim(
+          guessed(n * PER_NETWORK + g),
+          `2001:db8:${n.toString(16)}::1`,
+        );
+        answers.add(
+          `${String(response.status)} ${await response.text()} retry-after:${String(response.headers.get('retry-after'))}`,
+        );
+      }
+    const took = (Date.now() - started) / 1000;
+    if (windowEnd() !== window)
+      throw new Error(
+        `the sweep took ${took.toFixed(1)} s and crossed a window boundary, more than its ${String(SWEEP_MARGIN_S)} s margin: raise SWEEP_MARGIN_S`,
+      );
+    console.log(`brute-force sweep: 10,000 claims in ${took.toFixed(1)} s`);
+    const held = new Set(
+      (await codesOf(device.playerId)).map((row) => row.secretHash),
+    );
+    expect({
+      failed: await failedClaims(),
+      found: LIVE.filter((code) => !held.has(keyed(code))),
+      devices: await devicesOf(device.playerId),
+      answers: [...answers],
+    }).toEqual({
+      failed: 1000,
+      found: [],
+      devices: 1,
+      answers: ['401 {"error":"unauthorised"} retry-after:null'],
+    });
   });
 });

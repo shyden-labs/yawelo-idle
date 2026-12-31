@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
 /**
- * A CI job that holds a secret, an environment or a write permission restores
- * nothing from the Actions cache (#1120; global rule "CI caches every
- * download", security exception from shyden-labs/repo-template#224). A cache
- * key is only a name: any job in the same cache scope can write any key, and
- * a dependency's install script can reach the cache token, so a restored
- * file could run beside the job's credential. Such a job downloads fresh:
- * no `actions/cache` step and no `cache:` on any `actions/setup-*` step
- * (shyden-labs/repo-template#227 found the same gap in the template).
+ * A CI job that publishes a release, a package or a deploy restores nothing
+ * from the Actions cache (global rule "CI caches every download", 2026-12-13,
+ * which replaced #1120's wider rule of 2026-11-26; industry standard: zizmor's
+ * cache-poisoning audit). A cache key is only a name: any job in the same
+ * cache scope can write any key, so a restored file could run where a release
+ * or a deploy is made. Every other job uses the cache, each holding only the
+ * access it needs (#1504). Such a job downloads fresh: no `actions/cache` step
+ * and no `cache:` on any `actions/setup-*` step (shyden-labs/repo-template#227).
  *
  * Every job in every workflow is judged, so a new job is covered the day it
  * is added.
@@ -34,13 +34,32 @@ interface Workflow {
 
 const DIR = '.github/workflows';
 
-const writes = (permissions: unknown): boolean =>
+/** The permissions that publish: a release, a package, a deployment or an attestation. */
+const PUBLISHING = [
+  'contents',
+  'packages',
+  'deployments',
+  'id-token',
+  'attestations',
+];
+
+const publishes = (permissions: unknown): boolean =>
   permissions === 'write-all' ||
   (typeof permissions === 'object' &&
     permissions !== null &&
-    Object.values(permissions).includes('write'));
+    Object.entries(permissions).some(
+      ([scope, level]) => PUBLISHING.includes(scope) && level === 'write',
+    ));
 
-/** Each job that holds a secret, an environment or a write permission. */
+/** The environments a deploy or a rollback runs in. */
+const DEPLOYS = new Set(['dev', 'test', 'production']);
+
+const environmentName = (environment: unknown): string | undefined =>
+  typeof environment === 'string'
+    ? environment
+    : (environment as { name?: string } | undefined)?.name;
+
+/** Each job that publishes a release, a package or a deploy. */
 const TRUSTED: [string, string, Job][] = readdirSync(DIR)
   .filter((file) => file.endsWith('.yml'))
   .sort()
@@ -48,18 +67,30 @@ const TRUSTED: [string, string, Job][] = readdirSync(DIR)
     const workflow = parse(readFileSync(`${DIR}/${file}`, 'utf8')) as Workflow;
     return Object.entries(workflow.jobs).flatMap(
       ([id, job]): [string, string, Job][] => {
+        const name = environmentName(job.environment);
         const holds =
-          /\$\{\{\s*secrets\./.test(JSON.stringify(job)) ||
-          job.environment !== undefined ||
-          writes(job.permissions ?? workflow.permissions);
+          (name !== undefined && DEPLOYS.has(name)) ||
+          publishes(job.permissions ?? workflow.permissions);
         return holds ? [[file, id, job]] : [];
       },
     );
   });
 
-describe('a job holding a secret, an environment or a write permission (#1120)', () => {
+describe('a job that publishes a release, a package or a deploy (#1120, #1504)', () => {
   it('exists in this repository, so the judging below reads real jobs', () => {
     expect(TRUSTED.length).toBeGreaterThan(0);
+  });
+
+  // #1504: every deploy and rollback is judged; the Sonar scan, which
+  // publishes nothing, may keep its scanner in the cache.
+  it.each([
+    ['deploy-dev.yml', 'deploy', true],
+    ['deploy-test.yml', 'deploy', true],
+    ['deploy-prod.yml', 'deploy', true],
+    ['rollback-prod.yml', 'rollback', true],
+    ['sonarcloud.yml', 'sonarcloud', false],
+  ])('%s %s is judged: %s', (file, id, judged) => {
+    expect(TRUSTED.some(([f, j]) => f === file && j === id)).toBe(judged);
   });
 
   it.each(TRUSTED)(

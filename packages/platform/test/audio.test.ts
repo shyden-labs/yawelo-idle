@@ -299,6 +299,24 @@ describe('loading (#290 AC4)', () => {
     expect(standIn.fetched).toEqual(['audio/tap.webm']);
   });
 
+  it('a sound the build does not ship is never fetched, logged or given a voice (#1538 AC1)', async () => {
+    const standIn = audioStandIn(FILES);
+    const audio = createWebAudio({
+      ...standIn.host,
+      url: (id) => (id === 'unshipped' ? undefined : standIn.host.url(id)),
+    });
+    standIn.gesture();
+    await standIn.settle();
+    for (let n = 0; n < MAX_SFX_VOICES; n += 1) audio.playSfx('unshipped');
+    audio.playSfx('tap');
+    await standIn.settle();
+    expect(standIn.fetched).toEqual(['audio/tap.webm']);
+    expect(standIn.logged).toEqual([]);
+    expect(started(standIn.context()).map((s) => s.buffer?.from)).toEqual([
+      'tap-bytes',
+    ]);
+  });
+
   it('a missing file is logged once and skipped, never thrown', async () => {
     const { standIn, audio, context } = await ready();
     audio.playSfx('gone');

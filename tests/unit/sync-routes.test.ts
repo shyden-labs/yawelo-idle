@@ -943,7 +943,9 @@ describe('the request limits (#164 AC2)', () => {
 
   it('answers 500 naming RATE_KEY when the deploy left it unset, counting nothing', async () => {
     const counts = memoryCounts();
-    const withoutKey: SyncEnv = { ...env, RATE_KEY: undefined };
+    // Absent, as an unset deploy secret is: the fixture had one to take out.
+    const { RATE_KEY: rateKey, ...withoutKey } = env;
+    expect(rateKey).toBe('the-rate-key');
     const response = await send('/health', { counts, withEnv: withoutKey });
     expect([response.status, await response.json(), counts.keys]).toEqual([
       500,

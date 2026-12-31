@@ -36,13 +36,17 @@ const COMPONENTS = [
   'apps/site/src/roadmap/VoyageMap.svelte',
   'packages/ui/src/BreakReminder.svelte',
   'packages/ui/src/BreakWatch.svelte',
+  'packages/ui/src/FirstScreen.svelte',
   'packages/ui/src/Game.svelte',
+  'packages/ui/src/LoadFailed.svelte',
   'packages/ui/src/Motif.svelte',
+  'packages/ui/src/Play.svelte',
   'packages/ui/src/SaveNotice.svelte',
   'packages/ui/src/SettingsDialog.svelte',
   'packages/ui/src/Shell.svelte',
   'packages/ui/src/ShownNum.svelte',
   'packages/ui/src/StartScreen.svelte',
+  'packages/ui/src/Unfolding.svelte',
   'packages/ui/test/fixtures/Counter.svelte',
 ] as const;
 const WORKSPACES = ['apps/site', 'packages/ui'] as const;

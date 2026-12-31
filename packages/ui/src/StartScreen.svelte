@@ -17,8 +17,11 @@
     onstart: (choice: StartChoice) => void;
     /** Told the language the screen speaks: as it opens, and at each change. */
     onlocale?: (locale: UiLocale) => void;
-    /** The language the player picked, here or in Settings (#127 AC1). */
-    picked?: UiLocale;
+    /**
+     * The language the player picked, here or in Settings (#127 AC1). Bound by
+     * Game, which holds `undefined` until a pick (exactOptionalPropertyTypes).
+     */
+    picked?: UiLocale | undefined;
   }
   let {
     locale: opening,

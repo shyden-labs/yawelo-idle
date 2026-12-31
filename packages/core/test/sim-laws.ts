@@ -47,6 +47,7 @@ export const course: Course = {
       id: 'r0',
       destinations: [],
       encounters: [tea, market, odd],
+      country: 'zz',
       cardSets: [],
       cultureCards: [],
       grammarNodes: [],
@@ -107,6 +108,7 @@ export function stateOf(r: StateRecord): GameState {
   return {
     sim: simMs(r.anchorSim + r.lead),
     wall: wallMs(r.wall),
+    lastTap: null,
     anchor: {
       sim: simMs(r.anchorSim),
       understanding: Num.toTuple(Num.from(r.understanding)),

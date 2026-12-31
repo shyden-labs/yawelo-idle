@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { SVELTE_PLUGINS } from './scripts/svelte-plugin.ts';
-import { unitWorkers } from './scripts/unit-workers.ts';
+import { unitWorkers, workerOptions } from './scripts/unit-workers.ts';
 
 /**
  * The unit suite: tests/unit and every workspace that runs in plain Node.
@@ -24,7 +24,7 @@ export default defineConfig({
     // One worker per performance core on a Mac with two core kinds, so no
     // test runs on the slower cores (#1312); every other machine, CI
     // included, keeps Vitest's default.
-    maxWorkers: unitWorkers(),
+    ...workerOptions(unitWorkers()),
     setupFiles: ['tests/unit/setup.ts'],
     include: [
       'tests/**/*.test.ts',

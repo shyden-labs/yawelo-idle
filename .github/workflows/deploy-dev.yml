@@ -139,9 +139,30 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
         run: npx --no cf deploy --prebuilt --mode dev --no-provision
-      - name: Build the site, stamped with this commit
+      # The site's own database, for the translation-mistake reports (#855):
+      # found by name or created in Asia Pacific, and migrated before the
+      # site, as the sync Worker's is.
+      - name: Find the site's reports D1 database, creating it in Asia Pacific if it does not exist yet
+        id: reports-d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id="$(node scripts/ensure-d1.ts yawelo-idle-reports-dev apac)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Apply the site's D1 migrations (before the site, so new code never meets an old schema)
+        working-directory: apps/site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+          REPORTS_D1_ID: ${{ steps.reports-d1.outputs.id }}
+        run: npx --no cf d1 migrations apply "$REPORTS_D1_ID" --mode dev --dir migrations
+      # The build writes the config the prebuilt deploy sends, so it is the
+      # build that binds the reports database to the id just looked up.
+      - name: Build the site, stamped with this commit, bound to its reports database
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
+          REPORTS_D1_ID: ${{ steps.reports-d1.outputs.id }}
         run: npm run build --workspace @yawelo-idle/site
       # The site's secrets reach the Worker from the dev environment's
       # secrets, uploaded with the version itself, so no one types one into
@@ -285,6 +306,14 @@ jobs:
           DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
           DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
         run: node scripts/smoke-saves.ts
+      # Pairing a second device by its 6-digit code on the sync Worker just
+      # deployed (#1529, for #170): a code asked for, a wrong one refused, the
+      # right one claimed for the same player and save key, then refused.
+      - name: Smoke pairing by code on dev (ask, refuse a wrong code, claim, refuse a second claim)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-pairing.ts
 
   # The live roadmap's health, from the first check the deployed site Worker
   # made (#708). The site reads the board every 10 minutes, so this waits up
@@ -415,7 +444,15 @@ jobs:
         # in run 52168889572: 50 s, under it. On develop 857c0536 in run
         # 52171754390: 58 s (174 s three times over, still 3 minutes).
         # On develop 9efbf046 in run 52181784490: 53 s, under it.
-        timeout-minutes: 3
+        # After #130 AC6 and #1533 grew the journey (#1545), develop cfbc4dbb
+        # in run 52740288670 was cut off at 180 s with 47 of 56 tests run:
+        # at least 540 s three times over, so 9 minutes. With 9 minutes, on
+        # 1545-web-suite-limits 34f7ca65 in run 52745329179: 163 s, all 56
+        # passed, 489 s three times over, under it. The first three develop
+        # deploys with it: 163 s on 343a3c0e (run 52751492886), 204 s on
+        # ffbfd155 (run 52755528759), 210 s on aa05bdfc (run 52765942211):
+        # 630 s three times over, so 11 minutes.
+        timeout-minutes: 11
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev
@@ -515,9 +552,10 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Drive the roadmap page on dev (every supported target, through the site's dev door)
         id: suite
-        # A first limit, until its first run is measured (#476): then at
-        # least 3 times its slowest run.
-        timeout-minutes: 3
+        # At least 3 times its slowest run (#476, #1507): the slowest full
+        # run measured, all 80 tests, took 191 s in run 52569857393
+        # (2026-12-29); 10 minutes is 3.1 times that.
+        timeout-minutes: 10
         env:
           SITE_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:site:dev

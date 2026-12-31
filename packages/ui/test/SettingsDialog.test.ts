@@ -244,3 +244,67 @@ describe('the game language in Settings (#127 AC1)', () => {
     expect(onlanguage.mock.calls).toEqual([['id']]);
   });
 });
+
+describe('the Motion row in Settings (#144 AC2, AC4, AC5)', () => {
+  /** The motion group: the fieldset whose radios are named `motion`. */
+  const motionGroup = (root: HTMLElement) =>
+    root.querySelector('input[name="motion"]')?.closest('fieldset');
+
+  it.each([
+    ['en', 'Motion', 'How much the game moves and animates.'],
+    ['id', 'Gerakan', 'Seberapa banyak gerakan dan animasi dalam game.'],
+  ] as const)(
+    'labels the motion choice and describes it (%s, AC5)',
+    (locale, label, help) => {
+      const { root } = view(locale);
+      const group = motionGroup(root);
+      expect(group?.querySelector('legend')?.textContent.trim()).toBe(label);
+      expect(
+        textOf(root, group?.getAttribute('aria-describedby') ?? null),
+      ).toBe(help);
+    },
+  );
+
+  it.each([
+    ['en', 'system', 'Same as this device'],
+    ['en', 'reduce', 'Less motion'],
+    ['en', 'full', 'Full motion'],
+    ['id', 'system', 'Sama seperti perangkat ini'],
+    ['id', 'reduce', 'Kurangi gerakan'],
+    ['id', 'full', 'Gerakan penuh'],
+  ] as const)('names the %s %s choice “%s” (AC5)', (locale, value, label) => {
+    const { root } = view(locale);
+    expect(
+      root
+        .querySelector(`input[name="motion"][value="${value}"]`)
+        ?.closest('label')
+        ?.textContent.trim(),
+    ).toBe(label);
+  });
+
+  it('starts on the device’s own setting, the default (AC2)', () => {
+    const { root } = view();
+    expect(radio(root, 'system')?.checked).toBe(true);
+    expect(radio(root, 'reduce')?.checked).toBe(false);
+    expect(radio(root, 'full')?.checked).toBe(false);
+  });
+
+  it('starts on the motion the store holds', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    await settings.setMotion('full');
+    const { root } = view('en', settings);
+    expect(radio(root, 'full')?.checked).toBe(true);
+    expect(radio(root, 'system')?.checked).toBe(false);
+  });
+
+  it('applies a picked motion at once, through the store (AC4)', () => {
+    const { root, settings } = view();
+    const seen: string[] = [];
+    settings.subscribeMotion((motion) => seen.push(motion));
+    radio(root, 'reduce')?.click();
+    flushSync();
+    expect(seen.at(-1)).toBe('reduce');
+    expect(radio(root, 'reduce')?.checked).toBe(true);
+    expect(radio(root, 'system')?.checked).toBe(false);
+  });
+});

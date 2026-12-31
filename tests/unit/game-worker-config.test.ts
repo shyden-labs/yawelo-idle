@@ -14,6 +14,12 @@ describe('the game Worker’s cf config (#1238)', () => {
         // Reached only through the site's GAME binding (#332, #395).
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         // So every response carries the policy, files included (#123).
         assets: { runWorkerFirst: true },
         env: {

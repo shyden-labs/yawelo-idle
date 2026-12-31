@@ -103,6 +103,8 @@ const GLOBALS = [
   'document',
   'performance',
   'crypto',
+  // Temporal.Now reads the clock; core gets the esnext.temporal lib for ts-fsrs's types (#1471).
+  'Temporal',
 ];
 
 const BANNED: [string, string][] = [

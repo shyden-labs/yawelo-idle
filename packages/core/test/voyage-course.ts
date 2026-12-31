@@ -43,6 +43,7 @@ export function card(r: number): CultureCard {
     setId: `s${String(r)}`,
     tags: ['food'],
     bonus: 0.05,
+    scope: { kind: 'region' },
     phrasePack: [{ id: `c${String(r)}p`, tags: ['food'], cefr: 'A1' as const }],
   };
 }
@@ -52,6 +53,7 @@ export function region(r: number): Region {
     id: `r${String(r)}`,
     destinations: [0, 1, 2, 3].map((d) => destination(r, d)),
     encounters: [encounter(r)],
+    country: 'zz',
     cardSets: [{ id: `s${String(r)}`, bonus: 0.1 }],
     cultureCards: [card(r)],
     // A node on a root no word has: owning it changes no rate (#32).

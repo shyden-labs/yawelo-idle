@@ -88,7 +88,9 @@ jobs:
       # stayed suspended after a real click, with no warning (run on
       # cc3089dc). With this PulseAudio server and its silent null sink it
       # runs, as Chromium, WebKit and Edge do (run 52105022723 on ca42d070).
-      # Its packages ride in the apt cache above.
+      # Its packages ride in the apt cache above, whose key names both its
+      # version and Edge's (#1498): keyed on Edge alone, the entry saved
+      # before this step existed held none of them and was never saved again.
       - name: Start an audio server with a silent output (PulseAudio null sink)
         timeout-minutes: 4
         run: |
@@ -104,14 +106,17 @@ jobs:
           test -n "$version"
           find /var/cache/apt/edge-debs -name 'microsoft-edge-stable_*.deb' ! -name "microsoft-edge-stable_${version}_*" -delete
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          audio=$(dpkg-query -W -f='${Version}' pulseaudio)
+          test -n "$audio"
+          echo "key=msedge-apt-${version}-pulseaudio-${audio}" >> "$GITHUB_OUTPUT"
       - name: Save the Edge download for later runs
-        if: ${{ steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}
+        if: ${{ steps.edge-cache.outputs.cache-matched-key != steps.edge.outputs.key }}
         uses: actions/cache/save@v6.1.0
         with:
           path: |
             /var/cache/apt/edge-debs
             /var/lib/apt/lists
-          key: msedge-apt-${{ steps.edge.outputs.version }}
+          key: ${{ steps.edge.outputs.key }}
       # Each suite: one measured limit, at least 3 times its slowest run
       # (#476), and none inside it. Engines with 8 spec files (4 on PR #1054,
       # 27 and 32 s; #1438): on develop, deploy-dev runs 52125012982,
@@ -142,8 +147,11 @@ jobs:
       # On develop 500149b7 (run 52168889572): 62 s, 186 s three times over,
       # so 4 minutes. On develop 857c0536 (run 52171754390): 47 s, under it.
       # On develop 9efbf046 (run 52181784490): 55 s, under it.
+      # After #130 AC6 and #1533 grew the game's journey (#1545): 164 s on
+      # be955881 (run 52740605912), 161 s on de2bb40d (run 52740317023), 162 s
+      # on 32c17325 (run 52734508565): 492 s three times over, so 9 minutes.
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
-        timeout-minutes: 4
+        timeout-minutes: 9
         id: web
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it
@@ -156,10 +164,12 @@ jobs:
           path: test-results/
           retention-days: 14
           if-no-files-found: error
-      # #425 AC8: 18 s on PR #1172's first green run (46261159854); 1 minute
-      # is over 3 times it (#476).
+      # #425 AC8: 18 s on PR #1172's first green run (46261159854). By
+      # 2026-12-29 it took 30 s to 49 s over 26 green pull-request runs, the
+      # slowest 49 s (52426244801), 47 s (52486224105) and 47 s (52489686191),
+      # so 3 minutes is over 3 times the slowest (#476, #1502).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
-        timeout-minutes: 1
+        timeout-minutes: 3
         run: npm run test:prod-site
       # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
       # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the

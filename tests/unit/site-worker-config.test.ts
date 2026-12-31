@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import config from '../../apps/site/cloudflare.config';
 
 /** The site's Workers' `cf` config (#1238), read as `cf build --mode <mode>` reads it. */
@@ -19,7 +19,7 @@ const DEV = {
   observability: {
     enabled: true,
     redactQueryString: true,
-    logs: { enabled: true, invocationLogs: true },
+    logs: { enabled: true, invocationLogs: false },
   },
   // The Worker runs before any file, so private pages stay private (#589).
   assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
@@ -44,15 +44,25 @@ const DEV = {
     DOOR_SECRET: { type: 'secret' },
     ROADMAP_WEBHOOK_SECRET: { type: 'secret' },
     ROADMAP_APP_KEY: { type: 'secret' },
+    // The translation-mistake reports (#855), bound by name alone; the
+    // deploy adds the id it looked up, as the sync Worker's (#391).
+    REPORTS: { type: 'd1', name: 'yawelo-idle-reports-dev' },
   },
 };
+
+/** An id the deploy could look up; any 32 hex digits. */
+const REPORTS_ID = '0123456789abcdef0123456789abcdef';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('the site Worker’s cf config (#1238)', () => {
   it('deploys dev with exactly these settings, and nothing on a schedule (#1074)', () => {
     expect(resolve('dev')).toEqual({ worker: DEV });
   });
 
-  it('builds the roadmap’s test Worker as dev but for its name, its entry point and the fake GitHub’s address', () => {
+  it('builds the roadmap’s test Worker as dev but for its name and its entry point', () => {
     const name = 'yawelo-idle-site-roadmap-test';
     expect(resolve('roadmap-test')).toEqual({
       worker: {
@@ -62,9 +72,16 @@ describe('the site Worker’s cf config (#1238)', () => {
         env: {
           ...DEV.env,
           ROADMAP: { ...DEV.env.ROADMAP, worker: name },
-          TEST_FAKE_GITHUB: text(''),
         },
       },
+    });
+  });
+
+  it('binds the reports database by id when the deploy names it (#855)', () => {
+    vi.stubEnv('REPORTS_D1_ID', REPORTS_ID);
+    expect(resolve('dev').worker.env).toEqual({
+      ...DEV.env,
+      REPORTS: { type: 'd1', name: 'yawelo-idle-reports-dev', id: REPORTS_ID },
     });
   });
 
@@ -82,6 +99,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         domains: ['yaweloidle.com'],
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1531, as #1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: { notFoundHandling: '404-page' },
       },
     });
@@ -95,6 +118,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         entrypoint: 'worker/holding.ts',
         workersDev: true,
         previewUrls: false,
+        // Errors kept without a log per request (#1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: { runWorkerFirst: true, notFoundHandling: '404-page' },
         env: {
           ASSETS: { type: 'assets' },
@@ -117,6 +146,12 @@ describe('the site Worker’s cf config (#1238)', () => {
         domains: ['yaweloidle.com'],
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1531, as #1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         assets: {
           runWorkerFirst: [
             '/roadmap',

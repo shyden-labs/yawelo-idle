@@ -50,6 +50,8 @@ const HOST_GLOBALS = [
   'document',
   'performance',
   'crypto',
+  // Temporal.Now reads the clock: core has the esnext.temporal lib only for ts-fsrs's types (#1471).
+  'Temporal',
 ];
 const DECIMAL_MEMBER = `/^(${DECIMAL_BANNED.join('|')})$/`;
 
