@@ -1,4 +1,3 @@
-import { connect } from 'node:net';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { FIXTURE_REPO } from '../../../../packages/progress/test/board-fixture';
 import { FAKE_BOARD_ID } from '../github-fake/contract';
@@ -45,46 +44,21 @@ const HOOK_HEADERS = {
 };
 
 /**
- * Raw HTTP/1.1: a POST to /hooks/github declaring `length` and sending
- * `sent` bytes of body after the headers. The first status code that comes
- * back, or why none came within 5 s. A reset after that status is not read:
- * a server may close as soon as it has answered (#1107).
+ * A POST to /hooks/github declaring `length` and sending `sent` bytes of
+ * body, its status as text. Under Cloudflare's plugin (#1476) it reaches the
+ * Worker's own `fetch`, with no HTTP parser in front: the Worker must refuse
+ * a bad length itself (#1107).
  */
 async function statusOfRawPost(
   length: number | string,
   sent: number,
 ): Promise<string> {
-  const { url } = await world.server.listen();
-  return new Promise((resolve) => {
-    const socket = connect(Number(url.port), url.hostname);
-    const done = (outcome: string) => {
-      clearTimeout(timer);
-      socket.destroy();
-      resolve(outcome);
-    };
-    const timer = setTimeout(() => {
-      done('no answer in 5 s');
-    }, 5000);
-    socket.on('connect', () => {
-      const lines = [
-        'POST /hooks/github HTTP/1.1',
-        `Host: ${new URL(HOST).host}`,
-        `Content-Length: ${String(length)}`,
-        ...Object.entries(HOOK_HEADERS).map(([k, v]) => `${k}: ${v}`),
-      ];
-      socket.write(`${lines.join('\r\n')}\r\n\r\n`);
-      if (sent > 0) socket.write(Buffer.alloc(sent, 'x'));
-    });
-    socket.once('data', (data: Buffer) => {
-      done(
-        /^HTTP\/1\.1 (\d{3})/.exec(data.toString('latin1'))?.[1] ??
-          'no status line',
-      );
-    });
-    socket.on('error', (error: NodeJS.ErrnoException) => {
-      done(`socket error ${error.code ?? error.message}`);
-    });
+  const response = await call('/hooks/github', {
+    method: 'POST',
+    headers: { ...HOOK_HEADERS, 'Content-Length': String(length) },
+    body: sent > 0 ? 'x'.repeat(sent) : null,
   });
+  return String(response.status);
 }
 
 async function deliver(event: string, payload: unknown, signature?: string) {
@@ -129,11 +103,8 @@ describe('/hooks/github', () => {
   // change stamped far ahead of the fixture is one no read can show yet.
   it('hands the delivery’s card and time to the roadmap, which counts a read behind it as late', async () => {
     const staleReads = async () =>
-      (
-        (await (await call('/api/roadmap/health')).json()) as {
-          staleReads: number;
-        }
-      ).staleReads;
+      (await (await call('/api/roadmap/health')).json<{ staleReads: number }>())
+        .staleReads;
     const before = await staleReads();
     const response = await deliver('issues', {
       action: 'edited',
@@ -218,7 +189,7 @@ describe('/api/roadmap*', () => {
     const response = await call('/api/roadmap.json');
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
-    const snapshot = (await response.json()) as { version: number };
+    const snapshot = await response.json<{ version: number }>();
     expect(snapshot.version).toBeGreaterThanOrEqual(1);
   });
 
@@ -245,9 +216,9 @@ describe('/api/roadmap*', () => {
   /** The snapshot's card for issue `number`, as the Worker serves it. */
   const servedItem = async (number: number) => {
     const response = await call('/api/roadmap.json');
-    const snapshot = (await response.json()) as {
+    const snapshot = await response.json<{
       items: { number: number }[];
-    };
+    }>();
     return snapshot.items.find((item) => item.number === number);
   };
 
@@ -300,10 +271,12 @@ describe('the roadmap pages carry the held snapshot (#1104)', () => {
   it.each(['/roadmap', '/id/roadmap'])(
     '%s carries the snapshot /api/roadmap.json serves, safe inside its script, and its no-script line says the map needs JavaScript',
     async (path) => {
-      const served = (await (await call('/api/roadmap.json')).json()) as {
+      const served = await (
+        await call('/api/roadmap.json')
+      ).json<{
         version: number;
         items: unknown;
-      };
+      }>();
       const page = await call(path);
       const html = await page.text();
       const carried = CARRIED.exec(html)?.[1];

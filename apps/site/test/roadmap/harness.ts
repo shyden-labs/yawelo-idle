@@ -1,29 +1,20 @@
-import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
-import type { TestServer } from '@cloudflare/test-server';
-import { bindings } from 'cf/config';
-import { createWorkerServer } from '../../../../tests/support/create-covered-server';
-import {
-  FIXTURE_REPO,
-  FIXTURE_TITLE,
-} from '../../../../packages/progress/test/board-fixture';
-import {
-  FAKE_APP_ID,
-  FAKE_BOARD_ID,
-  type FakeConfig,
-  type Seen,
-} from '../github-fake/contract';
+import { env, exports } from 'cloudflare:workers';
+import { inject } from 'vitest';
+import { type FakeConfig, type Seen } from '../github-fake/contract';
 import { fakeGitHub } from '../github-fake/fake-github';
-import { serveFake } from './github-server';
+import { useFakeGitHub } from '../roadmap-worker/test-worker';
 import { DOOR_SECRET_HEADER } from '../../../door/worker/door';
+import { DOOR_SECRET, WEBHOOK_SECRET } from './world-values';
 
 /**
- * One roadmap test file's world (#341), in Cloudflare's test server (#506):
- * the site Worker as its roadmap-test mode runs it (the real handler and
- * `Roadmap`, its GitHub requests forwarded to a fake GitHub in this process),
- * a stand-in game, and a fresh RSA key pair for the App, so no private key is
- * ever committed. Each file makes its own, so no state crosses files.
+ * One roadmap test file's world (#341), under Cloudflare's Vitest plugin
+ * (#1476): the site Worker as its roadmap-test mode runs it (the real handler
+ * and `Roadmap`), in this file's isolate, its GitHub requests sent to a fake
+ * GitHub here, and the App key pair the global setup made in Node, so no
+ * private key is ever committed. Each file runs in its own isolate, so no
+ * state crosses files. The Worker's bindings are the vitest project's
+ * (vitest.roadmap.config.ts).
  */
-const DOOR_SECRET = 'test-only-door-secret';
 
 /**
  * `init` as the door sends it: the dev origin requires its door (#1078), and
@@ -41,62 +32,54 @@ export function throughDoor<T extends { headers?: unknown }>(
     },
   };
 }
-const WEBHOOK_SECRET = 'test-webhook-secret';
 
 export type RoadmapWorld = ReturnType<typeof roadmapWorld>;
 
-/** `appKey: false` starts the Worker as a deploy whose key secret never arrived. */
+/** The site Worker's default export: Cloudflare's plugin binds the project's main module. */
+function defaultExport(): NonNullable<typeof exports.default> {
+  if (exports.default === undefined)
+    throw new Error('the roadmap project names no main Worker');
+  return exports.default;
+}
+
+/** The site Worker's `fetch`, called in this isolate as a request would reach it. */
+const site = {
+  fetch: (input: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
+    defaultExport().fetch(input, init),
+};
+
+/**
+ * `appKey: false` is a deploy whose key secret never arrived: that file runs
+ * in the vitest project whose Worker has no ROADMAP_APP_KEY, which this checks.
+ */
 export function roadmapWorld({ appKey = true }: { appKey?: boolean } = {}) {
-  const keys = generateKeyPairSync('rsa', {
-    modulusLength: 2048,
-    privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
-    publicKeyEncoding: { type: 'spki', format: 'pem' },
-  });
-  const pkcs8 = createPrivateKey(keys.privateKey).export({
-    type: 'pkcs8',
-    format: 'pem',
-  });
-  const github = fakeGitHub(keys.publicKey);
-  let server: TestServer | undefined;
-  let served: Awaited<ReturnType<typeof serveFake>> | undefined;
+  const pkcs1 = inject('appKeyPkcs1');
+  const github = fakeGitHub(inject('appKeySpki'));
 
   const control = (path: string, init?: RequestInit) =>
     github(new Request(`https://fake-github.test${path}`, init));
 
   return {
-    /** The server `start` started. */
-    get server(): TestServer {
-      if (server === undefined) throw new Error('the world is not started');
-      return server;
-    },
+    /** The site Worker, reached as a request reaches it. */
+    server: site,
     /** The App key as GitHub hands it out (PKCS#1 PEM), and in PKCS#8. */
-    appKey: { pkcs1: keys.privateKey, pkcs8 },
-    /** The fake GitHub itself, for tests of worker/github.ts run in Node. */
+    appKey: { pkcs1, pkcs8: inject('appKeyPkcs8') },
+    /** The fake GitHub itself, for tests of worker/github.ts. */
     github,
-    async start(): Promise<void> {
-      served = await serveFake(github);
-      server = createWorkerServer(
-        {
-          worker: 'apps/site@roadmap-test',
-          envOverrides: {
-            ROADMAP_APP_ID: bindings.text(FAKE_APP_ID),
-            ROADMAP_BOARD_ID: bindings.text(FAKE_BOARD_ID),
-            ROADMAP_BOARD_TITLE: bindings.text(FIXTURE_TITLE),
-            ROADMAP_REPO: bindings.text(FIXTURE_REPO),
-            TEST_FAKE_GITHUB: bindings.text(served.url),
-            DOOR_SECRET: bindings.text(DOOR_SECRET),
-            ROADMAP_WEBHOOK_SECRET: bindings.text(WEBHOOK_SECRET),
-            ...(appKey && { ROADMAP_APP_KEY: bindings.text(keys.privateKey) }),
-          },
-        },
-        // The real game Worker, the service the GAME binding names (#815).
-        { worker: 'apps/web@dev' },
-      );
-      await server.listen();
+    start(): Promise<void> {
+      const bound = (env as { ROADMAP_APP_KEY?: string }).ROADMAP_APP_KEY;
+      if (appKey && bound !== pkcs1)
+        throw new Error('the Worker is not bound to the provided App key');
+      if (!appKey && bound !== undefined)
+        throw new Error(
+          'an appKey: false world runs in the project without ROADMAP_APP_KEY',
+        );
+      useFakeGitHub(github);
+      return Promise.resolve();
     },
-    async stop(): Promise<void> {
-      await server?.close();
-      await served?.close();
+    stop(): Promise<void> {
+      useFakeGitHub(undefined);
+      return Promise.resolve();
     },
     // Arrow properties: test files take these out of the object.
     resetFake: async (): Promise<void> => {

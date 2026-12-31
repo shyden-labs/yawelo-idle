@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   progress,
@@ -98,11 +99,11 @@ const today = () => new Date().toISOString().slice(0, 10);
 const T0 = Date.now();
 
 let count = 0;
-const fresh = async (): Promise<RoadmapStub> => {
-  const env = await world.server
-    .getWorker()
-    .getEnv<{ ROADMAP: { getByName(name: string): RoadmapStub } }>();
-  return env.ROADMAP.getByName(`roadmap-test-${String((count += 1))}`);
+const fresh = (): RoadmapStub => {
+  const bound = env as unknown as {
+    ROADMAP: { getByName(name: string): RoadmapStub };
+  };
+  return bound.ROADMAP.getByName(`roadmap-test-${String((count += 1))}`);
 };
 
 /**
@@ -114,7 +115,7 @@ async function inRoadmap<T>(
   body: (roadmap: Calls, clock: { at: number }) => Promise<T>,
   stub?: RoadmapStub,
 ): Promise<T> {
-  const target = stub ?? (await fresh());
+  const target = stub ?? fresh();
   const clock = { at: T0 };
   const at =
     <K extends keyof Calls>(method: K) =>
@@ -950,7 +951,7 @@ describe('reading on visit (#1074)', () => {
   // A deploy's first visit reads with the new code, so dev verify judges a
   // check the deployed code made (#708), with no cron to make one.
   it('reads on a visit when the last good read was made by another version of the Worker', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const before = await boardReads();
     await stub.setVersion('the next deploy');
@@ -968,7 +969,7 @@ describe('reading on visit (#1074)', () => {
   // A ticket moved seconds after a deploy: the webhook's read by the new
   // version is no check, so the first visit still makes one (#1279).
   it('checks on the first visit after a deploy, even when a webhook was read first', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     await stub.setVersion('the next deploy');
     const before = await boardReads();
@@ -1164,12 +1165,12 @@ describe('the live socket', () => {
   }
 
   it('answers a ping with a pong, whether or not the board has been read', async () => {
-    const socket = await open(await fresh());
+    const socket = await open(fresh());
     await socket.ping();
   });
 
   it('sends the snapshot on connect, then each new version', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const socket = await open(stub);
     expect((await socket.next()).version).toBe(1);
@@ -1179,7 +1180,7 @@ describe('the live socket', () => {
   });
 
   it('sends the board marked stale when a visit starts a read, then the fresh board when it lands (#1074)', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const socket = await open(stub);
     expect(await socket.next()).toMatchObject({ version: 1, stale: false });
@@ -1198,7 +1199,7 @@ describe('the live socket', () => {
   });
 
   it('sends the board no longer stale when the visit’s read finds it unchanged (#1074)', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const socket = await open(stub);
     await socket.next();
@@ -1212,7 +1213,7 @@ describe('the live socket', () => {
   });
 
   it('sends the board marked failed when the visit’s read fails (#1074)', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const socket = await open(stub);
     await socket.next();
@@ -1234,7 +1235,7 @@ describe('the live socket', () => {
   });
 
   it('starts a read when a socket opens on a board last read over 10 minutes ago (#1074)', async () => {
-    const stub = await fresh();
+    const stub = fresh();
     await inRoadmap((r) => r.check(), stub);
     const before = await boardReads();
     await stub.setClock(T0 + 601_000);
@@ -1246,9 +1247,7 @@ describe('the live socket', () => {
   });
 
   it('refuses a request that is not a WebSocket upgrade', async () => {
-    const response = await (
-      await fresh()
-    ).fetch('https://roadmap/api/roadmap/live');
+    const response = await fresh().fetch('https://roadmap/api/roadmap/live');
     expect(response.status).toBe(426);
   });
 });

@@ -18,9 +18,9 @@ import {
 
 /**
  * A stand-in for api.github.com in the site Worker's roadmap tests (#341):
- * served on a loopback port (test/roadmap/github-server.ts) that the test
- * Worker forwards every api.github.com `fetch` to, so nothing reaches GitHub,
- * or called directly as `fetch` by tests that run worker/github.ts in Node.
+ * the test Worker sends every api.github.com `fetch` to it
+ * (`useFakeGitHub`, test/roadmap-worker/test-worker.ts), so nothing reaches
+ * GitHub, and tests of worker/github.ts call it directly as `fetch`.
  * It holds the Worker to what
  * GitHub itself checks: an RS256 JWT verified with the App's public key
  * (`iat`, `exp` within ten minutes, `iss` the App id), a User-Agent on every

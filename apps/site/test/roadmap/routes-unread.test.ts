@@ -67,7 +67,7 @@ it('reports the failed read’s error text on the dev health report, as the priv
     throughDoor(),
   );
   expect(response.status).toBe(200);
-  const body = (await response.clone().json()) as { readError: unknown };
+  const body = await response.clone().json<{ readError: unknown }>();
   expect(body.readError).toBe('GitHub refused POST /graphql: HTTP 502');
   expect(
     await privateJudge.judged('/api/roadmap/health', 'get', response),

@@ -4,9 +4,10 @@
  * changes no deploy has. Its config is the site's `roadmap-test` mode, held
  * equal to dev's by tests/unit/site-worker-config.test.ts.
  *
- * - Every `fetch` to api.github.com goes to the fake GitHub the test file runs
- *   in Node (`TEST_FAKE_GITHUB`, its address), carrying the address it was
- *   meant for, so nothing reaches GitHub and the fake judges what GitHub would.
+ * - Every `fetch` to api.github.com goes to the fake GitHub the test file
+ *   set with `useFakeGitHub` (#1476): under Cloudflare's Vitest plugin the
+ *   tests and this Worker share one isolate, so nothing reaches GitHub and the
+ *   fake judges what GitHub would. With no fake set, the fetch throws.
  * - `Roadmap.now()` reads a clock a test sets (`setClock`), kept in the
  *   object's own storage so an eviction cannot reset it; unset, it is the
  *   real clock. `settled()` waits for a read a visit started (#1074).
@@ -14,25 +15,26 @@
  * - `verifySignature` is callable over RPC, so its tests run it where it
  *   runs: `crypto.subtle.timingSafeEqual` is workerd's, not Node's.
  */
-import { env, WorkerEntrypoint } from 'cloudflare:workers';
+import { WorkerEntrypoint } from 'cloudflare:workers';
 import site, { Roadmap as SiteRoadmap } from '../../worker/index';
 import { verifySignature } from '../../worker/webhook';
-import { MEANT_FOR } from '../github-fake/contract';
+
+type FakeGitHub = (request: Request) => Promise<Response>;
+let fakeGitHub: FakeGitHub | undefined;
+
+/** Sends every api.github.com `fetch` to `fake`; `undefined` lets none out. */
+export function useFakeGitHub(fake: FakeGitHub | undefined): void {
+  fakeGitHub = fake;
+}
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const request = new Request(input, init);
-  const meant = new URL(request.url);
-  if (meant.hostname !== 'api.github.com') return realFetch(request);
-  const fake = (env as { TEST_FAKE_GITHUB?: string }).TEST_FAKE_GITHUB;
-  if (fake === undefined)
-    throw new Error('TEST_FAKE_GITHUB is not set: no request may reach GitHub');
-  const forwarded = new Request(
-    new URL(`${meant.pathname}${meant.search}`, fake),
-    request,
-  );
-  forwarded.headers.set(MEANT_FOR, request.url);
-  return realFetch(forwarded);
+  if (new URL(request.url).hostname !== 'api.github.com')
+    return realFetch(request);
+  if (fakeGitHub === undefined)
+    throw new Error('no fake GitHub is set: no request may reach GitHub');
+  return fakeGitHub(request);
 };
 
 const CLOCK = 'test-clock';

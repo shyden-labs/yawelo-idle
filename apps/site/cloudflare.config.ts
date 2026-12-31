@@ -163,9 +163,6 @@ export default defineConfig(({ mode }) => {
         DOOR_SECRET: bindings.secret(),
         ROADMAP_WEBHOOK_SECRET: bindings.secret(),
         ROADMAP_APP_KEY: bindings.secret(),
-        ...(mode === 'roadmap-test' && {
-          TEST_FAKE_GITHUB: bindings.text(''),
-        }),
       },
     },
   };
