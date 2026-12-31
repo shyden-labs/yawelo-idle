@@ -28,6 +28,7 @@ const TSCONFIGS = [
   'apps/door/tsconfig.node.json',
   'apps/door/tsconfig.worker.json',
   'apps/door/worker/tsconfig.json',
+  'apps/site/test/reports/tsconfig.json',
   'apps/site/test/roadmap-worker/tsconfig.json',
   'apps/site/test/roadmap/tsconfig.json',
   'apps/site/tsconfig.json',

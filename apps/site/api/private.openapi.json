@@ -3,7 +3,7 @@
   "info": {
     "title": "Yawelo Idle private operations API",
     "version": "1.0.0",
-    "summary": "The roadmap's health report and the GitHub webhook, for the operator only.",
+    "summary": "The roadmap's health report, the GitHub webhook and the translation reports, for the operator only.",
     "description": "Private. Served on the development site only, behind its door; the public site answers 404 for the health report and serves no copy of this page or spec. The webhook is called by GitHub alone and refuses any delivery not signed with the webhook secret, so trying it here shows its 401.",
     "license": {
       "name": "Apache-2.0",
@@ -116,6 +116,200 @@
           },
           "413": {
             "description": "The body is over 1 MiB (1,048,576 bytes)."
+          }
+        }
+      }
+    },
+    "/api/report": {
+      "post": {
+        "operationId": "postReport",
+        "summary": "Report a translation mistake",
+        "description": "The form on each translated page posts here. Same origin only: the Origin header must be the site's own, the body form encoded and at most 65,536 bytes. Fields: locale and page (from fixed lists), quote (required, 1 to 1000 characters, text the page shows in that locale), suggestion and note (optional, up to 1000 each) and the honeypot website (filled means sent, nothing stored). With Accept: application/json the outcome comes back as JSON; otherwise the browser is sent back to the page, the outcome in the fragment.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["locale", "page", "quote"],
+                "properties": {
+                  "locale": {
+                    "type": "string"
+                  },
+                  "page": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "suggestion": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "The honeypot: left empty by people."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The report was stored (or the honeypot was filled).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSent"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "A form post, sent back to its page; the fragment names the outcome.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^/[^#]*#report-[a-z-]+-[A-Za-z]+-(sent|rejected|not-found|failed|form-full|connection-full)$"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown locale or page, or a field that is empty, too long or holds control characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRejected"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "const": "rejected"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The Origin header is missing or not the site's own."
+          },
+          "405": {
+            "description": "Any method but POST is refused.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 65,536 bytes."
+          },
+          "415": {
+            "description": "The body is not application/x-www-form-urlencoded."
+          },
+          "422": {
+            "description": "The quote is not text this page shows in that locale.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportNotFound"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The day's reports, or this connection's, are used up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportFull"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The report could not be stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportFailed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report/health": {
+      "get": {
+        "operationId": "getReportHealth",
+        "summary": "Whether reports can be stored",
+        "description": "Checks the database binding, the limit settings and both tables' columns against the migration, without writing. The reason for a failure goes to the log, not the answer.",
+        "responses": {
+          "200": {
+            "description": "Reports can be stored.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportHealth"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reports cannot be stored.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportHealth"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Any method but GET is refused.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET"
+                }
+              }
+            }
           }
         }
       }
@@ -264,6 +458,72 @@
             "type": "integer",
             "minimum": 0,
             "description": "Issues from another repository."
+          }
+        }
+      },
+      "ReportHealth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "True when the database binding, the limit settings and both tables match the migration."
+          }
+        }
+      },
+      "ReportSent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["sent"]
+          }
+        }
+      },
+      "ReportRejected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["rejected"]
+          }
+        }
+      },
+      "ReportNotFound": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["not-found"]
+          }
+        }
+      },
+      "ReportFull": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["form-full", "connection-full"]
+          }
+        }
+      },
+      "ReportFailed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["failed"]
           }
         }
       }

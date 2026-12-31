@@ -40,7 +40,9 @@ const ON = [
  * `@cloudflare/config`'s published declarations name Workers types they do
  * not import (63 errors, measured 2026-12-31), in every project that loads
  * a `cloudflare.config.ts`: upstream, #1477. apps/site's Astro project keeps
- * the skip Astro's own preset ships (Shyden's Q18 ruling on #1471).
+ * the skip Astro's own preset ships (Shyden's Q18 ruling on #1471). The
+ * report tables' Node harness (#855) declares Node's web globals beside the
+ * Workers' ones (94 duplicate declarations) until #1471 AC4.
  */
 const SKIPS_LIBRARY_CHECKS: Readonly<Record<string, string>> = {
   'tsconfig.node.json': '#1477: @cloudflare/config declarations',
@@ -49,6 +51,8 @@ const SKIPS_LIBRARY_CHECKS: Readonly<Record<string, string>> = {
     '#1477: @cloudflare/config declarations',
   'apps/web/tsconfig.app.json': '#1477: @cloudflare/config declarations',
   'apps/site/tsconfig.json': "Q18 on #1471: Astro's own preset",
+  'apps/site/test/reports/tsconfig.json':
+    "#1471 AC4: the report tables' Node harness, as roadmap's, until it moves to Cloudflare's runner",
 };
 
 function effectiveOptions(file: string): ts.CompilerOptions {
