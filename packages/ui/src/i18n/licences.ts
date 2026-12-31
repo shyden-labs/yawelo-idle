@@ -56,5 +56,6 @@ export const licences: Readonly<
   'tab.culture': ORIGINAL,
   'tab.goal': ORIGINAL,
   'play.packFailed': ORIGINAL,
+  'settings.openFailed': ORIGINAL,
   'play.tryAgain': ORIGINAL,
 };

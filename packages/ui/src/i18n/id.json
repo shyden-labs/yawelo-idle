@@ -43,5 +43,6 @@
   "tab.culture": "Budaya",
   "tab.goal": "Berlayar",
   "play.packFailed": "Kursus tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.",
-  "play.tryAgain": "Coba lagi"
+  "play.tryAgain": "Coba lagi",
+  "settings.openFailed": "Pengaturan tidak dapat dibuka. Periksa koneksi Anda dan coba lagi."
 }

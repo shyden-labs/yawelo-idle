@@ -31,6 +31,8 @@ export const batches: Readonly<Record<string, { readonly at: string }>> = {
   '#130': { at: '2026-12-29T14:51:00Z' },
   /** The play screen's failed-download message (docs/translations/2026-12-30-pack-failed-id.md). */
   '#1510': { at: '2026-12-29T18:13:53Z' },
+  /** The Settings button's failed-download message (docs/translations/2026-12-31-settings-offline-id.md). */
+  '#1536': { at: '2026-12-31T12:52:34Z' },
 };
 
 /** One review.json entry: a string's evidence and the batch it was checked in. */
