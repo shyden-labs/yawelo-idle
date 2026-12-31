@@ -6,9 +6,9 @@
   // mistypes the Worker's code (#827: svelte-check diagnoses imported files).
   "extends": "../../worker/tsconfig.json",
   "compilerOptions": {
-    // Node's web globals clash with the Workers' ones (95 duplicate library
-    // declarations) until #1476 moves these tests to Cloudflare's runner.
-    "skipLibCheck": true,
+    // The Worker's library, plus the disposable symbols the plugin's test
+    // types name (Symbol.dispose, Symbol.asyncDispose).
+    "lib": ["ES2024", "esnext.disposable"],
     "erasableSyntaxOnly": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
