@@ -131,8 +131,10 @@
 
 <section class="voyage">
   {#if snapshot !== null}
-    {@const m = model(snapshot)}
-    {@const shown = m.spots.find((spot) => spot.stage.milestone === open)}
+    {const m = $derived(model(snapshot))}
+    {const shown = $derived(
+      m.spots.find((spot) => spot.stage.milestone === open),
+    )}
     <div class="sea" data-voyage role="group" aria-label={words.label}>
       <div class="chart">
         <Shape shape={m.picture} />

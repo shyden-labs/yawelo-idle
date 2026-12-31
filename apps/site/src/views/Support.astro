@@ -5,8 +5,9 @@
  * (Shyden, 2026-11-22). The page names ShyDesk's host by a placeholder the
  * site Worker replaces for its environment (worker/support.ts), with the
  * page's security policy. The piece's colours are set on its element with
- * ShyDesk's --shydesk-* properties: the page's own CSS does not reach into
- * its shadow root.
+ * ShyDesk's --shydesk-* properties, in the Base layout's stylesheet
+ * (styles/base.css, #1249): the page's own CSS does not reach into its
+ * shadow root.
  */
 import Base from '../layouts/Base.astro';
 import { COPY } from '../copy';
@@ -41,38 +42,3 @@ const embed = `${SHYDESK_SENTINEL}/embed.js`;
     import '../support/page';
   </script>
 </Base>
-
-<style is:global>
-  :root {
-    color-scheme: dark;
-  }
-
-  body {
-    margin: 0 auto;
-    max-width: 42rem;
-    padding: 1rem;
-    background: #050816;
-    color: #f4f8ff;
-    font-family: system-ui, sans-serif;
-    line-height: 1.5;
-  }
-
-  a {
-    color: #7ff3cf;
-  }
-
-  shydesk-support {
-    display: block;
-    --shydesk-font: system-ui, sans-serif;
-    --shydesk-text: #f4f8ff;
-    --shydesk-background: #0c1838;
-    --shydesk-accent: #7ff3cf;
-    --shydesk-accent-text: #04201a;
-    --shydesk-border: #b7c4e0;
-    --shydesk-error: #ff9b9b;
-  }
-
-  [data-support-failed] {
-    color: #ff9b9b;
-  }
-</style>

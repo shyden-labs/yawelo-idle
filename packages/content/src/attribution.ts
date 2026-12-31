@@ -4,7 +4,7 @@
  */
 import {
   LICENCES,
-  LICENSED_KINDS,
+  CONTENT_KINDS,
   SOURCES,
   type CoursePack,
   type Licence,
@@ -44,7 +44,11 @@ const sourceIdOf = (source: string): string => source.split(':')[0] ?? '';
  * the registry never reaches it: the licence gate refuses the build (#102).
  */
 export function attributionOf(course: CoursePack): Attribution {
-  const items = LICENSED_KINDS.flatMap((kind) => course[kind]);
+  // Typed by hand: once story lines had their own fields (#115), TypeScript inferred `unknown` here.
+  const items: readonly {
+    readonly source: string;
+    readonly licence: string;
+  }[] = CONTENT_KINDS.flatMap((kind) => [...course[kind]]);
   const bySource = new Map<string, number>();
   const byLicence = new Map<string, number>();
   for (const item of items) {

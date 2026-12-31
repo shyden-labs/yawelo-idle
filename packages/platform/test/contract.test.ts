@@ -48,6 +48,21 @@ function nearMiss(): ContractSubject {
       entitlements: { regions: () => [2, 1] },
       share: { share: () => Promise.resolve(silent) },
       haptics: { pulse: () => silent },
+      audio: {
+        // Throws where the contract asks every call to return at once.
+        playSfx: () => {
+          throw new Error('no context');
+        },
+        playMusic: () => {
+          throw new Error('no context');
+        },
+        stopMusic: () => {
+          throw new Error('no context');
+        },
+        setVolume: () => {
+          throw new Error('no context');
+        },
+      },
       lifecycle: {
         // Forwards every event, changed or not, and never unsubscribes.
         onVisibility: (listener) => {
@@ -94,7 +109,20 @@ describe('the contract fails a platform whose every member is wrong, naming the 
   });
 });
 
-describe('the contract judges all seven members (#124 AC1)', () => {
+describe('the contract judges all eight members (#124 AC1, #290 AC1)', () => {
+  it('names audio as the eighth member', () => {
+    expect(PLATFORM_MEMBERS).toEqual([
+      'storage',
+      'notifications',
+      'achievements',
+      'entitlements',
+      'share',
+      'haptics',
+      'lifecycle',
+      'audio',
+    ]);
+  });
+
   it('has at least one check for each member, in the spec’s order', () => {
     const judged = [...new Set(PLATFORM_CONTRACT.map(({ member }) => member))];
     expect(judged).toEqual([...PLATFORM_MEMBERS]);

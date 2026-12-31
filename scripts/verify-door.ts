@@ -10,7 +10,7 @@
  * The doors come from the door's own list (apps/door/worker/doors.ts), so a
  * new door is checked too. A DEV door forwarding a valid pass is checked by
  * every dev deploy's smoke, which reaches dev.yaweloidle.com with a machine
- * pass. Each door is asked once: a Worker deploy is live when wrangler
+ * pass. Each door is asked once: a Worker deploy is live when `cf`
  * returns, so nothing here waits.
  *
  *     node scripts/verify-door.ts

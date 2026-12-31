@@ -29,6 +29,15 @@ const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
     { container?: { image?: string; options?: string }; steps: Step[] }
   >;
 };
+/** The browsers job moved to its own reusable workflow (#1219). */
+const browsersWorkflow = parse(
+  readFileSync('.github/workflows/browsers.yml', 'utf8'),
+) as {
+  jobs: Record<
+    string,
+    { container?: { image?: string; options?: string }; steps: Step[] }
+  >;
+};
 
 describe('the cross-engine harness', () => {
   it('runs on every desktop browser (#883, #1003)', () => {
@@ -36,7 +45,7 @@ describe('the cross-engine harness', () => {
   });
 
   it('runs in CI’s browsers job, in the Playwright image, with Edge installed first (#44, #1003)', () => {
-    const job = ci.jobs['browsers'];
+    const job = browsersWorkflow.jobs['browsers'];
     expect(job?.container?.image ?? '', 'the job’s image').toBe(
       ci.jobs['build-and-test']?.container?.image,
     );

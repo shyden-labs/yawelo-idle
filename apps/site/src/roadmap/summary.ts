@@ -10,7 +10,7 @@ import {
   type PublicProgress,
 } from '@yawelo-idle/progress';
 
-export type Confidence = ReturnType<typeof confidence>;
+type Confidence = ReturnType<typeof confidence>;
 
 export interface Estimates {
   tickets: {

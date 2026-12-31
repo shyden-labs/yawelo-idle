@@ -100,7 +100,7 @@ describe('the production release (#621 AC4)', () => {
 
   it('runs the whole build-and-test suite on the released commit first', () => {
     expect(job('deploy-prod.yml', 'test').uses).toBe(
-      './.github/workflows/ci.yml',
+      '$/.github/workflows/ci.yml',
     );
     expect(job('deploy-prod.yml', 'deploy').needs).toBe('test');
   });
@@ -120,7 +120,7 @@ describe('the production release (#621 AC4)', () => {
         'Prove the production token reaches the production account alone',
       ),
     ).toBeLessThan(
-      names.indexOf('Build the holding page, stamped with this commit'),
+      names.indexOf('Build the production site, stamped with this commit'),
     );
     expect(
       step(
@@ -131,32 +131,79 @@ describe('the production release (#621 AC4)', () => {
     ).toBe('node scripts/token-reach.ts');
   });
 
-  it('builds the holding page stamped with the released commit', () => {
+  it('builds the production site stamped with the released commit (#426 AC1)', () => {
     const build = step(
       'deploy-prod.yml',
       'deploy',
-      'Build the holding page, stamped with this commit',
+      'Build the production site, stamped with this commit',
     );
-    expect(build.run).toBe(
-      'npm run build:holding --workspace @yawelo-idle/site',
-    );
+    // #425's build: the coming-soon pages, the roadmap and the holding
+    // page's public files, into dist-prod.
+    expect(build.run).toBe('npm run build:prod --workspace @yawelo-idle/site');
     expect(build.env).toEqual({ YAWELO_IDLE_COMMIT: '${{ github.sha }}' });
   });
 
-  it('deploys the holding config, named from the repository root, tagged with the commit so a rollback can find it', () => {
-    // From a subfolder of a workspace, npx runs wrangler at the workspace's
-    // root, which reads apps/site/wrangler.jsonc, the dev site, instead
-    // (measured 2026-10-16: deploy-dev run 38889757344 redeployed the dev site
-    // from apps/site/holding-dev). So no wrangler step runs from a subfolder.
+  it('writes the site secrets file from production environment secrets alone, after the build (#426 AC1)', () => {
+    const write = step(
+      'deploy-prod.yml',
+      'deploy',
+      "Write the site's secrets file",
+    );
+    expect(write.env).toEqual({
+      ROADMAP_WEBHOOK_SECRET: '${{ secrets.ROADMAP_WEBHOOK_SECRET }}',
+      ROADMAP_APP_KEY: '${{ secrets.ROADMAP_APP_KEY }}',
+    });
+    expect(write.id).toBe('site-secrets');
+    expect(write.run).toBe(
+      'path="$(node scripts/prod-secrets.ts)"\necho "path=$path" >> "$GITHUB_OUTPUT"\n',
+    );
+    const names = (job('deploy-prod.yml', 'deploy').steps ?? []).map(
+      (each) => each.name,
+    );
+    expect(names.indexOf("Write the site's secrets file")).toBeGreaterThan(
+      names.indexOf('Build the production site, stamped with this commit'),
+    );
+  });
+
+  it('deploys the production site Worker it built, with its secrets, tagged with the commit so a rollback can find it (#426 AC1)', () => {
     const deploy = step(
       'deploy-prod.yml',
       'deploy',
-      'Deploy the holding page, tagged with this commit',
+      'Deploy the production site, tagged with this commit',
     );
-    expect(deploy['working-directory']).toBeUndefined();
+    // cf reads the config of the folder it runs in (#1238): apps/site's
+    // cloudflare.config.ts, mode prod (#425).
+    expect(deploy['working-directory']).toBe('apps/site');
+    expect(deploy.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+      SECRETS_FILE: '${{ steps.site-secrets.outputs.path }}',
+    });
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/site/holding/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
+      'npx --no cf deploy --prebuilt --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
     );
+  });
+
+  it('no longer deploys the holding page alone (#426 AC1)', () => {
+    const runs = (job('deploy-prod.yml', 'deploy').steps ?? []).map(
+      (each) => each.run ?? '',
+    );
+    expect(runs.filter((run) => run.includes('--mode holding'))).toEqual([]);
+    expect(runs.filter((run) => run.includes('build:holding'))).toEqual([]);
+  });
+
+  it('checks the site Worker runs no cron its config does not declare (#1306, #426)', () => {
+    // The site now has code, so cf could leave an old cron on it.
+    const check = step(
+      'deploy-prod.yml',
+      'deploy',
+      'Check the site Worker runs no cron its config does not declare',
+    );
+    expect(check.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+    });
+    expect(check.run).toBe('node scripts/worker-schedules.ts yawelo-idle-site');
   });
 
   it('verifies the live page from outside after the deploy', () => {
@@ -186,15 +233,15 @@ describe('the production release (#621 AC4)', () => {
     );
   });
 
-  it('deploys the API reserve config, named from the repository root, tagged with the commit', () => {
+  it('builds and deploys the API reserve, tagged with the commit', () => {
     const deploy = step(
       'deploy-prod.yml',
       'deploy',
       'Deploy the API reserve, tagged with this commit',
     );
-    expect(deploy['working-directory']).toBeUndefined();
+    expect(deploy['working-directory']).toBe('apps/sync-worker');
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/sync-worker/reserve/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
+      'npx --no cf deploy --mode reserve --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"',
     );
   });
 
@@ -225,41 +272,75 @@ describe('the production rollback (#621 AC6)', () => {
     expect(environmentOf(rollback)).toBe('production');
   });
 
-  it('finds the version by its commit tag, from the repository root, passing the commit through the environment', () => {
+  it('finds the version by its commit tag, passing the commit through the environment', () => {
     const find = step(
       'rollback-prod.yml',
       'rollback',
       'Find the version tagged with that commit',
     );
-    expect(find['working-directory']).toBeUndefined();
     expect(find.env?.['COMMIT']).toBe('${{ inputs.commit }}');
     expect(find.run).toContain(
-      'npx --no wrangler versions list --config apps/site/holding/wrangler.jsonc --json > "$RUNNER_TEMP/versions.json"',
+      'npx --no cf workers versions list --worker yawelo-idle-site --per-page 100 > "$RUNNER_TEMP/versions.json"',
     );
     expect(find.run).toContain(
       'node scripts/prod-version.ts "$RUNNER_TEMP/versions.json" "$COMMIT"',
     );
   });
 
-  it('rolls back the holding Worker, named from the repository root', () => {
+  it('sends all of production’s traffic to that version, a changed secret not stopping it', () => {
     const roll = step(
       'rollback-prod.yml',
       'rollback',
       'Roll production back to it',
     );
-    expect(roll['working-directory']).toBeUndefined();
     expect(roll.run).toBe(
-      'npx --no wrangler rollback "$VERSION" --config apps/site/holding/wrangler.jsonc --message "rollback to $COMMIT" --yes',
+      [
+        'body="$(jq -nc --arg version "$VERSION" --arg message "rollback to $COMMIT" \'{strategy: "percentage", versions: [{version_id: $version, percentage: 100}], annotations: {"workers/message": $message}}\')"',
+        'npx --no cf workers deployments create --worker yawelo-idle-site --bypass-deployment-checks --body "$body" > "$RUNNER_TEMP/deployment.json"',
+        // The answer names the author's email, and the log is public.
+        `jq '{id, strategy, versions}' "$RUNNER_TEMP/deployment.json"`,
+        '',
+      ].join('\n'),
     );
   });
 
-  it('builds the page of the commit it returned to, for the verify to compare with', () => {
+  it('refuses a version from before the roadmap’s Durable Object, before moving any traffic (#426 AC2)', () => {
+    const refuse = step(
+      'rollback-prod.yml',
+      'rollback',
+      'Refuse a version from before the roadmap’s Durable Object',
+    );
+    expect(refuse.env?.['VERSION']).toBe('${{ steps.version.outputs.id }}');
+    expect(refuse.run).toBe(
+      [
+        'npx --no cf workers versions get "$VERSION" --worker yawelo-idle-site > "$RUNNER_TEMP/version.json"',
+        'node scripts/prod-version.ts --carries-roadmap "$RUNNER_TEMP/version.json"',
+        '',
+      ].join('\n'),
+    );
+    const names = (job('rollback-prod.yml', 'rollback').steps ?? []).map(
+      ({ name }) => name,
+    );
+    expect(
+      names.indexOf(
+        'Refuse a version from before the roadmap’s Durable Object',
+      ),
+    ).toBe(names.indexOf('Find the version tagged with that commit') + 1);
+    expect(names.indexOf('Roll production back to it')).toBe(
+      names.indexOf(
+        'Refuse a version from before the roadmap’s Durable Object',
+      ) + 1,
+    );
+  });
+
+  it('builds the production site of the commit it returned to, for the verify to compare with (#426)', () => {
     const build = step(
       'rollback-prod.yml',
       'verify',
-      'Build the holding page that commit released',
+      'Build the production site that commit released',
     );
     expect(build.env).toEqual({ YAWELO_IDLE_COMMIT: '${{ inputs.commit }}' });
+    expect(build.run).toBe('npm run build:prod --workspace @yawelo-idle/site');
   });
 
   it('verifies production serves the commit it returned to', () => {
@@ -293,7 +374,8 @@ describe('the front door deploys with the release, after the site is verified (#
 
   it('deploys the door only after every site and API check, then checks the door', () => {
     const order = [
-      'Deploy the holding page, tagged with this commit',
+      'Deploy the production site, tagged with this commit',
+      'Check the site Worker runs no cron its config does not declare',
       'Deploy the API reserve, tagged with this commit',
       'Verify production serves this commit, its headers, 404 pages and the video',
       'Verify the API address is reserved, serving this commit',
@@ -327,17 +409,30 @@ describe('the front door deploys with the release, after the site is verified (#
     );
   });
 
-  it('deploys the door config, named from the repository root, with its secrets, tagged with the commit', () => {
+  it('builds and deploys the door with its secrets, tagged with the commit', () => {
     const deploy = step('deploy-prod.yml', 'deploy', 'Deploy the front door');
-    expect(deploy['working-directory']).toBeUndefined();
+    expect(deploy['working-directory']).toBe('apps/door');
     expect(deploy.env).toEqual({
       CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
       CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
       SECRETS_FILE: '${{ steps.door-secrets.outputs.path }}',
     });
     expect(deploy.run).toBe(
-      'npx --no wrangler deploy --config apps/door/wrangler.jsonc --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"',
+      'npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"',
     );
+  });
+
+  it('checks the door runs no cron its config does not declare (#1306)', () => {
+    const check = step(
+      'deploy-prod.yml',
+      'deploy',
+      'Check the front door runs no cron its config does not declare',
+    );
+    expect(check.env).toEqual({
+      CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+    });
+    expect(check.run).toBe('node scripts/worker-schedules.ts yawelo-idle-door');
   });
 
   it('checks the live door from outside, holding no secret', () => {

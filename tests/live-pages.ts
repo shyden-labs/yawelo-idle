@@ -26,7 +26,14 @@ const addresses = (html: string): string[] =>
 const stylesheets = (html: string): string[] =>
   [
     ...html.matchAll(/<link\b[^>]*\srel="stylesheet"[^>]*\shref="([^"]+)"/gi),
-  ].map(([, href]) => (href ?? '').replace(/^.*\//, '').replace(/\..*$/, ''));
+  ].map((match) =>
+    (match[1] ?? '')
+      .replace(/^.*\//, '')
+      .replace(/\..*$/, '')
+      // Astro 7.5 joins the component's scope hash to its name, and it
+      // differs between dev's build and live's (VoyageMap-b63f4237).
+      .replace(/-[0-9a-f]{8}$/, ''),
+  );
 
 export const missingFromDev = (live: string, dev: string): string[] => {
   const liveMain = mainOf(live);

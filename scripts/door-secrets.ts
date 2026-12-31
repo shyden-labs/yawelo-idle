@@ -4,7 +4,7 @@
  *     ORIGIN_DOMAIN=… DEV_DOOR_SECRET=… TEST_DOOR_SECRET=… DEV_PASS_KEYS=… \
  *       node scripts/door-secrets.ts
  *
- * deploy-prod.yml then runs `wrangler deploy --secrets-file <path>`, which
+ * deploy-prod.yml then runs `cf deploy --secrets-file <path>`, which
  * uploads them with the door itself (apps/door/worker/door.ts reads them).
  * Each is kept in one place, a `production` environment secret (SOURCES),
  * except DEV_PASS_KEYS (#1078): the sign-in's public keys, a `production`
@@ -22,7 +22,7 @@ const SOURCES = {
 } as const;
 
 export function writeDoorSecretsFile(
-  values: Partial<Record<keyof typeof SOURCES, string>>,
+  values: Partial<Record<keyof typeof SOURCES, string | undefined>>,
 ): string {
   return writeSecretsFileFrom('door-secrets', SOURCES, values);
 }

@@ -9,8 +9,8 @@ import { runOf } from './workflow-steps';
  * there at the step's 3-minute limit while the other 35 took 19–54 s. Shyden:
  * "we should cache these installs so we don't download every single time".
  * apt keeps its downloads in a folder that actions/cache holds between runs,
- * so a run downloads only what a newer Edge brings. A stall that still
- * happens names the download it was on. The workflow is read as parsed YAML,
+ * so a run downloads only what a newer Edge brings. A download that still
+ * stalls is named and tried again (#1250, tests/unit/try-download.test.ts). The workflow is read as parsed YAML,
  * so a comment naming a command cannot stand in for a step.
  */
 
@@ -25,7 +25,7 @@ interface Step {
   with?: Record<string, string>;
 }
 
-const ci = parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+const ci = parse(readFileSync('.github/workflows/browsers.yml', 'utf8')) as {
   jobs: Record<string, { steps: Step[] }>;
 };
 const steps = ci.jobs['browsers']?.steps ?? [];
@@ -37,13 +37,16 @@ const RESTORE = 'Restore the Edge download';
 const INSTALL = "Install Edge (Playwright's image lacks it)";
 const VERSION = 'Read the installed Edge version and drop older downloads';
 const SAVE = 'Save the Edge download for later runs';
-const NOT_DOCS = "steps.classify.outputs.scope != 'docs-only'";
-const SHA = '55cc8345863c7cc4c66a329aec7e433d2d1c52a9';
-const CACHE_SHA = `${SHA} # v6.1.0`;
+const AUDIO =
+  'Start an audio server with a silent output (PulseAudio null sink)';
+// Named by its exact tag; .github/workflows/actions.lock holds its commit (#1393).
+const TAG = 'v6.1.0';
 // apt's lists ride in the same entry as the downloads (#1136): Playwright's
 // image ships none, so Edge's own `apt-get update` would fetch them, and with
 // the Ubuntu mirrors down a warm run keeps the lists it restored.
-const CACHED = '/root/edge-debs\n/var/lib/apt/lists\n';
+// The downloads sit under /var/cache/apt, where apt's sandbox user `_apt`
+// can reach them (#1419): under /root apt warned it ran unsandboxed.
+const CACHED = '/var/cache/apt/edge-debs\n/var/lib/apt/lists\n';
 // A new prefix: the old `msedge-debs-` entry matched the installed version, so
 // it would never be saved again with the lists in it.
 
@@ -64,42 +67,40 @@ describe('the Edge install in the browsers job (#1092)', () => {
   it('points apt at the cache folder, keeps what it downloads, and removes the image rule that deletes it', () => {
     const run = runOf(step(KEEP));
     expect(run).toContain('rm -f /etc/apt/apt.conf.d/docker-clean');
-    expect(run).toContain('mkdir -p /root/edge-debs/partial');
-    expect(run).toContain('Dir::Cache::Archives "/root/edge-debs";');
+    expect(run).toContain(
+      'install -d -o _apt -g root -m 700 /var/cache/apt/edge-debs/partial',
+    );
+    expect(run).toContain('Dir::Cache::Archives "/var/cache/apt/edge-debs";');
     expect(run).toContain('Binary::apt::APT::Keep-Downloaded-Packages "true";');
     expect(run).toContain('/etc/apt/apt.conf.d/99-edge-cache');
+  });
+
+  // #1419: apt keeps its download sandbox; it is never turned off.
+  it('keeps apt’s download sandbox: no folder under /root, no sandbox user override', () => {
+    const yml = readFileSync('.github/workflows/browsers.yml', 'utf8');
+    expect(yml).not.toContain('/root/edge-debs');
+    expect(yml).not.toContain('APT::Sandbox::User');
   });
 
   it('restores the newest saved download, by prefix', () => {
     const s = step(RESTORE);
     expect(s.id).toBe('edge-cache');
-    expect(s.uses).toBe(`actions/cache/restore@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/restore@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
     expect(s.with?.key).toBe('msedge-apt-${{ github.run_id }}');
     expect(s.with?.['restore-keys']).toBe('msedge-apt-');
   });
 
   // 23 installs in ci.yml's last 30 successful runs to 2026-11-27 took
-  // 16–42 s warm and 146 s cold (run 45778515231, a new cache prefix), so 3
-  // times the slowest is 438 s (#476, #1139).
-  it('pins the install command and its limits: 440 s inside, 8 minutes for the step', () => {
+  // 16–42 s warm and 146 s cold (run 45778515231, a new cache prefix), so a
+  // try has 250 s; apt carries on a part-fetched package, so two tries cover
+  // a slow mirror as well as a stalled one (#1139, #1250).
+  it('tries the download twice, 250 s each and 15 s apart, inside 9 minutes', () => {
     const s = step(INSTALL);
-    expect(s['timeout-minutes']).toBe(8);
-    expect(s.shell).toBe('bash');
-    const run = runOf(s);
-    expect(run).toContain('set -o pipefail');
-    expect(run).toContain(
-      'timeout --kill-after=5 440 npx --no playwright install msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log"',
+    expect(s['timeout-minutes']).toBe(9);
+    expect(runOf(s).trim()).toBe(
+      'node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge',
     );
-  });
-
-  it('names the download and its host when the install stalls', () => {
-    const run = runOf(step(INSTALL));
-    expect(run).toContain('if [ "$status" = 124 ]; then');
-    expect(run).toContain(
-      'echo "::error::Edge install stalled at 440 s; its last download was: $(grep -E \'^Get:\' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"',
-    );
-    expect(run).toContain('exit "$status"');
   });
 
   it('keys the save on the installed version and drops older Edge downloads first', () => {
@@ -110,31 +111,49 @@ describe('the Edge install in the browsers job (#1092)', () => {
       "version=$(dpkg-query -W -f='${Version}' microsoft-edge-stable)",
     );
     expect(run).toContain(
-      'find /root/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
+      'find /var/cache/apt/edge-debs -name \'microsoft-edge-stable_*.deb\' ! -name "microsoft-edge-stable_${version}_*" -delete',
     );
     expect(run).toContain('echo "version=$version" >> "$GITHUB_OUTPUT"');
   });
 
-  it('saves only when the restored download is not this version', () => {
+  // #1498: the entry saved before PulseAudio joined the job held no
+  // PulseAudio packages, and with the save keyed on Edge alone it was never
+  // saved again, so every run fetched them from the Ubuntu mirror (run
+  // 52487362483 failed there). The key names both versions.
+  it('keys the cache on both the Edge and the PulseAudio version (#1498)', () => {
+    const run = runOf(step(VERSION));
+    expect(run).toContain("audio=$(dpkg-query -W -f='${Version}' pulseaudio)");
+    expect(run).toContain('test -n "$audio"');
+    expect(run).toContain(
+      'echo "key=msedge-apt-${version}-pulseaudio-${audio}" >> "$GITHUB_OUTPUT"',
+    );
+  });
+
+  it('reads the versions after PulseAudio is installed (#1498)', () => {
+    expect(at(AUDIO)).toBeGreaterThan(-1);
+    expect(at(AUDIO)).toBeLessThan(at(VERSION));
+  });
+
+  it('saves only when the restored download is not these versions', () => {
     const s = step(SAVE);
-    expect(s.uses).toBe(`actions/cache/save@${SHA}`);
+    expect(s.uses).toBe(`actions/cache/save@${TAG}`);
     expect(s.with?.path).toBe(CACHED);
-    expect(s.with?.key).toBe('msedge-apt-${{ steps.edge.outputs.version }}');
+    expect(s.with?.key).toBe('${{ steps.edge.outputs.key }}');
     expect(s.if).toBe(
-      `\${{ ${NOT_DOCS} && steps.edge-cache.outputs.cache-matched-key != format('msedge-apt-{0}', steps.edge.outputs.version) }}`,
+      '${{ steps.edge-cache.outputs.cache-matched-key != steps.edge.outputs.key }}',
     );
   });
 
   it.each([KEEP, RESTORE, INSTALL, VERSION])(
-    'skips "%s" on a docs-only change',
+    'runs "%s" on every pull request (#1364)',
     (name) => {
-      expect(step(name).if).toBe(`\${{ ${NOT_DOCS} }}`);
+      expect(step(name).if).toBeUndefined();
     },
   );
 
-  it('carries the version comment on both cache pins in the file', () => {
-    const text = readFileSync('.github/workflows/ci.yml', 'utf8');
-    expect(text).toContain(`actions/cache/restore@${CACHE_SHA}`);
-    expect(text).toContain(`actions/cache/save@${CACHE_SHA}`);
+  it('names both cache actions by their exact tag in the file', () => {
+    const text = readFileSync('.github/workflows/browsers.yml', 'utf8');
+    expect(text).toContain(`actions/cache/restore@${TAG}`);
+    expect(text).toContain(`actions/cache/save@${TAG}`);
   });
 });

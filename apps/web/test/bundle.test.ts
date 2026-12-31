@@ -9,13 +9,22 @@ import { describe, expect, it } from 'vitest';
  *
  * - Ceiling: everything the first paint fetches (the HTML and the assets it
  *   loads), gzipped at zlib's default level as an estimate of what Cloudflare
- *   sends, at most 20,000 bytes. A tripwire, not a speed target: #123 set
+ *   sends, at most 20,800 bytes. A tripwire, not a speed target: #123 set
  *   15,000, about 1.5x the 9,682 it measured; Shyden raised it to 16,000 on
  *   2026-11-17 (#160), when the save notice's strings took the first paint
  *   from 14,924 to 15,164, and to 20,000 on 2026-12-02 (#1195), when svelte
  *   5.59.2 took it from 15,060 to 19,090: Svelte's core DOM code now carries
  *   custom-renderer support every app ships, with no build switch to drop it,
- *   and the first screen is Svelte, so no split moves it out. The speed target
+ *   and the first screen is Svelte, so no split moves it out; and to 20,300 on
+ *   2026-12-28 (#323 AC9, #144), one raise for the wide-screen text rule
+ *   (+25 B) and the Settings button and strings (+267 B, the dialog itself
+ *   fetched on first open), from develop's 19,909; and to 20,600 on
+ *   2026-12-30 (#130, #1510), one raise for the unfolding panel's 9 tab and
+ *   panel words in both languages (20,283 to 20,456) and the failed-download
+ *   message and Try again (+106 B, 20,562); and to 20,800 on 2026-12-30
+ *   (#144 AC2), for the Settings Motion strings in both languages and the
+ *   `data-motion` rules in the theme (20,733 on CI run 52762928648). The
+ *   speed target
  *   (spec §12: cold start under 2 s on a mid-range phone) is #154's. A story
  *   that outgrows it raises it deliberately.
  * - Floor: proof the check measured the game. The shell loads at least one
@@ -25,8 +34,11 @@ import { describe, expect, it } from 'vitest';
  * Read from the build on disk (`npm run test` builds first).
  */
 
-const DIST = new URL('../dist/', import.meta.url);
-const CEILING_GZIP_BYTES = 20_000;
+const DIST = new URL(
+  '../.cloudflare/output/v1/workers/default/assets/',
+  import.meta.url,
+);
+const CEILING_GZIP_BYTES = 20_800;
 
 const shell = (): string =>
   readFileSync(new URL('play/index.html', DIST), 'utf8');

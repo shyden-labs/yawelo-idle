@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from '../../../tests/support/create-covered-harness';
+import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { inlineTags, startTags } from '../../../tests/inline-tags';
 
 /**
- * The dev game Worker, served by wrangler's test harness from the real
- * wrangler.jsonc and the built ./dist. Requests go through the server, so
+ * The dev game Worker, as `cf build` built it, served by Cloudflare's
+ * test server (#1238). Requests go through the server, so
  * Cloudflare's asset router decides whether the Worker's script runs at all:
  * it runs only for a path with no file.
  *
@@ -12,14 +12,11 @@ import { inlineTags, startTags } from '../../../tests/inline-tags';
  * binding, after the dev gate (apps/site/test/site.test.ts proves the
  * forwarding; scripts/verify-dev.ts proves the two together on dev). Here
  * it runs alone, because local workerd serves static assets for the harness's
- * primary Worker only (measured with wrangler 4.145.0, #332).
+ * primary Worker only (measured on #332).
  */
 const HOST = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';
 
-const server = createTestHarness({
-  root: new URL('..', import.meta.url).pathname,
-  workers: [{ configPath: './wrangler.jsonc' }],
-});
+const server = createWorkerServer({ worker: 'apps/web@dev' });
 
 const get = (path: string) =>
   server.fetch(`${HOST}${path}`, { redirect: 'manual' });
@@ -46,6 +43,24 @@ function builtScript(): Promise<string> {
     );
   })();
   return script;
+}
+
+/**
+ * Every script `page` loads: its entry and each chunk it preloads. Two pages
+ * share the UI catalogue (#127), so the build may put the copy in a chunk of
+ * their own rather than in either entry.
+ */
+async function pageCode(page: string): Promise<string> {
+  const html = await (await get(page)).text();
+  const paths = [
+    ...html.matchAll(
+      /<(?:script[^>]+src|link[^>]+rel="modulepreload"[^>]+href)="(\/play\/assets\/[^"]+\.js)"/g,
+    ),
+  ].map((match) => match[1] ?? '');
+  const bodies = await Promise.all(
+    paths.map(async (path) => (await get(path)).text()),
+  );
+  return bodies.join('\n');
 }
 
 describe('the game Worker, under /play/ (#332 AC4)', () => {
@@ -107,7 +122,7 @@ describe('the game Worker, under /play/ (#332 AC4)', () => {
   ])(
     'carries the %s shell copy (#332 AC6)',
     async (_name, comingSoon, roadmap, launchList) => {
-      const body = await (await get(await builtScript())).text();
+      const body = await pageCode('/play/');
       expect([
         body.includes(comingSoon),
         body.includes(roadmap),
@@ -119,7 +134,7 @@ describe('the game Worker, under /play/ (#332 AC4)', () => {
   it.each(['/roadmap', '/#launch-list', '/id'])(
     'carries the link path %s as a string (#332 AC6)',
     async (path) => {
-      const body = await (await get(await builtScript())).text();
+      const body = await pageCode('/play/');
       expect(body).toMatch(new RegExp(`["'\`]${path}["'\`]`));
     },
   );
@@ -155,5 +170,66 @@ describe('the game Worker sets a Content Security Policy (#123 AC5)', () => {
     const tags = startTags(html);
     const inline = inlineTags(tags);
     expect(inline).toEqual([]);
+  });
+});
+
+/**
+ * The unfinished game at /play/game/ (#127), served where GAME_PREVIEW is
+ * "on", as the dev build sets it (Shyden, 2026-12-26, question 13). Off, the
+ * Worker refuses it: apps/web/worker/index.test.ts.
+ */
+let gameScript: Promise<string> | undefined;
+function builtGameScript(): Promise<string> {
+  gameScript ??= (async () => {
+    const html = await (await get('/play/game/')).text();
+    return (
+      /<script[^>]+src="(\/play\/assets\/[^"]+\.js)"/.exec(html)?.[1] ?? ''
+    );
+  })();
+  return gameScript;
+}
+
+describe('the game page at /play/game/ on the dev build (#127)', () => {
+  it('serves its own page, stamped with its commit, loading its own script', async () => {
+    const response = await get('/play/game/');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe(
+      'text/html; charset=utf-8',
+    );
+    expect(await response.text()).toContain('<meta name="yawelo-idle-commit"');
+    const path = await builtGameScript();
+    expect(path).toMatch(/^\/play\/assets\/.+\.js$/);
+    expect(path).not.toBe(await builtScript());
+    expect((await get(path)).status).toBe(200);
+  });
+
+  it('serves the game page for a client route under /play/game/', async () => {
+    const page = await (await get('/play/game/')).text();
+    const response = await get('/play/game/settings');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(page);
+  });
+
+  it('redirects /play/game to /play/game/', async () => {
+    const response = await get('/play/game');
+    expect(response.status).toBe(307);
+    expect(response.headers.get('Location')).toBe('/play/game/');
+  });
+
+  it.each([
+    ['English', 'What do you want to learn?', 'Start playing'],
+    ['Indonesian', 'Apa yang ingin Anda pelajari?', 'Mulai bermain'],
+  ])('carries the %s first-launch copy', async (_name, question, button) => {
+    const body = await pageCode('/play/game/');
+    expect([body.includes(question), body.includes(button)]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it('sets the policy and needs nothing inline', async () => {
+    const response = await get('/play/game/');
+    expect(response.headers.get('Content-Security-Policy')).toBe(POLICY);
+    expect(inlineTags(startTags(await response.text()))).toEqual([]);
   });
 });

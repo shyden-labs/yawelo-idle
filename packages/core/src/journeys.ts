@@ -20,8 +20,9 @@ import { simMs } from './clock.ts';
 import type { Course, CultureCard } from './course.ts';
 import { Num } from './num.ts';
 import { rateAt } from './production.ts';
+import { plus } from './record.ts';
 import { intFrom } from './rng.ts';
-import { currentRegion } from './route.ts';
+import { currentDestination, currentRegion } from './route.ts';
 import { reanchor, type Rejection, type Result } from './sim.ts';
 import type { GameState, Journey } from './state.ts';
 import { journeyDurationFactor, journeySlots } from './upgrades.ts';
@@ -29,12 +30,29 @@ import { journeyDurationFactor, journeySlots } from './upgrades.ts';
 /** What a slot holds: `locked` until bought, then `empty`, `away` or `returned`. */
 export type JourneyStatus = 'locked' | 'empty' | 'away' | 'returned';
 
-/** The cards Journeys draw from: the current region's, in course order. */
+/**
+ * The cards Journeys draw from, in course order (#1375 AC2): the country cards
+ * of every region in the player's country, the region cards of the player's
+ * region, and the town cards of the player's destination.
+ */
 export function cardPool(
   course: Course,
   state: GameState,
 ): readonly CultureCard[] {
-  return currentRegion(course, state).cultureCards;
+  const here = currentRegion(course, state);
+  const town = currentDestination(course, state)?.id;
+  return course.regions.flatMap((region) =>
+    region.cultureCards.filter(({ scope }) => {
+      switch (scope.kind) {
+        case 'country':
+          return region.country === here.country;
+        case 'region':
+          return region === here;
+        case 'town':
+          return region === here && scope.town === town;
+      }
+    }),
+  );
 }
 
 function durationIndex(durationId: string): number {
@@ -141,6 +159,13 @@ export function startJourney(
       rng: draw.streams,
       journeys: withSlot(state, slot, journey),
       tutorialJourneyUsed: state.tutorialJourneyUsed || id === 'tutorial',
+      stats: {
+        ...state.stats,
+        journeysStarted: {
+          ...state.stats.journeysStarted,
+          [id]: state.stats.journeysStarted[id] + 1,
+        },
+      },
     },
   };
 }
@@ -180,26 +205,30 @@ export function collectJourney(
   }
   const index = durationIndex(journey.durationId);
   const { duplicateInsight, duplicateUnderstandingMs } = BALANCE.journeys;
-  const understanding = Num.add(
-    Num.fromTuple(anchored.anchor.understanding),
-    Num.div(
-      Num.mul(
-        rateAt(course, anchored, anchored.sim),
-        Num.from(table(duplicateUnderstandingMs, index)),
-      ),
-      Num.from(1000),
+  const understanding = Num.div(
+    Num.mul(
+      rateAt(course, anchored, anchored.sim),
+      Num.from(table(duplicateUnderstandingMs, index)),
     ),
+    Num.from(1000),
   );
-  const insight = Num.add(
-    Num.fromTuple(anchored.insight),
-    Num.from(table(duplicateInsight, index)),
-  );
+  const insight = Num.from(table(duplicateInsight, index));
+  const { stats } = anchored;
   return {
     ok: true,
     state: {
       ...emptied,
-      anchor: { ...emptied.anchor, understanding: Num.toTuple(understanding) },
-      insight: Num.toTuple(insight),
+      anchor: {
+        ...emptied.anchor,
+        understanding: plus(anchored.anchor.understanding, understanding),
+      },
+      insight: plus(anchored.insight, insight),
+      stats: {
+        ...stats,
+        earned: plus(stats.earned, understanding),
+        insightEarned: plus(stats.insightEarned, insight),
+        repeatCards: stats.repeatCards + 1,
+      },
     },
   };
 }

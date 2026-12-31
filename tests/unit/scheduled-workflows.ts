@@ -24,7 +24,7 @@ import { isRecord } from './workflow-secrets';
  */
 export const SCHEDULED_ENVIRONMENTS: readonly string[] = ['dev'];
 
-export interface ScheduleFinding {
+interface ScheduleFinding {
   readonly file: string;
   readonly job: string;
   readonly problem: string;
@@ -58,7 +58,8 @@ export function scanSchedule(
   return { scheduled: true, jobs: Object.keys(jobs).length, findings };
 }
 
-const LOCAL_WORKFLOW = /^\.\/\.github\/workflows\/[^/]+\.ya?ml$/;
+// `./` or GitHub's self-repository `$/` (#1219).
+const LOCAL_WORKFLOW = /^[.$]\/\.github\/workflows\/[^/]+\.ya?ml$/;
 const EXPRESSION = /\$\{\{/;
 
 /** `on:` as a name, a list of names or a mapping; anything else is refused. */

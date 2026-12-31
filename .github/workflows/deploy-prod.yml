@@ -4,8 +4,9 @@
 # release versions/tags"). Shyden starts this by hand on a v* tag; any other
 # ref is refused by name before the tests or the approval. It runs the whole
 # build-and-test suite on that commit, then the deploy job waits for
-# Shyden's approval in the `production` environment. It deploys the holding
-# page as the assets-only Worker yawelo-idle-site in the production account,
+# Shyden's approval in the `production` environment. It deploys the production
+# site (#425, #426: the coming-soon pages and the live roadmap) as the Worker
+# yawelo-idle-site in the production account, with the roadmap's secrets,
 # tagged with the commit so rollback-prod.yml can return to it, and verifies
 # it from outside. Only when every check passes does it deploy the front
 # door (apps/door, #784) and check that from outside too. All of it is one
@@ -65,12 +66,12 @@ jobs:
               ;;
           esac
 
-  # Always a full run: the docs-only path never applies
-  # (tests/unit/ci-fast-path.test.ts). A reusable-workflow call may not set
+  # Always a full run, as every call of ci.yml is
+  # (tests/unit/ci-runs-everything.test.ts). A reusable-workflow call may not set
   # timeout-minutes; ci.yml's own job carries it.
   test:
     needs: tag-only
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   deploy:
     needs: test
@@ -87,9 +88,11 @@ jobs:
     # The token is given only to the steps that call Cloudflare, so npm ci's
     # install scripts and the build never hold it.
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -97,7 +100,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       - run: npm ci
@@ -108,29 +116,50 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/token-reach.ts
-      - name: Build the holding page, stamped with this commit
+      # #425's production site: the coming-soon pages, the live roadmap's two
+      # pages and the holding page's public files, built into dist-prod.
+      - name: Build the production site, stamped with this commit
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
-        run: npm run build:holding --workspace @yawelo-idle/site
-      # Named from the repository root: from a subfolder of a workspace, npx
-      # runs wrangler at the workspace's root, which reads the dev site's
-      # apps/site/wrangler.jsonc instead (deploy-dev run 38889757344).
-      - name: Deploy the holding page, tagged with this commit
+        run: npm run build:prod --workspace @yawelo-idle/site
+      # The roadmap's webhook secret and read-only App key, from this
+      # environment's secrets (#759 AC3), uploaded with the Worker version
+      # itself. A missing one stops the release, naming it.
+      - name: Write the site's secrets file
+        id: site-secrets
+        env:
+          ROADMAP_WEBHOOK_SECRET: ${{ secrets.ROADMAP_WEBHOOK_SECRET }}
+          ROADMAP_APP_KEY: ${{ secrets.ROADMAP_APP_KEY }}
+        run: |
+          path="$(node scripts/prod-secrets.ts)"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+      # cf reads the config of the folder it runs in, in the mode named, and
+      # uploads the build above (#1238).
+      - name: Deploy the production site, tagged with this commit
+        working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/site/holding/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+          SECRETS_FILE: ${{ steps.site-secrets.outputs.path }}
+        run: npx --no cf deploy --prebuilt --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+      # cf never clears a cron (#1306), and the site now runs code.
+      - name: Check the site Worker runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-site
       # The production API address, reserved until the production sync Worker
       # exists (#1013 AC1, #252). Its files are static, so the commit stamp the
       # verify waits for is written here and never committed.
       - name: Stamp the API reserve with this commit
         run: printf '%s\n' "$GITHUB_SHA" > apps/sync-worker/reserve/public/commit.txt
       - name: Deploy the API reserve, tagged with this commit
+        working-directory: apps/sync-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/sync-worker/reserve/wrangler.jsonc --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
-      # The checks compare production with the holding page built above,
+        run: npx --no cf deploy --mode reserve --no-provision --tag "$GITHUB_SHA" --message "release $GITHUB_SHA"
+      # The checks compare production with the site built above,
       # from this commit, and hold no secret.
       - name: Verify production serves this commit, its headers, 404 pages and the video
         env:
@@ -158,10 +187,18 @@ jobs:
           path="$(node scripts/door-secrets.ts)"
           echo "path=$path" >> "$GITHUB_OUTPUT"
       - name: Deploy the front door
+        working-directory: apps/door
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.door-secrets.outputs.path }}
-        run: npx --no wrangler deploy --config apps/door/wrangler.jsonc --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
+        run: npx --no cf deploy --mode prod --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "door $GITHUB_SHA"
+      # cf never clears a cron (#1306): the door may run none. The API reserve
+      # is assets alone.
+      - name: Check the front door runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-door
       - name: Verify the front door refuses no pass and forwards TEST
         run: node scripts/verify-door.ts

@@ -12,7 +12,9 @@ import coverageUnit from '../../vitest.coverage.unit.config.ts';
 import {
   BUDGET_TESTS,
   COVERAGE_EXCLUDE,
+  PLAYWRIGHT_ONLY,
   COVERAGE_SUITES,
+  UNIT_BUCKET,
   coverageConfigFile,
 } from '../../scripts/coverage-config.ts';
 
@@ -45,6 +47,10 @@ describe('the suites coverage measures are the ones PR CI runs (#728)', () => {
       'properties',
       'pacing',
     ]);
+  });
+
+  it('holds the threshold to the in-process suites, as the template does (#1219)', () => {
+    expect(UNIT_BUCKET).toEqual(['unit', 'guards', 'properties', 'pacing']);
   });
 
   it('names one config file per suite', () => {
@@ -182,8 +188,12 @@ describe('the provider excludes only what is not ours (#728, #863)', () => {
       '**/node_modules/**',
       '**/dist/**',
       '**/.build/**',
+      // cf's build output (#1238): on PR #1253's run 52219526657, which
+      // builds before measuring, its bundles were counted (83,364 statements).
+      '**/.cloudflare/**',
       'coverage/**',
       'apps/*/test/**',
+      ...PLAYWRIGHT_ONLY,
     ]);
   });
 });

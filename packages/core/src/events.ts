@@ -38,7 +38,11 @@ export type GameEvent = Stamp &
         readonly latencyMs: number;
         readonly promptType: PromptType;
       }
-    | { readonly type: 'answerPractice'; readonly itemId: string }
+    | {
+        readonly type: 'answerPractice';
+        readonly itemId: string;
+        readonly correct: boolean;
+      }
     | { readonly type: 'buyUpgrade'; readonly id: string }
     | {
         readonly type: 'startJourney';
@@ -47,6 +51,7 @@ export type GameEvent = Stamp &
       }
     | { readonly type: 'collectJourney'; readonly slot: number }
     | { readonly type: 'setSail'; readonly to?: string }
+    | { readonly type: 'comeHome' }
     | { readonly type: 'buyGrammarNode'; readonly id: string }
     | {
         readonly type: 'setAutomation';
@@ -117,7 +122,11 @@ const SHAPES: Readonly<Record<EventType, readonly Field[]>> = {
     { name: 'latencyMs', kind: 'integer', min: 0 },
     { name: 'promptType', kind: 'promptType' },
   ],
-  answerPractice: [...STAMP, { name: 'itemId', kind: 'string' }],
+  answerPractice: [
+    ...STAMP,
+    { name: 'itemId', kind: 'string' },
+    { name: 'correct', kind: 'boolean' },
+  ],
   buyUpgrade: [...STAMP, { name: 'id', kind: 'string' }],
   startJourney: [
     ...STAMP,
@@ -132,6 +141,7 @@ const SHAPES: Readonly<Record<EventType, readonly Field[]>> = {
     { name: 'enabled', kind: 'boolean' },
     { name: 'intervalMs', kind: 'integer', min: 1 },
   ],
+  comeHome: [...STAMP],
 };
 
 /** The event types, `resume` first and then in design §4's order. */

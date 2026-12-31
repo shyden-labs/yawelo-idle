@@ -71,7 +71,7 @@ function sane(n: Num): boolean {
 }
 
 /** A value of a view a UI would show as a number, by name, and whether it is sane. */
-export interface JudgedValue {
+interface JudgedValue {
   readonly name: string;
   readonly sane: boolean;
 }
@@ -81,7 +81,7 @@ export interface JudgedValue {
  * population `insaneValues` searches, so a test can count what it read
  * (#369).
  */
-export function judgedValues(v: View): readonly JudgedValue[] {
+function judgedValues(v: View): readonly JudgedValue[] {
   const values: [string, Num][] = [
     ['understanding', v.understanding],
     ['rate', v.rate],
@@ -293,9 +293,16 @@ export function runPersona(
     },
     applied: (event: GameEvent, state: GameState) => {
       events += 1;
-      const sailed = event.type === 'setSail';
-      log.reached(state, event.wallMs, sailed ? state.destination : undefined);
-      if (sailed && state.finale) finaleDay = dayOf(event.wallMs);
+      // A homecoming ends the last destination's run as a sail ends the others (#1368).
+      const sailed = event.type === 'setSail' || event.type === 'comeHome';
+      log.reached(
+        state,
+        event.wallMs,
+        sailed ? state.layers.sail.own.destination : undefined,
+      );
+      // The finale is the first homecoming (#1368).
+      if (event.type === 'comeHome' && finaleDay === undefined)
+        finaleDay = dayOf(event.wallMs);
       if (
         event.type === 'answerReview' &&
         firstMasteredDay === undefined &&
@@ -315,7 +322,7 @@ export function runPersona(
   const returnsPracticeOnly: number[] = [];
   // A call, not a property read: the finale changes inside `player.open`.
   const finished = (): boolean =>
-    player.state.finale ||
+    player.state.layers.sail.own.finale ||
     (options.stopAfterSails !== undefined &&
       sails.length >= options.stopAfterSails);
   for (let day = 0; day < maxDays && !finished(); day += 1) {
@@ -330,8 +337,8 @@ export function runPersona(
         today[i + 1]?.startMs ?? tomorrow,
       );
       if (!decided) undecided.push(dayOf(startMs));
-      // After the finale comes Mastery mode, which the pacing does not judge.
-      if (!player.state.finale) {
+      // After the finale come later voyages, which this pacing does not judge (#1371).
+      if (!player.state.layers.sail.own.finale) {
         returnsJudged += 1;
         const offered = player.returnAfter(QUICK_RETURN_MS);
         const day = dayOf(player.now + QUICK_RETURN_MS);

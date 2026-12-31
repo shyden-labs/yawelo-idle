@@ -1,5 +1,5 @@
 /**
- * Writes a Worker's secrets file for `wrangler deploy --secrets-file`, shared
+ * Writes a Worker's secrets file for `cf deploy --secrets-file`, shared
  * by the dev site's deploy (scripts/dev-secrets.ts) and the front door's
  * (scripts/door-secrets.ts). Each Worker secret comes from one GitHub
  * environment secret, named in `sources`; a missing or empty one stops the
@@ -20,7 +20,7 @@ import { join } from 'node:path';
 export function writeSecretsFileFrom<Secret extends string>(
   name: string,
   sources: Readonly<Record<Secret, string>>,
-  values: Partial<Record<Secret, string>>,
+  values: Partial<Record<Secret, string | undefined>>,
 ): string {
   const secrets = Object.keys(sources) as Secret[];
   for (const secret of secrets) {

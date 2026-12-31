@@ -47,7 +47,7 @@ export function automationOpensAt(
 /** Whether the player has reached the destination Pemandu opens at. */
 export function automationUnlocked(course: Course, state: GameState): boolean {
   const opensAt = automationOpensAt(course, state);
-  return opensAt !== undefined && state.reached >= opensAt;
+  return opensAt !== undefined && state.layers.sail.own.reached >= opensAt;
 }
 
 interface Candidate {

@@ -37,7 +37,7 @@ jobs:
   # A reusable-workflow call may not set timeout-minutes; ci.yml's own job
   # carries it (tests/unit/workflow-timeouts.test.ts).
   test:
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   deploy:
     needs: test
@@ -53,9 +53,11 @@ jobs:
     # The Cloudflare token is NOT here: it is given only to the steps that call
     # Cloudflare (#395), so npm ci's install scripts and the build never hold it.
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -63,7 +65,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       - run: npm ci
@@ -73,35 +80,31 @@ jobs:
       # another account could write to production. Any other reach stops here.
       # DEV's Workers and D1 live in the non-PROD account (#784 AC2); its
       # token is the dev environment's NONPROD_ secrets, under the names
-      # wrangler reads.
+      # cf reads.
       - name: Prove the non-PROD token reaches the non-PROD account alone
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/token-reach.ts
-      # From the repository root, which has no wrangler config to write to.
       # Asia Pacific, near the players (operator, 2026-10-05): a database never
       # moves, and without a hint it lands near the runner, in North America.
-      - name: Create the dev D1 database in Asia Pacific if it does not exist yet
+      # Its id is looked up by name on every deploy (#391), so a recreated
+      # database is found and no id is copied in by hand.
+      - name: Find the dev D1 database, creating it in Asia Pacific if it does not exist yet
+        id: d1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/ensure-d1.ts yawelo-idle-dev apac
-      # Bound by name alone, a deploy after the database was recreated reuses
-      # the deleted database's id and fails with 7404 (#391). This writes a
-      # git-ignored copy of wrangler.jsonc with the id resolved by name, and
-      # the migrations and the deploy both read it.
-      - name: Bind the sync Worker to the dev D1 database by id
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/d1-binding.ts yawelo-idle-dev apps/sync-worker/wrangler.jsonc apps/sync-worker/wrangler.deploy.jsonc
+        run: |
+          id="$(node scripts/ensure-d1.ts yawelo-idle-dev apac)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Apply D1 migrations (before the Worker, so new code never meets an old schema)
         working-directory: apps/sync-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler d1 migrations apply yawelo-idle-dev --remote --config wrangler.deploy.jsonc
+          DEV_D1_ID: ${{ steps.d1.outputs.id }}
+        run: npx --no cf d1 migrations apply "$DEV_D1_ID" --mode dev --dir migrations
       # The sync Worker's secrets reach it from the dev environment's secrets,
       # uploaded with the version itself (#164 AC2): the door secret, so it
       # believes the caller's address the door names, and the key request
@@ -120,23 +123,46 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.sync-secrets.outputs.path }}
-        run: npx --no wrangler deploy --config wrangler.deploy.jsonc --var "COMMIT:${GITHUB_SHA}" --secrets-file "$SECRETS_FILE"
+          DEV_D1_ID: ${{ steps.d1.outputs.id }}
+          YAWELO_IDLE_COMMIT: ${{ github.sha }}
+        run: npx --no cf deploy --mode dev --no-provision --secrets-file "$SECRETS_FILE"
       - name: Build the game, stamped with this commit
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
         run: npm run build --workspace @yawelo-idle/web
       # The game first: the site Worker's GAME binding names it (#332). It
-      # has no address of its own (`workers_dev: false`), so it needs no
+      # has no address of its own (`workersDev: false`), so it needs no
       # door: the site Worker, behind its own, stands in front of it.
       - name: Deploy the game Worker
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy
-      - name: Build the site, stamped with this commit
+        run: npx --no cf deploy --prebuilt --mode dev --no-provision
+      # The site's own database, for the translation-mistake reports (#855):
+      # found by name or created in Asia Pacific, and migrated before the
+      # site, as the sync Worker's is.
+      - name: Find the site's reports D1 database, creating it in Asia Pacific if it does not exist yet
+        id: reports-d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id="$(node scripts/ensure-d1.ts yawelo-idle-reports-dev apac)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Apply the site's D1 migrations (before the site, so new code never meets an old schema)
+        working-directory: apps/site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+          REPORTS_D1_ID: ${{ steps.reports-d1.outputs.id }}
+        run: npx --no cf d1 migrations apply "$REPORTS_D1_ID" --mode dev --dir migrations
+      # The build writes the config the prebuilt deploy sends, so it is the
+      # build that binds the reports database to the id just looked up.
+      - name: Build the site, stamped with this commit, bound to its reports database
         env:
           YAWELO_IDLE_COMMIT: ${{ github.sha }}
+          REPORTS_D1_ID: ${{ steps.reports-d1.outputs.id }}
         run: npm run build --workspace @yawelo-idle/site
       # The site's secrets reach the Worker from the dev environment's
       # secrets, uploaded with the version itself, so no one types one into
@@ -159,7 +185,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
           SECRETS_FILE: ${{ steps.site-secrets.outputs.path }}
-        run: npx --no wrangler deploy --secrets-file "$SECRETS_FILE"
+        run: npx --no cf deploy --prebuilt --mode dev --no-provision --secrets-file "$SECRETS_FILE"
+      # cf can add a cron but never clear one, so a removed handler's cron
+      # would go on firing (#1306, #1188): no DEV Worker may run one.
+      - name: Check the DEV Workers run no cron their configs do not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.NONPROD_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-sync-dev yawelo-idle-web-dev yawelo-idle-site-dev
       # Last, so every deploy above has returned: a roadmap check that began
       # before this time may be the previous site Worker's, and verify-roadmap
       # waits past it (#708).
@@ -179,7 +212,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -187,7 +222,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       - name: Verify dev is behind its door, serves this commit, shows the site being built, and D1 answers
@@ -258,6 +298,22 @@ jobs:
         env:
           ROADMAP_WEBHOOK_SECRET: ${{ secrets.ROADMAP_WEBHOOK_SECRET }}
         run: node scripts/verify-dev-hosts.ts
+      # The cloud save end to end on the sync Worker just deployed (#166): a
+      # new device stores, reads back, stores again and is refused a stale
+      # write. At the Worker's own address with the door secret, as verify-dev.
+      - name: Smoke the cloud save on dev (store, read back, store again, refuse a stale write)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-saves.ts
+      # Pairing a second device by its 6-digit code on the sync Worker just
+      # deployed (#1529, for #170): a code asked for, a wrong one refused, the
+      # right one claimed for the same player and save key, then refused.
+      - name: Smoke pairing by code on dev (ask, refuse a wrong code, claim, refuse a second claim)
+        env:
+          DEV_SYNC_URL: https://yawelo-idle-sync-dev.yawelo-idle-non-prod.workers.dev
+          DEV_DOOR_SECRET: ${{ secrets.DEV_DOOR_SECRET }}
+        run: node scripts/smoke-pairing.ts
 
   # The live roadmap's health, from the first check the deployed site Worker
   # made (#708). The site reads the board every 10 minutes, so this waits up
@@ -273,7 +329,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -281,7 +339,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       - name: Verify the roadmap as the deployed code checked it (waits up to 12 minutes for its first check)
@@ -299,9 +362,9 @@ jobs:
   smoke:
     needs: verify
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     # Firefox refuses to start as root in a home another user owns (PR
     # #1054): Playwright's own advice is HOME=/root.
     env:
@@ -312,7 +375,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -320,7 +385,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       # Root's git refuses a workspace the runner's user checked out ("not in
@@ -334,20 +404,12 @@ jobs:
       # Downloaded fresh, so Microsoft's download speed sets its time: 16
       # passing installs in deploy-dev's 8 successful develop runs to
       # 2026-11-27 took 16–123 s (run 45779937070's site-smoke fetched 221 MB
-      # at 2.2 MB/s), so 3 times the slowest is 369 s (#476, #1115 AC3). The
-      # inner 370 s fires before the step's 7 minutes, so a stall names the
-      # download it was on.
+      # at 2.2 MB/s), so a try has 250 s; a stalled or
+      # failed download is named and tried once more, 15 s later (#1250,
+      # scripts/try-download.ts).
       - name: Install Edge (Playwright's image lacks it)
-        timeout-minutes: 7
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          timeout --kill-after=5 370 npx --no playwright install --with-deps msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log" || status=$?
-          if [ "$status" = 124 ]; then
-            echo "::error::Edge install stalled at 370 s; its last download was: $(grep -E '^Get:' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"
-          fi
-          exit "$status"
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install --with-deps msedge
       # The site's dev door checks a DEV pass (#1078 AC1): a machine pass from
       # the shared sign-in, asked with Yawelo's own Cloudflare Access service
       # token (yawelo-idle-ci). Masked at once, and handed to the suite only
@@ -376,9 +438,21 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Smoke the game on dev (every supported target, through the dev door)
         id: suite
-        # A first limit since Edge joined (#1003), until its first runs are
-        # measured (#476): then at least 3 times the slowest.
-        timeout-minutes: 2
+        # At least 3 times its slowest run (#476). With #1440's start-screen
+        # widths and pictures in #127's journey (#1441), on develop d860adc8
+        # in run 52165702435: 56 s (168 s, so 3 minutes). On develop 500149b7
+        # in run 52168889572: 50 s, under it. On develop 857c0536 in run
+        # 52171754390: 58 s (174 s three times over, still 3 minutes).
+        # On develop 9efbf046 in run 52181784490: 53 s, under it.
+        # After #130 AC6 and #1533 grew the journey (#1545), develop cfbc4dbb
+        # in run 52740288670 was cut off at 180 s with 47 of 56 tests run:
+        # at least 540 s three times over, so 9 minutes. With 9 minutes, on
+        # 1545-web-suite-limits 34f7ca65 in run 52745329179: 163 s, all 56
+        # passed, 489 s three times over, under it. The first three develop
+        # deploys with it: 163 s on 343a3c0e (run 52751492886), 204 s on
+        # ffbfd155 (run 52755528759), 210 s on aa05bdfc (run 52765942211):
+        # 630 s three times over, so 11 minutes.
+        timeout-minutes: 11
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev
@@ -388,7 +462,7 @@ jobs:
       # the DEV pass into this public artifact.
       - name: Upload the failing tests' screenshots and page snapshots
         if: ${{ failure() && steps.suite.outcome == 'failure' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: smoke-failures
           path: test-results/
@@ -402,9 +476,9 @@ jobs:
   site-smoke:
     needs: [verify, verify-roadmap]
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     # Firefox refuses to start as root in a home another user owns (PR
     # #1054): Playwright's own advice is HOME=/root.
     env:
@@ -415,7 +489,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
@@ -423,7 +499,12 @@ jobs:
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
       # Root's git refuses a workspace the runner's user checked out ("not in
@@ -437,20 +518,12 @@ jobs:
       # Downloaded fresh, so Microsoft's download speed sets its time: 16
       # passing installs in deploy-dev's 8 successful develop runs to
       # 2026-11-27 took 16–123 s (run 45779937070's site-smoke fetched 221 MB
-      # at 2.2 MB/s), so 3 times the slowest is 369 s (#476, #1115 AC3). The
-      # inner 370 s fires before the step's 7 minutes, so a stall names the
-      # download it was on.
+      # at 2.2 MB/s), so a try has 250 s; a stalled or
+      # failed download is named and tried once more, 15 s later (#1250,
+      # scripts/try-download.ts).
       - name: Install Edge (Playwright's image lacks it)
-        timeout-minutes: 7
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          timeout --kill-after=5 370 npx --no playwright install --with-deps msedge 2>&1 | tee "$RUNNER_TEMP/edge-install.log" || status=$?
-          if [ "$status" = 124 ]; then
-            echo "::error::Edge install stalled at 370 s; its last download was: $(grep -E '^Get:' "$RUNNER_TEMP/edge-install.log" | tail -n 1)"
-          fi
-          exit "$status"
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install --with-deps msedge
       # The site's dev door checks a DEV pass (#1078 AC1): a machine pass from
       # the shared sign-in, asked with Yawelo's own Cloudflare Access service
       # token (yawelo-idle-ci). Masked at once, and handed to the suite only
@@ -479,9 +552,10 @@ jobs:
           echo "DEV_PASS=$pass" >> "$GITHUB_ENV"
       - name: Drive the roadmap page on dev (every supported target, through the site's dev door)
         id: suite
-        # A first limit, until its first run is measured (#476): then at
-        # least 3 times its slowest run.
-        timeout-minutes: 3
+        # At least 3 times its slowest run (#476, #1507): the slowest full
+        # run measured, all 80 tests, took 191 s in run 52569857393
+        # (2026-12-29); 10 minutes is 3.1 times that.
+        timeout-minutes: 10
         env:
           SITE_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:site:dev
@@ -491,7 +565,7 @@ jobs:
       # carry the DEV pass into this public artifact.
       - name: Upload the failing tests' screenshots and page snapshots
         if: ${{ failure() && steps.suite.outcome == 'failure' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: site-smoke-failures
           path: test-results/

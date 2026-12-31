@@ -1,15 +1,34 @@
-import { defineConfig } from 'vite';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
 import { commitStamp } from './commit-stamp.ts';
+import { gamePage } from './game-page.ts';
 
 /**
- * The game is served under `/play/` (website spec §7.2), so its pages and
- * assets are built there: `base` makes every URL in the HTML start
- * `/play/`, and `outDir` puts the files where those URLs point in the
- * Worker's asset directory (./dist).
+ * The game is served under `/play/` (website spec §7.2). A built file sits in
+ * the Worker's assets where its URL points, so the page is play/index.html,
+ * what it loads goes to play/assets/, and the tab icon is in public/play/.
+ * `cf build` runs this with Cloudflare's plugin, which reads
+ * cloudflare.config.ts and builds the Worker beside the game (#1238).
  */
 export default defineConfig({
-  base: '/play/',
-  build: { outDir: 'dist/play', emptyOutDir: true },
-  plugins: [svelte(), commitStamp(process.env.YAWELO_IDLE_COMMIT)],
+  plugins: [
+    cloudflare(),
+    svelte(),
+    commitStamp(process.env.YAWELO_IDLE_COMMIT),
+    gamePage(process.env.YAWELO_IDLE_COMMIT),
+  ],
+  // The Worker suites' coverage is read back through the Worker's map (#1093);
+  // the game's own files carry none.
+  build: { sourcemap: true },
+  environments: {
+    client: {
+      build: {
+        sourcemap: false,
+        assetsDir: 'play/assets',
+        // The coming-soon page; gamePage builds /play/game/ after it.
+        rolldownOptions: { input: 'play/index.html' },
+      },
+    },
+  },
 });

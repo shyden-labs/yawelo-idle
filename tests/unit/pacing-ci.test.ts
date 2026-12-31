@@ -49,9 +49,8 @@ describe('the pacing suite in CI (#35)', () => {
     const [at] = uploads;
     expect(at).toBeGreaterThan(suite ?? Infinity);
     const step = steps[at ?? -1];
-    // !cancelled() first, so it uploads after a failed suite. Whole, with
-    // #360's docs-only skip, in ci-fast-path.test.ts; the pacing step's own
-    // outcome in the test below (#353).
+    // !cancelled() first, so it uploads after a failed suite. Whole, with the
+    // pacing step's own outcome, in the test below (#353).
     expect(step?.if).toMatch(/^\$\{\{ !cancelled\(\) && /);
     expect(step?.with).toEqual({
       name: 'pacing-report',
@@ -65,7 +64,7 @@ describe('the pacing suite in CI (#35)', () => {
     expect(steps[suite ?? -1]?.id).toBe('pacing');
     const upload = steps.find((s) => s.name === 'Upload the pacing report');
     expect(upload?.if).toBe(
-      "${{ !cancelled() && steps.classify.outputs.scope != 'docs-only' && " +
+      '${{ !cancelled() && ' +
         "(steps.pacing.outcome == 'success' || steps.pacing.outcome == 'failure') }}",
     );
   });

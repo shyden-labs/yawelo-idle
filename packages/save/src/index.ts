@@ -70,3 +70,8 @@ export {
   type DeviceIdentity,
   type IdentityStorage,
 } from './device.ts';
+export {
+  compareProgress,
+  progressScore,
+  type ProgressScore,
+} from './progress.ts';

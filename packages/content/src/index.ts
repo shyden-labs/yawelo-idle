@@ -3,13 +3,25 @@
  * refuses a malformed pack here, so the engine never meets bad data.
  *
  * The pack is the spec's flat shape. Lexicon items carry exactly #101 AC2's
- * fields; grammar nodes, culture cards, motifs and story lines carry their
- * id, source and licence (#102), and the rest a strict `{ id }`, until the
- * story that reads more adds it (#110, #462). Every object is strict (AC4), so a typo
+ * fields, and the kinds core plays carry what its `CourseData` reads (#462).
+ * Story lines carry the first-30-minutes step they tell (#115). Every object
+ * is strict (AC4), so a typo
  * such as `translation` is refused rather than ignored.
  */
 import { z } from 'zod';
 import { CEFR_LEVELS } from '@yawelo-idle/core';
+import { resolveReferences } from './project.ts';
+import {
+  coarseCautions,
+  everydayForms,
+  slangOnly,
+  type Judged,
+} from './registers.ts';
+
+// The game page's Content-Security-Policy allows no eval. Zod's jitless mode
+// skips its `new Function` probe, which Firefox reports as a blocked eval
+// even though Zod catches it (Zod's documented setting for strict CSPs).
+z.config({ jitless: true });
 
 const LANGUAGES = ['en', 'id'] as const;
 const REVIEW_STATUSES = [
@@ -24,6 +36,19 @@ const VISIBLE = /\S/;
 
 /** A string holding at least one character that is not whitespace. */
 const visible = z.string().regex(VISIBLE, { error: 'is empty' });
+
+/**
+ * An id, or a reference to one: never a key that names an object's
+ * prototype (#1394; OWASP's prototype-pollution guidance). A game state is
+ * keyed by these ids, and a save loaded with such a key would lose it
+ * (`__proto__`) or read the prototype's member (`constructor`).
+ */
+const contentId = z
+  .string()
+  .refine(
+    (value) => !['__proto__', 'constructor', 'prototype'].includes(value),
+    { error: 'may not be __proto__, constructor or prototype' },
+  );
 
 /**
  * Who changed an item (#51 AC3): Claude, the operator, or the player report
@@ -74,11 +99,12 @@ const isVisible = (text: string | null): boolean =>
 /**
  * The evidence a `claude-checked` block is missing (#51 AC2, spec D18): two
  * distinct sources, a back-translation, and a label audit when the text is
- * three words or fewer. Each entry is the field and why.
+ * three words or fewer. Each entry is the field and why. `text` is null for a
+ * kind whose text a later story adds, which no label audit can judge yet.
  */
 export function missingEvidence(
   block: Review,
-  text: string,
+  text: string | null,
 ): readonly (readonly [field: string, message: string])[] {
   if (block.status !== 'claude-checked') return [];
   const missing: (readonly [string, string])[] = [];
@@ -86,7 +112,11 @@ export function missingEvidence(
     missing.push(['sources', 'needs at least two distinct source ids']);
   if (!isVisible(block.backTranslation))
     missing.push(['backTranslation', 'is required on a claude-checked item']);
-  if (wordCount(text) <= LABEL_AUDIT_MAX_WORDS && !isVisible(block.labelAudit))
+  if (
+    text !== null &&
+    wordCount(text) <= LABEL_AUDIT_MAX_WORDS &&
+    !isVisible(block.labelAudit)
+  )
     missing.push([
       'labelAudit',
       `is required on a claude-checked item of ${String(LABEL_AUDIT_MAX_WORDS)} words or fewer`,
@@ -94,57 +124,314 @@ export function missingEvidence(
   return missing;
 }
 
-const lexiconItem = z.strictObject({
-  id: z.string(),
-  target: z.string(),
-  translations: z.array(z.string()).min(1),
-  pos: z.string(),
-  tags: z
-    .array(z.string())
-    .min(1)
-    .refine((tags) => new Set(tags).size === tags.length, {
-      error: 'a tag appears twice',
-    }),
-  example: z.strictObject({ target: z.string(), translation: z.string() }),
-  cefr: z.enum(CEFR_LEVELS),
-  // Required for an `en` target; checked on the course, which knows it.
-  pronunciation: z
-    .string()
-    .regex(VISIBLE, { error: 'is whitespace only' })
-    .optional(),
-  // Spoken audio is a later update (spec D5); the slot exists and is unused.
-  audio: z.string().optional(),
-  source: z.string(),
-  licence: z.string(),
-  review,
-});
+/**
+ * What every content item records: its source and licence (#102 AC3), and its
+ * review block (#922 AC2; spec §5.2).
+ */
+const provenance = { source: z.string(), licence: z.string(), review };
 
-/** A kind no story reads yet: an id and nothing else. */
-const idOnly = z.strictObject({ id: z.string() });
+/** The tags an item pays on: at least one, none twice. */
+const tags = z
+  .array(contentId)
+  .min(1)
+  .refine((each) => new Set(each).size === each.length, {
+    error: 'a tag appears twice',
+  });
+
+/** How formal a sense is (#380, spec D19). */
+export const REGISTERS = [
+  'formal',
+  'neutral',
+  'informal',
+  'slang',
+  'regional',
+] as const;
+
+const register = z.enum(REGISTERS);
+
+/** A form's register, and the place it is said when that is `regional`. */
+const spoken = { register, region: visible.exactOptional() };
+
+/** A regional form names its region, and no other form does. */
+const namesItsRegion = (form: {
+  readonly register: string;
+  readonly region?: string;
+}): boolean => (form.register === 'regional') === (form.region !== undefined);
+
+const REGION_RULE = {
+  path: ['region'],
+  error: 'is required on a regional register, and allowed on no other',
+};
+
+/** Another form of the same sense, such as `nggak` beside `tidak`. */
+const variant = z
+  .strictObject({ target: visible, ...spoken })
+  .refine(namesItsRegion, REGION_RULE);
+
+const lexiconItem = z
+  .strictObject({
+    id: contentId,
+    target: z.string(),
+    ...spoken,
+    variants: z.array(variant).exactOptional(),
+    // Warns of a rude second sense, without showing it.
+    caution: visible.exactOptional(),
+    translations: z.array(z.string()).min(1),
+    pos: z.string(),
+    tags,
+    // The grammar root it derives from, when a grammar node can attach to it.
+    root: contentId.exactOptional(),
+    example: z.strictObject({
+      target: z.string(),
+      translation: z.string(),
+      register,
+    }),
+    cefr: z.enum(CEFR_LEVELS),
+    // Required for an `en` target; checked on the course, which knows it.
+    pronunciation: z
+      .string()
+      .regex(VISIBLE, { error: 'is whitespace only' })
+      .optional(),
+    // Spoken audio is a later update (spec D5); the slot exists and is unused.
+    audio: z.string().optional(),
+    ...provenance,
+  })
+  .refine(namesItsRegion, REGION_RULE);
 
 /**
- * A content kind whose fields later stories add (#110, #462): its id, and
- * the source and licence every content item records (#102 AC3).
+ * A region: its country, an ISO 3166-1 alpha-2 code in lower case such as `id`
+ * or `gb` (#1375 AC1), and the ids of the motifs its art draws (#110 AC4).
  */
-const licensedItem = z.strictObject({
-  id: z.string(),
-  source: z.string(),
-  licence: z.string(),
+const region = z.strictObject({
+  id: contentId,
+  country: z.string().regex(/^[a-z]{2}$/, {
+    error: 'is not an ISO 3166-1 alpha-2 code in lower case',
+  }),
+  motifs: z.array(contentId),
 });
+
+/** A design token's name, such as `gold`: the CSS property without its dashes. */
+const tokenName = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, { error: 'is not a token name' });
+
+/** A pattern the game draws, and why it may (#110; spec §7). */
+const motif = z.strictObject({
+  id: contentId,
+  name: visible,
+  tradition: visible,
+  region: contentId,
+  // Colours are named, never written, so the theme decides them (#125).
+  /** The ground, line and accent the generator paints with (#126). */
+  palette: z.array(tokenName).length(3),
+  // Which drawing function makes it (#126).
+  generator: visible,
+  // Why it is a publicly shared decorative tradition.
+  sourceNote: visible,
+  ...provenance,
+});
+
+/** A permanent production bonus, as a share of output: 0.05 is 5%. */
+const bonus = z.number().positive();
+
+const oneLine = visible.regex(/^[^\r\n]*$/, {
+  error: 'is more than one line',
+});
+
+/**
+ * The first 30 minutes' steps, in the order they unfold (spec §4.1; #115
+ * AC1). The first Journey and the Culture tab are one step there but two
+ * moments in play, the trip starting and the player coming back with a card,
+ * so each has its own line (Shyden approved the eight lines, 2026-12-26).
+ * Each destination's arrival line is its `beat` (#111 AC4).
+ */
+export const OPENING_STEPS = [
+  'first-phrase',
+  'first-encounter',
+  'first-word',
+  'review-appears',
+  'upgrades-appear',
+  'first-journey',
+  'culture-appears',
+  'set-sail-preview',
+] as const;
+
+/**
+ * One line of story, in the course's source language (#115 AC2). Its mirror
+ * for the other UI language is a UI string, in packages/ui/src/i18n/story.ts.
+ */
+const storyLine = z.strictObject({
+  id: contentId,
+  step: z.enum(OPENING_STEPS),
+  text: oneLine,
+  ...provenance,
+});
+
+/** The layer currencies a course names (#1368): the homecoming's, for now. */
+export const LAYER_CURRENCIES = ['souvenirs'] as const;
+
+/**
+ * A layer currency's name in the course's source language (#1368 AC5;
+ * layered prestige §3.2), through the review gates like every other name.
+ */
+const currency = z.strictObject({
+  id: z.enum(LAYER_CURRENCIES),
+  name: oneLine,
+  ...provenance,
+});
+
+/** What a lottery pull or a full set of shards gives (#1515; layered prestige §4.3). */
+export const PRIZE_KINDS = [
+  'cosmetic',
+  'title',
+  'badge',
+  'collectible',
+  'boost',
+] as const;
+
+/** How rare a prize is: 5, 10 or 20 shards unlock it (layered prestige §5, §7). */
+export const PRIZE_RARITIES = ['common', 'rare', 'super-rare'] as const;
+
+/**
+ * One prize, named as the course names its places (#1515 AC1). A collectible
+ * is a page of the story book and names its chapter, a region (AC6; layered
+ * prestige §6); no other kind has one. A boost's size is `balance.ts`'s, not
+ * the item's. Supporter-pack cosmetics are never here (AC3): the object is
+ * strict, so a `supporter` key is refused.
+ */
+const prize = z
+  .strictObject({
+    id: contentId,
+    kind: z.enum(PRIZE_KINDS),
+    rarity: z.enum(PRIZE_RARITIES),
+    chapter: contentId.optional(),
+    name: oneLine,
+    ...provenance,
+  })
+  .superRefine(({ kind, chapter }, context) => {
+    if ((kind === 'collectible') !== (chapter !== undefined))
+      context.addIssue({
+        code: 'custom',
+        path: ['chapter'],
+        message:
+          kind === 'collectible'
+            ? 'is required on a collectible'
+            : `is only for a collectible, not a ${kind}`,
+      });
+  });
+
+/**
+ * The kinds core plays (#462). Each names the region it belongs to; `lexicon`,
+ * `phrasePack` and `derived` list lexicon ids, and `setId` a card set's.
+ * Other names follow core's `CourseData`.
+ */
+const destination = z.strictObject({
+  id: contentId,
+  name: visible,
+  // The line the player reads on arriving (#111 AC4).
+  beat: oneLine,
+  region: contentId,
+  // Picked up in this order.
+  lexicon: z.array(contentId),
+  ...provenance,
+});
+
+const encounter = z.strictObject({
+  id: contentId,
+  name: visible,
+  region: contentId,
+  tags,
+  // Its rung on the balance table's price and output ladder (#35).
+  tier: z.literal([1, 2, 3, 4, 5, 6]),
+  ...provenance,
+});
+
+const cardSet = z.strictObject({ id: contentId, region: contentId, bonus });
+
+const festivalWindow = z
+  .strictObject({ startWallMs: z.int(), endWallMs: z.int() })
+  .refine(({ startWallMs, endWallMs }) => endWallMs > startWallMs, {
+    path: ['endWallMs'],
+    error: 'is not after startWallMs',
+  });
+
+/** What a culture card tells of (#114; spec §4.2). */
+export const CARD_KINDS = [
+  'festival',
+  'food',
+  'custom',
+  'place',
+  'motif',
+] as const;
+
+/**
+ * Where a Journey can draw a card (#1375 AC1; layered prestige design §10):
+ * anywhere in its region's country, in its region, or in one town, a
+ * destination of its region.
+ */
+const cardScope = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('country') }),
+  z.strictObject({ kind: z.literal('region') }),
+  z.strictObject({ kind: z.literal('town'), town: contentId }),
+]);
+
+const cultureCard = z.strictObject({
+  id: contentId,
+  name: visible,
+  scope: cardScope,
+  kind: z.enum(CARD_KINDS),
+  // What the player learns, in the language they already speak.
+  fact: oneLine,
+  // Why the card is fair to the people it tells of (#114 AC3, AC4).
+  sensitivity: visible,
+  region: contentId,
+  setId: contentId,
+  tags,
+  bonus,
+  phrasePack: z.array(contentId),
+  festival: z
+    .strictObject({ windows: z.array(festivalWindow).min(1) })
+    .exactOptional(),
+  ...provenance,
+});
+
+const grammarNode = z.strictObject({
+  id: contentId,
+  region: contentId,
+  roots: z.array(contentId).min(1),
+  derived: z.array(contentId),
+  ...provenance,
+});
+
+/**
+ * The text an item shows a player, which the label audit judges: a word's
+ * target, the name of a destination, an Encounter, a card, a motif or a
+ * currency, or a
+ * story line's text; null for a grammar node or a card set, which show none.
+ */
+const labelOf = (item: {
+  readonly id: string;
+  readonly target?: string;
+  readonly name?: string;
+  readonly text?: string;
+}): string | null => item.target ?? item.name ?? item.text ?? null;
 
 export const courseSchema = z
   .strictObject({
-    id: z.string(),
+    id: contentId,
     sourceLang: z.enum(LANGUAGES),
     targetLang: z.enum(LANGUAGES),
-    regions: z.array(idOnly),
-    destinations: z.array(idOnly),
-    encounters: z.array(idOnly),
+    regions: z.array(region),
+    destinations: z.array(destination),
+    encounters: z.array(encounter),
     lexicon: z.array(lexiconItem),
-    grammarNodes: z.array(licensedItem),
-    cultureCards: z.array(licensedItem),
-    motifs: z.array(licensedItem),
-    story: z.array(licensedItem),
+    grammarNodes: z.array(grammarNode),
+    cardSets: z.array(cardSet),
+    cultureCards: z.array(cultureCard),
+    motifs: z.array(motif),
+    story: z.array(storyLine),
+    currencies: z.array(currency),
+    prizes: z.array(prize),
   })
   .superRefine((course, context) => {
     if (course.sourceLang === course.targetLang)
@@ -153,12 +440,25 @@ export const courseSchema = z
         path: ['targetLang'],
         message: `is the same as sourceLang (${course.sourceLang})`,
       });
-    course.lexicon.forEach((item, index) => {
-      for (const [field, message] of missingEvidence(item.review, item.target))
+    for (const kind of CONTENT_KINDS)
+      course[kind].forEach((item, index) => {
+        for (const [field, message] of missingEvidence(
+          item.review,
+          labelOf(item),
+        ))
+          context.addIssue({
+            code: 'custom',
+            path: [kind, index, 'review', field],
+            message,
+          });
+      });
+    const regions = new Set(course.regions.map(({ id }) => id));
+    course.prizes.forEach(({ chapter }, index) => {
+      if (chapter !== undefined && !regions.has(chapter))
         context.addIssue({
           code: 'custom',
-          path: ['lexicon', index, 'review', field],
-          message,
+          path: ['prizes', index, 'chapter'],
+          message: `names no region of this course (${chapter})`,
         });
     });
     if (course.targetLang !== 'en') return;
@@ -181,23 +481,34 @@ const SHIPPED: ReadonlySet<Review['status']> = new Set([
   'native-reviewed',
 ]);
 
+/** The kinds holding content: each item has a source, a licence and a review. */
+export const CONTENT_KINDS = [
+  'destinations',
+  'encounters',
+  'lexicon',
+  'grammarNodes',
+  'cultureCards',
+  'motifs',
+  'story',
+  'currencies',
+  'prizes',
+] as const;
+
 /**
- * Why a loaded course may not ship (#51 AC4): every `draft` or `rejected`
- * item, named. Empty means every item ships. The review tool loads drafts,
- * so this is a separate gate from `loadCourse`.
+ * Why a loaded course may not ship (#51 AC4, #922 AC2): every `draft` or
+ * `rejected` item of every content kind, named. Empty means every item ships.
+ * The review tool loads drafts, so this is a separate gate from `loadCourse`.
  */
 export function shipErrors(course: CoursePack): readonly LoadError[] {
-  return course.lexicon.flatMap((item) =>
-    SHIPPED.has(item.review.status)
-      ? []
-      : [
-          {
-            kind: 'lexicon',
-            item: item.id,
-            field: 'review.status',
-            message: `lexicon ${item.id}: review.status is ${item.review.status}, which never ships`,
-          },
-        ],
+  return CONTENT_KINDS.flatMap((kind) =>
+    course[kind]
+      .filter((item) => !SHIPPED.has(item.review.status))
+      .map((item) => ({
+        kind,
+        item: item.id,
+        field: 'review.status',
+        message: `${kind} ${item.id}: review.status is ${item.review.status}, which never ships`,
+      })),
   );
 }
 
@@ -207,10 +518,12 @@ export function shipErrors(course: CoursePack): readonly LoadError[] {
  * and never stored, so the line goes by itself once a course is reviewed.
  */
 export function needsDisclosure(course: CoursePack): boolean {
-  return course.lexicon.some(
-    (item) =>
-      SHIPPED.has(item.review.status) &&
-      item.review.status !== 'native-reviewed',
+  return CONTENT_KINDS.some((kind) =>
+    course[kind].some(
+      (item) =>
+        SHIPPED.has(item.review.status) &&
+        item.review.status !== 'native-reviewed',
+    ),
   );
 }
 
@@ -348,14 +661,105 @@ function noEmptyStrings(course: CoursePack): StructureCheck {
   return verdict('no empty strings', leaves.length, errors);
 }
 
+/** Every tag on an Encounter is carried by a word, or it pays on nothing (#922 AC1). */
+function encounterTags(course: CoursePack): StructureCheck {
+  const carried = new Set(course.lexicon.flatMap((item) => item.tags));
+  const used = course.encounters.flatMap(({ id, tags: on }) =>
+    on.map((tag) => ({ id, tag })),
+  );
+  const errors = used
+    .filter(({ tag }) => !carried.has(tag))
+    .map(({ id, tag }) => ({
+      kind: 'encounters',
+      item: id,
+      field: 'tags',
+      message: `encounters ${id}: no word carries the tag ${tag}`,
+    }));
+  return verdict('Encounter tags', used.length, errors);
+}
+
 /**
- * The structural mistakes that must never ship (#103; spec §5.5). Each check
+ * Designs held sacred, secret or restricted by the people they belong to,
+ * which the game never draws (#110 AC2; spec §7). Each is matched from the
+ * start of a word, so `dot paint` refuses dot painting and dot-painted. The
+ * general words refuse a design described as restricted, whatever its name.
+ */
+const RESTRICTED_DESIGNS = [
+  // Aboriginal Australia: dot painting, and sacred figures and objects.
+  'aboriginal',
+  'dot paint',
+  'dreaming',
+  'wandjina',
+  'tjurunga',
+  'churinga',
+  // Māori tattoo, which records a person's own ancestry.
+  'ta moko',
+  // Navajo healing images, under both spellings.
+  'sand paint',
+  'sandpaint',
+  // A songket motif the Minangkabau hold sacred.
+  'pucuk rebung',
+  'sacred',
+  'ceremonial',
+] as const;
+
+/** Lower case, no accents, and one space for anything but letters and digits. */
+const plainWords = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ');
+
+/** No motif's name or tradition is a restricted design (#110 AC2). */
+function restrictedDesigns(course: CoursePack): StructureCheck {
+  const errors = course.motifs.flatMap((item) =>
+    (['name', 'tradition'] as const).flatMap((field) => {
+      const words = ` ${plainWords(item[field])}`;
+      const term = RESTRICTED_DESIGNS.find((each) =>
+        words.includes(` ${each}`),
+      );
+      if (term === undefined) return [];
+      return [
+        {
+          kind: 'motifs',
+          item: item.id,
+          field,
+          message: `motifs ${item.id}: ${field} is a restricted design (${term}): ${item[field]}`,
+        },
+      ];
+    }),
+  );
+  return verdict('restricted designs', course.motifs.length, errors);
+}
+
+/** Every id one item uses for another resolves (#922 AC3). */
+function references(course: CoursePack): StructureCheck {
+  const { judged, errors } = resolveReferences(course);
+  return verdict('references', judged, errors);
+}
+
+/** A register guard's findings (#380) as a verdict. */
+const judgedBy = (name: string, { judged, errors }: Judged): StructureCheck =>
+  verdict(name, judged, errors);
+
+/**
+ * The structural mistakes that must never ship (#103, #110, #922; spec §5.5). Each check
  * says how many units it judged, so one that read nothing cannot pass for a
  * clean result. Separate from `loadCourse`, which the review tool uses on
  * drafts, and for the build to run alongside `shipErrors` (#106).
  */
 export function structureChecks(course: CoursePack): readonly StructureCheck[] {
-  return [uniqueIds(course), noEmptyStrings(course)];
+  return [
+    uniqueIds(course),
+    noEmptyStrings(course),
+    encounterTags(course),
+    references(course),
+    restrictedDesigns(course),
+    judgedBy('cautions on coarse words', coarseCautions(course)),
+    judgedBy('everyday informal forms', everydayForms(course)),
+    judgedBy('slang in region 1', slangOnly(course)),
+  ];
 }
 
 /**
@@ -452,24 +856,18 @@ export function licenceCheck(
   );
 }
 
-/** The content kinds that carry a licence, in the order they are judged. */
-export const LICENSED_KINDS = [
-  'lexicon',
-  'grammarNodes',
-  'cultureCards',
-  'motifs',
-  'story',
-] as const;
-
 /**
  * The licence guard over every content kind of a course (#102 AC1 to AC3),
  * one verdict per kind. Separate from `loadCourse`, like `structureChecks`,
  * for the content build to run beside them (#106).
  */
 export function licenceChecks(course: CoursePack): readonly StructureCheck[] {
-  return LICENSED_KINDS.map((kind) => licenceCheck(kind, course[kind]));
+  return CONTENT_KINDS.map((kind) => licenceCheck(kind, course[kind]));
 }
 
 export * from './evidence.ts';
+export * from './coarse-words.ts';
+export * from './registers.ts';
+export * from './project.ts';
 export * from './build.ts';
 export * from './attribution.ts';

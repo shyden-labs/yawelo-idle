@@ -15,3 +15,10 @@ export {
   type Unsubscribe,
 } from './platform';
 export { createWebPlatform, webPlatform, type WebHost } from './web';
+export {
+  MAX_SFX_VOICES,
+  createWebAudio,
+  type AudioChannel,
+  type AudioHost,
+  type PlatformAudio,
+} from './audio';

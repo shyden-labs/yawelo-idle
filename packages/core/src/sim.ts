@@ -16,7 +16,7 @@ import {
   nextPurchaseTick,
   type PurchaseTick,
 } from './automation.ts';
-import { BALANCE } from './balance.ts';
+import { BALANCE, type Rank } from './balance.ts';
 import { heldCards } from './cards.ts';
 import { simMs, wallMs, type WallMs } from './clock.ts';
 import type { Course, Encounter } from './course.ts';
@@ -25,11 +25,13 @@ import {
   grammarNodeCost,
   ownedGrammarNodes,
 } from './grammar.ts';
-import { insightFor, isDue, newWordMemory, review } from './memory.ts';
+import { insightFor, isDue, newWordMemory, RANKS, review } from './memory.ts';
 import { Num, type NumTuple } from './num.ts';
 import { understandingNow } from './production.ts';
+import { bankedAt, countOf, plus, statsNow } from './record.ts';
 import { currentDestination, regionsReached } from './route.ts';
-import { ownedCount, pickedWord, type GameState } from './state.ts';
+import { ownedCount, pickedWord, withSail, type GameState } from './state.ts';
+import type { Stats } from './stats.ts';
 import {
   encounterPrice,
   findUpgrade,
@@ -76,6 +78,7 @@ export type Rejection =
       readonly held: NumTuple;
     }
   | { readonly kind: 'unknownSlot'; readonly slot: number }
+  | { readonly kind: 'tapTooSoon'; readonly last: WallMs; readonly at: WallMs }
   | {
       readonly kind: 'slotLocked';
       readonly slot: number;
@@ -92,7 +95,7 @@ export type Rejection =
       readonly returnsAt: number;
     }
   | { readonly kind: 'noDestination' }
-  | { readonly kind: 'sailTargetRequired' }
+  | { readonly kind: 'notVoyageEnd' }
   | { readonly kind: 'sailTargetInvalid'; readonly to: string }
   | {
       readonly kind: 'regionNotPlayable';
@@ -142,7 +145,10 @@ export interface AdvanceSummary {
   readonly journeysReturned: number;
 }
 
-/** Move the anchor to the state's simulated time, holding the same values. */
+/**
+ * Move the anchor to the state's simulated time, holding the same values and
+ * banking the lifetime counters there (#300).
+ */
 export function reanchor(course: Course, state: GameState): GameState {
   return {
     ...state,
@@ -150,6 +156,7 @@ export function reanchor(course: Course, state: GameState): GameState {
       sim: state.sim,
       understanding: Num.toTuple(understandingNow(course, state)),
     },
+    stats: statsNow(course, state),
   };
 }
 
@@ -197,9 +204,13 @@ function pemanduBuys(
     sim: tick,
     wall: wallMs(state.wall + tick - state.sim),
     anchor: { sim: tick, understanding: Num.toTuple(understanding) },
+    stats: bankedAt(state, tick, understanding),
   };
   const id = bestPayback(course, at);
-  const bought = id === undefined ? undefined : buyEncounter(course, at, id, 1);
+  const bought =
+    id === undefined
+      ? undefined
+      : buyEncounter(course, at, id, 1, 'boughtByPemandu');
   if (bought === undefined || !bought.ok) {
     throw new Error(
       `Pemandu found a unit affordable at ${String(tick)} but bought none: ${JSON.stringify(bought)}`,
@@ -286,16 +297,39 @@ function advanceAfresh(
   };
 }
 
-/** One Listen tap: +1 Understanding (design §5). */
+/**
+ * Why a tap at `state.wall` earns nothing (#1491, DN10): less than
+ * `1000 / maxTapsPerSecond` ms have passed since the last credited tap. Null
+ * when it would be credited. The log refuses such a tap with this.
+ */
+export function tapTooSoon(state: GameState): Rejection | null {
+  const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+  if (state.lastTap === null || state.wall - state.lastTap >= gap) return null;
+  return { kind: 'tapTooSoon', last: state.lastTap, at: state.wall };
+}
+
+/**
+ * One Listen tap: +`understandingPerTap` Understanding (design §5), credited
+ * only when `tapTooSoon` finds no reason against it; a faster tap leaves the
+ * state as it was.
+ */
 export function listen(course: Course, state: GameState): GameState {
+  if (tapTooSoon(state) !== null) return state;
   const anchored = reanchor(course, state);
-  const understanding = Num.add(
-    Num.fromTuple(anchored.anchor.understanding),
-    Num.from(BALANCE.listen.understandingPerTap),
-  );
+  const { stats } = anchored;
+  const given = Num.from(BALANCE.listen.understandingPerTap);
   return {
     ...anchored,
-    anchor: { ...anchored.anchor, understanding: Num.toTuple(understanding) },
+    anchor: {
+      ...anchored.anchor,
+      understanding: plus(anchored.anchor.understanding, given),
+    },
+    lastTap: state.wall,
+    stats: {
+      ...stats,
+      listens: stats.listens + 1,
+      earned: plus(stats.earned, given),
+    },
   };
 }
 
@@ -313,13 +347,15 @@ function findEncounter(
 /**
  * Buy `count` of Encounter `id` at the state's simulated time. Encounters
  * come from every region reached so far (operator, 2026-10-03); one from a
- * later region is refused. The cost counts towards this run's spend.
+ * later region is refused. The cost counts towards this run's spend. `buyer`
+ * names the counter the purchase adds to (#300).
  */
 export function buyEncounter(
   course: Course,
   state: GameState,
   id: string,
   count: number,
+  buyer: 'boughtByPlayer' | 'boughtByPemandu' = 'boughtByPlayer',
 ): Result {
   const found = findEncounter(course, id);
   if (found === undefined) {
@@ -346,6 +382,7 @@ export function buyEncounter(
       },
     };
   }
+  const { stats } = anchored;
   return {
     ok: true,
     state: {
@@ -355,7 +392,15 @@ export function buyEncounter(
         understanding: Num.toTuple(Num.sub(understanding, cost)),
       },
       owned: { ...anchored.owned, [id]: owned + count },
-      runSpent: spent(anchored, cost),
+      runSpent: plus(anchored.runSpent, cost),
+      stats: {
+        ...stats,
+        spentOnEncounters: plus(stats.spentOnEncounters, cost),
+        [buyer]: {
+          ...stats[buyer],
+          [id]: countOf(stats[buyer], id) + count,
+        },
+      },
     },
   };
 }
@@ -365,11 +410,6 @@ function tutorialDue(state: GameState): WallMs {
   return Object.keys(state.words).length === 0
     ? wallMs(state.wall + BALANCE.memory.tutorialDueMs)
     : state.wall;
-}
-
-/** This run's spend after paying `cost`: it stays part of `U_run` (#31). */
-function spent(state: GameState, cost: Num): NumTuple {
-  return Num.toTuple(Num.add(Num.fromTuple(state.runSpent), cost));
 }
 
 /** The next pick-up: what it costs and the words held once it is picked up. */
@@ -442,7 +482,34 @@ export function pickUpWord(course: Course, state: GameState): Result {
         understanding: Num.toTuple(Num.sub(understanding, cost)),
       },
       words,
-      runSpent: spent(anchored, cost),
+      runSpent: plus(anchored.runSpent, cost),
+      stats: {
+        ...anchored.stats,
+        spentOnWords: plus(anchored.stats.spentOnWords, cost),
+      },
+    },
+  };
+}
+
+/** The counters after a correct review that earned `given` and left its word at `rank`. */
+function answeredWell(
+  stats: Stats,
+  rank: Rank,
+  given: Num,
+  wall: WallMs,
+): Stats {
+  const climbed = RANKS.slice(1, RANKS.indexOf(rank) + 1);
+  return {
+    ...stats,
+    insightEarned: plus(stats.insightEarned, given),
+    masteryReviews: stats.masteryReviews + (rank === 'mastered' ? 1 : 0),
+    rankAt: {
+      ...stats.rankAt,
+      ...Object.fromEntries(
+        climbed
+          .filter((each) => each !== 'heard' && stats.rankAt[each] === null)
+          .map((each) => [each, wall]),
+      ),
     },
   };
 }
@@ -470,19 +537,18 @@ export function answerReview(
     };
   }
   const anchored = reanchor(course, state);
-  const insight = correct
-    ? Num.add(Num.fromTuple(anchored.insight), Num.from(insightFor(word.rank)))
-    : Num.fromTuple(anchored.insight);
+  const answered = review(word, state.wall, correct);
+  const given = Num.from(correct ? insightFor(word.rank) : 0);
   return {
     ok: true,
     state: {
       ...anchored,
-      insight: Num.toTuple(insight),
-      words: {
-        ...anchored.words,
-        [itemId]: review(word, state.wall, correct),
-      },
+      insight: plus(anchored.insight, given),
+      words: { ...anchored.words, [itemId]: answered },
       memorySince: state.sim,
+      stats: correct
+        ? answeredWell(anchored.stats, answered.rank, given, state.wall)
+        : anchored.stats,
     },
   };
 }
@@ -496,6 +562,11 @@ export function answerPractice(state: GameState, itemId: string): Result {
     return { ok: false, rejection: { kind: 'unknownWord', itemId } };
   }
   return { ok: true, state };
+}
+
+/** The counters after spending `cost` Insight. */
+function insightPaid(stats: Stats, cost: Num): Stats {
+  return { ...stats, insightSpent: plus(stats.insightSpent, cost) };
 }
 
 /**
@@ -530,7 +601,7 @@ export function buyUpgrade(
   const held =
     upgrade.currency === 'insight'
       ? Num.fromTuple(state.insight)
-      : Num.from(state.stamps);
+      : Num.from(state.layers.sail.held);
   if (Num.cmp(held, Num.from(cost)) < 0) {
     return {
       ok: false,
@@ -553,8 +624,12 @@ export function buyUpgrade(
             ...anchored,
             insight: Num.toTuple(Num.sub(held, Num.from(cost))),
             upgrades,
+            stats: insightPaid(anchored.stats, Num.from(cost)),
           }
-        : { ...anchored, stamps: anchored.stamps - cost, upgrades },
+        : {
+            ...withSail(anchored, { held: anchored.layers.sail.held - cost }),
+            upgrades,
+          },
   };
 }
 
@@ -609,6 +684,7 @@ export function buyGrammarNode(
       ...anchored,
       insight: Num.toTuple(Num.sub(held, cost)),
       grammar: [...anchored.grammar, id],
+      stats: insightPaid(anchored.stats, cost),
     },
   };
 }
@@ -629,7 +705,10 @@ export function setAutomation(
   if (!automationUnlocked(course, state)) {
     return {
       ok: false,
-      rejection: { kind: 'automationLocked', reached: state.reached },
+      rejection: {
+        kind: 'automationLocked',
+        reached: state.layers.sail.own.reached,
+      },
     };
   }
   const owned = pemanduIntervalsMs(state);

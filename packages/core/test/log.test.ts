@@ -4,9 +4,12 @@ import type { Course } from '../src/course';
 import type { GameEvent } from '../src/events';
 import { apply, replay } from '../src/log';
 import { Num } from '../src/num';
+import { homecomingAvailable } from '../src/homecoming';
+import { newWordMemory } from '../src/memory';
+import { route } from '../src/route';
 import { sailPreview } from '../src/sail';
 import { advance, listen } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { offlineCapMs } from '../src/upgrades';
 import {
   START,
@@ -16,6 +19,7 @@ import {
   firstWord,
   scenario,
   direct,
+  taken,
   before,
   TYPE_INDEXES,
   TYPES,
@@ -47,7 +51,7 @@ describe('apply dispatches each event to its action (design §4)', () => {
       if (!expected.ok) return;
       expect(apply(c, state, event)).toEqual({
         ok: true,
-        state: { ...expected.state, seq: event.seq },
+        state: taken(c, state, event, expected.state),
       });
     },
   );
@@ -58,6 +62,13 @@ describe('apply dispatches each event to its action (design §4)', () => {
     expect(sailPreview(c, advance(c, state, state.wall).state).available).toBe(
       true,
     );
+  });
+
+  it('Set Sail is available where the scenario sails, and the homecoming is not', () => {
+    const c = course();
+    const state = before(c, TYPES.length - 1);
+    const now = advance(c, state, state.wall).state;
+    expect(homecomingAvailable(c, now)).toBe(false);
   });
 
   it('a refusal is the action’s own refusal', () => {
@@ -139,16 +150,17 @@ describe('the wall clock (AC3, DN21)', () => {
       ...lived,
       anchor: { sim: lived.sim, understanding: Num.toTuple(Num.from(5)) },
     };
-    const result = apply(c, state, {
+    const event: GameEvent = {
       type: 'listen',
       seq: 4,
       wallMs: wallMs(state.wall - HOUR_MS),
-    });
+    };
+    const result = apply(c, state, event);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.wall).toBe(state.wall);
     expect(result.state.sim).toBe(state.sim);
-    expect(result.state).toEqual({ ...listen(c, state), seq: 4 });
+    expect(result.state).toEqual(taken(c, state, event, listen(c, state)));
     expect(result.state.anchor.understanding).toEqual(
       Num.toTuple(Num.from(5.25)),
     );
@@ -165,7 +177,7 @@ describe('the wall clock (AC3, DN21)', () => {
     const result = apply(c, state, event);
     expect(result).toEqual({
       ok: true,
-      state: { ...advance(c, state, event.wallMs).state, seq: 4 },
+      state: taken(c, state, event, advance(c, state, event.wallMs).state),
     });
     expect(result.ok && result.state.sim - state.sim).toBe(3 * HOUR_MS);
   });
@@ -386,5 +398,58 @@ describe('apply and advance commute within the offline cap (design §7)', () => 
     expect(viaAdvance.ok && applied.ok).toBe(true);
     if (!viaAdvance.ok || !applied.ok) return;
     expect(viaAdvance.state.sim - applied.state.sim).toBe(HOUR_MS);
+  });
+});
+
+/**
+ * The homecoming (#1368) has its own state: it needs the voyage's last
+ * destination with its goal met, which no sail in the scenario leaves (a
+ * sail clears the Understanding the homecoming's goal reads). So it is
+ * dispatched here, from a state at the voyage's end, rather than in the
+ * scenario.
+ */
+describe('apply dispatches comeHome to the homecoming (#1368)', () => {
+  const event: GameEvent = {
+    type: 'comeHome',
+    seq: 13,
+    wallMs: wallMs(START + MINUTE_MS),
+  };
+  const atEnd = (c: Course): GameState => {
+    const stops = route(c);
+    const last = stops.length - 1;
+    const lexicon = stops[last]?.destination.lexicon ?? [];
+    const base = rich(c);
+    return withSail(
+      {
+        ...base,
+        words: {
+          ...base.words,
+          ...Object.fromEntries(
+            lexicon.map((item) => [item.id, newWordMemory(START)]),
+          ),
+        },
+      },
+      { own: { destination: last, reached: last } },
+    );
+  };
+
+  it('accepted at the voyage end: the action’s state with the event’s seq', () => {
+    const c = course();
+    const state = atEnd(c);
+    const expected = direct(c, state, event);
+    expect(expected.ok).toBe(true);
+    if (!expected.ok) return;
+    expect(apply(c, state, event)).toEqual({
+      ok: true,
+      state: taken(c, state, event, expected.state),
+    });
+  });
+
+  it('refused before the voyage end, with the action’s own refusal', () => {
+    const c = course();
+    expect(apply(c, rich(c), event)).toEqual({
+      ok: false,
+      rejection: { kind: 'notVoyageEnd' },
+    });
   });
 });

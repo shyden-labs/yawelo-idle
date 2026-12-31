@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { brightness } from './brightness';
 
 /**
  * The built game shell in each engine (#123 AC3, AC5). Every collector here
@@ -82,6 +83,71 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
     name: 'Yawelo Idle',
   });
   await expect(heading).toBeVisible();
+
+  // The look (#125): the game's own tokens, dark in either system scheme.
+  const look = () =>
+    page.evaluate(() => {
+      const of = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (element === null) throw new Error(`the page has no ${selector}`);
+        return getComputedStyle(element);
+      };
+      return {
+        scheme: of('html').colorScheme,
+        ground: of('body').backgroundColor,
+        ink: of('body').color,
+        link: of('a').color,
+      };
+    });
+  const SCREEN = {
+    scheme: 'dark',
+    ground: 'rgb(11, 16, 38)',
+    ink: 'rgb(244, 241, 230)',
+    link: 'rgb(242, 196, 90)',
+  };
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect.soft(await look()).toEqual(SCREEN);
+  }
+  await page.emulateMedia({ media: 'print' });
+  expect.soft(await look()).toEqual({
+    scheme: 'light',
+    ground: 'rgb(255, 255, 255)',
+    ink: 'rgb(26, 26, 26)',
+    link: 'rgb(107, 78, 0)',
+  });
+  await page.emulateMedia({ media: null, colorScheme: null });
+
+  // The keyboard's focus is seen: a gold ring, 11:1 on the ground.
+  await page.keyboard.press('Tab');
+  expect
+    .soft(
+      await page.evaluate(() => {
+        const focused = document.activeElement;
+        if (focused === null) throw new Error('nothing has the focus');
+        const { outlineStyle, outlineWidth, outlineColor } =
+          getComputedStyle(focused);
+        return [focused.tagName, outlineStyle, outlineWidth, outlineColor];
+      }),
+    )
+    .toEqual(['A', 'solid', '3px', 'rgb(242, 196, 90)']);
+
+  // No sideways scroll, from the narrowest phone to a desktop.
+  const size = page.viewportSize();
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    await expect.soft(heading).toBeVisible();
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `at ${String(width)} px`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
+  if (size !== null) await page.setViewportSize(size);
 
   // No console or page errors. This comes first: the planted address and
   // scripts below make the browser log errors of their own.
@@ -187,4 +253,28 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
     )
     .toBe('single');
   await expect.soft(heading).toBeVisible();
+
+  // The name sits over a motif (#126 AC5): its contrast with the lightest
+  // and darkest points of the pattern as painted, the name itself hidden. It
+  // comes last: in WebKit, Playwright's picture adds an empty style, which the
+  // page's policy refuses aloud.
+  const banner = page.locator('header');
+  await expect(banner.locator('svg')).toHaveCount(1);
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '0';
+  });
+  const painted = await banner.screenshot();
+  await heading.evaluate((h1) => {
+    h1.style.opacity = '';
+  });
+  const lights = await brightness(page, painted);
+  // Two shades at least: the pattern is drawn, not only its ground.
+  expect.soft(lights.lightest - lights.darkest).toBeGreaterThan(0.005);
+  const name = await heading.evaluate((h1) => getComputedStyle(h1).color);
+  expect.soft(name).toBe('rgb(242, 196, 90)');
+  /** The luminance of rgb(242, 196, 90), the name's gold. */
+  const GOLD = 0.591;
+  expect
+    .soft((GOLD + 0.05) / (lights.lightest + 0.05))
+    .toBeGreaterThanOrEqual(4.5);
 });

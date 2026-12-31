@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { checkMeanBetween } from '../test/memory-laws';
 
 /**
@@ -10,8 +10,8 @@ import { checkMeanBetween } from '../test/memory-laws';
  */
 
 describe('the mean retrievability over a window', () => {
-  it('lies between R at the window’s end and R at its start', () => {
-    fc.assert(
+  it('lies between R at the window’s end and R at its start', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           stability: fc.double({ min: 0.0001, max: 36_500, noNaN: true }),

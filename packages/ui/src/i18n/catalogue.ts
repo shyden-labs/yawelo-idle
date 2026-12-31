@@ -1,40 +1,27 @@
 /**
- * The game's UI strings in English and Indonesian (#104; spec §6.3, §8). The
- * English is the source; `id` must hold every key `en` does, so a missing or
- * unknown key fails to compile. Each `id` string's evidence is in
+ * The game's UI strings in English and Indonesian (#104; spec §6.3, §8), kept
+ * as one JSON message file per language (#144: two mirrored objects in one
+ * file read as duplicated code). The English is the source; `id` must hold every key `en` does: a missing key
+ * fails to compile, and an unknown one fails the catalogue test. Each `id` string's evidence is in
  * ./review.ts, and a string the same in both is allow-listed in
  * ./same-in-both.ts. A `{slot}` is filled by `t` or split out by `parts`.
  */
-export const en = {
-  'game.name': 'Yawelo Idle',
-  'shell.comingSoon': 'Coming soon.',
-  'shell.next': '{roadmap} or {launchList}.',
-  'shell.followRoadmap': 'Follow the roadmap',
-  'shell.joinLaunchList': 'join the launch list',
-  'save.restored':
-    'Your latest save was damaged, so the backup saved {when} was loaded.',
-  'save.allDamaged': 'Your save and all its backups are damaged.',
-  'save.startNew': 'Start a new game',
-  'save.keepAndClose': 'Keep the damaged save and close',
-} as const;
+import enStrings from './en.json' with { type: 'json' };
+import idStrings from './id.json' with { type: 'json' };
+
+/** The English strings, `en.json`: the source, and the list of keys. */
+export const en = enStrings;
 
 export type UiKey = keyof typeof en;
 export type UiLocale = 'en' | 'id';
 
-export const id: Record<UiKey, string> = {
-  'game.name': 'Yawelo Idle',
-  'shell.comingSoon': 'Segera hadir.',
-  'shell.next': '{roadmap} atau {launchList}.',
-  'shell.followRoadmap': 'Ikuti peta jalan',
-  'shell.joinLaunchList': 'bergabung dengan daftar peluncuran',
-  'save.restored':
-    'Data simpanan terakhir Anda rusak, jadi cadangan yang disimpan {when} telah dimuat.',
-  'save.allDamaged': 'Data simpanan Anda dan semua cadangannya rusak.',
-  'save.startNew': 'Mulai permainan baru',
-  'save.keepAndClose': 'Pertahankan data simpanan yang rusak dan tutup',
-};
+/**
+ * The Indonesian strings, `id.json`: one for every English key, as typed here
+ * and as the catalogue test checks (extra keys too).
+ */
+export const id: Record<UiKey, string> = idStrings;
 
-export const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
+const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
   en,
   id,
 };

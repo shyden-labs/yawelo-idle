@@ -1,0 +1,17 @@
+{
+  // The report tables' harness tests (#855). Typed like the Worker
+  // (../../worker/tsconfig.json), whose D1 types they read, plus Node for
+  // the harness, as ../roadmap's are.
+  "extends": "../../worker/tsconfig.json",
+  "compilerOptions": {
+    // Node's web globals clash with the Workers' ones (94 duplicate library
+    // declarations), as ../roadmap's did, until these tests move to
+    // Cloudflare's runner after #1476; #1471 AC4 removes this.
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["node", "../../.cloudflare/types/index.d.ts"]
+  },
+  "include": ["*.ts"]
+}

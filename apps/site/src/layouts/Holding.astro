@@ -9,6 +9,7 @@ import '../styles/holding.css';
 import { COPY } from '../copy';
 import { alternates, otherLocale, pagePath, type Locale } from '../i18n';
 import { mediaUrl } from '../media';
+import { previewTags } from '../preview';
 
 interface Props {
   locale: Locale;
@@ -67,6 +68,12 @@ const switchPage = kind === 'roadmap' ? 'roadmap' : 'home';
       alternates(switchPage).map(({ hreflang, href }) => (
         <link rel="alternate" hreflang={hreflang} href={href} />
       ))}
+    {kind !== 'notFound' &&
+      previewTags({ locale, page: switchPage, title }).map(
+        ({ attribute, key, content }) => (
+          <meta {...{ [attribute]: key }} content={content} />
+        ),
+      )}
     {kind === 'home' && <script is:inline src="/holding-video.js" defer />}
   </head>
   <body>

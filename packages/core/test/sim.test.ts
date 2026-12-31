@@ -5,8 +5,12 @@ import { Num } from '../src/num';
 import { encounterRate, understandingNow } from '../src/production';
 import { advance, buyEncounter, integrate, listen } from '../src/sim';
 import { view } from '../src/view';
+import { apply } from '../src/log';
+import { BALANCE } from '../src/balance';
 import { createStreams } from '../src/rng';
 import { initialState, ownedCount, type GameState } from '../src/state';
+import { initialStats } from '../src/stats';
+import { deepFreeze } from './deep-freeze';
 import {
   DAY_MS,
   CAP_MS,
@@ -15,7 +19,6 @@ import {
   odd,
   course,
   START,
-  deepFreeze,
   stateWith,
   u,
   json,
@@ -50,22 +53,27 @@ describe('initialState', () => {
       insight: [0, 0],
       words: {},
       memorySince: 0,
-      stamps: 0,
-      stampsEarned: 0,
       upgrades: {},
       rng: createStreams(1, ['cards']),
       journeys: [null, null, null],
       cards: [],
       tutorialJourneyUsed: false,
-      destination: 0,
-      reached: 0,
-      finale: false,
-      replays: {},
+      lastTap: null,
       runSpent: [0, 0],
       playableRegions: 3,
       grammar: [],
       automation: { enabled: false, intervalMs: 10_000 },
       seq: 0,
+      stats: initialStats(),
+      layers: {
+        sail: {
+          timesDone: 0,
+          held: 0,
+          earned: 0,
+          own: { destination: 0, reached: 0, finale: false },
+        },
+        homecoming: { timesDone: 0, held: 0, earned: 0, own: {} },
+      },
     });
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
@@ -116,10 +124,72 @@ describe('listen (AC1)', () => {
     expect(after.anchor.sim).toBe(s.sim);
   });
 
-  it('1,000 taps on a new game hold exactly 250', () => {
+  it('1,000 taps 100 ms apart on a new game hold exactly 250', () => {
     let s = initialState(START, 1);
-    for (let i = 0; i < 1000; i++) s = listen(course, s);
+    for (let i = 0; i < 1000; i++) s = tapAt(s, i * 100);
     expect(u(s)).toEqual(Num.toTuple(Num.from(250)));
+  });
+});
+
+/** A tap `ms` after START, the state first advanced to that wall time. */
+function tapAt(s: GameState, ms: number): GameState {
+  return listen(course, advance(course, s, wallMs(START + ms)).state);
+}
+
+describe('listen is credited at most 10 times a second (#1491 AC1, DN10)', () => {
+  it('caps taps at the Clicker rate the pacing bound is measured at', () => {
+    expect(BALANCE.listen.maxTapsPerSecond).toBe(10);
+  });
+
+  it.each([
+    { gap: 0, earned: 0.25, listens: 1 },
+    { gap: 99, earned: 0.25, listens: 1 },
+    { gap: 100, earned: 0.5, listens: 2 },
+    { gap: 250, earned: 0.5, listens: 2 },
+  ])(
+    'a second tap $gap ms after the first leaves $earned earned and $listens listens',
+    ({ gap, earned, listens }) => {
+      const s = tapAt(tapAt(initialState(START, 1), 0), gap);
+      expect(u(s)).toEqual(Num.toTuple(Num.from(earned)));
+      expect(s.stats.listens).toBe(listens);
+      expect(s.stats.earned).toEqual(Num.toTuple(Num.from(earned)));
+    },
+  );
+
+  /** Two taps through the log: the first at START + 500, the second `ms` after START. */
+  function twoTaps(ms: number): ReturnType<typeof apply> {
+    const first = apply(course, initialState(START, 1), {
+      type: 'listen',
+      seq: 1,
+      wallMs: wallMs(START + 500),
+    });
+    if (!first.ok) throw new Error('the first tap was refused');
+    return apply(course, first.state, {
+      type: 'listen',
+      seq: 2,
+      wallMs: wallMs(START + ms),
+    });
+  }
+
+  it.each([
+    { name: 'stamped before the last credited one', ms: 450, at: 500 },
+    { name: '99 ms after the last credited one', ms: 599, at: 599 },
+  ])('the log refuses a tap $name as tapTooSoon', ({ ms, at }) => {
+    expect(twoTaps(ms)).toEqual({
+      ok: false,
+      rejection: {
+        kind: 'tapTooSoon',
+        last: wallMs(START + 500),
+        at: wallMs(START + at),
+      },
+    });
+  });
+
+  it('the log accepts a tap 100 ms after the last credited one, and credits it', () => {
+    const second = twoTaps(600);
+    if (!second.ok) throw new Error('the second tap was refused');
+    expect(u(second.state)).toEqual(Num.toTuple(Num.from(0.5)));
+    expect(second.state.stats.listens).toBe(2);
   });
 });
 
@@ -349,7 +419,10 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
   // #543): a game that listens, buys within its means and beyond, steps its
   // clock back and is away past the cap. What it reached is pinned.
   const STEPS: Step[] = [
-    ...Array.from({ length: 40 }, (): Step => ({ kind: 'listen' })),
+    ...Array.from({ length: 40 }, (): Step[] => [
+      { kind: 'listen' },
+      { kind: 'advance', deltaMs: 100 },
+    ]).flat(),
     { kind: 'buy', id: 'tea', count: 1 },
     { kind: 'buy', id: 'market', count: 20 },
     { kind: 'advance', deltaMs: -DAY_MS },
@@ -368,7 +441,7 @@ describe('no reachable state holds NaN, a negative or an infinite value (AC8)', 
       'buy-refused': 2,
       'clock-back': 1,
       clipped: 1,
-      checked: 313,
+      checked: 553,
     });
   });
 });

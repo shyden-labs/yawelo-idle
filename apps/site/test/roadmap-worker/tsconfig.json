@@ -5,7 +5,7 @@
   "extends": "../../worker/tsconfig.json",
   "compilerOptions": {
     "erasableSyntaxOnly": true,
-    "types": ["../../worker/worker-configuration.d.ts"]
+    "types": ["../../.cloudflare/types/index.d.ts"]
   },
   "include": ["*.ts", "../../worker/*.ts", "../github-fake/contract.ts"]
 }

@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { describePlatformContract } from '../contract/index';
-import { createWebPlatform, webPlatform } from '../src/web';
+import { audioUrl, createWebPlatform, webPlatform } from '../src/web';
 import { standIn } from './web-host';
 
 /**
@@ -184,4 +184,58 @@ describe('webPlatform() runs over the browser’s own globals (#124 AC1)', () =>
       reason: 'this browser cannot share',
     });
   });
+});
+
+describe('the web platform’s audio (#290 AC1 to AC3)', () => {
+  it('makes no AudioContext before the player taps the page', () => {
+    const browser = standIn();
+    const { audio } = createWebPlatform(browser.host);
+    audio.playMusic('harbour');
+    expect(browser.audio.contexts()).toBe(0);
+  });
+
+  it('unlocks on the first tap on the page', async () => {
+    const browser = standIn();
+    const { audio } = createWebPlatform(browser.host);
+    browser.tap();
+    audio.playSfx('tap');
+    await browser.audio.settle();
+    expect(browser.audio.context().state).toBe('running');
+    expect(browser.audio.fetched).toEqual(['audio/tap.webm']);
+  });
+
+  it('unlocks on the first key press on the page', () => {
+    const browser = standIn();
+    createWebPlatform(browser.host);
+    browser.press();
+    expect(browser.audio.contexts()).toBe(1);
+  });
+
+  it('suspends when the page is hidden and resumes when it is shown', () => {
+    const browser = standIn();
+    createWebPlatform(browser.host);
+    browser.tap();
+    browser.driver.hide();
+    expect(browser.audio.context().state).toBe('suspended');
+    browser.driver.show();
+    expect(browser.audio.context().state).toBe('running');
+  });
+});
+
+describe('where the web platform finds each sound (#1538 AC2)', () => {
+  const shipped = new Set(['tap']);
+
+  it.each([
+    [true, '/audio/tap.webm'],
+    [false, '/audio/tap.m4a'],
+  ])('a shipped sound, Opus played %s, is served at %s', (opus, address) => {
+    expect(audioUrl(shipped, opus)('tap')).toBe(address);
+  });
+
+  it.each([true, false])(
+    'a sound the build does not ship has no address (Opus played %s)',
+    (opus) => {
+      expect(audioUrl(shipped, opus)('phrase-tap')).toBeUndefined();
+    },
+  );
 });

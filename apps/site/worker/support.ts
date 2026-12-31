@@ -29,9 +29,6 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
  */
 const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js/';
 
-/** The full site's built files (`build.assets` in astro.config.ts). */
-export const SITE_FILES = '/_site/';
-
 const SUPPORT_PATHS: ReadonlySet<string> = new Set(
   LOCALES.flatMap((locale) => [
     pagePath(locale, 'support'),

@@ -1,18 +1,34 @@
 {
   "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
+    "skipLibCheck": false,
     "erasableSyntaxOnly": true,
     "target": "ES2023",
+    // The default libraries for ES2023 named, plus Temporal, which ts-fsrs's
+    // types use (#1471).
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "esnext.temporal"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "test/**/*.ts", "*.ts"]
+  // A solution file, as Svelte's create-vite template does: it checks
+  // nothing itself; `npm run typecheck` checks each part, and the app part
+  // extends these options (#1471).
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.worker.json" }
+  ]
 }

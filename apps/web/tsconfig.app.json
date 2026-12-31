@@ -1,0 +1,12 @@
+{
+  // The Svelte app, its tests and tool configs, with the DOM (#1471).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // @cloudflare/config's published declarations name Workers types they
+    // do not import (63 errors): skipped until upstream fixes them (#1477).
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.svelte", "test/**/*.ts", "*.ts"],
+  "exclude": ["cloudflare.config.ts"]
+}

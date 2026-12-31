@@ -5,7 +5,7 @@ import { commitStamp } from './commit-stamp.ts';
 
 /**
  * The production site (#425): the coming-soon pages and the live roadmap's two
- * pages, built from prod/ into dist-prod/, which prod/wrangler.jsonc serves
+ * pages, built from prod/ into dist-prod/, which the Worker's prod mode serves
  * (the roadmap pages through its Worker, the rest as assets alone). Its public
  * files are the holding page's (holding/public: headers, robots, the video's
  * play rule).

@@ -46,7 +46,7 @@ function hosts(override: Override = {}): Fetch {
       const a = override[key] ?? fallback;
       return new Response(a.status === 204 ? null : (a.body ?? ''), {
         status: a.status,
-        headers: a.headers,
+        ...(a.headers === undefined ? {} : { headers: a.headers }),
       });
     };
     if (url === `${SITE_HOST}/play?q=1`) {

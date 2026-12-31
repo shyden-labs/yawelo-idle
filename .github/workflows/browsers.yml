@@ -1,0 +1,180 @@
+# The browsers job (#1003), moved out of ci.yml so the pull-request entry
+# workflow and deploy-dev's ci.yml both call it once (repo-template v0.4.3,
+# #1219). Its comments and steps are unchanged.
+name: browsers
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The browser suites, on every desktop browser (#1003): Playwright's image
+  # carries Chromium, Firefox and WebKit, and Edge is downloaded first (Shyden,
+  # 2026-11-20). Its installer needs root, so this job runs as root, apart
+  # from build-and-test, whose integration suite needs the runner's own user
+  # (tests/integration/old-name.test.ts). Each suite ends with the shared
+  # one-suite check (scripts/browser-suite.sh), which prints every browser's
+  # total.
+  browsers:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    # Firefox refuses to start as root in a home another user owns (PR
+    # #1054): Playwright's own advice is HOME=/root.
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
+      - name: Read the exact Node version (docker/node/Dockerfile)
+        id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
+      - uses: actions/setup-node@v7.2.0
+        timeout-minutes: 5
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'npm'
+      # Root's git refuses a workspace the runner's user checked out ("not in
+      # a git directory"), and npm ci's prepare runs git (PR #1054).
+      - name: Mark the workspace safe for root's git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install (a warning fails it)
+        run: scripts/fail-on-warnings.sh npm ci
+      # Edge comes from packages.microsoft.com, 206 MB, and on 2026-11-23 four
+      # of 40 runs stalled there at the 3-minute limit (#1092). apt keeps its
+      # downloads in a folder the cache holds between runs, so a run downloads
+      # only what a newer Edge brings (tests/unit/edge-install-ci.test.ts).
+      - name: Keep apt's downloads in the Edge cache folder
+        run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
+          install -d -o _apt -g root -m 700 /var/cache/apt/edge-debs/partial
+          printf '%s\n' 'Dir::Cache::Archives "/var/cache/apt/edge-debs";' 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/99-edge-cache
+      # The run id never matches, so the prefix restores the newest download.
+      - name: Restore the Edge download
+        id: edge-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          # apt's lists ride along (#1136): Playwright's image ships none, so
+          # Edge's own `apt-get update` would fetch them, and with the Ubuntu
+          # mirrors down a warm run keeps the lists it restored.
+          path: |
+            /var/cache/apt/edge-debs
+            /var/lib/apt/lists
+          key: msedge-apt-${{ github.run_id }}
+          restore-keys: msedge-apt-
+      # 23 installs in the last 30 successful runs to 2026-11-27 took 16–42 s
+      # warm and 146 s cold (run 45778515231, a new cache prefix fetching
+      # 221 MB). A try has 250 s; a stalled or failed download is named and
+      # tried once more, 15 s later, and apt carries on a part-fetched
+      # package (#1250, scripts/try-download.ts). No `--with-deps`
+      # (#1136): in run 45770365466 it fetched 34.2 MB of Ubuntu lists and
+      # installed nothing, the image already holding every package.
+      - name: Install Edge (Playwright's image lacks it)
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Edge 2 250 15 npx --no playwright install msedge
+      # Firefox needs an audio device (#290): without one its audio context
+      # stayed suspended after a real click, with no warning (run on
+      # cc3089dc). With this PulseAudio server and its silent null sink it
+      # runs, as Chromium, WebKit and Edge do (run 52105022723 on ca42d070).
+      # Its packages ride in the apt cache above, whose key names both its
+      # version and Edge's (#1498): keyed on Edge alone, the entry saved
+      # before this step existed held none of them and was never saved again.
+      - name: Start an audio server with a silent output (PulseAudio null sink)
+        timeout-minutes: 4
+        run: |
+          node scripts/try-download.ts PulseAudio 2 120 15 apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --daemonize=yes --exit-idle-time=-1 --disallow-exit
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+          pactl info | grep -E 'Server Name|Default Sink'
+      - name: Read the installed Edge version and drop older downloads
+        id: edge
+        run: |
+          version=$(dpkg-query -W -f='${Version}' microsoft-edge-stable)
+          test -n "$version"
+          find /var/cache/apt/edge-debs -name 'microsoft-edge-stable_*.deb' ! -name "microsoft-edge-stable_${version}_*" -delete
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          audio=$(dpkg-query -W -f='${Version}' pulseaudio)
+          test -n "$audio"
+          echo "key=msedge-apt-${version}-pulseaudio-${audio}" >> "$GITHUB_OUTPUT"
+      - name: Save the Edge download for later runs
+        if: ${{ steps.edge-cache.outputs.cache-matched-key != steps.edge.outputs.key }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            /var/cache/apt/edge-debs
+            /var/lib/apt/lists
+          key: ${{ steps.edge.outputs.key }}
+      # Each suite: one measured limit, at least 3 times its slowest run
+      # (#476), and none inside it. Engines with 8 spec files (4 on PR #1054,
+      # 27 and 32 s; #1438): on develop, deploy-dev runs 52125012982,
+      # 52130038387 and 52089772467 took 80, 78 and 76 s (240 s, so 4
+      # minutes). Web end-to-end with #127's journeys (#1339), on develop
+      # 80aa0b62 in deploy-dev runs 51974553349, 51976902415 and 51978777199:
+      # 30, 31 and 28 s (93 s, so 2 minutes).
+      # #1433: the DEV site suite (tests/site) runs only after a merge, against
+      # DEV, so a change that stops it loading (as #1431's JSON import did)
+      # was first seen there. Listing it needs no browser and reaches no
+      # server: it fails when the suite does not load or lists no tests
+      # (measured: exit 1 on both, exit 0 with 80 tests). The config only
+      # checks that both variables are set; neither is used by a listing.
+      # 1 minute is Actions' smallest limit (#476).
+      - name: The DEV site suite loads (listed, not run)
+        timeout-minutes: 1
+        env:
+          SITE_SMOKE_URL: https://dev.yaweloidle.com/
+          DEV_PASS: listing-only
+        run: npx --no playwright test -c playwright.site.config.ts --list
+      - name: Cross-engine determinism (Node, Chromium, Firefox, WebKit, Edge)
+        timeout-minutes: 4
+        run: npm run test:engines
+      # With #1415's 16 break reminder tests (48 in all): 56 s for the step on
+      # PR #1437 (run 52154631238), so 3 minutes, over 3 times it (#476).
+      # With #1440's start-screen widths and pictures (#1441): 54 s on
+      # develop d860adc8 (run 52165702435), 162 s three times over: still 3.
+      # On develop 500149b7 (run 52168889572): 62 s, 186 s three times over,
+      # so 4 minutes. On develop 857c0536 (run 52171754390): 47 s, under it.
+      # On develop 9efbf046 (run 52181784490): 55 s, under it.
+      # After #130 AC6 and #1533 grew the game's journey (#1545): 164 s on
+      # be955881 (run 52740605912), 161 s on de2bb40d (run 52740317023), 162 s
+      # on 32c17325 (run 52734508565): 492 s three times over, so 9 minutes.
+      - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
+        timeout-minutes: 9
+        id: web
+        run: npm run test:web
+      # A failing picture leaves what the browser painted beside the one it
+      # was compared with (#126).
+      - name: Upload the failing tests' pictures
+        if: ${{ failure() && steps.web.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: web-failures
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: error
+      # #425 AC8: 18 s on PR #1172's first green run (46261159854). By
+      # 2026-12-29 it took 30 s to 49 s over 26 green pull-request runs, the
+      # slowest 49 s (52426244801), 47 s (52486224105) and 47 s (52489686191),
+      # so 3 minutes is over 3 times the slowest (#476, #1502).
+      - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
+        timeout-minutes: 3
+        run: npm run test:prod-site
+      # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
+      # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the
+      # laptop, 2 s on CI (run 46263356570); 1 minute is Actions' smallest
+      # limit (#476).
+      - name: Production bundle (cf deploy --dry-run against the production config)
+        timeout-minutes: 1
+        run: npm run check:prod-bundle

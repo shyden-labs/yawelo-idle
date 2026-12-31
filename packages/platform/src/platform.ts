@@ -1,3 +1,5 @@
+import type { PlatformAudio } from './audio';
+
 /**
  * The one contract every shell implements (spec §6.4, #124): the browser
  * here, Electron and Capacitor in M7. Game code reaches the host only through
@@ -80,9 +82,10 @@ export interface Platform {
   readonly share: PlatformShare;
   readonly haptics: PlatformHaptics;
   readonly lifecycle: PlatformLifecycle;
+  readonly audio: PlatformAudio;
 }
 
-/** The seven members, in the spec's order (§6.4). */
+/** The eight members, in the spec's order (§6.4), audio last (#290). */
 export const PLATFORM_MEMBERS = [
   'storage',
   'notifications',
@@ -91,4 +94,5 @@ export const PLATFORM_MEMBERS = [
   'share',
   'haptics',
   'lifecycle',
+  'audio',
 ] as const satisfies readonly (keyof Platform)[];

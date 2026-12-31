@@ -4,7 +4,7 @@
  * forwards `/play/*` through a service binding after its dev gate, so this
  * one needs no gate.
  *
- * It runs before the asset router (`run_worker_first`, #123), because a
+ * It runs before the asset router (`runWorkerFirst`, #123), because a
  * Content Security Policy must reach the files too, and Cloudflare serves a
  * matching file without running the script otherwise. That costs CPU only:
  * a call over a service binding carries no request fee of its own.
@@ -21,6 +21,18 @@ import { CONTENT_SECURITY_POLICY } from './policy';
 
 const BASE = '/play/';
 
+/**
+ * The unfinished game (#127), served only where `GAME_PREVIEW` is "on": the
+ * dev build sets it (Shyden, 2026-12-26: DEV at /play/game/), and TEST and
+ * PROD leave it off, so there /play/game/ is not found and /play/ stays the
+ * coming-soon page. A release toggle per environment.
+ */
+const GAME = '/play/game/';
+
+function isGame(pathname: string): boolean {
+  return pathname === '/play/game' || pathname.startsWith(GAME);
+}
+
 function withPolicy(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
@@ -35,9 +47,16 @@ async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname !== '/play' && !url.pathname.startsWith(BASE))
     return new Response('Not found', { status: 404 });
+  const game = isGame(url.pathname);
+  // Typed from the dev config, where it is always "on"; a build for TEST or
+  // PROD leaves it out, so it is read as any string or none.
+  const preview: string | undefined = env.GAME_PREVIEW;
+  if (game && preview !== 'on')
+    return new Response('Not found', { status: 404 });
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404 || url.pathname === '/play') return asset;
-  return env.ASSETS.fetch(new Request(new URL(BASE, url), request));
+  const page = game ? GAME : BASE;
+  return env.ASSETS.fetch(new Request(new URL(page, url), request));
 }
 
 export default {

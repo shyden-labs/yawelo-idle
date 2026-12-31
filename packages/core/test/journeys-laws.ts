@@ -22,16 +22,13 @@ export const FEAST_END = FEAST_START + 7 * DAY_MS;
 
 export const tea: Encounter = { id: 'tea', tags: ['food'], c0: 10, p0: 1 };
 
-export function card(
-  id: string,
-  setId: string,
-  extra: Partial<CultureCard> = {},
-) {
+function card(id: string, setId: string, extra: Partial<CultureCard> = {}) {
   return {
     id,
     setId,
     tags: ['food'],
     bonus: 0.05,
+    scope: { kind: 'region' },
     phrasePack: [],
     ...extra,
   } satisfies CultureCard;
@@ -57,6 +54,7 @@ export function courseWith(cards: readonly CultureCard[]): Course {
         id: 'r0',
         destinations: [],
         encounters: [tea],
+        country: 'zz',
         cardSets: [
           { id: 'eats', bonus: 0.25 },
           { id: 'rides', bonus: 0.5 },

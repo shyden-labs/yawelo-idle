@@ -1,8 +1,9 @@
 # Deploys each frozen release/* cut to TEST (#784 AC2, AC5; Shyden,
 # 2026-11-17), before the same cut goes to production through main. TEST holds
 # exactly what production deploys, which is the holding page alone today, as
-# its locked-down copy (crawlers blocked, noindex) in the non-PROD account at
-# its own workers.dev address; it grows as production grows.
+# its locked-down copy (crawlers blocked, noindex) in the non-PROD account,
+# reached only through its door, test.yaweloidle.com (#784 AC4); it grows as
+# production grows.
 #
 # Its Cloudflare key is a `test` ENVIRONMENT secret, limited to TEST's own
 # Workers (Shyden, 2026-11-17), so it can reach nothing of DEV's or PROD's
@@ -26,7 +27,7 @@ concurrency:
 
 jobs:
   test:
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   deploy:
     needs: test
@@ -34,20 +35,29 @@ jobs:
     timeout-minutes: 10
     environment:
       name: test
-      url: https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev/
+      url: https://test.yaweloidle.com/
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
         run: |
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
         with:
           node-version: ${{ steps.node.outputs.version }}
+          cache: 'false'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          # A deploy restores nothing from a cache (zizmor's cache-poisoning audit, #1219).
+          package-manager-cache: false
       - run: npm ci
       - name: Prove TEST's key reaches the non-PROD account alone
         env:
@@ -60,11 +70,31 @@ jobs:
         run: npm run build:holding --workspace @yawelo-idle/site
       - name: Make its locked-down copy (crawlers blocked, noindex)
         run: node scripts/holding-dev.ts
+      - name: Build TEST's Worker from it
+        working-directory: apps/site
+        run: npx --no vite build --mode holding-test
+      # The page answers only what TEST's door sends (#784 AC4): its secret goes
+      # up with the version in a secrets file, written outside the checkout.
+      - name: Write TEST's secrets file (the door secret)
+        id: test-secrets
+        env:
+          TEST_DOOR_SECRET: ${{ secrets.TEST_DOOR_SECRET }}
+        run: |
+          path="$(node scripts/test-secrets.ts)"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
       - name: Deploy TEST's holding page, tagged with this commit
+        working-directory: apps/site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --no wrangler deploy --config apps/site/holding-test/wrangler.jsonc --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
+          SECRETS_FILE: ${{ steps.test-secrets.outputs.path }}
+        run: npx --no cf deploy --prebuilt --mode holding-test --no-provision --secrets-file "$SECRETS_FILE" --tag "$GITHUB_SHA" --message "release cut $GITHUB_SHA"
+      # cf never clears a cron (#1306): TEST's Worker may run none.
+      - name: Check TEST's Worker runs no cron its config does not declare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.NONPROD_CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-schedules.ts yawelo-idle-holding-test
 
   verify:
     needs: deploy
@@ -73,17 +103,25 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Read the exact Node version (docker/node/Dockerfile)
         id: node
         run: |
           version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
         with:
           node-version: ${{ steps.node.outputs.version }}
-          cache: 'npm'
+          cache: 'true'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          # A deploy restores nothing from a cache (zizmor's cache-poisoning audit, #1219).
+          package-manager-cache: false
       - run: npm ci
       - name: Build the holding page this commit deployed
         env:
@@ -93,6 +131,6 @@ jobs:
         run: node scripts/holding-dev.ts
       - name: Verify TEST serves this commit, noindex, crawlers blocked
         env:
-          DEV_HOLDING_URL: https://yawelo-idle-holding-test.yawelo-idle-non-prod.workers.dev
+          DEV_HOLDING_URL: https://test.yaweloidle.com
           EXPECTED_SHA: ${{ github.sha }}
         run: node scripts/verify-prod.ts --dev-copy

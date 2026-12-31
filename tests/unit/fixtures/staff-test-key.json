@@ -1,0 +1,29 @@
+{
+  "note": "Test-only RSA keys for the unit tests' staff tokens (#1309): the team's, which the tests' key set trusts, and a stranger's, which it does not. They sign nothing real and guard nothing: never use them outside tests.",
+  "keys": {
+    "team": {
+      "kty": "RSA",
+      "n": "5eTj383PJ3i5GvmmwgWQio6lQH2u0dxk88q4g6LmO-8Exb-QgZQcDAUQJ9TC6OaS9vU6nCoLAfgnwy8Z8L9VFkvWNZe1wl4UNAHE51QjJwzk2LLxoLkGCoXEIUynArc8NooFd8JozVcKin_Zbx2gxgpjkHWFfG6CDK32Bo4eGi5_XXCci3PPoL0JEa1WCwLwha5mn_8ZrAdsFfkO4o2MxJs19kTnplSIq6Tman67YblzsfZSe6aUC9QJyl9Im6y0HoTys-xBFpoj6zqItCR-2pIVuHPbd7c4PG9Fb3AYOXvUkNTkpH-bYB-GWeB5CHKJRxRj_G24C3dUPxaVQ4QmUw",
+      "e": "AQAB",
+      "d": "VufAht2v5j16SCrA8c6VtfM3oBoC6L12gjyLpOODQnvYI4MHtxxMv_R4B36kEdP8EZRhjCBOmfd73IqlNT-3BB82Antvz-Kto31ZuJMzWLNEnXCD7ByVnouzuVzXM60d-4YQjBW3dYxmZTXwddNO8B6ERdtPU1sZGX73psG5um5K6Mt-MGDY2d3vXYNb0XGp3Kxi_d5-PKhhHmwOLZ2JPWAF2FEgsBtyYQXMQj7kg4gOv3oxpliAY3OWXpqrlol0lDpYVn0lTouqCyoL4aAj3z2tuRPKiXEDPtiHy4CCi4SQQvR1kZb2u4eiwOxQgOrKAcdAu9NgzzgrMtM0DaA4XQ",
+      "p": "-NBWJBxfBhviaBonUoUn8p2XuoYB6KNg_gswwwWo_sUQipUZ3MQDydwS6z4ISyjMRTejrqpPKnbfqLDPWeuXqh4WqXj6YkDOdmMKhoRwE-2RbZFwk92m7McWGIjCZ-DOJ8t-qCdIWUYeiVCVpHjyHjw_mIc2DP9D4bZvuP3EKFc",
+      "q": "7IiqkoQpGuVaVZ9zhjQr8GHSTQiL9t8tNUn-dkNuoONi2nRCTsP_E7bDeBi1i7Wgev6ucvo5JOB5n2blQb_IdV9Du7VY0oFyKmEpyurcC6j33RjbLjXx2JXqbteUGSKZNQOTntW8I9ClBm8JmktciB00xk0BL1e6Adr84BOsJGU",
+      "dp": "K5h9b2hVMgHSwsDKYQgZvsXkHvd6ACQYS4r0aUdlm_Y1dsK3PFpP-5-G5RcCZwDoAbzE_kazBlK7z5fjTPMdqN4KxHkBDhQi2NVzs6wi4yr-Dz-rhQ0SQWyEr5nOzlqyZICgWaBAafwCP7cR8TaL3cZaskQGsXJMl5DatIQqSZM",
+      "dq": "GasbF5tP-qM5EmGjX8T5n7R95e4vgjLl7QqCmsLmln8Wky5ao8GRRMpom_fSe77SE4bf14pf-SiDClFYP7JYRqR37T7YzL9PbFnu9x5Vks5bV5sC7hjcjex27GBoqfGfPqmMs4fuStSxk-ko2Z2kBQFmYL6qikCy5tCk8Iwx-iE",
+      "qi": "535Gn-ECKdYcUJZp8bd1jvBExkFnrqEciN8d91RP8H4NZIba4AKy1FgkgpjV1FGg75FvM7c-_dcdHUf2fwuUwhwyPRtpREjm1JLwgyB1DwRbU3Lf9WGuqduroOgS2WUgsEo4AYsi61A89l2OFkBxQX61W2lCbfi1xji64H3sgek",
+      "alg": "RS256"
+    },
+    "stranger": {
+      "kty": "RSA",
+      "n": "0Kz6-VdVMsYXkd-wpZAIx-30Me8GyE4BTkQo2IiiroMvxaW6J8VVYJ5WLYU1TnEZtxByWOe5JjUkxkzXQuW9Hta8w4tUFdC5GYn5BRAcbc5rEx31n03CdUery870cd7VbA-aKOlSClhfV1RBSPttNI6DKYdWp472vUFqBta8StasRVCkU58RPGrOpVdlQJ-lZFBZXyYL6jzBj2W2F36zPhrm6XakGOU4Fvgpc8NZ1VePefXdbONKwrBlc6iO3FABVU7NeCFU9dWOO-D9Rm6T03StofueeBxmx5IiV80k5Va7ImrawnIziso5Ucv2uo7iapYIyGkK0mL9RFvsTCC9Xw",
+      "e": "AQAB",
+      "d": "L4XFXjVqXLbKNVlY9Et6BHYHb7u8sq85Eubo2m87hTyxC3TzkQ0apXdJrvIwMp4FOjCPqfmTq8TcjCCBwWVqjXRf5rR7QMCY9tz6DhIeN0-UCPWAs3fU-jqJQE_wUWJq_kILXJfOLDb194BjochIlXiDHFkK_fvL60vTZp1OokgZyTeVRdQMvk26EAAHFQIP1Qd7PdsgAadRvReKpeMaNK29vp5spkyrBrhAwf51iqE8t4YuJ5DM_VHVUTPsDbOtXsoXWNIt68w1-cZVOtieDBEvC4I8uItKKz56DgrlK-d3Yn0bje_v6Hfovs-uPBtULCuLYRt59tv8z1swnnKIaQ",
+      "p": "9-U_yPqB8TrsRsXzcwLADJqSfL0DvTaKsLpf4QCYT1BwLNGud5MHf-BGnX4E0m11s3AuaMBs0IQDKUT2VYAmlP6Q6ZfMerUi-Ltbk8NYmdHePWWHhM3FqWTDM6HyJ2DpUUCpWTC8mPxq8Awp5IdmL1Rju2q5-ElTdcPTUAM6HqU",
+      "q": "1397loaHImavfqHULFYbeov4amRylUm45yCknet9z3XxoLfhOqB_lNsYQ7FJAioIzoazuAS63zOzwl2ARZQ4dvK8NPUTrYCfV8VMDeo-QJgHE5WBC-Dq7K7nD5DF0g51jllD--HjeNPXuhacaPXhfrqbfRcJFk2cdZbMKDzXELM",
+      "dp": "bxLsaqw8Tw980RVfSPhBfyQ_YN78buqiaB-KWHIAzQEY0iw9xVw-7wBaA7V0iaj8JSOt18foueF83SAGVDcwknAiFFitCYpiGhsxJFtSNtH_h3kXqNzepVD92gPFUfmtcXfMqacZyl7Ht7lrh_dXRPvGGDLxExwf5lOROnfHsfU",
+      "dq": "bbXcYJzqrWvjyq9uyoeoA7LA7MFoyHI47Ypj5HYgnf8o3a7fvq45ZbpJVyUpyy1FQIe5dWULEllLGhfqFwJH4N7hTIC83OcPuGqctrTbrpz3dVP21-pRD-BXiEgnPjLYTHlLsC-nVDtdp8KdLJ6Jh7BPOtcAbFdk4US9eXrH7xs",
+      "qi": "n7domNBQzL-jK5Xqu1fsnUupxStZY4BDP5eidb56p8WZnqns_JiWVb18kq2cQHdLt015U5IUwQ7iHPOc1wm7ogCwG1KvgHt7fcVPaXRPf_1IZBz0yBtnaOQ2YWYvQwCu66gBwPMKbjih8VsQo8yNVvgggaJpR70cY0EaLz43_Hs",
+      "alg": "RS256"
+    }
+  }
+}

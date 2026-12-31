@@ -7,7 +7,7 @@ import { differences, judged, spec } from '../../api/judge';
  * The public roadmap API answers exactly as its hand-written spec,
  * `apps/site/api/roadmap.openapi.json`, says (#588): every route, method,
  * status, header and field, and nothing the spec does not list. Called
- * through wrangler's harness against the fake GitHub, on the dev host (behind
+ * through the built Worker against the fake GitHub, on the dev host (behind
  * the password) and the production host.
  */
 const DEV = 'https://yawelo-idle-site-dev.yawelo-idle-non-prod.workers.dev';

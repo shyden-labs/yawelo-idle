@@ -107,6 +107,13 @@ export {
   type Stop,
 } from './route.ts';
 export {
+  comeHome,
+  homecomingAvailable,
+  homecomingView,
+  souvenirGain,
+  type HomecomingView,
+} from './homecoming.ts';
+export {
   goalMet,
   runUnderstanding,
   sailGoal,
@@ -167,14 +174,38 @@ export {
   ownedCount,
   pickedWord,
   RNG_STREAMS,
+  withSail,
   type Anchor,
   type Automation,
   type GameState,
   type Journey,
+  type Json,
+  type KnownLayers,
+  type LayerRecord,
+  type Layers,
+  type SailChange,
+  type SailOwn,
 } from './state.ts';
+export {
+  initialStats,
+  type EarnedRank,
+  type Stats,
+  type Tally,
+} from './stats.ts';
+export {
+  cardsHeld,
+  placesVisited,
+  STAT_GROUPS,
+  wordsByRank,
+  type Stat,
+  type StatGroup,
+  type StatId,
+  type StatValue,
+} from './stats-view.ts';
 export {
   CEFR_LEVELS,
   resolveCourse,
+  type CardScope,
   type CardSet,
   type Cefr,
   type Course,

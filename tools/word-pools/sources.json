@@ -1,0 +1,42 @@
+[
+  {
+    "id": "wiktionary-id",
+    "file": "id.jsonl.gz",
+    "url": "https://kaikki.org/dictionary/Indonesian/kaikki.org-dictionary-Indonesian.jsonl.gz",
+    "retrieved": "2026-12-19",
+    "sha256": "b4dbd2267b7f60e7d28ae6acc4d470bc055ca27e039646f9ec278759fe386443",
+    "licence": "CC-BY-SA-4.0"
+  },
+  {
+    "id": "wiktionary-en",
+    "file": "en.jsonl.gz",
+    "url": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "retrieved": "2026-12-19",
+    "sha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99",
+    "licence": "CC-BY-SA-4.0"
+  },
+  {
+    "id": "frequency-id",
+    "file": "id_50k.txt",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/id/id_50k.txt",
+    "retrieved": "2026-12-19",
+    "sha256": "f2eea0da9735b7040efbfa813f5f875ec931de5a0ec70a6f28213ea60a87bb38",
+    "licence": "CC-BY-SA-4.0"
+  },
+  {
+    "id": "frequency-en",
+    "file": "en_50k.txt",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/en/en_50k.txt",
+    "retrieved": "2026-12-19",
+    "sha256": "5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458",
+    "licence": "CC-BY-SA-4.0"
+  },
+  {
+    "id": "cefr-j",
+    "file": "cefrj.csv",
+    "url": "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/cefrj-vocabulary-profile-1.5.csv",
+    "retrieved": "2026-12-19",
+    "sha256": "b0dd3c635f1c9a4fdf1490c7e5b7c48e8bbe55b652ad0c9860a95f98e10ae498",
+    "licence": "LicenseRef-CEFR-J"
+  }
+]

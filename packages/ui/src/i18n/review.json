@@ -1,0 +1,350 @@
+{
+  "game.name": {
+    "batch": "#104",
+    "sources": ["operator:do-not-translate", "site-copy:titles.home"],
+    "backTranslation": "Yawelo Idle",
+    "labelAudit": "The game’s name: never translated, and the site’s Indonesian title already uses it unchanged.",
+    "notes": "A name, the same in both languages (same-in-both.ts)."
+  },
+  "shell.comingSoon": {
+    "batch": "#104",
+    "sources": ["kbbi:segera", "kbbi:hadir", "site-copy:comingSoon"],
+    "backTranslation": "Coming soon.",
+    "labelAudit": "“Segera hadir” is the usual Indonesian “coming soon” on a page; the site and the holding page already ship it, approved by Shyden 2026-10-16 (#621).",
+    "notes": "KBBI: segera “lekas, cepat”; hadir “ada, datang”."
+  },
+  "shell.next": {
+    "batch": "#104",
+    "sources": ["kbbi:atau", "wiktionary:atau"],
+    "backTranslation": "{roadmap} or {launchList} .",
+    "labelAudit": "Only “atau” (or) is text; the two slots are the links, each checked as its own key. Google spaced the full stop; the text has none.",
+    "notes": "KBBI: atau “kata penghubung untuk menandai pilihan”."
+  },
+  "shell.followRoadmap": {
+    "batch": "#104",
+    "sources": ["kbbi:ikut", "kbbi:peta-jalan", "site-copy:titles.roadmap"],
+    "backTranslation": "Follow the road map",
+    "labelAudit": "A link label opening the roadmap page, whose Indonesian title is already “Peta jalan”; “Ikuti” is the imperative of mengikuti, as in “Ikuti kami”.",
+    "notes": "KBBI: peta jalan “peta panduan”; ikut “melakukan sesuatu sebagaimana dikerjakan orang lain”."
+  },
+  "shell.joinLaunchList": {
+    "batch": "#104",
+    "sources": [
+      "kbbi:bergabung",
+      "kbbi:daftar",
+      "kbbi:peluncuran",
+      "site-copy:LEGAL.id.privacy"
+    ],
+    "backTranslation": "join the launch list",
+    "labelAudit": null,
+    "notes": "Lower case: it follows “atau” mid-sentence. “Daftar peluncuran” is the site’s shipped term for the launch list."
+  },
+  "save.restored": {
+    "batch": "#160",
+    "sources": [
+      "kbbi:simpanan",
+      "kbbi:rusak",
+      "kbbi:cadangan",
+      "kbbi:muat",
+      "wiktionary:cadangan"
+    ],
+    "backTranslation": "Your last save data was corrupted, so the saved backup {when} was loaded.",
+    "labelAudit": null,
+    "notes": "KBBI: simpanan “barang yang disimpan”; rusak “sudah tidak sempurna”; cadangan “barang yang disediakan untuk keperluan kelak”; dimuat, passive of memuat. {when} is Intl.RelativeTimeFormat’s “5 menit yang lalu”."
+  },
+  "save.allDamaged": {
+    "batch": "#160",
+    "sources": [
+      "kbbi:simpanan",
+      "kbbi:rusak",
+      "kbbi:cadangan",
+      "wiktionary:rusak"
+    ],
+    "backTranslation": "Your saved data and all backups are damaged.",
+    "labelAudit": null,
+    "notes": "Shown when every copy fails its check; the player then chooses, nothing is reset."
+  },
+  "save.startNew": {
+    "batch": "#160",
+    "sources": ["kbbi:mulai", "kbbi:permainan", "wiktionary:permainan"],
+    "backTranslation": "Start a new game",
+    "labelAudit": "A button label: read back exactly as “Start a new game”. “Mulai” is the usual imperative on a start button; “permainan” is the KBBI noun for a game.",
+    "notes": "KBBI: mulai “awal; permulaan”; permainan “sesuatu yang digunakan untuk bermain”."
+  },
+  "save.keepAndClose": {
+    "batch": "#160",
+    "sources": [
+      "kbbi:pertahankan",
+      "kbbi:tutup",
+      "kbbi:rusak",
+      "wiktionary:tutup"
+    ],
+    "backTranslation": "Retain corrupted save data and close it",
+    "labelAudit": null,
+    "notes": "Google read “tutup” as “close it”; the button closes the game, keeping the damaged save untouched."
+  },
+  "number.timesTenToThe": {
+    "batch": "#129",
+    "sources": ["kbbi:pangkat", "kbbi:kali", "google:en-id"],
+    "backTranslation": "{mantissa} times ten to the power {exponent}",
+    "labelAudit": null,
+    "notes": "What a screen reader says for a number too big or too small for words, such as 1.5e400 (#129 AC3). KBBI: pangkat, in mathematics, a number multiplied by itself; kali “perbanyakan”. Google’s own English-to-Indonesian is the same text, word for word."
+  },
+  "start.course": {
+    "batch": "#127",
+    "sources": ["kbbi:mempelajari", "google:en-id"],
+    "backTranslation": "What do you want to learn?",
+    "labelAudit": null,
+    "notes": "The course question on the first-launch screen (#127 AC1). Google’s own English-to-Indonesian used the informal kamu; Anda keeps the register of the game’s other strings. KBBI: mempelajari “belajar (sesuatu) dengan sungguh-sungguh”."
+  },
+  "start.learnIndonesian": {
+    "batch": "#127",
+    "sources": ["kbbi:belajar", "google:en-id"],
+    "backTranslation": "Learn Indonesian",
+    "labelAudit": "A choice label for the en-id course: “Belajar” (learn) plus the language’s name, as in the course’s own description; bahasa in lower case as the game’s other Indonesian writes it.",
+    "notes": "KBBI: belajar “berusaha memperoleh kepandaian atau ilmu”. Google capitalised Bahasa."
+  },
+  "start.learnEnglish": {
+    "batch": "#127",
+    "sources": ["kbbi:belajar", "google:en-id"],
+    "backTranslation": "Learn English",
+    "labelAudit": "A choice label for the id-en course: “Belajar” (learn) plus “bahasa Inggris”, the usual Indonesian name for English.",
+    "notes": "KBBI: belajar “berusaha memperoleh kepandaian atau ilmu”. Google capitalised Bahasa."
+  },
+  "start.language": {
+    "batch": "#127",
+    "sources": ["kbbi:permainan", "google:en-id"],
+    "backTranslation": "Game language",
+    "labelAudit": "A group label above the two language choices: bahasa (language) of the permainan (game), the same words Google chose.",
+    "notes": "KBBI: permainan “sesuatu yang digunakan untuk bermain”."
+  },
+  "start.play": {
+    "batch": "#127",
+    "sources": ["kbbi:mulai", "kbbi:bermain", "google:en-id"],
+    "backTranslation": "Start playing",
+    "labelAudit": "The button that starts the game after the choices; “Mulai” as in the catalogue’s “Mulai permainan baru”.",
+    "notes": "KBBI: mulai “mengawali berbuat”; bermain “melakukan sesuatu untuk bersenang-senang”."
+  },
+  "language.en": {
+    "batch": "#127",
+    "sources": ["site-copy:languageName", "google:id-en"],
+    "backTranslation": "English",
+    "labelAudit": "English’s own name, shown untranslated in both UIs so an English reader finds it (same-in-both.ts).",
+    "notes": "An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName)."
+  },
+  "language.id": {
+    "batch": "#127",
+    "sources": ["site-copy:languageName", "google:id-en"],
+    "backTranslation": "Indonesian",
+    "labelAudit": "Indonesian’s own name, “Bahasa Indonesia”, shown untranslated in both UIs so an Indonesian reader finds it (same-in-both.ts).",
+    "notes": "An endonym: not translated; the site’s language switch shows the same name (apps/site/src/copy.ts, languageName). Google reads it back as Indonesian."
+  },
+  "break.message": {
+    "batch": "#1415",
+    "sources": [
+      "kbbi:istirahat",
+      "kbbi:sebentar",
+      "kbbi:senang",
+      "google:en-id"
+    ],
+    "backTranslation": "You've been playing for an hour. A short break might be nice.",
+    "labelAudit": null,
+    "notes": "Anda as in the other strings; sebentar is the plainer word for a short while, where Google’s own rendering chose sejenak with the same meaning."
+  },
+  "break.keepPlaying": {
+    "batch": "#1415",
+    "sources": ["kbbi:lanjut", "kbbi:main", "google:en-id"],
+    "backTranslation": "Continue playing",
+    "labelAudit": "The reminder’s one button, read next to its message; no other button uses the same words.",
+    "notes": "KBBI: melanjutkan “meneruskan”; bermain “melakukan sesuatu untuk bersenang-senang”. Google’s own rendering was Teruslah bermain; -lah adds urging the English does not have."
+  },
+  "settings.open": {
+    "batch": "#144",
+    "sources": ["kbbi:atur", "google:en-id"],
+    "backTranslation": "Arrangement",
+    "labelAudit": "In context: “Buka Pengaturan untuk mengubah cara angka besar ditulis.” → “Go to Settings to change how capital numbers are written.”; “Tombol Pengaturan ada di pojok atas layar.” → “The Settings button is in the top corner of the screen.” The button that opens Settings; the dialog it opens has the same name.",
+    "notes": "KBBI: pengaturan “proses, cara, perbuatan mengatur”. Google’s own rendering of “Settings” is Pengaturan."
+  },
+  "settings.title": {
+    "batch": "#144",
+    "sources": ["kbbi:atur", "google:en-id"],
+    "backTranslation": "Arrangement",
+    "labelAudit": "In context: “Buka Pengaturan untuk mengubah cara angka besar ditulis.” → “Go to Settings to change how capital numbers are written.”; “Tombol Pengaturan ada di pojok atas layar.” → “The Settings button is in the top corner of the screen.” The dialog’s title, the same word as the button that opens it.",
+    "notes": "KBBI: pengaturan “proses, cara, perbuatan mengatur”. Google’s own rendering of “Settings” is Pengaturan."
+  },
+  "settings.close": {
+    "batch": "#144",
+    "sources": ["kbbi:selesai", "google:en-id"],
+    "backTranslation": "Finished",
+    "labelAudit": "In context: “Ketuk Selesai untuk menutup Pengaturan.” → “Tap Done to close Settings.” The dialog’s one button.",
+    "notes": "KBBI: selesai “sudah jadi (tentang sesuatu yang dibuat); habis dikerjakan”. Google’s own rendering of “Done” is Selesai."
+  },
+  "settings.notation": {
+    "batch": "#144",
+    "sources": ["kbbi:angka", "google:en-id"],
+    "backTranslation": "Big numbers",
+    "labelAudit": "The notation group’s legend, read with its description below it; Google’s own rendering is the same.",
+    "notes": "KBBI: angka “tanda atau lambang sebagai pengganti bilangan; nomor”."
+  },
+  "settings.notationHelp": {
+    "batch": "#144",
+    "sources": ["kbbi:tulis", "kbbi:angka", "google:en-id"],
+    "backTranslation": "How to write large numbers.",
+    "labelAudit": null,
+    "notes": "KBBI: penulisan “proses, cara, perbuatan menulis atau menuliskan”. Google’s own rendering drops yang; yang keeps besar on the numbers."
+  },
+  "settings.notation.words": {
+    "batch": "#144",
+    "sources": ["kbbi:kata", "google:en-id"],
+    "backTranslation": "Words (1.2 million)",
+    "labelAudit": "A choice in the notation group, its example as the formatter prints it in Indonesian (1,23 juta).",
+    "notes": "KBBI: kata “unsur bahasa yang diucapkan atau dituliskan …”. Google’s own rendering is the same."
+  },
+  "settings.notation.short": {
+    "batch": "#144",
+    "sources": ["kbbi:singkat", "google:en-id"],
+    "backTranslation": "Short (1.2 million)",
+    "labelAudit": "A choice in the notation group; jt is the formatter’s abbreviation of juta, which Google expanded.",
+    "notes": "KBBI: singkat “pendek (tentang umur, waktu, dan sebagainya)”. Google’s own rendering, Film pendek, read Short as a short film."
+  },
+  "settings.notation.scientific": {
+    "batch": "#144",
+    "sources": ["kbbi:ilmiah", "google:en-id"],
+    "backTranslation": "Scientific (1,2e6)",
+    "labelAudit": "A choice in the notation group, its example with the Indonesian decimal comma the formatter prints.",
+    "notes": "KBBI: ilmiah “bersifat ilmu; secara ilmu pengetahuan …”. Google’s own rendering is the same word."
+  },
+  "settings.breakReminder": {
+    "batch": "#144",
+    "sources": ["kbbi:ingat", "kbbi:istirahat", "google:en-id"],
+    "backTranslation": "Break reminder",
+    "labelAudit": "The switch’s label, read with its description; Google gives the same words both ways.",
+    "notes": "KBBI: ingat “berada dalam pikiran; tidak lupa”; pengingat is its peng- noun, which the edition read has no entry for. istirahat as in the break reminder."
+  },
+  "settings.breakReminderHelp": {
+    "batch": "#144",
+    "sources": ["kbbi:saran", "kbbi:sebentar", "google:en-id"],
+    "backTranslation": "After an hour of playing, suggest taking a short break.",
+    "labelAudit": null,
+    "notes": "KBBI: menyarankan “memberikan saran (anjuran dan sebagainya); menganjurkan”. sebentar as in the break reminder, where Google chose sejenak."
+  },
+  "play.understanding": {
+    "batch": "#130",
+    "sources": ["kbbi:paham", "google:en-id"],
+    "backTranslation": "Understanding",
+    "labelAudit": "A currency name, one word; Google reads it back as the English.",
+    "notes": "KBBI: pemahaman “proses, cara, perbuatan memahami atau memahamkan”. Google’s own rendering is Memahami, the verb; the noun suits a currency name."
+  },
+  "play.insight": {
+    "batch": "#130",
+    "sources": ["kbbi:wawas", "google:en-id"],
+    "backTranslation": "Outlook",
+    "labelAudit": "A currency name, one word; Google’s read-back Outlook is a near sense, and its own en→id is the same word.",
+    "notes": "KBBI: wawasan “hasil mewawas; tinjauan; pandangan”. Google’s own rendering is the same word."
+  },
+  "tab.encounters": {
+    "batch": "#130",
+    "sources": ["kbbi:temu", "google:en-id"],
+    "backTranslation": "Meeting",
+    "labelAudit": "A tab name, one word; read alone Google gives Meeting, a sense of the same word, and its own en→id is the same word.",
+    "notes": "KBBI: pertemuan “perbuatan (hal dan sebagainya) bertemu; perjumpaan”. Google’s own rendering is the same word."
+  },
+  "tab.words": {
+    "batch": "#130",
+    "sources": ["kbbi:kata", "google:en-id"],
+    "backTranslation": "Say",
+    "labelAudit": "A tab name, one word; alone Google reads Kata as the verb Say, but as a tab beside the others it names words, as KBBI’s noun sense does; Google’s own Kata-kata is the plural, longer for a tab.",
+    "notes": "KBBI: kata “unsur bahasa yang diucapkan atau dituliskan yang merupakan perwujudan kesatuan perasaan dan pikiran …”. The Settings dialog already uses Kata for Words."
+  },
+  "tab.review": {
+    "batch": "#130",
+    "sources": ["kbbi:ulang", "google:en-id"],
+    "backTranslation": "Repeat",
+    "labelAudit": "A tab name, one word, the imperative of mengulangi: the tab is where the player goes over words again, so Repeat is the intended sense; Google’s own Tinjauan means a review of a document.",
+    "notes": "KBBI: mengulangi “beberapa kali atau selalu mengulang; melakukan kembali hal yang dahulu”; ulangi is its imperative form, which KBBI has no separate entry for."
+  },
+  "tab.upgrades": {
+    "batch": "#130",
+    "sources": ["kbbi:tingkat", "google:en-id"],
+    "backTranslation": "Improvement",
+    "labelAudit": "A tab name, one word; Google reads it back as Improvement and its own en→id is the same word.",
+    "notes": "KBBI: peningkatan “proses, cara, perbuatan meningkatkan (usaha, kegiatan, dan sebagainya)”. Google’s own rendering is the same word."
+  },
+  "tab.journeys": {
+    "batch": "#130",
+    "sources": ["kbbi:jalan", "google:en-id"],
+    "backTranslation": "Journey",
+    "labelAudit": "A tab name, one word; Google reads it back as Journey and its own en→id is the same word.",
+    "notes": "KBBI: perjalanan “perihal (cara, gerakan, dan sebagainya) berjalan”. Google’s own rendering is the same word."
+  },
+  "tab.culture": {
+    "batch": "#130",
+    "sources": ["kbbi:budaya", "google:en-id"],
+    "backTranslation": "Culture",
+    "labelAudit": "A tab name, one word; Google gives the same word both ways.",
+    "notes": "KBBI: budaya “pikiran; akal budi”. Google’s own rendering is the same word."
+  },
+  "tab.goal": {
+    "batch": "#130",
+    "sources": ["kbbi:layar", "google:en-id"],
+    "backTranslation": "Sail",
+    "labelAudit": "The goal tab, named Set Sail as Shyden approved (2026-12-29); one word, Google’s own en→id of Set Sail is the same word and reads back as Sail.",
+    "notes": "KBBI: berlayar “memakai (menggunakan) layar”, the usual verb for setting off by ship."
+  },
+  "play.packFailed": {
+    "batch": "#1510",
+    "sources": ["kbbi:muat", "kbbi:periksa", "kbbi:coba", "google:en-id"],
+    "backTranslation": "The course could not be loaded. Please check your connection and try again.",
+    "labelAudit": null,
+    "notes": "Google’s own en→id is the same sentence. KBBI III (read at kbbi.web.id, 2026-12-30; the official site did not resolve): periksa “lihat dengan teliti”; coba (v) “silakan; sudilah; tolong (untuk menghaluskan suruhan atau ajakan)”. Dimuat, passive of memuat, as in save.restored."
+  },
+  "play.tryAgain": {
+    "batch": "#1510",
+    "sources": ["kbbi:coba", "google:en-id"],
+    "backTranslation": "Try again",
+    "labelAudit": "A button label, two words: read back exactly as “Try again”, and Google’s own en→id is the same words.",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): coba (v) “silakan; sudilah; tolong (untuk menghaluskan suruhan atau ajakan)”. Google’s own en→id of Try again is Coba lagi."
+  },
+  "settings.motion": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:gerak", "google:en-id"],
+    "backTranslation": "Movement",
+    "labelAudit": "The motion group’s legend, one word: alone it reads back as “Movement”; in “Bagian Gerakan di Pengaturan mengatur animasi dalam game.” Google reads “The Movement section in Settings controls in-game animations.” Google’s own en→id of Motion is Gerakan.",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): gerakan (n) “perbuatan atau keadaan bergerak (air, laut, mesin)”."
+  },
+  "settings.motionHelp": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:banyak", "kbbi:animasi", "google:en-id"],
+    "backTranslation": "How much movement and animation is in the game.",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): banyak “besar jumlahnya; tidak sedikit”; animasi “acara televisi yang berbentuk rangkaian lukisan atau gambar yang digerakkan secara mekanik elektronis”. seberapa has no entry on kbbi.web.id/berapa; Google’s own en→id opens with Seberapa banyak too (“Seberapa banyak permainan ini bergerak dan beranimasi.”). game, not permainan, as the catalogue’s other lines say."
+  },
+  "settings.motion.system": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:sama", "kbbi:perangkat", "google:en-id"],
+    "backTranslation": "Just like this device",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): sama “serupa (halnya, keadaannya, dan sebagainya), tidak berbeda; tidak berlainan”; perangkat “alat perlengkapan”. Google’s own en→id is the same words. In “Pilih Sama seperti perangkat ini agar game mengikuti pengaturan perangkat.” Google reads “Select Same as this device to have the game follow the device settings.”"
+  },
+  "settings.motion.reduce": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:kurang", "kbbi:gerak", "google:en-id"],
+    "backTranslation": "Reduce movement",
+    "labelAudit": "A radio label, two words: in “Pilih Kurangi gerakan di Pengaturan agar animasi berhenti.” Google reads “Select Reduce motion in Settings to stop the animation.”",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): mengurangi “mengambil (memotong) sebagian”; kurangi is its imperative. Google’s own en→id, Gerakan yang lebih sedikit, is longer; Kurangi gerakan is the usual wording of the setting on phones."
+  },
+  "settings.motion.full": {
+    "batch": "#144 AC2",
+    "sources": ["kbbi:penuh", "kbbi:gerak", "google:en-id"],
+    "backTranslation": "Full movement",
+    "labelAudit": "A radio label, two words: in “Pilih Gerakan penuh agar semua animasi tetap berjalan.” Google reads “Select Full Motion to keep all animations running.” Google’s own en→id is the same words.",
+    "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): penuh “sudah berisi seluruhnya (tidak ada yang terluang lagi)”."
+  },
+  "settings.openFailed": {
+    "batch": "#1536",
+    "sources": ["kbbi:buka", "kbbi:periksa", "kbbi:coba", "google:en-id"],
+    "backTranslation": "Settings cannot be opened. Check your connection and try again.",
+    "labelAudit": null,
+    "notes": "Google’s own en→id is the same sentence. KBBI III (read at kbbi.web.id, 2026-12-31): membuka (sense 1) “menjadikan tidak tertutup atau tidak bertutup”; dibuka is its passive. Pengaturan as settings.open; periksa and coba as play.packFailed."
+  }
+}

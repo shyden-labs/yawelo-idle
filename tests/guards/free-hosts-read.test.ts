@@ -12,6 +12,16 @@ describe('reading a built folder (#768)', () => {
       'favicon.ico',
       'favicon.svg',
       'holding-video.js',
+      'preview-en-home.png',
+      'preview-en-privacy.png',
+      'preview-en-roadmap.png',
+      'preview-en-support.png',
+      'preview-en-supportTicket.png',
+      'preview-id-home.png',
+      'preview-id-privacy.png',
+      'preview-id-roadmap.png',
+      'preview-id-support.png',
+      'preview-id-supportTicket.png',
       'robots.txt',
     ]);
     expect(files['robots.txt']).toBe(

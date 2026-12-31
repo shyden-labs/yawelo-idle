@@ -13,7 +13,7 @@ import type { Figure } from './copy-line';
  */
 
 /** The game tables a figure key may start with. */
-export const GAME: Tables = { BALANCE, RANKS };
+const GAME: Tables = { BALANCE, RANKS };
 
 export type Tables = Readonly<Record<string, unknown>>;
 

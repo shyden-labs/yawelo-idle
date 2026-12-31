@@ -5,11 +5,13 @@ import {
   bestPayback,
   Num,
   pickUpWord,
+  route,
   upgradeCatalogue,
   view,
   wallMs,
   type GameEvent,
   type GameState,
+  withSail,
 } from '@yawelo-idle/core';
 import { Player } from '../src/player';
 import { persona } from '../src/personas';
@@ -233,11 +235,13 @@ describe('an open', () => {
   });
 
   it('sets Pemandu to its fastest owned interval once it opens', () => {
-    const opened: GameState = {
-      ...fresh(),
-      reached: REGION_1,
-      upgrades: { pemanduFaster1: 1 },
-    };
+    const opened: GameState = withSail(
+      {
+        ...fresh(),
+        upgrades: { pemanduFaster1: 1 },
+      },
+      { own: { reached: REGION_1 } },
+    );
     expect(
       play('casual', opened, ONE_CHECK).events.find(
         (e) => e.type === 'setAutomation',
@@ -257,6 +261,20 @@ describe('an open', () => {
     expect(buys(beforeSail)).toEqual([]);
   });
 
+  it('comes home at the first check the voyage end’s goal is met, and sails nowhere (#1368)', () => {
+    const last = route(course()).length - 1;
+    const atEnd = withSail(fresh(), {
+      own: { destination: last, reached: last },
+    });
+    const goal = view(course(), atEnd, atEnd.wall).sail.goal;
+    const words = withWords(atEnd, goal.words);
+    const ready = holding(words, Num.toNumber(goal.understanding));
+    expect(view(course(), ready, ready.wall).homecoming.available).toBe(true);
+    const after = types(play('nonlearner', ready, ONE_CHECK).events);
+    expect(after).toContain('comeHome');
+    expect(after).not.toContain('setSail');
+  });
+
   it('the Clicker taps Listen 10 times a second through the open', () => {
     const rich = holding(fresh(), 0);
     const taps = play('clicker', rich, 60_000).events.filter(
@@ -264,6 +282,15 @@ describe('an open', () => {
     ).length;
     expect(taps).toBeGreaterThan(500);
     expect(taps).toBeLessThanOrEqual(600 + 300);
+  });
+
+  it('the Auto-clicker taps 50 times a second and is credited no more than 10 a second (#1491 AC3)', () => {
+    const rich = holding(fresh(), 0);
+    const credited = play('autoclicker', rich, 60_000).events.filter(
+      (e) => e.type === 'listen',
+    ).length;
+    expect(credited).toBeGreaterThan(500);
+    expect(credited).toBeLessThanOrEqual(600 + 300);
   });
 
   it('reports a decision when one is on offer', () => {

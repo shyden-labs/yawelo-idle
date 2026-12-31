@@ -10,7 +10,7 @@ import { Num } from '../src/num';
 import { rateBreakdown, rateGain, understandingNow } from '../src/production';
 import { setSail } from '../src/sail';
 import { advance, integrate, setAutomation } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { encounterPrice } from '../src/upgrades';
 import {
   START,
@@ -65,7 +65,7 @@ describe('the automation setting in state (AC1)', () => {
       setAutomation(course, at(4, { held: 4.81e17, words }), true, 10_000),
     );
     const sailed = ok(setSail(course, on));
-    expect(sailed.destination).toBe(5);
+    expect(sailed.layers.sail.own.destination).toBe(5);
     expect(sailed.automation).toEqual({ enabled: true, intervalMs: 10_000 });
   });
 });
@@ -97,7 +97,7 @@ describe('where Pemandu opens (AC1)', () => {
   });
 
   it('stays open after a replay of an earlier destination', () => {
-    const replaying = { ...at(6), destination: 1 };
+    const replaying = withSail(at(6), { own: { destination: 1 } });
     expect(automationUnlocked(course, replaying)).toBe(true);
   });
 
@@ -202,7 +202,13 @@ describe('setAutomation (AC1)', () => {
   it('changes nothing else', () => {
     const s = at(4, { owned: { tea0: 3 }, held: 7, simMs: 90_000 });
     const on = ok(setAutomation(course, s, true, 10_000));
-    expect({ ...on, anchor: s.anchor, automation: s.automation }).toEqual(s);
+    expect({
+      ...on,
+      anchor: s.anchor,
+      automation: s.automation,
+      // What the anchor passed is banked with it (#300; stats.test.ts).
+      stats: s.stats,
+    }).toEqual(s);
   });
 });
 

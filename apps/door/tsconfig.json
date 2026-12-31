@@ -1,6 +1,6 @@
 {
   // The door's harness tests and their config: they run in Node and start
-  // Workers with wrangler. The Worker itself is worker/tsconfig.json.
+  // the built Workers. The Worker itself is worker/tsconfig.json.
   "compilerOptions": {
     "erasableSyntaxOnly": true,
     "target": "ES2024",
@@ -11,9 +11,21 @@
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["test/**/*.ts", "*.ts"]
+  // A solution file (repo-template workers/front-door/tsconfig.json): it
+  // checks nothing itself; `npm run typecheck` checks each part with -p, and
+  // the parts extend these options (#1471).
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.worker.json" }
+  ]
 }

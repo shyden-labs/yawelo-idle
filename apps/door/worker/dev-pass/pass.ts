@@ -20,7 +20,7 @@ export interface PassClaims {
   readonly sub: string;
   readonly kind: PassKind;
 }
-export type PassFailure =
+type PassFailure =
   | 'missing'
   | 'malformed'
   | 'unknown-kid'
@@ -51,7 +51,7 @@ export const CLOCK_SKEW_SECONDS = 60;
 const VERSION = 'v1';
 const encoder = new TextEncoder();
 
-export function toBase64url(bytes: Uint8Array): string {
+function toBase64url(bytes: Uint8Array): string {
   return withoutPadding(
     btoa(String.fromCodePoint(...bytes))
       .replaceAll('+', '-')
@@ -67,7 +67,7 @@ function withoutPadding(base64: string): string {
 }
 
 /** Throws on anything that is not base64. */
-export function fromBase64url(value: string): Uint8Array<ArrayBuffer> {
+function fromBase64url(value: string): Uint8Array<ArrayBuffer> {
   const binary = atob(value.replaceAll('-', '+').replaceAll('_', '/'));
   return Uint8Array.from(binary, (char) => char.codePointAt(0) as number);
 }

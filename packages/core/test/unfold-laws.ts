@@ -5,7 +5,9 @@ import { collectJourney, startJourney } from '../src/journeys';
 import { isDue } from '../src/memory';
 import { Num } from '../src/num';
 import { setSail } from '../src/sail';
+import { BALANCE } from '../src/balance';
 import {
+  advance,
   answerReview,
   buyEncounter,
   integrate,
@@ -13,7 +15,7 @@ import {
   pickUpWord,
   type Result,
 } from '../src/sim';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { unfold, type UnfoldFlag } from '../src/unfold';
 
 /**
@@ -33,7 +35,7 @@ export const TUTORIAL_MS = 240_000;
 export const GOAL_U = 2_120_000_000;
 export const GOAL_WORDS = 8;
 
-export function destination(d: number): Destination {
+function destination(d: number): Destination {
   return {
     id: `d${String(d)}`,
     lexicon: Array.from({ length: 12 }, (_, k) => ({
@@ -52,9 +54,17 @@ export const course: Course = {
       id: 'r0',
       destinations: [destination(0), destination(1)],
       encounters: [{ id: 'e0', tags: ['food'], c0: 10, p0: 1 }],
+      country: 'zz',
       cardSets: [{ id: 's0', bonus: 0.1 }],
       cultureCards: [
-        { id: 'c0', setId: 's0', tags: ['food'], bonus: 0.05, phrasePack: [] },
+        {
+          id: 'c0',
+          setId: 's0',
+          tags: ['food'],
+          bonus: 0.05,
+          scope: { kind: 'region' },
+          phrasePack: [],
+        },
       ],
       grammarNodes: [],
     },
@@ -108,13 +118,12 @@ export function nearGoal(understanding: number): GameState {
 
 /** A game that has sailed once, its Understanding and words reset to none. */
 export function sailed(): GameState {
-  return {
-    ...holding(0),
-    destination: 1,
-    reached: 1,
-    stamps: 3,
-    stampsEarned: 3,
-  };
+  return withSail(
+    {
+      ...holding(0),
+    },
+    { held: 3, earned: 3, own: { destination: 1, reached: 1 } },
+  );
 }
 
 export type Step =
@@ -128,13 +137,18 @@ export type Step =
   | { readonly kind: 'sail' };
 
 /** The state after `s`, or `s` itself when the action is refused. */
-export function act(s: GameState, a: Step): GameState {
+function act(s: GameState, a: Step): GameState {
   const kept = (r: Result): GameState => (r.ok ? r.state : s);
   switch (a.kind) {
     case 'listen': {
       let next = s;
-      // one scenario: a burst of taps is one action.
-      for (let k = 0; k < a.taps; k++) next = listen(course, next);
+      // one scenario: a burst of taps is one action, tapped at the fastest
+      // rate that is credited (#1491), so every tap counts.
+      const gap = 1000 / BALANCE.listen.maxTapsPerSecond;
+      for (let k = 0; k < a.taps; k++) {
+        if (k > 0) next = advance(course, next, wallMs(next.wall + gap)).state;
+        next = listen(course, next);
+      }
       return next;
     }
     case 'wait':

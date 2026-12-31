@@ -41,10 +41,20 @@ describe('BALANCE', () => {
     }).toThrow(TypeError);
   });
 
+  /** The paths of a prestige layer's names, the one place BALANCE holds strings (#1366). */
+  const NAMED =
+    /^BALANCE\.prestige\.\w+\.(trigger|resets\.\d+|id|currency|gain\.formula)$/;
+
   it('holds only finite, non-negative numbers', () => {
     const leaves: string[] = [];
     walk(BALANCE, 'BALANCE', (path, value) => {
       if (typeof value !== 'object' || value === null) {
+        // A prestige layer's names (#1366) are its only strings: its trigger,
+        // resets, record id (#1367), currency name and gain formula.
+        if (NAMED.test(path)) {
+          expect(typeof value, path).toBe('string');
+          return;
+        }
         leaves.push(path);
         expect(typeof value, path).toBe('number');
         expect(Number.isFinite(value) && (value as number) >= 0, path).toBe(
@@ -134,7 +144,7 @@ describe('BALANCE', () => {
     ],
     [
       'parent §3.1: +10% production per stamp',
-      (b) => b.stamps.globalBonusPerStamp,
+      (b) => b.prestige.sail.everEarnedBonus,
       0.1,
     ],
     [
@@ -173,11 +183,16 @@ describe('BALANCE', () => {
       { intervalsMs: [10_000, 5_000, 2_000, 1_000], opensAtRegion: 2 },
     ],
     [
-      'design §5: Mastery goal x 1.5 per replay',
-      (b) => b.mastery.goalGrowthPerReplay,
+      'layered prestige §3.1 (#1368): each voyage after a homecoming has its goals x 1.5',
+      (b) => b.voyage.goalGrowthPerVoyage,
       1.5,
     ],
     ['design §5: in-season bonus x 2', (b) => b.seasons.inSeasonMultiplier, 2],
+    [
+      'layered prestige §4.3 (#1515): a prize boost is x 1.1 production for a day',
+      (b) => b.prizes.boost,
+      { productionMultiplier: 1.1, lengthMs: 86_400_000 },
+    ],
     [
       'design §5 (#29): Insight upgrade costs, one per level',
       (b) => b.insightUpgrades.costs,
@@ -219,7 +234,41 @@ describe('BALANCE', () => {
       (b) => [b.sail.wordsBase, b.sail.wordsStep],
       [8, 2],
     ],
-    ['design §5 (#31): k = 3 stamps at the goal', (b) => b.sail.stampK, 3],
+    [
+      'design §5 (#31): k = 3 stamps at the goal',
+      (b) => b.prestige.sail.gain.k,
+      3,
+    ],
+    [
+      'layered prestige §2.1 (#1366): Set Sail as data, resetting Encounters and Understanding',
+      (b) => b.prestige.sail,
+      {
+        trigger: 'runGoal',
+        resets: ['encounters', 'understanding'],
+        id: 'sail',
+        currency: 'stamps',
+        gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+        everEarnedBonus: 0.1,
+      },
+    ],
+    [
+      'layered prestige §3.1, §3.2 (#1368): the homecoming as data, at the voyage end, paying souvenirs',
+      (b) => b.prestige.homecoming,
+      {
+        trigger: 'voyageEnd',
+        resets: [
+          'encounters',
+          'understanding',
+          'route',
+          'stamps',
+          'stampUpgrades',
+        ],
+        id: 'homecoming',
+        currency: 'souvenirs',
+        gain: { formula: 'floorKSqrtOfGoal', k: 3 },
+        everEarnedBonus: 0.1,
+      },
+    ],
     [
       'parent §4.5 (#31): 3 playable regions by default',
       (b) => b.sail.playableRegions,

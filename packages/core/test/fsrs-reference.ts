@@ -102,10 +102,7 @@ export function exactR(state: ReferenceState, days: Decimal.Value): Decimal {
  * The integral of R from the review to `days` after it: each trace's
  * ((1 + c t)^(1 - δ) - 1) / (c (1 - δ)), mixed, plus the floor's t.
  */
-export function exactIntegral(
-  state: ReferenceState,
-  days: Decimal.Value,
-): Decimal {
+function exactIntegral(state: ReferenceState, days: Decimal.Value): Decimal {
   return mix(state, ({ decay, scale }) => {
     const kept = new D(1).minus(decay);
     return scale.mul(days).plus(1).pow(kept).minus(1).div(scale.mul(kept));

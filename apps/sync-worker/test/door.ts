@@ -16,10 +16,10 @@ export const SECRETS = {
   DOOR_SECRET,
 } as const;
 
-/** A request's options as the tests write them: a string body, plain headers. */
+/** A request's options as the tests write them: a string or byte body, plain headers. */
 interface Init {
   readonly method?: string;
-  readonly body?: string;
+  readonly body?: string | Uint8Array;
   readonly headers?: Readonly<Record<string, string>>;
 }
 

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   BALANCE,
   initialState,
@@ -47,6 +47,7 @@ const body: fc.Arbitrary<Record<string, unknown>> = fc.oneof(
   fc.record({
     type: fc.constant('answerPractice'),
     itemId: fc.constantFrom(...lexicon.map((item) => item.id)),
+    correct: fc.boolean(),
   }),
   fc.record({ type: fc.constant('buyUpgrade'), id: fc.constant('offlineCap') }),
   fc.record({
@@ -116,9 +117,9 @@ const playedState: fc.Arbitrary<GameState> = fc
   });
 
 describe('the save round trip', () => {
-  it('reads back any played state deep-equal, with the same state hash', () => {
+  it('reads back any played state deep-equal, with the same state hash', async () => {
     let withCards = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         playedState,
         fc.string({ minLength: 1 }),

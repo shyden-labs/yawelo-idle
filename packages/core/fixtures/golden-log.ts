@@ -8,7 +8,7 @@ import { apply, replay } from '../src/log';
 import { reviewQueue, type WordMemory } from '../src/memory';
 import { nextFloat, nextInt, seedRng, type RngState } from '../src/rng';
 import { sailPreview } from '../src/sail';
-import { advance } from '../src/sim';
+import { advance, tapTooSoon } from '../src/sim';
 import { initialState, type GameState } from '../src/state';
 import {
   journeySlots,
@@ -82,7 +82,9 @@ export const GOLDEN = {
  * Vitest collects it (#97); the recorder refuses to write a log whose heavy
  * slices differ, and a unit test holds this list to the recorded one.
  */
-export const GOLDEN_HEAVY_SLICES: readonly number[] = [242, 263, 295, 339, 379];
+export const GOLDEN_HEAVY_SLICES: readonly number[] = [
+  238, 265, 297, 334, 370, 412, 414,
+];
 
 /**
  * The slices that read no shop (#553): parts of an open between its
@@ -93,10 +95,11 @@ export const GOLDEN_HEAVY_SLICES: readonly number[] = [242, 263, 295, 339, 379];
  * for the same reason as the heavy slices, and held the same way.
  */
 export const GOLDEN_SHOP_FREE_SLICES: readonly number[] = [
-  1, 15, 25, 29, 61, 82, 93, 100, 115, 116, 156, 160, 169, 174, 211, 247, 258,
-  259, 270, 279, 282, 293, 304, 305, 312, 317, 320, 325, 328, 330, 337, 342,
-  349, 353, 354, 355, 362, 367, 368, 375, 376, 377, 380, 383, 384, 385, 390,
-  397, 400, 405,
+  1, 17, 23, 29, 35, 61, 92, 99, 114, 125, 146, 158, 179, 198, 223, 234, 251,
+  255, 260, 266, 269, 272, 279, 282, 289, 291, 298, 301, 304, 305, 314, 317,
+  318, 327, 330, 331, 332, 335, 336, 343, 346, 347, 352, 355, 360, 361, 364,
+  365, 366, 374, 376, 377, 380, 381, 382, 383, 386, 393, 394, 401, 404, 405,
+  406, 409, 410, 418, 419, 420, 423,
 ];
 
 /**
@@ -107,51 +110,57 @@ export const GOLDEN_SHOP_FREE_SLICES: readonly number[] = [
  */
 export const GOLDEN_OPEN_PARTS: Readonly<Record<number, number>> = {
   30: 3,
-  40: 3,
   45: 3,
   48: 3,
-  55: 4,
-  72: 3,
-  74: 4,
-  75: 3,
+  55: 3,
+  60: 3,
+  70: 3,
+  74: 3,
+  75: 4,
   76: 3,
   77: 3,
   78: 3,
-  80: 4,
+  80: 3,
   81: 3,
-  83: 3,
+  82: 4,
   85: 3,
-  88: 3,
-  90: 3,
-  95: 4,
-  99: 3,
+  90: 4,
+  93: 3,
+  95: 3,
+  96: 3,
   100: 3,
-  103: 3,
   105: 3,
-  110: 3,
-  115: 4,
+  115: 3,
   120: 3,
-  124: 3,
+  121: 3,
+  122: 3,
   125: 3,
+  126: 3,
   130: 3,
+  133: 3,
+  134: 3,
   135: 4,
-  138: 3,
-  140: 3,
-  141: 3,
-  143: 3,
-  145: 3,
-  148: 3,
-  150: 3,
-  155: 5,
+  139: 3,
+  140: 4,
+  144: 3,
+  145: 5,
+  146: 4,
+  149: 3,
+  150: 4,
+  152: 3,
+  153: 3,
+  155: 4,
+  156: 5,
   158: 3,
   160: 4,
-  163: 5,
-  164: 3,
-  165: 5,
-  167: 3,
-  170: 3,
-  171: 3,
-  173: 3,
+  161: 6,
+  162: 3,
+  165: 4,
+  168: 3,
+  169: 5,
+  170: 4,
+  172: 3,
+  173: 5,
 };
 
 const MINUTE_MS = 60_000;
@@ -190,7 +199,7 @@ const STEPS = [
  * reviews answered or purchase passes made so far in this open when that step
  * is `review` or `pass` (0 otherwise), and when the open ends.
  */
-export interface OpenStep {
+interface OpenStep {
   readonly next: (typeof STEPS)[number];
   readonly count: number;
   readonly end: number;
@@ -417,9 +426,14 @@ class Player {
       yield step('pass', pass);
       if (this.t >= end) return;
       if (clockBack && pass === 1) {
-        // The device clock steps back: clamped, never refused (DN21).
+        // The device clock steps back: clamped, never refused for it
+        // (DN21). The tap lands at the last event's time, so the tap cap
+        // refuses it when that event was a credited tap (#1491); the log
+        // keeps it either way.
         this.t -= 5 * MINUTE_MS;
-        this.try((s) => ({ type: 'listen', ...s }));
+        const tooSoon = tapTooSoon(this.seen()) !== null;
+        if (tooSoon) this.send({ type: 'listen', ...this.stamp() }, true);
+        else this.try((s) => ({ type: 'listen', ...s }));
         this.t += 5 * MINUTE_MS;
       }
       this.purchases();
@@ -528,7 +542,12 @@ class Player {
     }
     const word = Object.keys(this.state.words)[0];
     if (word !== undefined && this.float() < 0.2) {
-      this.try((s) => ({ type: 'answerPractice', ...s, itemId: word }));
+      this.try((s) => ({
+        type: 'answerPractice',
+        ...s,
+        itemId: word,
+        correct: s.seq % 4 !== 0,
+      }));
     }
   }
 
@@ -553,7 +572,12 @@ class Player {
         );
         const itemId = notDue?.[0] ?? 'noSuchWord';
         this.send(
-          { ...this.stamp(), type: 'answerPractice', itemId: 'noSuchWord' },
+          {
+            ...this.stamp(),
+            type: 'answerPractice',
+            itemId: 'noSuchWord',
+            correct: true,
+          },
           true,
         );
         this.send(

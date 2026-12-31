@@ -21,13 +21,13 @@ const API = 'https://api.github.com';
 /** GitHub refuses any request without a User-Agent. */
 export const USER_AGENT = 'yawelo-idle-roadmap';
 /** The token's rights: Issues, Metadata and the org's Projects, read only. */
-export const PERMISSIONS: Readonly<Record<string, string>> = {
+const PERMISSIONS: Readonly<Record<string, string>> = {
   issues: 'read',
   metadata: 'read',
   organization_projects: 'read',
 };
 /** The installation's rights: the token's three reads, nothing more (#797). */
-export const INSTALLATION_PERMISSIONS: Readonly<Record<string, string>> = {
+const INSTALLATION_PERMISSIONS: Readonly<Record<string, string>> = {
   ...PERMISSIONS,
 };
 /** 2,000 items at 100 a page: a board that claims more is broken, not big. */

@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { NumTuple } from '../src/num';
 import {
   checkCmp,
@@ -40,14 +40,14 @@ const positiveTuple = fc
   .map((t): NumTuple => t);
 
 describe('the serialised form', () => {
-  it('round-trips every canonical tuple exactly, through JSON too', () => {
-    fc.assert(fc.property(tupleArb, checkRoundTrip), { numRuns: 2000 });
+  it('round-trips every canonical tuple exactly, through JSON too', async () => {
+    await fc.assert(fc.property(tupleArb, checkRoundTrip), { numRuns: 2000 });
   });
 });
 
 describe('Num.from', () => {
-  it('gives a canonical tuple within 2 parts in 2^52 of the input', () => {
-    fc.assert(
+  it('gives a canonical tuple within 2 parts in 2^52 of the input', async () => {
+    await fc.assert(
       fc.property(
         fc.double({ noNaN: true, noDefaultInfinity: true }),
         checkFrom,
@@ -59,8 +59,8 @@ describe('Num.from', () => {
 
 describe('arithmetic stays canonical and accurate', () => {
   for (const [name] of OPS)
-    it(`${name} is canonical and within 1e-14 of the larger operand`, () => {
-      fc.assert(
+    it(`${name} is canonical and within 1e-14 of the larger operand`, async () => {
+      await fc.assert(
         fc.property(tupleArb, tupleArb, (a, b) => {
           checkOp(name, a, b);
         }),
@@ -68,19 +68,19 @@ describe('arithmetic stays canonical and accurate', () => {
       );
     });
 
-  it('div is canonical and within 1e-15', () => {
-    fc.assert(fc.property(tupleArb, positiveTuple, checkDiv), {
+  it('div is canonical and within 1e-15', async () => {
+    await fc.assert(fc.property(tupleArb, positiveTuple, checkDiv), {
       numRuns: 2000,
     });
   });
 });
 
 describe('Num.pow, built from det-math', () => {
-  it('is canonical and within the derived bound 6e-16 x (|p| + |log10 result| + 2)', () => {
+  it('is canonical and within the derived bound 6e-16 x (|p| + |log10 result| + 2)', async () => {
     // 1,000 random cases a run, each against 60-digit decimal.js, and every
     // run draws 1,000 new ones: the count before #474 cut it to 200 to fit
     // the unit limit, restored here (#543).
-    fc.assert(
+    await fc.assert(
       fc.property(
         positiveTuple,
         fc.double({ min: -1000, max: 1000, noNaN: true }),
@@ -92,7 +92,9 @@ describe('Num.pow, built from det-math', () => {
 });
 
 describe('comparison', () => {
-  it('cmp orders like the exact values', () => {
-    fc.assert(fc.property(tupleArb, tupleArb, checkCmp), { numRuns: 2000 });
+  it('cmp orders like the exact values', async () => {
+    await fc.assert(fc.property(tupleArb, tupleArb, checkCmp), {
+      numRuns: 2000,
+    });
   });
 });

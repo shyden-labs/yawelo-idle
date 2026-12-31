@@ -68,19 +68,34 @@ async function bytesUpTo(
   return bytes;
 }
 
+/**
+ * A request's body as bytes, at most `maxBytes` long: refused with 413 when
+ * its Content-Length says more, before anything is read, or once more has
+ * arrived.
+ */
+export async function readBytes(
+  request: Request,
+  maxBytes: number,
+): Promise<Checked<Uint8Array>> {
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > maxBytes) return refuse(413, { error: 'too_large' });
+  const bytes = await bytesUpTo(request, maxBytes);
+  return bytes === null
+    ? refuse(413, { error: 'too_large' })
+    : { ok: true, data: bytes };
+}
+
 /** A request's JSON body, at most `maxBytes` long, parsed by `schema`. */
 export async function readBody<T>(
   request: Request,
   schema: z.ZodType<T>,
   maxBytes: number,
 ): Promise<Checked<T>> {
-  const declared = Number(request.headers.get('content-length') ?? '0');
-  if (declared > maxBytes) return refuse(413, { error: 'too_large' });
-  const bytes = await bytesUpTo(request, maxBytes);
-  if (bytes === null) return refuse(413, { error: 'too_large' });
+  const bytes = await readBytes(request, maxBytes);
+  if (!bytes.ok) return bytes;
   let value: unknown;
   try {
-    value = JSON.parse(new TextDecoder().decode(bytes));
+    value = JSON.parse(new TextDecoder().decode(bytes.data));
   } catch {
     return refuse(400, { error: 'invalid_body' });
   }

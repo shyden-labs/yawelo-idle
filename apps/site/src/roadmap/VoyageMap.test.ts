@@ -148,8 +148,9 @@ class FakeSocket extends EventTarget {
     FakeSocket.opened.push(this);
   }
   close(): void {
-    // As a browser's socket does, closing it fires its close event.
-    this.drop();
+    // As a browser's socket does, closing it fires its close event. The map
+    // closes it while being torn down, when Svelte takes no flush (#1303).
+    this.dispatchEvent(new Event('close'));
   }
   /** The connection drops, as the server or the network ends it. */
   drop(): void {
@@ -169,26 +170,28 @@ class FakeSocket extends EventTarget {
 }
 
 // The first mount in a test worker pays Svelte's and jsdom's one-time set-up
-// (over 1 s once under the full parallel suite, PR #849's unit run). It runs
-// in the first beforeEach, before that test's own timing starts mattering; a
-// throw there fails that test by name (a beforeAll throw would skip them all,
-// #97).
-let warmed = false;
+// (over 1 s once under the full parallel suite, PR #849's unit run), and the
+// first drawing of a board pays its own (#1508: warmed with no board, the
+// first test's body still took 64 to 121 ms alone, the others about 20, and
+// ran past 1 s once under a full run). So it draws a whole board, once, while
+// the file is collected, where no 1 s limit runs (as #1499 does). A throw
+// here fails the file by name; nothing is skipped silently.
 const warmUp = (): void => {
-  warmed = true;
   vi.stubGlobal('fetch', () => new Promise<Response>(() => undefined));
   vi.stubGlobal('WebSocket', FakeSocket);
-  void unmount(
-    mount(VoyageMap, {
-      target: document.createElement('div'),
-      props: { locale: 'en' },
-    }),
-  );
+  serve(snapshot());
+  const target = document.createElement('div');
+  document.body.append(target);
+  const warm = mount(VoyageMap, { target, props: { locale: 'en' } });
+  flushSync();
+  void unmount(warm);
+  document.body.replaceChildren();
   vi.unstubAllGlobals();
 };
 
+warmUp();
+
 beforeEach(() => {
-  if (!warmed) warmUp();
   FakeSocket.opened = [];
   vi.stubGlobal('WebSocket', FakeSocket);
   fetchStub.mockReset();

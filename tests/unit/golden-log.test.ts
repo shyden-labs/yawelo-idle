@@ -27,6 +27,7 @@ import type { GameEvent } from '../../packages/core/src/events';
 import { stateHash } from '../../packages/core/src/hash';
 import { apply, replay } from '../../packages/core/src/log';
 import type { WordMemory } from '../../packages/core/src/memory';
+import { Num, type NumTuple } from '../../packages/core/src/num';
 import { initialState, type GameState } from '../../packages/core/src/state';
 import {
   allEvents,
@@ -71,20 +72,25 @@ import {
  * balance); each floor is the measured figure less one and
  * the count must exceed it, so it may not fall below the measurement and a
  * type measured once cannot vanish. Regenerating the log may move them,
- * deliberately. On this balance Insight comes early, so Pemandu opens with
+ * deliberately: #1491's tap cap (2026-12-29) moved listen, buyEncounter,
+ * startJourney, collectJourney and three refusal kinds, each to its new
+ * measurement less one. On this balance Insight comes early, so Pemandu opens with
  * its fastest interval already owned and `setAutomation` is sent once.
  */
 const ACCEPTED_FLOORS: Readonly<Record<GameEvent['type'], number>> = {
   resume: 174, // 175
-  listen: 113, // 114
-  buyEncounter: 1687, // 1688
+  listen: 112, // 113
+  buyEncounter: 1647, // 1648
   pickUpWord: 273, // 274
   answerReview: 2914, // 2915
   answerPractice: 118, // 119
   buyUpgrade: 27, // 28
-  startJourney: 336, // 337
-  collectJourney: 333, // 334
+  startJourney: 318, // 319
+  collectJourney: 315, // 316
   setSail: 7, // 8
+  // The golden player stops before the voyage's end, so it never comes home
+  // (#1368): a floor of -1 admits its 0.
+  comeHome: -1, // 0
   buyGrammarNode: 11, // 12
   setAutomation: 0, // 1
 };
@@ -94,11 +100,13 @@ const REFUSED_FLOORS: Readonly<Record<string, number>> = {
   staleSeq: 24, // 25
   notDue: 22, // 23
   unknownWord: 26, // 27
-  unknownEncounter: 32, // 33
+  unknownEncounter: 30, // 31
   slotEmpty: 20, // 21
-  unknownSlot: 12, // 13
-  sailGoalUnmet: 30, // 31
+  unknownSlot: 6, // 7
+  sailGoalUnmet: 28, // 29
   unknownUpgrade: 26, // 27
+  // The tap cap (#1491): a clock-back tap landing on a credited tap's time.
+  tapTooSoon: 2, // 3
 };
 
 /** Every slice, one per open, known before the run: one test each. */
@@ -180,7 +188,7 @@ describe('the golden log fixture (AC5)', () => {
       minParts: 2,
       workPerPart: 4000,
       heavyPurchases: 1000,
-      slices: 409,
+      slices: 424,
       measured: expect.stringContaining('#553') as unknown,
     });
   });
@@ -389,6 +397,65 @@ describe('each unit slice, from its start (AC5, #542)', () => {
       );
     },
   );
+});
+
+describe('the lifetime counters after the whole log (#300 AC6)', () => {
+  const last = (): GameState =>
+    walk(startOf(LAST_SLICE).state, eventsOf(LAST_SLICE).events).state;
+  const amount = (tuple: NumTuple): number =>
+    Num.toNumber(Num.fromTuple(tuple));
+
+  it('count what the log accepted, event for event', () => {
+    const { stats, cards } = last();
+    const sum = (counts: readonly number[]): number =>
+      counts.reduce((total, each) => total + each, 0);
+    const accepted = totals('accepted');
+    expect({
+      resume: stats.opens,
+      listen: stats.listens,
+      answerReview: sum(Object.values(stats.reviews).map((r) => r.answered)),
+      answerPractice: stats.practice.answered,
+      startJourney: sum(Object.values(stats.journeysStarted)),
+      collectJourney: cards.length + stats.repeatCards,
+      setSail: Object.keys(stats.reachedAt).length - 1,
+    }).toEqual({
+      resume: accepted.resume,
+      listen: accepted.listen,
+      answerReview: accepted.answerReview,
+      answerPractice: accepted.answerPractice,
+      startJourney: accepted.startJourney,
+      collectJourney: accepted.collectJourney,
+      setSail: accepted.setSail,
+    });
+  });
+
+  it('balance: Insight earned less spent is what is held', () => {
+    const { stats, insight } = last();
+    expect(
+      amount(stats.insightEarned) - amount(stats.insightSpent),
+    ).toBeCloseTo(amount(insight), 6);
+  });
+
+  it('balance: what was spent was earned, and part of it while away', () => {
+    const { stats } = last();
+    expect(amount(stats.earned)).toBeGreaterThan(
+      amount(stats.spentOnEncounters) + amount(stats.spentOnWords),
+    );
+    expect(amount(stats.earned)).toBeGreaterThan(amount(stats.earnedAway));
+    expect(amount(stats.earnedAway)).toBeGreaterThan(0);
+  });
+
+  it('are all finite and none is below zero', () => {
+    const numbers = (value: unknown): readonly number[] => {
+      if (typeof value === 'number') return [value];
+      return typeof value === 'object' && value !== null
+        ? Object.values(value).flatMap(numbers)
+        : [];
+    };
+    const all = numbers(last().stats);
+    expect(all.length).toBeGreaterThan(60);
+    expect(all.filter((n) => !Number.isFinite(n) || n < 0)).toEqual([]);
+  });
 });
 
 describe('the whole log’s counts (AC5)', () => {

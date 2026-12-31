@@ -61,7 +61,7 @@ describe('the coverage job (#728)', () => {
     const [upload] = uploads;
     expect(upload).toBeGreaterThan(measure ?? Infinity);
     const step = steps()[upload ?? -1];
-    expect(step?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+    expect(step?.uses).toMatch(/^actions\/upload-artifact@v\d+\.\d+\.\d+$/);
     expect(step?.if).toBe(
       "${{ !cancelled() && (steps.measure.outcome == 'success' || steps.measure.outcome == 'failure') }}",
     );
@@ -72,18 +72,12 @@ describe('the coverage job (#728)', () => {
     });
   });
 
-  it('reports on a docs-only change without installing or measuring (#795)', () => {
-    const skip = "${{ steps.classify.outputs.scope != 'docs-only' }}";
-    const classify = steps().findIndex((s) => s.id === 'classify');
-    expect(runOf(steps()[classify] ?? {})).toBe('node scripts/ci-scope.ts');
-    const gated = [
+  it('installs and measures on every pull request (#795, #1364)', () => {
+    const steps_ = [
       ...at('scripts/fail-on-warnings.sh npm ci'),
       ...at('npm run test:coverage'),
     ];
-    expect(gated).toHaveLength(2);
-    for (const i of gated) {
-      expect(i).toBeGreaterThan(classify);
-      expect(steps()[i]?.if).toBe(skip);
-    }
+    expect(steps_).toHaveLength(2);
+    for (const i of steps_) expect(steps()[i]?.if).toBeUndefined();
   });
 });

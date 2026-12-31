@@ -8,7 +8,7 @@ import { canonical, canonicalHash, stateHash } from '../src/hash';
 import { replay } from '../src/log';
 import { newWordMemory } from '../src/memory';
 import { Num } from '../src/num';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { checkHashOfStateAlone } from './hash-laws';
 
 /**
@@ -34,18 +34,17 @@ function lived(c: Course): GameState {
   const number = c.regions[0]?.destinations.length ?? 0;
   const lexicon = c.regions[1]?.destinations[0]?.lexicon ?? [];
   const base = initialState(START, 34);
-  const state: GameState = {
-    ...base,
-    anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
-    insight: Num.toTuple(Num.from(1e12)),
-    stamps: 1000,
-    stampsEarned: 1000,
-    destination: number,
-    reached: number,
-    words: Object.fromEntries(
-      lexicon.slice(0, 3).map((item) => [item.id, newWordMemory(START)]),
-    ),
-  };
+  const state: GameState = withSail(
+    {
+      ...base,
+      anchor: { sim: base.sim, understanding: Num.toTuple(Num.from(1e40)) },
+      insight: Num.toTuple(Num.from(1e12)),
+      words: Object.fromEntries(
+        lexicon.slice(0, 3).map((item) => [item.id, newWordMemory(START)]),
+      ),
+    },
+    { held: 1000, earned: 1000, own: { destination: number, reached: number } },
+  );
   const at = (minutes: number): WallMs => wallMs(START + minutes * 60_000);
   const word = lexicon[0]?.id ?? '';
   const events: GameEvent[] = [
@@ -260,9 +259,11 @@ describe('stateHash (AC4)', () => {
   it('changes when a string or a boolean field changes', () => {
     const state = lived(course());
     expect(stateHash({ ...state, cards: ['x'] })).not.toBe(stateHash(state));
-    expect(stateHash({ ...state, finale: !state.finale })).not.toBe(
-      stateHash(state),
-    );
+    expect(
+      stateHash(
+        withSail(state, { own: { finale: !state.layers.sail.own.finale } }),
+      ),
+    ).not.toBe(stateHash(state));
   });
 
   // Stand-ins of the random seeds and wall times (properties/hash.test.ts,
@@ -281,11 +282,15 @@ describe('stateHash (AC4)', () => {
 
 /**
  * `initialState(START, 1)`'s hash, measured when #34 fixed the canonical
- * form. A change to the form or to a new game's state moves it: stored
- * checkpoints (M5) depend on the form, so that is a deliberate edit.
+ * form, again when #300 gave the state its counters, again when #1367
+ * moved Set Sail's fields into its layer record, and again when #1368 added
+ * the homecoming's record and dropped Mastery's replays, and again when #1491
+ * added the last credited tap's time. A change to the
+ * form or to a new game's state moves it: stored checkpoints (M5) depend on
+ * the form, so that is a deliberate edit.
  */
 const NEW_GAME_HASH =
-  'bb53f45ea0d321816ce63613f26fb7c9e2f74be5db685ea7922acbd1e3aecc3b';
+  'd2351f34a45437c9017d59b23b12d17d3e15ad05006ac0e5419c0913b04e9e53';
 /** The lived state holds 60 numbers (measured in #34); the floor is 59. */
 const NUMERIC_FLOOR = 59;
 

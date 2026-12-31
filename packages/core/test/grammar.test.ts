@@ -23,7 +23,7 @@ import {
   type Result,
 } from '../src/sim';
 import { view } from '../src/view';
-import { initialState, type GameState } from '../src/state';
+import { initialState, withSail, type GameState } from '../src/state';
 import { lexiconItem, pickUpPool } from '../src/words';
 
 /**
@@ -108,6 +108,7 @@ function region(r: number): Region {
       { id: `food${String(r)}`, tags: ['food'], c0: 10, p0: 1 },
       { id: `travel${String(r)}`, tags: ['travel'], c0: 10, p0: 1 },
     ],
+    country: 'zz',
     cardSets: [],
     cultureCards: [],
     grammarNodes: NODES[r] ?? [],
@@ -137,14 +138,15 @@ function stateAt(
   const base = initialState(START, 1);
   return integrate(
     course,
-    {
-      ...base,
-      destination: at,
-      reached: at,
-      insight: tuple(insight),
-      grammar,
-      owned: { food0: 1, travel0: 1 },
-    },
+    withSail(
+      {
+        ...base,
+        insight: tuple(insight),
+        grammar,
+        owned: { food0: 1, travel0: 1 },
+      },
+      { own: { destination: at, reached: at } },
+    ),
     HOUR_MS,
   );
 }
@@ -212,13 +214,14 @@ describe('buyGrammarNode (#32 AC1)', () => {
     expect(Num.toNumber(understandingNow(course, s))).toBeGreaterThan(0);
   });
 
-  it('changes only the anchor, Insight and grammar', () => {
+  it('changes only the anchor, Insight, grammar and the counters', () => {
     const s = stateAt(4, 60);
     const out = ok(buyGrammarNode(course, s, 'ber-'));
-    const changed = ['anchor', 'insight', 'grammar'];
+    const changed = ['anchor', 'insight', 'grammar', 'stats'];
     const kept = Object.keys(s).filter((k) => !changed.includes(k));
-    // Measured 18 of the state's 21 keys at #32.
-    expect(kept.length).toBeGreaterThan(17);
+    // Measured 18 of the state's 21 keys at #32; 15 once #1367 moved Set
+    // Sail's six fields into one layer record.
+    expect(kept.length).toBeGreaterThan(14);
     expect(
       Object.fromEntries(kept.map((k) => [k, out[k as keyof GameState]])),
     ).toEqual(
@@ -466,6 +469,7 @@ describe('derived words (#32 AC3)', () => {
           setId: 'set',
           tags: ['food'],
           bonus: 0.05,
+          scope: { kind: 'region' },
           phrasePack: [pack],
         },
       ],
