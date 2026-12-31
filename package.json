@@ -111,11 +111,9 @@
     "domutils": "4.1.2",
     "minimatch": "11.0.31",
     "sharp": "0.35.6",
+    "ws": "8.23.4",
     "cloudflare": {
       "formdata-node": "6.0.3"
-    },
-    "miniflare": {
-      "ws": "8.23.1"
     }
   },
   "lint-staged": {
