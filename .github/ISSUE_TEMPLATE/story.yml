@@ -40,9 +40,9 @@ body:
     validations:
       required: true
   - type: textarea
-    id: website
+    id: announce
     attributes:
-      label: Website
+      label: Announce
       description: >-
         What this lets the coming-soon site show once it closes, which becomes a
         "Website: announce <feature>" story (CLAUDE.md, "Website follows the game").
