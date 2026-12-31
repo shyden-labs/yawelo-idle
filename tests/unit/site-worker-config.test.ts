@@ -62,7 +62,7 @@ describe('the site Worker’s cf config (#1238)', () => {
     expect(resolve('dev')).toEqual({ worker: DEV });
   });
 
-  it('builds the roadmap’s test Worker as dev but for its name, its entry point and the fake GitHub’s address', () => {
+  it('builds the roadmap’s test Worker as dev but for its name and its entry point', () => {
     const name = 'yawelo-idle-site-roadmap-test';
     expect(resolve('roadmap-test')).toEqual({
       worker: {
@@ -72,7 +72,6 @@ describe('the site Worker’s cf config (#1238)', () => {
         env: {
           ...DEV.env,
           ROADMAP: { ...DEV.env.ROADMAP, worker: name },
-          TEST_FAKE_GITHUB: text(''),
         },
       },
     });

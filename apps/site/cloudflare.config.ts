@@ -176,9 +176,6 @@ export default defineConfig(({ mode }) => {
           name: 'yawelo-idle-reports-dev',
           ...(reportsId === undefined ? {} : { id: reportsId }),
         }),
-        ...(mode === 'roadmap-test' && {
-          TEST_FAKE_GITHUB: bindings.text(''),
-        }),
       },
     },
   };

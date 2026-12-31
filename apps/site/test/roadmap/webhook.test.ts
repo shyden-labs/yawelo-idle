@@ -1,3 +1,4 @@
+import { exports } from 'cloudflare:workers';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { classifyEvent } from '../../worker/webhook';
 import { roadmapWorld, type RoadmapWorld } from './harness';
@@ -45,11 +46,7 @@ interface Verifier {
 const verify = async (
   ...args: Parameters<Verifier['verifySignature']>
 ): Promise<boolean> =>
-  (
-    (await world.server
-      .getWorker()
-      .getExport<Verifier>()) as unknown as Verifier
-  ).verifySignature(...args);
+  (exports.default as unknown as Verifier).verifySignature(...args);
 
 describe('verifySignature', () => {
   it('accepts GitHub’s own signature over the exact body', async () => {
