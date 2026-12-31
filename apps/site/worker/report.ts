@@ -159,7 +159,7 @@ async function readCapped(request: Request): Promise<string | null> {
 }
 
 /** A response with no body. */
-function bare(status: number, headers?: HeadersInit): Response {
+function bare(status: number, headers: HeadersInit = {}): Response {
   return new Response(null, { status, headers });
 }
 
