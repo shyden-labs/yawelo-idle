@@ -16,7 +16,7 @@ import { writeSecretsFileFrom } from './secrets-file.ts';
 const SOURCES = { DOOR_SECRET: 'TEST_DOOR_SECRET' } as const;
 
 export function writeSecretsFile(
-  values: Partial<Record<keyof typeof SOURCES, string>>,
+  values: Partial<Record<keyof typeof SOURCES, string | undefined>>,
 ): string {
   return writeSecretsFileFrom('test-secrets', SOURCES, values);
 }

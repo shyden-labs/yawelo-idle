@@ -1,0 +1,12 @@
+{
+  // The game Worker's cf config, checked against the Workers types `cf
+  // workers types` writes: @cloudflare/config's binding map resolves to the
+  // ambient Workers runtime types, so tsconfig.json (the DOM) cannot check it.
+  // The pattern is shyden-labs/repo-template#359's (workers/front-door).
+  "extends": "./worker/tsconfig.json",
+  "compilerOptions": {
+    "types": ["./.cloudflare/types/index.d.ts"],
+    "erasableSyntaxOnly": true
+  },
+  "include": ["cloudflare.config.ts"]
+}

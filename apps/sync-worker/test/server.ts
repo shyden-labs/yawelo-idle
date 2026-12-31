@@ -1,3 +1,4 @@
+import type { D1Database } from '@cloudflare/workers-types';
 import type { TestServer } from '@cloudflare/test-server';
 import { bindings } from 'cf/config';
 import { SECRETS } from './door';
@@ -21,5 +22,5 @@ export async function migrated(server: TestServer): Promise<D1Database> {
   await worker.applyD1Migrations('DB', {
     dir: new URL('../migrations', import.meta.url).pathname,
   });
-  return (await worker.getEnv<Env>()).DB;
+  return (await worker.getEnv<{ DB: D1Database }>()).DB;
 }

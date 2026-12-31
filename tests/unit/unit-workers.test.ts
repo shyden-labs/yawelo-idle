@@ -4,6 +4,7 @@ import {
   fastCoreCount,
   readSysctl,
   unitWorkers,
+  workerOptions,
 } from '../../scripts/unit-workers.ts';
 
 // The unit setup refuses every process start; unitWorkers' real call is
@@ -113,5 +114,16 @@ describe('unitWorkers (#1312)', () => {
         encoding: 'utf8',
       },
     );
+  });
+});
+
+describe('workerOptions (#1471)', () => {
+  it('sets maxWorkers to a counted number', () => {
+    expect(workerOptions(2)).toEqual({ maxWorkers: 2 });
+  });
+
+  it('leaves maxWorkers out when there is no count, so Vitest keeps its default', () => {
+    expect(workerOptions(undefined)).toEqual({});
+    expect('maxWorkers' in workerOptions(undefined)).toBe(false);
   });
 });

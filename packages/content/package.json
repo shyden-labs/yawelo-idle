@@ -9,7 +9,7 @@
     "./audio/manifest.json": "./audio/manifest.json"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p properties"
   },
   "dependencies": {
     "@yawelo-idle/core": "*",

@@ -20,7 +20,7 @@ import { join } from 'node:path';
 export function writeSecretsFileFrom<Secret extends string>(
   name: string,
   sources: Readonly<Record<Secret, string>>,
-  values: Partial<Record<Secret, string>>,
+  values: Partial<Record<Secret, string | undefined>>,
 ): string {
   const secrets = Object.keys(sources) as Secret[];
   for (const secret of secrets) {

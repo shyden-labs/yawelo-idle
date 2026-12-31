@@ -1,3 +1,4 @@
+import type { D1Database } from '@cloudflare/workers-types';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { bindings } from 'cf/config';
