@@ -6,12 +6,13 @@ import { foreignTo } from './beacon';
  * The private API docs on dev (#589; Shyden, 2026-11-04: "Dev only"), behind
  * the dev door (#1078): Swagger UI, served from the site's own origin, renders the
  * private spec, and "Try it out" calls the real health report and the real
- * webhook on the same origin. Real clicks and key presses only (global
- * real-tests rule).
+ * webhook on the same origin. The page also lists the translation report's two
+ * paths (#855); nothing serves them until #1561 routes them, so none is called
+ * here yet (#1562). Real clicks and key presses only (global real-tests rule).
  */
 const DOCS = '/api/private/docs';
 
-test('the docs load from the site’s own origin, list the health report and the webhook, and “Try it out” shows the report’s 200 and the webhook’s 401', async ({
+test('the docs load from the site’s own origin, list every private path, and “Try it out” shows the report’s 200 and the webhook’s 401', async ({
   page,
   hasTouch,
 }) => {
@@ -27,7 +28,12 @@ test('the docs load from the site’s own origin, list the health report and the
 
   await expect
     .soft(page.locator('.opblock-summary-path'))
-    .toHaveText(['/api/roadmap/health', '/hooks/github']);
+    .toHaveText([
+      '/api/roadmap/health',
+      '/hooks/github',
+      '/api/report',
+      '/api/report/health',
+    ]);
 
   const health = page.locator('#operations-default-getRoadmapHealth');
   await press(health.locator('.opblock-summary-control'), hasTouch);
