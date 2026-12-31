@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { SVELTE_PLUGINS } from './scripts/svelte-plugin.ts';
-import { unitWorkers } from './scripts/unit-workers.ts';
+import { unitWorkers, workerOptions } from './scripts/unit-workers.ts';
 
 /**
  * The unit suite: tests/unit and every workspace that runs in plain Node.
@@ -12,8 +12,6 @@ import { unitWorkers } from './scripts/unit-workers.ts';
  * refuses every process start and outside socket (tests/unit/setup.ts).
  * Svelte compiles here, so a component test renders the component (#802).
  */
-const UNIT_WORKERS = unitWorkers();
-
 export default defineConfig({
   plugins: [SVELTE_PLUGINS],
   // A component test that opts into jsdom (#806) runs in Vite's client
@@ -26,7 +24,7 @@ export default defineConfig({
     // One worker per performance core on a Mac with two core kinds, so no
     // test runs on the slower cores (#1312); every other machine, CI
     // included, keeps Vitest's default.
-    ...(UNIT_WORKERS === undefined ? {} : { maxWorkers: UNIT_WORKERS }),
+    ...workerOptions(unitWorkers()),
     setupFiles: ['tests/unit/setup.ts'],
     include: [
       'tests/**/*.test.ts',
