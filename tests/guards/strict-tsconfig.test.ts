@@ -35,6 +35,22 @@ const ON = [
   'noUnusedParameters',
 ] as const;
 
+/**
+ * The only projects that skip library type checks, each with its reason.
+ * `@cloudflare/config`'s published declarations name Workers types they do
+ * not import (63 errors, measured 2026-12-31), in every project that loads
+ * a `cloudflare.config.ts`: upstream, #1477. apps/site's Astro project keeps
+ * the skip Astro's own preset ships (Shyden's Q18 ruling on #1471).
+ */
+const SKIPS_LIBRARY_CHECKS: Readonly<Record<string, string>> = {
+  'tsconfig.node.json': '#1477: @cloudflare/config declarations',
+  'apps/door/tsconfig.node.json': '#1477: @cloudflare/config declarations',
+  'apps/sync-worker/tsconfig.node.json':
+    '#1477: @cloudflare/config declarations',
+  'apps/web/tsconfig.app.json': '#1477: @cloudflare/config declarations',
+  'apps/site/tsconfig.json': "Q18 on #1471: Astro's own preset",
+};
+
 function effectiveOptions(file: string): ts.CompilerOptions {
   const path = join(ROOT, file);
   const read = ts.readConfigFile(path, (p) => ts.sys.readFile(p));
@@ -54,13 +70,25 @@ describe('strict compiler options (#1471)', () => {
     expect(TSCONFIGS).toContain('apps/web/tsconfig.json');
   });
 
-  it.each(TSCONFIGS)(
-    '%s turns every strict option on and checks library types',
+  it.each(Object.keys(SKIPS_LIBRARY_CHECKS))(
+    '%s, allowed to skip library checks, is a tsconfig in the repo',
     (file) => {
-      const options = effectiveOptions(file);
-      const off = ON.filter((name) => options[name] !== true);
-      expect(off).toEqual([]);
-      expect(options.skipLibCheck).not.toBe(true);
+      expect(TSCONFIGS).toContain(file);
+    },
+  );
+
+  it.each(TSCONFIGS)('%s turns every strict option on', (file) => {
+    const options = effectiveOptions(file);
+    const off = ON.filter((name) => options[name] !== true);
+    expect(off).toEqual([]);
+  });
+
+  it.each(TSCONFIGS)(
+    '%s skips library checks only where a reason is named',
+    (file) => {
+      expect(effectiveOptions(file).skipLibCheck === true).toBe(
+        file in SKIPS_LIBRARY_CHECKS,
+      );
     },
   );
 });
