@@ -1,7 +1,8 @@
 {
-  // The roadmap's Node-side tests (#341). They import the site Worker's own
-  // modules, so they are typed like the Worker (../../worker/tsconfig.json),
-  // plus Node for the harness. Kept out of ../../tsconfig.json, whose DOM lib
+  // The roadmap's tests (#341). Under Cloudflare's Vitest plugin (#1476) they
+  // run inside workerd beside the site Worker, so they are typed like the
+  // Worker (../../worker/tsconfig.json) plus the plugin's test types, and
+  // nothing from Node. Kept out of ../../tsconfig.json, whose DOM lib
   // mistypes the Worker's code (#827: svelte-check diagnoses imported files).
   "extends": "../../worker/tsconfig.json",
   "compilerOptions": {
@@ -11,7 +12,10 @@
     "erasableSyntaxOnly": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["node", "../../.cloudflare/types/index.d.ts"]
+    "types": [
+      "@cloudflare/vitest-plugin/types",
+      "../../.cloudflare/types/index.d.ts"
+    ]
   },
   "include": ["*.ts"]
 }

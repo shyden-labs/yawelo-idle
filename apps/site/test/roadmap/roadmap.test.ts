@@ -1075,7 +1075,7 @@ describe('the live socket', () => {
 
   /** `pending`, failing by name if it has not settled within the ceiling. */
   async function within<T>(pending: Promise<T>, what: string): Promise<T> {
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const ceiling = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
         reject(
