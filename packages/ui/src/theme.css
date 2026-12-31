@@ -58,8 +58,16 @@
   }
 }
 
+/* The player's Motion choice (#144 AC2, set on <html> by motion-mark.ts):
+ * "reduce" stops it whatever the device asks; "full" keeps it even when the
+ * device asks for reduced motion; "system" follows the device. */
+:root[data-motion='reduce'] {
+  --motion-quick: 0ms;
+  --motion-slow: 0ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion='full']) {
     --motion-quick: 0ms;
     --motion-slow: 0ms;
   }

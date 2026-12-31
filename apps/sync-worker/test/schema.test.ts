@@ -1,3 +1,4 @@
+import type { D1Database } from '@cloudflare/workers-types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createWorkerServer } from '../../../tests/support/create-covered-server';
 import { migrated, SYNC } from './server';

@@ -32,7 +32,7 @@
     "prelint": "npm run --silent types",
     "lint": "node scripts/lint.ts",
     "pretypecheck": "npm run --silent types",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/web && tsc --noEmit -p tests/site && tsc --noEmit -p tests/engines && tsc --noEmit -p tests/prod-site && npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.dom.json && tsc --noEmit -p tests/web && tsc --noEmit -p tests/site && tsc --noEmit -p tests/engines && tsc --noEmit -p tests/prod-site && npm run typecheck --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build": "npm run build --workspaces --if-present",
@@ -111,11 +111,9 @@
     "domutils": "4.1.2",
     "minimatch": "11.0.31",
     "sharp": "0.35.6",
+    "ws": "8.23.4",
     "cloudflare": {
       "formdata-node": "6.0.3"
-    },
-    "miniflare": {
-      "ws": "8.23.1"
     }
   },
   "lint-staged": {

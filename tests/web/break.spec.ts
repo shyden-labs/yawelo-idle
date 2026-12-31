@@ -61,7 +61,7 @@ for (const [locale, browserLocale] of LOCALES) {
     test.use({ locale: browserLocale });
 
     for (const scheme of SCHEMES) {
-      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6)`, async ({
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6); Less motion stops the motion tokens at once and after a reload, and Full motion keeps them on a device asking for less (#144 AC2, AC4)`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -135,6 +135,54 @@ for (const [locale, browserLocale] of LOCALES) {
 
         await page.clock.fastForward('01:01:00');
         await expect(dialog).toHaveCount(0);
+
+        // The Motion row (#144 AC2, AC4), by real clicks: the motion tokens
+        // as the browser computes them on <html>, first with the device
+        // asking for no reduced motion, then asking for it. Each change
+        // applies at once, and the choice survives a reload.
+        // In milliseconds: the built stylesheet is minified, so 150ms is
+        // served as .15s (measured on run 52759558866).
+        const quick = (): Promise<number> =>
+          page.evaluate(() => {
+            const value = getComputedStyle(document.documentElement)
+              .getPropertyValue('--motion-quick')
+              .trim();
+            const amount = Number.parseFloat(value);
+            return Math.round(value.endsWith('ms') ? amount : amount * 1000);
+          });
+        const motion = (key: 'system' | 'reduce' | 'full') =>
+          settings.getByRole('radio', {
+            name: t(locale, `settings.motion.${key}`),
+          });
+        const close = settings.getByRole('button', {
+          name: t(locale, 'settings.close'),
+        });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await expect.poll(quick).toBe(150);
+        await open.click();
+        await expect(settings).toBeVisible();
+        await expect(motion('system')).toBeChecked();
+        await motion('reduce').click();
+        await expect(motion('reduce')).toBeChecked();
+        await expect.poll(quick).toBe(0);
+        await close.click();
+        await expect(settings).toHaveCount(0);
+
+        await page.reload();
+        await expect(page.locator('#app')).not.toBeEmpty();
+        await expect.poll(quick).toBe(0);
+        await expect(open).toBeVisible();
+        await open.click();
+        await expect(settings).toBeVisible();
+        await expect(motion('reduce')).toBeChecked();
+
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await motion('full').click();
+        await expect(motion('full')).toBeChecked();
+        await expect.poll(quick).toBe(150);
+        await motion('system').click();
+        await expect(motion('system')).toBeChecked();
+        await expect.poll(quick).toBe(0);
       });
     }
   });

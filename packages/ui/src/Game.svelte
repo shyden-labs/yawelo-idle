@@ -21,7 +21,7 @@
     /** The language the game opens in, before any choice. */
     locale: UiLocale;
     /** The choice an earlier launch kept, if any: a change in Settings keeps its course. */
-    kept?: StartChoice;
+    kept?: StartChoice | undefined;
     settings: SettingsStore;
     onstart: (choice: StartChoice) => void;
     /** Told the language the screen speaks: as it opens, and at each change. */

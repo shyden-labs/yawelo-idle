@@ -440,8 +440,11 @@ jobs:
         # in run 52740288670 was cut off at 180 s with 47 of 56 tests run:
         # at least 540 s three times over, so 9 minutes. With 9 minutes, on
         # 1545-web-suite-limits 34f7ca65 in run 52745329179: 163 s, all 56
-        # passed, 489 s three times over, under it.
-        timeout-minutes: 9
+        # passed, 489 s three times over, under it. The first three develop
+        # deploys with it: 163 s on 343a3c0e (run 52751492886), 204 s on
+        # ffbfd155 (run 52755528759), 210 s on aa05bdfc (run 52765942211):
+        # 630 s three times over, so 11 minutes.
+        timeout-minutes: 11
         env:
           WEB_SMOKE_URL: https://dev.yaweloidle.com/
         run: npm run test:web:dev

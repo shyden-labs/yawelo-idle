@@ -54,7 +54,7 @@ async function deliver(
 ) {
   return call(`${DEV}${HOOK_PATH}`, {
     method,
-    body: method === 'GET' ? undefined : body,
+    ...(method === 'GET' ? {} : { body }),
     headers: {
       'X-GitHub-Event': event,
       'X-Hub-Signature-256': signature ?? (await sign(body)),

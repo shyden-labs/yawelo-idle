@@ -5,8 +5,12 @@
   // dead variable; these two make it fail on one (#123 AC2).
   "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
+    "skipLibCheck": false,
     "erasableSyntaxOnly": true,
     "target": "ES2023",
+    // The default libraries for ES2023 named, plus Temporal, which ts-fsrs's
+    // types use (#1471).
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "esnext.temporal"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -15,7 +19,10 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "types": []

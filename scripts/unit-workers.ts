@@ -51,3 +51,14 @@ export function unitWorkers(
 ): number | undefined {
   return fastCoreCount((name) => readSysctl(name, platform, run));
 }
+
+/**
+ * Vitest's options for a worker count: `maxWorkers` when counted, none at
+ * all otherwise, since exactOptionalPropertyTypes refuses an undefined value
+ * there (#1471).
+ */
+export function workerOptions(workers: number | undefined): {
+  maxWorkers?: number;
+} {
+  return workers === undefined ? {} : { maxWorkers: workers };
+}
