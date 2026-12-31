@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { standInForTimingSafeEqual } from './test-support/timing-safe-equal';
 import { classifyEvent, verifySignature } from './webhook';
 
 /**
@@ -8,7 +9,8 @@ import { classifyEvent, verifySignature } from './webhook';
  * counted here. The vector is GitHub's own, from "Validating webhook
  * deliveries" (read 2026-10-06), so the verifier is held to an answer it did
  * not compute. Node has no `crypto.subtle.timingSafeEqual`, workerd's
- * constant-time compare, so a plain byte compare stands in for it.
+ * constant-time compare, so a plain byte compare stands in for it
+ * (test-support/timing-safe-equal.ts).
  */
 const SECRET = "It's a Secret to Everybody";
 const BODY = 'Hello, World!';
@@ -16,33 +18,7 @@ const DIGEST =
   '757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17';
 const SIGNATURE = `sha256=${DIGEST}`;
 
-/** The bytes `data` holds, whichever form it comes in. */
-const bytesOf = (data: ArrayBuffer | ArrayBufferView): Uint8Array =>
-  data instanceof ArrayBuffer
-    ? new Uint8Array(data)
-    : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-
-const workerdCompare = Object.getOwnPropertyDescriptor(
-  crypto.subtle,
-  'timingSafeEqual',
-);
-
-beforeAll(() => {
-  crypto.subtle.timingSafeEqual = (a, b) => {
-    const left = bytesOf(a);
-    const right = bytesOf(b);
-    return (
-      left.length === right.length &&
-      left.every((byte, index) => byte === right[index])
-    );
-  };
-});
-
-afterAll(() => {
-  if (workerdCompare === undefined)
-    Reflect.deleteProperty(crypto.subtle, 'timingSafeEqual');
-  else Object.defineProperty(crypto.subtle, 'timingSafeEqual', workerdCompare);
-});
+standInForTimingSafeEqual();
 
 /** The digest with the hex digit at `index` changed to another one. */
 const flipped = (index: number): string =>
