@@ -619,6 +619,7 @@ describe('Dependabot bumps the Node pin (#793)', () => {
       'package-ecosystem': 'docker',
       directory: '/docker/node',
       'target-branch': 'develop',
+      'commit-message': { prefix: 'chore', include: 'scope' },
       schedule: { interval: 'weekly' },
       ignore: [
         {

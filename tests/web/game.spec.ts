@@ -4,6 +4,7 @@ import {
   expectLegibleText,
   expectNoSidewaysScroll,
   expectTouchTargets,
+  TARGET_SIZES,
 } from './targets';
 
 /**
@@ -21,7 +22,14 @@ const SCHEMES = ['light', 'dark'] as const;
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() !== 'error') return;
+    // A failed load names no address in its text, so the address is added.
+    const text = message.text();
+    errors.push(
+      text.startsWith('Failed to load resource')
+        ? `${text}: ${message.location().url}`
+        : text,
+    );
   });
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
@@ -161,7 +169,7 @@ async function expectLooksLikeItsPicture(
 }
 
 for (const scheme of SCHEMES) {
-  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127)`, async ({
+  test(`the first-launch screen in ${scheme} mode: a course and a language chosen by click, the page speaking the language shown, the language changed later in Settings and kept, form fields of 16 px or more (#323 AC7), taps that do not zoom (#323 AC6), 44 px targets on a phone and a tablet (#323 AC5), no sideways scroll, looking like its pictures, axe clean (#127), and the play screen passing #323’s harness with its card used by keyboard (#130 AC6)`, async ({
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: scheme });
@@ -226,6 +234,70 @@ for (const scheme of SCHEMES) {
     await expect(play).toBeDisabled();
     await expect(html).toHaveAttribute('lang', 'id');
     await expect.poll(() => choiceKept(page)).toBe(true);
+    // The play screen opens on the course's first phrase (#130) once its
+    // pack has come. Reloading before then aborts the pack's download,
+    // which Firefox and WebKit log as a failed import (run 52575166712).
+    const card = page.getByRole('button', {
+      name: 'good morning',
+      exact: true,
+    });
+    await expect(card).toBeVisible();
+
+    // The play screen passes #323's harness (#130 AC6): axe clean, taps
+    // that do not zoom, 44 px targets, no sideways scroll, and the phrase
+    // card inside the first viewport in portrait and landscape.
+    await expectAxeClean(page);
+    // At least the phrase card; the accessibility tree cross-checks the rest.
+    await expectTapsDoNotZoom(page, 1);
+    await expectTouchTargets(page, 'the play screen', 1);
+    await expectNoSidewaysScroll(page, 'the play screen');
+    const opened = page.viewportSize();
+    for (const { name, width, height } of TARGET_SIZES) {
+      for (const [turn, w, h] of [
+        ['portrait', width, height],
+        ['landscape', height, width],
+      ] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        const box = await card.boundingBox();
+        expect
+          .soft(
+            box !== null && box.y >= 0 && box.y + box.height <= h,
+            `the phrase card inside the first viewport, ${name} ${turn}`,
+          )
+          .toBe(true);
+      }
+    }
+    if (opened !== null) await page.setViewportSize(opened);
+
+    // Keyboard (#130 AC6): the card is reached by Tab, its focus is seen,
+    // its name starts with the phrase, and Enter and Space each tap it,
+    // showing the translation.
+    const meaning = page.locator('.meaning');
+    for (let press = 0; press < 10; press += 1) {
+      if (await card.evaluate((button) => button === document.activeElement))
+        break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(card).toBeFocused();
+    await expect(card).toHaveAccessibleName(/^good morning/);
+    const ring = await card.evaluate((button) => {
+      const style = getComputedStyle(button);
+      return {
+        style: style.outlineStyle,
+        width: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    expect.soft(ring.style, 'the focused card’s outline').not.toBe('none');
+    expect
+      .soft(ring.width, 'the focused card’s outline width')
+      .toBeGreaterThan(0);
+    await expect(meaning).toHaveText('');
+    await page.keyboard.press('Enter');
+    await expect(meaning).not.toHaveText('');
+    // The translation hides 4 s after a tap (REVEAL_MS), then Space.
+    await expect(meaning).toHaveText('', { timeout: 10_000 });
+    await page.keyboard.press('Space');
+    await expect(meaning).not.toHaveText('');
 
     // A later launch, in this English-speaking browser, opens in the
     // language chosen (AC1).
@@ -254,6 +326,85 @@ for (const scheme of SCHEMES) {
       testInfo.project.name,
       `${scheme}-id`,
     );
+
+    // The language changed later in Settings (AC1): the whole page speaks
+    // it at once, without a reload, the dialog staying open (AC3).
+    await page.getByRole('button', { name: 'Pengaturan' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('lang', 'id');
+    await dialog.getByLabel('English', { exact: true }).click();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
+    await expect(dialog).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expectAxeClean(page);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+
+    // Kept with the course: a later launch opens in English.
+    await page.reload();
+    await expect(courseQuestion).toHaveText('What do you want to learn?');
+    await expect(html).toHaveAttribute('lang', 'en');
     expect(errors).toEqual([]);
+  });
+}
+
+/** WCAG 2.2's relative luminance of a computed `rgb()` or `rgba()` colour. */
+function luminance(colour: string): number {
+  const [r, g, b] = (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((part) => {
+    const c = Number(part) / 255;
+    return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+for (const scheme of SCHEMES) {
+  test(`a course that cannot download in ${scheme} mode: the play screen says so aloud, its Try again is a 44 px target with 3:1 edges, axe clean, and Try again starts the game once the course comes (#1510)`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/play/game/');
+    await page.getByLabel('Learn Indonesian').click();
+    // The connection drops as play starts: the browser goes offline for real,
+    // so the course's download fails.
+    await page.context().setOffline(true);
+    await page.getByRole('button', { name: 'Start playing' }).click();
+
+    const alert = page.getByRole('alert');
+    const tryAgain = alert.getByRole('button', { name: 'Try again' });
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText(
+      'The course could not load. Check your connection and try again.',
+    );
+    await expect(tryAgain).toBeVisible();
+    await expectAxeClean(page);
+    // Try again and the Settings button, measured 2026-12-30.
+    await expectTouchTargets(page, 'the failed-download screen', 1);
+    // The button's edge against the page behind it (WCAG 2.2, 1.4.11).
+    const edges = await tryAgain.evaluate((button) => ({
+      edge: getComputedStyle(button).borderTopColor,
+      page: getComputedStyle(document.body).backgroundColor,
+    }));
+    expect
+      .soft(
+        contrast(edges.edge, edges.page),
+        `edge ${edges.edge} on ${edges.page}`,
+      )
+      .toBeGreaterThanOrEqual(3);
+
+    // The connection comes back: Try again downloads the course and plays,
+    // opening on the Indonesian course's first phrase.
+    await page.context().setOffline(false);
+    await tryAgain.click();
+    await expect(
+      page.getByRole('button', { name: 'selamat pagi', exact: true }),
+    ).toBeVisible();
+    await expect(alert).toBeHidden();
   });
 }

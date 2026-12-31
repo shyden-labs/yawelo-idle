@@ -55,8 +55,10 @@ describe('the golden fixtures', () => {
     // Version 3 moved Set Sail's six fields into its record (#1367), and
     // version 4 dropped the Mastery replays (#1368), which version 1 wrote
     // empty: put them back where version 1 kept them to compare with what
-    // it wrote. The homecoming's record, added at version 4, is set aside.
-    const { stats, layers, ...rest } = result.save.state;
+    // it wrote. The homecoming's record, added at version 4, and the last
+    // credited tap, added at version 5 (#1491), are set aside.
+    const { stats, layers, lastTap, ...rest } = result.save.state;
+    expect(lastTap).toBeNull();
     const { held, earned, own } = layers.sail;
     expect(layers.homecoming).toEqual({
       timesDone: 0,

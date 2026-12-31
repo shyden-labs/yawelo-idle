@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import type { PlatformStorage } from '@yawelo-idle/platform';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// #1499: the page's modules, loaded once while the file is collected, where
+// no 1 s test limit runs. Without them the first test paid their cold load
+// (175 of its 183 ms in a full unit run) and timed out at 1037 ms under load.
+// load() still resets the modules and runs the page anew in every test.
+import 'svelte';
+import '@yawelo-idle/ui/start';
 
 /**
  * The browser's storage, stood in by a Map that outlives a page load, as
@@ -30,7 +36,12 @@ vi.mock('@yawelo-idle/platform', () => {
     },
     keys: () => Promise.resolve([...browser.held.keys()].sort()),
   };
-  return { webPlatform: () => ({ storage }) };
+  const lifecycle = {
+    onVisibility: () => () => {},
+    onPageHide: () => () => {},
+  };
+  const audio = { playSfx: () => {} };
+  return { webPlatform: () => ({ storage, lifecycle, audio }) };
 });
 
 /** Svelte's flush, from the same fresh copy of Svelte the page loaded. */
@@ -38,11 +49,24 @@ let flushSync: () => void = () => {
   throw new Error('load the page first');
 };
 
+/**
+ * Takes the loaded page down, with the same fresh copy of Svelte that
+ * mounted it, so nothing it started (the play screen it fetches after the
+ * start) lands in the next test's copy.
+ */
+let unload: () => void = () => {};
+
 /** Loads the game page's entry afresh, as a page load would. */
 const load = async (): Promise<void> => {
+  unload();
   vi.resetModules();
-  ({ flushSync } = await import('svelte'));
-  await import('./game');
+  const svelte = await import('svelte');
+  ({ flushSync } = svelte);
+  const mounted = (await import('./game')).default;
+  unload = () => {
+    void svelte.unmount(mounted);
+    unload = () => {};
+  };
 };
 
 /** A fresh browser's storage, empty, as a first launch has. */
@@ -82,6 +106,7 @@ const start = (): void => {
 beforeEach(freshStorage);
 
 afterEach(() => {
+  unload();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
@@ -149,6 +174,65 @@ describe('the game page at /play/game/ (#127)', () => {
     page('id-ID');
     await load();
     expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('opens a later launch in the language changed in Settings after the start (AC1)', async () => {
+    page('en-GB');
+    await load();
+    choose('course', 'id-en');
+    start();
+    await choiceStored();
+    [...document.querySelectorAll('button')]
+      .find((found) => found.textContent.trim() === 'Pengaturan')
+      ?.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    }, 500);
+    flushSync();
+    choose('settings-locale', 'en');
+    await vi.waitFor(() => {
+      const kept = browser.held.get('start-choice');
+      expect(kept && JSON.parse(new TextDecoder().decode(kept))).toEqual({
+        course: 'id-en',
+        locale: 'en',
+      });
+    }, 500);
+
+    page('en-GB');
+    await load();
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('keeps a language changed in Settings at a later launch, before the player starts again (AC1)', async () => {
+    page('en-GB');
+    await load();
+    choose('course', 'id-en');
+    start();
+    await choiceStored();
+
+    page('en-GB');
+    await load();
+    [...document.querySelectorAll('button')]
+      .find((found) => found.textContent.trim() === 'Pengaturan')
+      ?.click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    }, 500);
+    flushSync();
+    choose('settings-locale', 'en');
+    await vi.waitFor(() => {
+      const kept = browser.held.get('start-choice');
+      expect(kept && JSON.parse(new TextDecoder().decode(kept))).toEqual({
+        course: 'id-en',
+        locale: 'en',
+      });
+    }, 500);
+
+    page('en-GB');
+    await load();
+    expect(document.querySelector('#app legend')?.textContent).toBe(
+      'What do you want to learn?',
+    );
   });
 
   it('still opens the first-launch screen, and starts, when the browser refuses storage', async () => {
@@ -229,4 +313,37 @@ describe('the break reminder on the game page (#1415)', () => {
     play(HOUR);
     expect(reminder()?.getAttribute('lang')).toBe('en');
   });
+});
+
+describe('the play screen on the game page (#130 slice d)', () => {
+  it.each([
+    ['en-id', 'selamat pagi', 'id'],
+    ['id-en', 'good morning', 'en'],
+  ] as const)(
+    '%s: after the start, shows the course’s first phrase in place of the start screen',
+    async (course, phrase, lang) => {
+      page('en-GB');
+      await load();
+      choose('course', course);
+      start();
+      let card: HTMLButtonElement | null = null;
+      await vi.waitFor(() => {
+        card = document.querySelector<HTMLButtonElement>(
+          '#app section.first button',
+        );
+        expect(card).not.toBeNull();
+      }, 500);
+      flushSync();
+      expect({
+        phrase: (card as unknown as HTMLButtonElement).textContent
+          .trim()
+          .toLowerCase()
+          .startsWith(phrase),
+        lang: document
+          .querySelector('#app section.first [lang]')
+          ?.getAttribute('lang'),
+        startScreen: document.querySelector('#app input[name="course"]'),
+      }).toEqual({ phrase: true, lang, startScreen: null });
+    },
+  );
 });

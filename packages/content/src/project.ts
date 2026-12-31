@@ -4,6 +4,7 @@
  */
 import {
   byCodeUnit,
+  type CardScope,
   type CardSet,
   type CourseData,
   type LexiconItem,
@@ -95,6 +96,23 @@ function resolver(course: CoursePack) {
           `setId names no card set in ${region}: ${id}`,
         );
     },
+    /** A town card's town is a destination of the card's own region (#1375 AC1). */
+    town(
+      item: string,
+      region: string,
+      destinations: readonly { readonly id: string }[],
+      scope: CardScope,
+    ) {
+      if (scope.kind !== 'town') return;
+      judged += 1;
+      if (!destinations.some(({ id }) => id === scope.town))
+        refuse(
+          'cultureCards',
+          item,
+          'scope.town',
+          `scope.town names no destination in ${region}: ${scope.town}`,
+        );
+    },
     /** A region draws its own motifs, and every motif is drawn (#110 AC4). */
     motifs(): void {
       judged += course.motifs.length;
@@ -161,16 +179,18 @@ export function resolveReferences(course: CoursePack): Resolved {
   find.placed('motifs', course.motifs);
   find.motifs();
 
-  const regions = course.regions.map(({ id: regionId }) => {
+  const regions = course.regions.map(({ id: regionId, country }) => {
     const here = <T extends { readonly region: string }>(items: readonly T[]) =>
       items.filter(({ region }) => region === regionId);
     const cardSets = here(course.cardSets).map(({ id, bonus }) => ({
       id,
       bonus,
     }));
+    const destinations = here(course.destinations);
     return {
       id: regionId,
-      destinations: here(course.destinations).map(({ id, lexicon }) => ({
+      country,
+      destinations: destinations.map(({ id, lexicon }) => ({
         id,
         lexicon: find.words('destinations', id, 'lexicon', lexicon),
       })),
@@ -181,10 +201,12 @@ export function resolveReferences(course: CoursePack): Resolved {
       })),
       cardSets,
       cultureCards: here(course.cultureCards).map(
-        ({ id, setId, tags, bonus, phrasePack, festival }) => {
+        ({ id, scope, setId, tags, bonus, phrasePack, festival }) => {
           find.set(id, regionId, cardSets, setId);
+          find.town(id, regionId, destinations, scope);
           return {
             id,
+            scope,
             setId,
             tags,
             bonus,

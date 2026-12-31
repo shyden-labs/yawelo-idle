@@ -32,6 +32,7 @@ const satay: CultureCard = {
   setId: 'eats',
   tags: ['food'],
   bonus: 0.05,
+  scope: { kind: 'region' },
   phrasePack: [],
 };
 const rendang: CultureCard = {
@@ -39,6 +40,7 @@ const rendang: CultureCard = {
   setId: 'eats',
   tags: ['food'],
   bonus: 0.1,
+  scope: { kind: 'region' },
   phrasePack: [],
 };
 const becak: CultureCard = {
@@ -46,6 +48,7 @@ const becak: CultureCard = {
   setId: 'rides',
   tags: ['transport'],
   bonus: 0.05,
+  scope: { kind: 'region' },
   phrasePack: [],
   festival: {
     windows: [
@@ -59,6 +62,7 @@ const ojek: CultureCard = {
   setId: 'rides',
   tags: ['transport'],
   bonus: 0.2,
+  scope: { kind: 'region' },
   phrasePack: [],
 };
 
@@ -70,6 +74,7 @@ const course: Course = {
       id: 'r0',
       destinations: [],
       encounters: [tea, bus, home],
+      country: 'zz',
       cardSets: [
         { id: 'eats', bonus: 0.25 },
         { id: 'rides', bonus: 0.5 },

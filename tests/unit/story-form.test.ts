@@ -5,8 +5,8 @@ import { parse } from 'yaml';
 /**
  * The story form is repo-template's (#742, shyden-labs/repo-template#20:
  * every project files a ticket the same way), keeping only what this repo's
- * rules need: the Website section (CLAUDE.md, "Website follows the game")
- * and two Definition of done lines (a new guard seen failing once; Svelte
+ * rules need: the Announce section's description (CLAUDE.md, "Website
+ * follows the game") and two Definition of done lines (a new guard seen failing once; Svelte
  * screens tested in full, #804 and #806). It asks for what the board orders
  * work by (#576) and records blockers as "Blocked by" links (#577).
  */
@@ -14,7 +14,7 @@ import { parse } from 'yaml';
 interface FormItem {
   type: string;
   id?: string;
-  attributes?: { value?: string; description?: string };
+  attributes?: { value?: string; label?: string; description?: string };
   validations?: { required?: boolean };
 }
 
@@ -47,15 +47,36 @@ const NOTE = `Every project files a ticket the same way (shyden-labs/repo-templa
 `;
 
 describe('the story form is the template’s (#742)', () => {
-  it('holds the template’s fields in order, Website standing for Announce', () => {
+  it('holds the template’s fields in order', () => {
     expect(form().map((i) => `${i.type} ${i.id ?? ''}`)).toEqual([
       'markdown filing-steps',
       'textarea story',
       'textarea context',
       'textarea acceptance-criteria',
-      'textarea website',
+      'textarea announce',
       'textarea definition-of-done',
     ]);
+  });
+
+  // repo-template's form at v0.6.0 (#1554): its file-story.ts reads these names.
+  it('names its sections as the template does, in order', () => {
+    expect(
+      form()
+        .filter((i) => i.type === 'textarea')
+        .map((i) => i.attributes?.label),
+    ).toEqual([
+      'Story',
+      'Context',
+      'Acceptance criteria',
+      'Announce',
+      'Definition of done',
+    ]);
+  });
+
+  it('asks Announce what the site can show (CLAUDE.md, "Website follows the game")', () => {
+    expect(item('announce').attributes?.description).toBe(
+      'What this lets the coming-soon site show once it closes, which becomes a "Website: announce <feature>" story (CLAUDE.md, "Website follows the game"). Write "nothing player-facing" and say why if there is nothing to show.',
+    );
   });
 
   it('requires every section', () => {

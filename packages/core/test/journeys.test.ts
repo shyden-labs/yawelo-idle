@@ -423,6 +423,7 @@ const packCourse: Course = {
         { id: 'd0', lexicon: [word('d-b1', 'B1'), word('d-a1', 'A1')] },
       ],
       encounters: [tea],
+      country: 'zz',
       cardSets: [{ id: 'eats', bonus: 0.25 }],
       cultureCards: [
         {
@@ -430,6 +431,7 @@ const packCourse: Course = {
           setId: 'eats',
           tags: ['food'],
           bonus: 0.05,
+          scope: { kind: 'region' },
           phrasePack: [word('p-a2', 'A2'), word('p-a1', 'A1')],
         },
       ],

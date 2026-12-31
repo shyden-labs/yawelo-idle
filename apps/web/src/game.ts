@@ -1,10 +1,13 @@
 import { mount } from 'svelte';
+import { wallMs } from '@yawelo-idle/core';
 import { webPlatform, type PlatformStorage } from '@yawelo-idle/platform';
+import { intervalEvery } from '@yawelo-idle/ui/game-store';
 import {
   createSettingsStore,
   Game,
   keepChoice,
   readChoice,
+  type CourseId,
   type StartChoice,
   type UiLocale,
 } from '@yawelo-idle/ui/start';
@@ -32,7 +35,16 @@ async function earlierChoice(
   }
 }
 
-const { storage } = webPlatform();
+const { storage, lifecycle, audio } = webPlatform();
+
+/**
+ * Each course's pack, fetched only when the player starts it, so neither
+ * costs the first paint anything (#123 AC4).
+ */
+const PACKS: Record<CourseId, () => Promise<{ default: unknown }>> = {
+  'en-id': () => import('@yawelo-idle/content/courses/en-id.json'),
+  'id-en': () => import('@yawelo-idle/content/courses/id-en.json'),
+};
 const earlier = await earlierChoice(storage);
 const opening: UiLocale =
   earlier?.locale ?? (navigator.language.startsWith('id') ? 'id' : 'en');
@@ -43,19 +55,33 @@ await settings.load().catch(() => {
 
 // The page speaks the language the screen speaks, from the moment it opens
 // (#127 AC3), so a screen reader reads it in that language.
+/** Keeps the player's choice, at the start and after each change in Settings. */
+function keep(choice: StartChoice): void {
+  keepChoice(storage, choice).catch(() => {
+    // A browser that refuses storage still plays; the next launch
+    // asks again, and nothing else is lost.
+  });
+}
+
 export default mount(Game, {
   target,
   props: {
     locale: opening,
+    kept: earlier,
     settings,
     onlocale: (spoken: UiLocale) => {
       document.documentElement.lang = spoken;
     },
-    onstart: (choice: StartChoice) => {
-      keepChoice(storage, choice).catch(() => {
-        // A browser that refuses storage still plays; the next launch
-        // asks again, and nothing else is lost.
-      });
+    onstart: keep,
+    onchange: keep,
+    play: {
+      loadPack: async (course: CourseId) => (await PACKS[course]()).default,
+      audio,
+      lifecycle,
+      now: () => wallMs(Date.now()),
+      seed: () => Math.floor(Math.random() * 2 ** 32),
+      visible: () => document.visibilityState === 'visible',
+      every: intervalEvery,
     },
   },
 });

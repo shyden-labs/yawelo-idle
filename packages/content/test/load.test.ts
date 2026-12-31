@@ -138,6 +138,7 @@ describe('loadCourse: strict, so a typo fails (AC4)', () => {
     const pack = copy(enId);
     (pack.regions as Json[])[0] = {
       id: 'jawa',
+      country: 'id',
       motifs: ['kawung'],
       name: 'Jawa',
     };

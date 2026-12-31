@@ -44,12 +44,13 @@ function view(
   const target = document.createElement('div');
   document.body.append(target);
   const onclose = vi.fn();
+  const onlanguage = vi.fn<(next: UiLocale) => void>();
   mounted = mount(SettingsDialog, {
     target,
-    props: { locale, settings, onclose },
+    props: { locale, settings, onclose, onlanguage },
   });
   flushSync();
-  return { root: target, settings, onclose };
+  return { root: target, settings, onclose, onlanguage };
 }
 
 const radio = (root: HTMLElement, value: string) =>
@@ -188,5 +189,122 @@ describe('the Settings dialog (#144 slice 1)', () => {
   it('starts the keyboard on the first setting (AC5)', () => {
     const { root } = view();
     expect(document.activeElement).toBe(radio(root, 'short'));
+  });
+});
+
+/** The game-language radio for `id`, by its group's name. */
+const languageRadio = (root: HTMLElement, id: UiLocale) =>
+  root.querySelector<HTMLInputElement>(
+    `input[type="radio"][name="settings-locale"][value="${id}"]`,
+  );
+
+describe('the game language in Settings (#127 AC1)', () => {
+  it.each([
+    ['en', 'Game language'],
+    ['id', 'Bahasa permainan'],
+  ] as const)(
+    'is a group headed in the dialog’s language (%s: “%s”)',
+    (locale, legend) => {
+      const { root } = view(locale);
+      const group = languageRadio(root, 'en')?.closest('fieldset');
+      expect(group?.querySelector('legend')?.textContent.trim()).toBe(legend);
+    },
+  );
+
+  it.each([
+    ['en', 'English'],
+    ['id', 'Bahasa Indonesia'],
+  ] as const)(
+    'names %s in its own language (“%s”), marked with that language',
+    (id, name) => {
+      const { root } = view('en');
+      const label = languageRadio(root, id)?.closest('label');
+      expect({
+        text: label?.textContent.trim(),
+        lang: label?.getAttribute('lang'),
+      }).toEqual({ text: name, lang: id });
+    },
+  );
+
+  it.each(['en', 'id'] as const)(
+    'has the language the dialog speaks (%s) chosen',
+    (locale) => {
+      const { root } = view(locale);
+      expect({
+        en: languageRadio(root, 'en')?.checked,
+        id: languageRadio(root, 'id')?.checked,
+      }).toEqual({ en: locale === 'en', id: locale === 'id' });
+    },
+  );
+
+  it('tells the game the language the player picks', () => {
+    const { root, onlanguage } = view('en');
+    languageRadio(root, 'id')?.click();
+    flushSync();
+    expect(onlanguage.mock.calls).toEqual([['id']]);
+  });
+});
+
+describe('the Motion row in Settings (#144 AC2, AC4, AC5)', () => {
+  /** The motion group: the fieldset whose radios are named `motion`. */
+  const motionGroup = (root: HTMLElement) =>
+    root.querySelector('input[name="motion"]')?.closest('fieldset');
+
+  it.each([
+    ['en', 'Motion', 'How much the game moves and animates.'],
+    ['id', 'Gerakan', 'Seberapa banyak gerakan dan animasi dalam game.'],
+  ] as const)(
+    'labels the motion choice and describes it (%s, AC5)',
+    (locale, label, help) => {
+      const { root } = view(locale);
+      const group = motionGroup(root);
+      expect(group?.querySelector('legend')?.textContent.trim()).toBe(label);
+      expect(
+        textOf(root, group?.getAttribute('aria-describedby') ?? null),
+      ).toBe(help);
+    },
+  );
+
+  it.each([
+    ['en', 'system', 'Same as this device'],
+    ['en', 'reduce', 'Less motion'],
+    ['en', 'full', 'Full motion'],
+    ['id', 'system', 'Sama seperti perangkat ini'],
+    ['id', 'reduce', 'Kurangi gerakan'],
+    ['id', 'full', 'Gerakan penuh'],
+  ] as const)('names the %s %s choice “%s” (AC5)', (locale, value, label) => {
+    const { root } = view(locale);
+    expect(
+      root
+        .querySelector(`input[name="motion"][value="${value}"]`)
+        ?.closest('label')
+        ?.textContent.trim(),
+    ).toBe(label);
+  });
+
+  it('starts on the device’s own setting, the default (AC2)', () => {
+    const { root } = view();
+    expect(radio(root, 'system')?.checked).toBe(true);
+    expect(radio(root, 'reduce')?.checked).toBe(false);
+    expect(radio(root, 'full')?.checked).toBe(false);
+  });
+
+  it('starts on the motion the store holds', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    await settings.setMotion('full');
+    const { root } = view('en', settings);
+    expect(radio(root, 'full')?.checked).toBe(true);
+    expect(radio(root, 'system')?.checked).toBe(false);
+  });
+
+  it('applies a picked motion at once, through the store (AC4)', () => {
+    const { root, settings } = view();
+    const seen: string[] = [];
+    settings.subscribeMotion((motion) => seen.push(motion));
+    radio(root, 'reduce')?.click();
+    flushSync();
+    expect(seen.at(-1)).toBe('reduce');
+    expect(radio(root, 'reduce')?.checked).toBe(true);
+    expect(radio(root, 'system')?.checked).toBe(false);
   });
 });

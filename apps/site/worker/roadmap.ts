@@ -41,6 +41,7 @@ import {
   type PublicSnapshot,
 } from '@yawelo-idle/progress';
 import { installationToken, readBoardAndIssues } from './github';
+import { answerClose } from './socket-close';
 import {
   account,
   clearSeen,
@@ -387,7 +388,7 @@ export class Roadmap extends DurableObject<RoadmapEnv> {
   }
 
   override webSocketClose(ws: WebSocket, code: number, reason: string): void {
-    ws.close(code, reason);
+    answerClose(ws, code, reason);
   }
 
   /** Reads until no event arrived during the last read. */

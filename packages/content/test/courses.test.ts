@@ -204,6 +204,34 @@ describe.each(CURRENCIES)(
   },
 );
 
+/**
+ * Every kind of prize at every rarity, in each course (#1515 AC2), so every
+ * lottery draw and every shard drop finds an item. The words are the layered
+ * prestige spec's (§4.3 kinds; §5 and §7 rarities, 5, 10 or 20 shards).
+ */
+const PRIZE_SLOTS = COURSES.flatMap(({ id, json }) =>
+  ['cosmetic', 'title', 'badge', 'collectible', 'boost'].flatMap((kind) =>
+    ['common', 'rare', 'super-rare'].map((rarity) => ({
+      course: id,
+      json,
+      kind,
+      rarity,
+    })),
+  ),
+);
+
+describe.each(PRIZE_SLOTS)(
+  '$course prizes (#1515 AC2)',
+  ({ json, kind, rarity }) => {
+    it(`has a ${rarity} ${kind}`, () => {
+      const prizes = loaded(json).prizes.filter(
+        (prize) => prize.kind === kind && prize.rarity === rarity,
+      );
+      expect(prizes.length).toBeGreaterThan(0);
+    });
+  },
+);
+
 /** Every content item of both courses, one test each. */
 const RECORDS = COURSES.flatMap(({ id, json }) => {
   const course = loaded(json);

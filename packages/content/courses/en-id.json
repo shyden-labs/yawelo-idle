@@ -5,6 +5,7 @@
   "regions": [
     {
       "id": "jawa",
+      "country": "id",
       "motifs": ["kawung", "parang", "mega-mendung", "truntum", "songket"]
     }
   ],
@@ -10820,6 +10821,9 @@
     {
       "id": "gudeg",
       "name": "Gudeg",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Gudeg is young jackfruit simmered for hours with palm sugar and coconut milk. It comes from Yogyakarta, and it is sweet.",
       "sensitivity": "An everyday dish sold all over the city. Nothing sacred or restricted.",
@@ -10853,6 +10857,9 @@
     {
       "id": "rawon",
       "name": "Rawon",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Rawon is a beef soup from East Java. A nut called keluak turns it black and gives it a nutty taste.",
       "sensitivity": "An everyday dish. It is beef, which some players do not eat, so the fact says so and asks nothing of them.",
@@ -10886,6 +10893,9 @@
     {
       "id": "nasi-liwet",
       "name": "Nasi liwet",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Nasi liwet is rice cooked in coconut milk, with chicken and egg on top. It comes from Solo in Central Java.",
       "sensitivity": "An everyday dish. Nothing sacred or restricted.",
@@ -10919,6 +10929,9 @@
     {
       "id": "lumpia-semarang",
       "name": "Lumpia Semarang",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Spring rolls from Semarang are filled with bamboo shoots. The recipe grew out of Chinese and Javanese cooking.",
       "sensitivity": "Credits both the Chinese and the Javanese side. The story of the couple said to have invented it is left out, as its sources disagree.",
@@ -10952,6 +10965,9 @@
     {
       "id": "tempe",
       "name": "Tempe",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "food",
       "fact": "Tempe is fermented soybeans pressed into a firm block, first made on Java. It can be fried, grilled or stewed.",
       "sensitivity": "An everyday food. Nothing sacred or restricted.",
@@ -10985,6 +11001,9 @@
     {
       "id": "angklung",
       "name": "Angklung",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "An angklung is made of bamboo tubes in a frame, and you shake it to play. Each angklung sounds a single note or chord, so a tune takes a group of players.",
       "sensitivity": "Named as a Sundanese instrument by its sources. The card speaks of playing it together, which is open to anyone, and not of its older use in rice rituals.",
@@ -11018,6 +11037,9 @@
     {
       "id": "jamu",
       "name": "Jamu",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Jamu is a herbal drink made from roots, leaves and spices. Women traditionally sell it from bottles carried in a basket.",
       "sensitivity": "Makes no claim that jamu cures anything. Describes the sellers with respect, as UNESCO and Wikipedia do.",
@@ -11051,6 +11073,9 @@
     {
       "id": "mega-mendung",
       "name": "Mega mendung",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "motif",
       "fact": "Mega mendung means rain clouds. This batik pattern from Cirebon layers them from white to deep blue, and shows Chinese influence.",
       "sensitivity": "A public pattern from the north coast, on no palace list of restricted patterns (#110).",
@@ -11084,6 +11109,9 @@
     {
       "id": "gedung-sate",
       "name": "Gedung Sate",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "This office building in Bandung is named after satay: the ornament on its roof looks like a skewer. The governor of West Java works here.",
       "sensitivity": "A government building. It was built under Dutch rule, which the fact neither praises nor hides behind a date.",
@@ -11117,6 +11145,9 @@
     {
       "id": "suramadu",
       "name": "Suramadu",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "place",
       "fact": "This bridge joins Surabaya to the island of Madura. It opened in 2009, is over five kilometres long, and takes its name from both ends.",
       "sensitivity": "A road bridge. Nothing sacred or restricted.",
@@ -11150,6 +11181,9 @@
     {
       "id": "tujuh-belas-agustus",
       "name": "17 Agustus",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "festival",
       "fact": "Indonesia declared its independence on 17 August 1945. Every year, streets and villages hold games, such as eating a prawn cracker off a string with no hands.",
       "sensitivity": "A national day for everyone, not a religious one. The games are told as the fun they are.",
@@ -11183,6 +11217,9 @@
     {
       "id": "mudik",
       "name": "Mudik",
+      "scope": {
+        "kind": "region"
+      },
       "kind": "custom",
       "fact": "Before Lebaran, the holiday that ends Ramadan, millions of people leave the cities for their home towns. The trip is called mudik.",
       "sensitivity": "Tells of the journey home, not of worship. Lebaran is named and explained in neutral words.",
@@ -11598,6 +11635,416 @@
             "at": "2026-12-27T10:00:33Z",
             "by": "claude",
             "change": "Written from its sources; name read back by Google Cloud Translation (#1368)."
+          }
+        ]
+      }
+    }
+  ],
+  "prizes": [
+    {
+      "id": "blue-sail",
+      "kind": "cosmetic",
+      "rarity": "common",
+      "name": "Layar perahu biru",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/layar",
+          "https://en.wiktionary.org/wiki/layar"
+        ],
+        "backTranslation": "Blue boat sail",
+        "labelAudit": "A blue sail for the player's boat. \"Perahu\" is kept because \"layar\" alone also means a screen (Google read \"Layar biru\" as \"Blue screen\").",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kawung-sail",
+      "kind": "cosmetic",
+      "rarity": "rare",
+      "name": "Layar perahu kawung",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/layar",
+          "https://id.wikipedia.org/wiki/Kawung"
+        ],
+        "backTranslation": "Kawung boat sail",
+        "labelAudit": "A sail patterned with kawung, the batik motif region 1's motifs already show (a publicly shared decorative tradition).",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "golden-sail",
+      "kind": "cosmetic",
+      "rarity": "super-rare",
+      "name": "Layar perahu emas",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/layar",
+          "https://en.wiktionary.org/wiki/emas"
+        ],
+        "backTranslation": "Golden boat sail",
+        "labelAudit": "A gold-coloured sail for the player's boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sailor",
+      "kind": "title",
+      "rarity": "common",
+      "name": "Pelaut",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/pelaut",
+          "https://en.wiktionary.org/wiki/pelaut"
+        ],
+        "backTranslation": "Sailor",
+        "labelAudit": "A title shown beside the player's name: one who sails.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain",
+      "kind": "title",
+      "rarity": "rare",
+      "name": "Nakhoda",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/nakhoda",
+          "https://en.wiktionary.org/wiki/nakhoda"
+        ],
+        "backTranslation": "Captain",
+        "labelAudit": "A title shown beside the player's name: the master of a ship.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ocean-explorer",
+      "kind": "title",
+      "rarity": "super-rare",
+      "name": "Penjelajah samudra",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/penjelajah",
+          "https://en.wiktionary.org/wiki/samudra"
+        ],
+        "backTranslation": "Ocean explorer",
+        "labelAudit": "A title shown beside the player's name: one who explores the oceans.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchor-badge",
+      "kind": "badge",
+      "rarity": "common",
+      "name": "Lencana jangkar",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/lencana",
+          "https://en.wiktionary.org/wiki/jangkar"
+        ],
+        "backTranslation": "Anchor badge",
+        "labelAudit": "A badge with an anchor on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "compass-badge",
+      "kind": "badge",
+      "rarity": "rare",
+      "name": "Lencana kompas",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/lencana",
+          "https://en.wiktionary.org/wiki/kompas"
+        ],
+        "backTranslation": "Compass badge",
+        "labelAudit": "A badge with a compass on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "starfish-badge",
+      "kind": "badge",
+      "rarity": "super-rare",
+      "name": "Lencana bintang laut",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/lencana",
+          "https://en.wiktionary.org/wiki/bintang_laut"
+        ],
+        "backTranslation": "Starfish badge",
+        "labelAudit": "A badge with a starfish on it, worn on the player's profile.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "borobudur-postcard",
+      "kind": "collectible",
+      "rarity": "common",
+      "chapter": "jawa",
+      "name": "Kartu pos Borobudur",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/kartu%20pos",
+          "https://id.wikipedia.org/wiki/Borobudur"
+        ],
+        "backTranslation": "Borobudur postcard",
+        "labelAudit": "A postcard of Borobudur, the Buddhist temple in Central Java, kept in the book's Java chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "prambanan-postcard",
+      "kind": "collectible",
+      "rarity": "rare",
+      "chapter": "jawa",
+      "name": "Kartu pos Prambanan",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/kartu%20pos",
+          "https://id.wikipedia.org/wiki/Candi_Prambanan"
+        ],
+        "backTranslation": "Prambanan postcard",
+        "labelAudit": "A postcard of Prambanan, the Hindu temple near Yogyakarta, kept in the book's Java chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bromo-postcard",
+      "kind": "collectible",
+      "rarity": "super-rare",
+      "chapter": "jawa",
+      "name": "Kartu pos Bromo",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/kartu%20pos",
+          "https://id.wikipedia.org/wiki/Gunung_Bromo"
+        ],
+        "backTranslation": "Bromo postcard",
+        "labelAudit": "A postcard of Mount Bromo, the volcano in East Java, kept in the book's Java chapter.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-breeze",
+      "kind": "boost",
+      "rarity": "common",
+      "name": "Angin sepoi-sepoi",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/sepoi-sepoi",
+          "https://en.wiktionary.org/wiki/sepoi-sepoi"
+        ],
+        "backTranslation": "Soft breeze",
+        "labelAudit": "A stored boost the player switches on: a gentle wind that speeds the voyage a little.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tailwind",
+      "kind": "boost",
+      "rarity": "rare",
+      "name": "Angin buritan",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/buritan",
+          "https://en.wiktionary.org/wiki/buritan"
+        ],
+        "backTranslation": "Tail wind",
+        "labelAudit": "A stored boost the player switches on: a wind from astern, behind the boat.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "monsoon-wind",
+      "kind": "boost",
+      "rarity": "super-rare",
+      "name": "Angin musim",
+      "source": "original",
+      "licence": "CC-BY-NC-SA-4.0",
+      "review": {
+        "status": "claude-checked",
+        "reviewer": null,
+        "reviewedAt": null,
+        "notes": null,
+        "sources": [
+          "https://kbbi.kemendikdasmen.go.id/entri/angin%20musim",
+          "https://id.wikipedia.org/wiki/Muson"
+        ],
+        "backTranslation": "Monsoon",
+        "labelAudit": "A stored boost the player switches on: the seasonal monsoon wind that carried sailing ships across the archipelago.",
+        "history": [
+          {
+            "at": "2026-12-29T20:40:57Z",
+            "by": "claude",
+            "change": "Written from its sources for the prize catalogue; name read back by Google Cloud Translation (#1515)."
           }
         ]
       }

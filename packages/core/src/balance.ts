@@ -85,6 +85,12 @@ export interface Balance {
   readonly listen: {
     /** Understanding per Listen tap (design §5). */
     readonly understandingPerTap: number;
+    /**
+     * At most this many taps a second are credited; a faster one earns
+     * nothing (#1491). The Clicker rate DN10's pacing bound is measured at
+     * (M1 design §6 assertion 7), so no auto-clicker outpaces it.
+     */
+    readonly maxTapsPerSecond: number;
   };
   readonly encounters: {
     /** The n-th purchase costs c0 x costGrowth^n (parent §3.2). */
@@ -198,6 +204,17 @@ export interface Balance {
     /** A festival card's bonus while its window is live (design §5). */
     readonly inSeasonMultiplier: number;
   };
+  readonly prizes: {
+    /**
+     * A boost prize, switched on by the player: production x
+     * productionMultiplier for lengthMs, never learning or review (layered
+     * prestige §4.3, DN12; the spec's example, tuned by the bots in #1376).
+     */
+    readonly boost: {
+      readonly productionMultiplier: number;
+      readonly lengthMs: number;
+    };
+  };
 }
 
 // Source never imports test helpers, so this keeps its own copy of the
@@ -211,7 +228,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 export const BALANCE: Balance = deepFreeze({
-  listen: { understandingPerTap: 0.25 },
+  listen: { understandingPerTap: 0.25, maxTapsPerSecond: 10 },
   encounters: {
     costGrowth: 1.15,
     milestones: [10, 25, 50, 100],
@@ -342,4 +359,5 @@ export const BALANCE: Balance = deepFreeze({
   },
   voyage: { goalGrowthPerVoyage: 1.5 },
   seasons: { inSeasonMultiplier: 2 },
+  prizes: { boost: { productionMultiplier: 1.1, lengthMs: 86_400_000 } },
 });

@@ -174,7 +174,9 @@ describe('every motif is used, and every one used exists (#110 AC4)', () => {
   it('refuses a region using a motif that does not exist', () => {
     const planted = withMotif(
       {},
-      { regions: [{ id: 'jawa', motifs: ['kawung', 'nowhere'] }] },
+      {
+        regions: [{ id: 'jawa', country: 'id', motifs: ['kawung', 'nowhere'] }],
+      },
     );
     expect(check(planted, REFERENCES).errors).toEqual([
       {
@@ -191,8 +193,8 @@ describe('every motif is used, and every one used exists (#110 AC4)', () => {
       { region: 'bali' },
       {
         regions: [
-          { id: 'jawa', motifs: ['kawung'] },
-          { id: 'bali', motifs: [] },
+          { id: 'jawa', country: 'id', motifs: ['kawung'] },
+          { id: 'bali', country: 'id', motifs: [] },
         ],
       },
     );
@@ -203,7 +205,10 @@ describe('every motif is used, and every one used exists (#110 AC4)', () => {
   });
 
   it('refuses a motif its region does not use', () => {
-    const planted = withMotif({}, { regions: [{ id: 'jawa', motifs: [] }] });
+    const planted = withMotif(
+      {},
+      { regions: [{ id: 'jawa', country: 'id', motifs: [] }] },
+    );
     expect(check(planted, REFERENCES).errors).toEqual([
       {
         kind: 'motifs',

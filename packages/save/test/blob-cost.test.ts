@@ -6,8 +6,10 @@ import { canonicalBytes, loadBlob, save, toBlob } from '../src/index.ts';
 /**
  * The cost of a 5-week save (#159 AC4): the golden log's Diligent-style
  * player (core's fixtures/golden-log.ts) at the start of day 34, the last
- * whole state its starts fixture holds (slice 396). Its state is plain JSON,
- * so it is read from the line itself, without core's fixture code.
+ * whole state its starts fixture holds (slice 408 since #1491; 396 before),
+ * found by reading the file, so a regenerated log cannot move it out from
+ * under the test. Its state is plain JSON, so it is read from the line
+ * itself, without core's fixture code.
  *
  * CPU is this thread's (user + system, `process.threadCpuUsage()`), never
  * wall time and never the whole process's (#1333): the process's also
@@ -25,20 +27,17 @@ const STARTS = new URL(
   '../../core/fixtures/golden-starts.jsonl',
   import.meta.url,
 );
-const SLICE = 396;
-
-/** This thread's CPU, in milliseconds, of one write and one read of the save. */
 const CPU_BOUND_MS = 400;
-/** Bytes of the stored blob. */
 const SIZE_BOUND_BYTES = 15_000;
 
 function fiveWeekState(): GameState {
-  const line = readFileSync(STARTS, 'utf8').split('\n')[SLICE] ?? '';
-  const read = JSON.parse(line) as {
-    slice: number;
-    start: { state: GameState };
+  const whole = readFileSync(STARTS, 'utf8')
+    .split('\n')
+    .filter((line) => line.includes('"start":'));
+  const read = JSON.parse(whole.at(-1) ?? '{}') as {
+    start?: { state: GameState };
   };
-  expect(read.slice, 'the starts line read').toBe(SLICE);
+  if (read.start === undefined) throw new Error('no whole state in the starts');
   return read.start.state;
 }
 

@@ -14,11 +14,24 @@ import { integratedLoudness, truePeak } from '../src/loudness';
 
 const RATE = 48_000;
 
+/**
+ * `out` filled with `at(i)` in a plain loop. `Float32Array.from` with a map
+ * builds the same samples about 4x slower, and building was ~3/4 of each
+ * case's time (#1542).
+ */
+function filled<T extends Float32Array | Float64Array>(
+  out: T,
+  at: (i: number) => number,
+): T {
+  for (let i = 0; i < out.length; i++) out[i] = at(i);
+  return out;
+}
+
 /** `seconds` of a sine at `hz`, peak amplitude `peak` (1 is 0 dBFS). */
 const sine = (hz: number, seconds: number, peak = 1, rate = RATE) =>
-  Float32Array.from(
-    { length: Math.round(seconds * rate) },
-    (_, i) => peak * Math.sin((2 * Math.PI * hz * i) / rate),
+  filled(
+    new Float32Array(Math.round(seconds * rate)),
+    (i) => peak * Math.sin((2 * Math.PI * hz * i) / rate),
   );
 
 const silence = (seconds: number, rate = RATE) =>
@@ -137,11 +150,11 @@ const fadeMs = 10;
 /** A stereo tone of `samples` samples at `rate`, made by `at(i)`, with the 10 ms tapers. */
 function tapered(samples: number, rate: number, at: (i: number) => number) {
   const fade = Math.round((fadeMs / 1000) * rate);
-  const one = Float32Array.from({ length: samples }, (_, i) => {
+  const one = filled(new Float32Array(samples), (i) => {
     const gain = Math.min(1, i / fade, (samples - 1 - i) / fade);
     return gain * at(i);
   });
-  return [one, Float32Array.from(one)];
+  return [one, one.slice()];
 }
 
 /** EBU signals 15 to 19: a sine at rate / `divisor`, `amplitude` FFS, starting at `phase` degrees. */
@@ -171,13 +184,15 @@ const withinEbu = (measured: number, expected: number) =>
  * code's interpolator).
  */
 function ebuBurst(offset: number, rate = RATE) {
-  const length = 4 * rate;
+  // 0.1 s at 4 fs: the burst, centred, with the 10 ms tapers well clear of it.
+  // A 1 s signal measured the same and cost each case ~90 ms to build (#1542).
+  const length = (4 * rate) / 10;
   const slow = (2 * Math.PI) / (6 * 4);
   const fast = (2 * Math.PI) / (4 * 4);
   // The burst starts where the slow sine crosses zero going up, so the phase
   // is continuous: one period of the fast sine is 16 samples at 4 fs.
   const start = 24 * Math.floor(length / 48);
-  const made = Float64Array.from({ length }, (_, i) => {
+  const made = filled(new Float64Array(length), (i) => {
     if (i >= start && i < start + 16) return Math.sin(fast * (i - start));
     const shifted = i >= start + 16 ? i - 16 : i;
     return 0.5 * Math.sin(slow * shifted);
@@ -185,7 +200,7 @@ function ebuBurst(offset: number, rate = RATE) {
   const taps = 511;
   const half = (taps - 1) / 2;
   const cut = 0.5 / 4;
-  const kernel = Float64Array.from({ length: taps }, (_, k) => {
+  const kernel = filled(new Float64Array(taps), (k) => {
     const n = k - half;
     const sinc =
       n === 0 ? 2 * cut : Math.sin(2 * Math.PI * cut * n) / (Math.PI * n);
@@ -257,9 +272,9 @@ describe('truePeak (ITU-R BS.1770-4 Annex 2, EBU Tech 3341 signals 15 to 23)', (
   });
 
   it('reads a peak that is negative only by its size', () => {
-    const dip = Float32Array.from(
-      { length: RATE },
-      (_, i) => -0.5 * Math.max(0, Math.sin((2 * Math.PI * 997 * i) / RATE)),
+    const dip = filled(
+      new Float32Array(RATE),
+      (i) => -0.5 * Math.max(0, Math.sin((2 * Math.PI * 997 * i) / RATE)),
     );
     const measured = truePeak([dip], RATE);
     expect({ measured, within: withinEbu(measured, -6.02) }).toEqual({

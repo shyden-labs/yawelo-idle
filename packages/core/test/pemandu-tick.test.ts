@@ -146,6 +146,7 @@ describe('nextPurchaseTick (AC3)', () => {
     return {
       sim: anchor,
       wall: wallMs(START + anchor),
+      lastTap: null,
       anchor: {
         sim: anchor,
         understanding: Num.toTuple(Num.from(understanding)),
@@ -415,6 +416,7 @@ describe('nextPurchaseTick (AC3)', () => {
     const state: GameState = {
       sim: anchor,
       wall: wallMs(1_799_021_455_200),
+      lastTap: null,
       anchor: { sim: anchor, understanding: [8.219824773239228, 0] },
       owned: { tea: 9, inn: 0, market: 0 },
       insight: [0, 0],

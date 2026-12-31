@@ -4,7 +4,9 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./courses/*.json": "./courses/*.json",
+    "./audio/manifest.json": "./audio/manifest.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p properties"
