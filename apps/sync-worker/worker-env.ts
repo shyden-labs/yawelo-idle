@@ -9,4 +9,11 @@ import type worker from './src/index';
 
 type HandlerEnv = Parameters<(typeof worker)['fetch']>[1];
 
-export const generatedEnvFits = (env: Env): HandlerEnv => env;
+/** Compiles only when `T` is `true`. */
+type Holds<T extends true> = T;
+
+/**
+ * A type, not a function, so the check adds no code that runs (and none
+ * that coverage would count as never run).
+ */
+export type GeneratedEnvFits = Holds<Env extends HandlerEnv ? true : false>;
