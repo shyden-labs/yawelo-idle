@@ -4,7 +4,8 @@
   // package's own tsconfig.json keeps src/ to ECMAScript alone (#1471).
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    "erasableSyntaxOnly": true
   },
   "include": ["**/*.ts", "../src/**/*.ts"]
 }

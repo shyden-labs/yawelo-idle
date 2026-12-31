@@ -6,7 +6,8 @@
   // globals (shyden-labs/repo-template#519, workers/front-door's pattern).
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["./.cloudflare/types/index.d.ts"]
+    "types": ["./.cloudflare/types/index.d.ts"],
+    "erasableSyntaxOnly": true
   },
   "include": [
     "cloudflare.config.ts",

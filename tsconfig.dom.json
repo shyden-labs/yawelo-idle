@@ -3,7 +3,8 @@
   // DOM types, so this project adds the DOM library (#1471, skipLibCheck off).
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2023", "esnext.temporal", "DOM", "DOM.Iterable"]
+    "lib": ["ES2023", "esnext.temporal", "DOM", "DOM.Iterable"],
+    "erasableSyntaxOnly": true
   },
   "include": [
     "playwright.engines.config.ts",

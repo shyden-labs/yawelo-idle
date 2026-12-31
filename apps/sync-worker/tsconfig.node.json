@@ -4,7 +4,8 @@
   "compilerOptions": {
     // @cloudflare/config's published declarations name Workers types they
     // do not import (63 errors): skipped until upstream fixes them (#1477).
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "erasableSyntaxOnly": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "*.ts"],
   "exclude": [
