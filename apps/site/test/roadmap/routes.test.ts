@@ -164,7 +164,8 @@ describe('/hooks/github', () => {
   });
 
   // A length that is not a number must never read as small (#1107's
-  // security review): the request is refused before the Worker sees it.
+  // security review): the Worker refuses it before reading the body
+  // (RFC 9110 section 8.6, worker/body.ts, #1476).
   it('refuses a declared length that is not a number with 400', async () => {
     expect(await statusOfRawPost('abc', 0)).toBe('400');
   });

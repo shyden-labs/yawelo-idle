@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { declaredOverCap, MAX_HOOK_BYTES, readUpToCap } from './body';
+import {
+  declaredLengthInvalid,
+  declaredOverCap,
+  MAX_HOOK_BYTES,
+  readUpToCap,
+} from './body';
 
 const CHUNK_BYTES = 65_536;
 
@@ -92,5 +97,31 @@ describe('declaredOverCap (#1107)', () => {
 
   it('is false with no declared length, which the capped read then counts', () => {
     expect(declaredOverCap(new Headers())).toBe(false);
+  });
+});
+
+// RFC 9110 section 8.6: Content-Length is 1*DIGIT, and a recipient answers
+// an invalid one with 400 (#1476: workerd's HTTP parser did that before the
+// roadmap tests reached the Worker by fetch; the Worker now does it itself).
+describe('declaredLengthInvalid (#1476)', () => {
+  const declaring = (length: string) =>
+    new Headers({ 'Content-Length': length });
+
+  it.each(['abc', '', '-1', '1.5', '1e3', '0x10', '12, 12', '+5'])(
+    'is true for the declared length %j, which is not 1*DIGIT',
+    (length) => {
+      expect(declaredLengthInvalid(declaring(length))).toBe(true);
+    },
+  );
+
+  it.each(['0', '42', String(MAX_HOOK_BYTES + 1)])(
+    'is false for the declared length %j, which is 1*DIGIT',
+    (length) => {
+      expect(declaredLengthInvalid(declaring(length))).toBe(false);
+    },
+  );
+
+  it('is false with no declared length', () => {
+    expect(declaredLengthInvalid(new Headers())).toBe(false);
   });
 });

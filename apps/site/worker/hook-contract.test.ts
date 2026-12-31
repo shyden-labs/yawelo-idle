@@ -80,3 +80,14 @@ describe('POST /hooks/github over 1 MiB, judged against the private spec (#1107)
     expect(await privateJudge.judged(HOOK_PATH, 'post', response)).toEqual([]);
   });
 });
+
+describe('POST /hooks/github with a declared length that is not a number (#1476)', () => {
+  it('answers 400 as the spec says, before the body is read', async () => {
+    const response = await post({
+      body: 'x',
+      headers: { 'Content-Length': 'abc' },
+    });
+    expect(response.status).toBe(400);
+    expect(await privateJudge.judged(HOOK_PATH, 'post', response)).toEqual([]);
+  });
+});

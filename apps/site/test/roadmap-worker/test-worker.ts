@@ -34,6 +34,11 @@ globalThis.fetch = async (input, init) => {
     return realFetch(request);
   if (fakeGitHub === undefined)
     throw new Error('no fake GitHub is set: no request may reach GitHub');
+  // GitHub answers over a network, never in the turn it was asked: one timer
+  // turn lets the events already queued at the Roadmap run meanwhile, as they
+  // do in production. Answered in the same turn, a burst of webhooks read the
+  // board once each (#1476: 10 reads for 10 events, in workerd).
+  await new Promise((resolve) => setTimeout(resolve, 0));
   return fakeGitHub(request);
 };
 
