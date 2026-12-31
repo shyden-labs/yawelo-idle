@@ -1,4 +1,3 @@
-import { createVerify } from 'node:crypto';
 import {
   BOARD_QUERY,
   REPO_ISSUES_QUERY,
@@ -77,22 +76,58 @@ function issuedRights(
   return within ? { ...asked } : null;
 }
 
+/** The bytes of a base64url `part`, as a JWT carries them (RFC 7515 §2). */
+function base64urlBytes(part: string): Uint8Array<ArrayBuffer> {
+  const base64 = part.replaceAll('-', '+').replaceAll('_', '/');
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+  return Uint8Array.from(atob(padded), (char) => Number(char.codePointAt(0)));
+}
+
+/** The DER bytes of a PEM public key (RFC 7468). */
+function pemBytes(pem: string): Uint8Array<ArrayBuffer> {
+  return base64urlBytes(pem.replaceAll(/-----[A-Z ]+-----|\s/g, ''));
+}
+
 function decode(part: string): unknown {
-  return JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+  return JSON.parse(new TextDecoder().decode(base64urlBytes(part)));
+}
+
+/** Whether `signature` is `publicKey`'s RS256 signature of `signed`. */
+async function signedBy(
+  publicKey: string,
+  signed: string,
+  signature: string,
+): Promise<boolean> {
+  const key = await crypto.subtle.importKey(
+    'spki',
+    pemBytes(publicKey),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['verify'],
+  );
+  try {
+    return await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      base64urlBytes(signature),
+      new TextEncoder().encode(signed),
+    );
+  } catch {
+    // A signature that is not base64url is no signature at all.
+    return false;
+  }
 }
 
 /** The JWT's claims when GitHub would accept it, or why it would not. */
-function verifyJwt(
+async function verifyJwt(
   authorization: string | null,
   publicKey: string,
-): { claims: NonNullable<Seen['claims']> } | { refused: string } {
+): Promise<{ claims: NonNullable<Seen['claims']> } | { refused: string }> {
   const jwt = /^Bearer (.+)$/.exec(authorization ?? '')?.[1];
   const parts = jwt?.split('.');
   if (parts?.length !== 3) return { refused: 'no Bearer JWT' };
   const [header, payload, signature] = parts as [string, string, string];
-  const verifier = createVerify('RSA-SHA256');
-  verifier.update(`${header}.${payload}`);
-  if (!verifier.verify(publicKey, Buffer.from(signature, 'base64url')))
+  if (!(await signedBy(publicKey, `${header}.${payload}`, signature)))
     return { refused: 'bad signature' };
   const head = decode(header) as { alg?: string };
   if (head.alg !== 'RS256') return { refused: 'not RS256' };
@@ -254,7 +289,7 @@ export function fakeGitHub(
     const app = `/orgs/${FAKE_ORG}/installation`;
     const tokens = `/app/installations/${String(FAKE_INSTALLATION_ID)}/access_tokens`;
     if (url.pathname === app || url.pathname === tokens) {
-      const verdict = verifyJwt(
+      const verdict = await verifyJwt(
         request.headers.get('Authorization'),
         publicKey,
       );
