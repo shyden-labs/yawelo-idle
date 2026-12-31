@@ -20,6 +20,12 @@ describe('the front door Worker’s cf config (#784 AC1c)', () => {
         domains: [...DOORS.keys()],
         workersDev: false,
         previewUrls: false,
+        // Errors kept without a log per request (#1531, as #1530).
+        observability: {
+          enabled: true,
+          redactQueryString: true,
+          logs: { enabled: true, invocationLogs: false },
+        },
         env: {
           ORIGIN_DOMAIN: { type: 'secret' },
           DEV_PASS_KEYS: { type: 'secret' },
