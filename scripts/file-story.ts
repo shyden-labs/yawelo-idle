@@ -43,7 +43,7 @@ const SECTIONS = [
   'Story',
   'Context',
   'Acceptance criteria',
-  'Website',
+  'Announce',
   'Definition of done',
 ];
 /** GitHub closes an issue when one of these stands right before its number, even negated. */
