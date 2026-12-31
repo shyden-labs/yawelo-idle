@@ -15,6 +15,11 @@ import { bindings, defineConfig, exports } from 'cf/config';
  * Any other mode is refused. None states a cron: the roadmap reads on visit
  * (#1074).
  */
+// The config runs in Node, but the Worker's types, which read it, do not.
+declare const process: {
+  readonly env: Readonly<Record<string, string | undefined>>;
+};
+
 const NAMES = {
   dev: { name: 'yawelo-idle-site-dev', entrypoint: 'worker/index.ts' },
   'roadmap-test': {
@@ -123,6 +128,7 @@ export default defineConfig(({ mode }) => {
       `the site Worker has no mode "${String(mode)}": build it with --mode dev`,
     );
   const { name, entrypoint } = NAMES[mode];
+  const { REPORTS_D1_ID: reportsId } = process.env;
   return {
     worker: {
       name,
@@ -163,6 +169,13 @@ export default defineConfig(({ mode }) => {
         DOOR_SECRET: bindings.secret(),
         ROADMAP_WEBHOOK_SECRET: bindings.secret(),
         ROADMAP_APP_KEY: bindings.secret(),
+        // The translation-mistake reports (#855). Bound by name, so no id is
+        // copied in by hand; the deploy adds the id it looked up, as the sync
+        // Worker's database (#391).
+        REPORTS: bindings.d1({
+          name: 'yawelo-idle-reports-dev',
+          ...(reportsId === undefined ? {} : { id: reportsId }),
+        }),
         ...(mode === 'roadmap-test' && {
           TEST_FAKE_GITHUB: bindings.text(''),
         }),

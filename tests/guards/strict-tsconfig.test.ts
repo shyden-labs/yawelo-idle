@@ -42,7 +42,8 @@ const ON = [
  * a `cloudflare.config.ts`: upstream, #1477. apps/site's Astro project keeps
  * the skip Astro's own preset ships (Shyden's Q18 ruling on #1471). The
  * roadmap's Node harness declares Node's web globals beside the Workers' ones
- * (95 duplicate declarations) until #1476 moves it to Cloudflare's own runner.
+ * (95 duplicate declarations) until #1476 moves it to Cloudflare's own runner;
+ * the report tables' harness (#855) does the same (94), until #1471 AC4.
  */
 const SKIPS_LIBRARY_CHECKS: Readonly<Record<string, string>> = {
   'tsconfig.node.json': '#1477: @cloudflare/config declarations',
@@ -53,6 +54,8 @@ const SKIPS_LIBRARY_CHECKS: Readonly<Record<string, string>> = {
   'apps/site/tsconfig.json': "Q18 on #1471: Astro's own preset",
   'apps/site/test/roadmap/tsconfig.json':
     "#1476: a Node harness typed as the Worker loads Node's and Workers' globals",
+  'apps/site/test/reports/tsconfig.json':
+    "#1471 AC4: the report tables' Node harness, as roadmap's, until it moves to Cloudflare's runner",
 };
 
 function effectiveOptions(file: string): ts.CompilerOptions {
