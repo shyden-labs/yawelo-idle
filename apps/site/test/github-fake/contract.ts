@@ -10,12 +10,6 @@ export const FAKE_ORG = 'shyden-labs';
 export const FAKE_REPO_NAME = 'fixture';
 export const FAKE_BOARD_ID = 'PVT_fixture';
 
-/**
- * The header on a request the test Worker forwards to the fake, carrying the
- * api.github.com address it was meant for (test/roadmap/test-worker.ts).
- */
-export const MEANT_FOR = 'x-fake-github-meant-for';
-
 export type Permissions = Record<string, string>;
 export const READ_ONLY: Permissions = {
   issues: 'read',

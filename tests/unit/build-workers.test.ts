@@ -148,7 +148,6 @@ describe('buildWorkers', () => {
     expect(CF_WORKERS).toEqual([
       'apps/door@prod',
       'apps/site@dev',
-      'apps/site@roadmap-test',
       'apps/sync-worker@dev',
       'apps/sync-worker@injected',
       'apps/web@dev',

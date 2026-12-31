@@ -11,7 +11,9 @@ import { join } from 'node:path';
 export const CF_WORKERS: readonly string[] = [
   'apps/door@prod',
   'apps/site@dev',
-  'apps/site@roadmap-test',
+  // apps/site@roadmap-test is not here: the roadmap tests run it under
+  // Cloudflare's Vitest plugin, which builds it, outside the coverage figure
+  // (#1476, Shyden 2026-12-29).
   'apps/sync-worker@dev',
   'apps/sync-worker@injected',
   'apps/web@dev',

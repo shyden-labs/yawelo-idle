@@ -95,7 +95,7 @@
             "description": "Signed, but an event that changes nothing on the roadmap."
           },
           "400": {
-            "description": "Signed, but the body is not JSON."
+            "description": "A declared length that is not a number (RFC 9110 section 8.6), before the body is read; or signed, but the body is not JSON."
           },
           "401": {
             "description": "The signature is missing or wrong."

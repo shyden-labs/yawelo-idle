@@ -51,7 +51,8 @@ const runtimeConsumers = (lock: PackageLock): string[] =>
 
 /**
  * Cloudflare's own tools (cf, its Vite plugin and type generator, and the test
- * server that runs what it built, #1238), and the door, whose suite starts
+ * server that runs what it built, #1238, and its Vitest plugin, which runs
+ * the roadmap tests inside workerd, #1476), and the door, whose suite starts
  * miniflare itself (tests/support/built-worker.ts) in a range that takes the
  * version those tools name.
  */
@@ -60,6 +61,7 @@ const CLOUDFLARE_TOOLS = [
   'node_modules/@cloudflare/runtime-types',
   'node_modules/@cloudflare/test-server',
   'node_modules/@cloudflare/vite-plugin',
+  'node_modules/@cloudflare/vitest-plugin',
   'node_modules/cf',
 ];
 

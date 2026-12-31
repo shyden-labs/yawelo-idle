@@ -26,9 +26,18 @@ export async function readUpToCap(
 }
 
 /**
+ * Whether a declared length is not 1*DIGIT, which RFC 9110 section 8.6 says
+ * is answered 400: `Number` would read some (`''`, `'0x10'`) as small, so the
+ * request is refused before the cap is checked. No declared length is valid.
+ */
+export function declaredLengthInvalid(headers: Headers): boolean {
+  const length = headers.get('Content-Length');
+  return length !== null && !/^\d+$/.test(length);
+}
+
+/**
  * Whether a declared length passes `MAX_HOOK_BYTES`, so the body is refused
- * before any of it is read. A length that is not a number never reaches the
- * Worker: the server answers 400 (apps/site/test/roadmap/routes.test.ts).
+ * before any of it is read. Ask `declaredLengthInvalid` first.
  */
 export function declaredOverCap(headers: Headers): boolean {
   return Number(headers.get('Content-Length')) > MAX_HOOK_BYTES;
