@@ -124,7 +124,7 @@
       "post": {
         "operationId": "postReport",
         "summary": "Report a translation mistake",
-        "description": "The form on each translated page posts here. Same origin only: the Origin header must be the site's own, the body form encoded and at most 65,536 bytes. Fields: locale and page (from fixed lists), quote (required, 1 to 1000 characters, text the page shows in that locale), suggestion and note (optional, up to 1000 each) and the honeypot website (filled means sent, nothing stored). With Accept: application/json the outcome comes back as JSON; otherwise the browser is sent back to the page, the outcome in the fragment.",
+        "description": "The form on each translated page posts here. Same origin only: the Origin header must be the site's own, the body form encoded and at most 65,536 bytes. Fields: locale and page (from fixed lists), quote (required, 1 to 1000 characters, text the page shows in that locale), suggestion and note (optional, up to 1000 each) and the honeypot website (filled means sent, nothing stored). With Accept: application/json the outcome comes back as JSON; otherwise the browser is sent back to the page, the outcome in the fragment. Documented here, in the private docs, rather than the public ones: visitors reach it only through the form, so no public page offers a way to call it directly.",
         "requestBody": {
           "required": true,
           "content": {
@@ -256,7 +256,7 @@
       "get": {
         "operationId": "getReportHealth",
         "summary": "Whether reports can be stored",
-        "description": "Checks the database binding, the limit settings and both tables' columns against the migration, without writing. The reason for a failure goes to the log, not the answer.",
+        "description": "Checks the database binding, the limit settings and both tables' columns against the migration, without writing. The reason for a failure goes to the log, not the answer. Private, like the roadmap's health report: it describes the site's own storage and settings, which are for the operator only.",
         "responses": {
           "200": {
             "description": "Reports can be stored.",
