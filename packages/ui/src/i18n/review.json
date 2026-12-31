@@ -339,5 +339,12 @@
     "backTranslation": "Full movement",
     "labelAudit": "A radio label, two words: in “Pilih Gerakan penuh agar semua animasi tetap berjalan.” Google reads “Select Full Motion to keep all animations running.” Google’s own en→id is the same words.",
     "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): penuh “sudah berisi seluruhnya (tidak ada yang terluang lagi)”."
+  },
+  "settings.openFailed": {
+    "batch": "#1536",
+    "sources": ["kbbi:buka", "kbbi:periksa", "kbbi:coba", "google:en-id"],
+    "backTranslation": "Settings cannot be opened. Check your connection and try again.",
+    "labelAudit": null,
+    "notes": "Google’s own en→id is the same sentence. KBBI III (read at kbbi.web.id, 2026-12-31): membuka (sense 1) “menjadikan tidak tertutup atau tidak bertutup”; dibuka is its passive. Pengaturan as settings.open; periksa and coba as play.packFailed."
   }
 }

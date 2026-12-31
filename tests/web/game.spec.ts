@@ -408,3 +408,47 @@ for (const scheme of SCHEMES) {
     await expect(alert).toBeHidden();
   });
 }
+
+for (const scheme of SCHEMES) {
+  test(`Settings that cannot download in ${scheme} mode: the game bar says so aloud, its Try again is a 44 px target with 3:1 edges, axe clean, and Try again opens Settings once the connection returns (#1536)`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/play/game/');
+    const settings = page.getByRole('button', { name: 'Settings' });
+    await expect(settings).toBeVisible();
+    // The connection drops before Settings is first pressed: the browser goes
+    // offline for real, so the dialog's code cannot download.
+    await page.context().setOffline(true);
+    await settings.click();
+
+    const alert = page.getByRole('alert');
+    const tryAgain = alert.getByRole('button', { name: 'Try again' });
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText(
+      'Settings could not open. Check your connection and try again.',
+    );
+    await expect(tryAgain).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expectAxeClean(page);
+    // Try again and the Settings button at least.
+    await expectTouchTargets(page, 'the Settings that cannot open', 2);
+    // The button's edge against the page behind it (WCAG 2.2, 1.4.11).
+    const edges = await tryAgain.evaluate((button) => ({
+      edge: getComputedStyle(button).borderTopColor,
+      page: getComputedStyle(document.body).backgroundColor,
+    }));
+    expect
+      .soft(
+        contrast(edges.edge, edges.page),
+        `edge ${edges.edge} on ${edges.page}`,
+      )
+      .toBeGreaterThanOrEqual(3);
+
+    // The connection comes back: Try again downloads the dialog and opens it.
+    await page.context().setOffline(false);
+    await tryAgain.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(alert).toBeHidden();
+  });
+}

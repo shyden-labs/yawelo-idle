@@ -9,7 +9,7 @@
   import type { Attachment } from 'svelte/attachments';
   import BreakWatch from './BreakWatch.svelte';
   import LoadFailed from './LoadFailed.svelte';
-  import { loadPlay } from './screens';
+  import { loadPlay, loadSettings } from './screens';
   import StartScreen from './StartScreen.svelte';
   import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
@@ -68,6 +68,8 @@
   // Set while the play screen's code could not download: Try again.
   let retryPlay = $state<(() => void) | undefined>();
   let settingsOpen = $state(false);
+  // Set while the Settings dialog's code could not download (#1536).
+  let settingsFailed = $state(false);
   // Counts the dialog's closes: each one gives the keyboard back to the
   // button (WAI-ARIA dialog pattern), never the first render.
   let closes = $state(0);
@@ -106,7 +108,15 @@
   }
 
   async function openSettings(): Promise<void> {
-    SettingsDialog ??= (await import('./SettingsDialog.svelte')).default;
+    settingsFailed = false;
+    try {
+      SettingsDialog ??= (await loadSettings()).default;
+    } catch {
+      // No connection when the dialog's code downloads: say so in the game
+      // bar and offer Try again, never a silent press (#1536).
+      settingsFailed = true;
+      return;
+    }
     settingsOpen = true;
   }
 
@@ -135,6 +145,14 @@
     >
       {t(spoken, 'settings.open')}
     </button>
+    {#if settingsFailed}
+      <div role="alert" class="settings-failed">
+        <p>{t(spoken, 'settings.openFailed')}</p>
+        <button type="button" onclick={() => void openSettings()}>
+          {t(spoken, 'play.tryAgain')}
+        </button>
+      </div>
+    {/if}
   </div>
 {/if}
 {#if Play && playing !== undefined && spoken !== undefined}
@@ -160,6 +178,21 @@
   .game-bar {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-3) 0;
+  }
+
+  .settings-failed {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .settings-failed p {
+    margin: 0;
   }
 </style>

@@ -43,5 +43,6 @@
   "tab.culture": "Culture",
   "tab.goal": "Set Sail",
   "play.packFailed": "The course could not load. Check your connection and try again.",
-  "play.tryAgain": "Try again"
+  "play.tryAgain": "Try again",
+  "settings.openFailed": "Settings could not open. Check your connection and try again."
 }
