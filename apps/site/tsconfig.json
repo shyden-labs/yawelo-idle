@@ -1,7 +1,9 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
-    "skipLibCheck": false,
+    // Astro's preset skips library checks, and its own declarations need it
+    // (Shyden's Q18 ruling on #1471); @cloudflare/config too (#1477).
+    "skipLibCheck": true,
     "erasableSyntaxOnly": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true

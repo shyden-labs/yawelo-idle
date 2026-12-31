@@ -2,6 +2,11 @@
   // The root's Node files: repo guards, scripts and config files that load
   // neither Playwright nor Svelte, checked without the DOM's types (#1471).
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // @cloudflare/config's published declarations name Workers types they
+    // do not import (63 errors): skipped until upstream fixes them (#1477).
+    "skipLibCheck": true
+  },
   "include": [
     "tests/**/*.ts",
     "scripts/**/*.ts",
