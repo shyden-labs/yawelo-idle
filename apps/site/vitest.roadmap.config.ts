@@ -45,8 +45,10 @@ const roadmapWorker = (appKey: boolean) =>
     },
   }));
 
+// The mode, roadmap-test, is given as `--mode` in package.json's `test`
+// script: the plugin reads cloudflare.config.ts with each project's Vite mode,
+// which a `mode` here does not reach (it stayed "test" on CI, #1476).
 export default defineConfig({
-  mode: 'roadmap-test',
   test: {
     globalSetup: ['./vitest.roadmap.setup.ts'],
     // One limit, at the CI step (#476): none per test or per hook.
