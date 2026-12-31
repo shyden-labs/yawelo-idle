@@ -45,19 +45,27 @@ interface Project {
   test: { name: string; include: string[]; exclude?: string[] };
 }
 
+/** The value, or a failure naming what was missing. */
+const present = <T>(value: T | undefined, what: string): T => {
+  if (value === undefined) throw new Error(`no ${what}`);
+  return value;
+};
+
 // Read through `unknown`: each plugin here is the stand-in above, not Vitest's type.
-const projects = (config.test?.projects ?? []) as unknown as Project[];
-const named = (name: string): Project => {
-  const found = projects.find((p) => p.test.name === name);
-  if (found === undefined) throw new Error(`no project named ${name}`);
-  return found;
-};
+const projects = present(
+  present(config.test, 'test block').projects,
+  'projects',
+) as unknown as Project[];
+const named = (name: string): Project =>
+  present(
+    projects.find((p) => p.test.name === name),
+    `project named ${name}`,
+  );
 /** The plugin options one project gives, with `inject` answering `key:<name>`. */
-const options = (name: string) => {
-  const [first] = named(name).plugins;
-  if (first === undefined) throw new Error(`${name} has no plugin`);
-  return first.options({ inject: (key) => `key:${key}` });
-};
+const options = (name: string) =>
+  present(named(name).plugins[0], `plugin in ${name}`).options({
+    inject: (key) => `key:${key}`,
+  });
 
 const BOARD_BINDINGS = {
   ROADMAP_APP_ID: FAKE_APP_ID,
@@ -116,6 +124,11 @@ describe('the roadmap tests Vitest config', () => {
       expect(await answer.text()).toBe('game not under test');
     },
   );
+  it('names a project the config does not have, rather than reading undefined', () => {
+    expect(() => named('no-such-project')).toThrow(
+      'no project named no-such-project',
+    );
+  });
 });
 
 describe('the roadmap tests global setup', () => {
@@ -142,18 +155,18 @@ describe('the roadmap tests global setup', () => {
     expect(keys.appKeyPkcs8).toMatch(/^-----BEGIN PRIVATE KEY-----\n/);
     expect(keys.appKeySpki).toMatch(/^-----BEGIN PUBLIC KEY-----\n/);
 
-    const pkcs1 = createPrivateKey(keys.appKeyPkcs1 ?? '');
+    const pkcs1 = createPrivateKey(present(keys.appKeyPkcs1, 'PKCS#1 key'));
     expect(pkcs1.asymmetricKeyType).toBe('rsa');
     expect(pkcs1.asymmetricKeyDetails?.modulusLength).toBe(2048);
 
     // The PKCS#8 copy is the same key, and the public key is its pair.
     const signed = createSign('SHA256')
       .update('roadmap')
-      .sign(keys.appKeyPkcs8 ?? '');
+      .sign(present(keys.appKeyPkcs8, 'PKCS#8 key'));
     expect(
       createVerify('SHA256')
         .update('roadmap')
-        .verify(keys.appKeySpki ?? '', signed),
+        .verify(present(keys.appKeySpki, 'SPKI key'), signed),
     ).toBe(true);
     expect(createPublicKey(pkcs1).export({ type: 'spki', format: 'pem' })).toBe(
       keys.appKeySpki,
