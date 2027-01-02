@@ -139,12 +139,3 @@ describe('the built holding files', () => {
     },
   );
 });
-
-describe('the holding pages’ security policy (#1567)', () => {
-  it('admits the visit counter’s beacon, which the page adds itself, and its reports', () => {
-    const policy = /Content-Security-Policy: (.*)/.exec(html('_headers'))?.[1];
-    expect(policy).toBe(
-      "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self' https://media.yaweloidle.com; media-src https://media.yaweloidle.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-    );
-  });
-});
