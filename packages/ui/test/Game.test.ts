@@ -410,3 +410,49 @@ describe('the play screen closed before its course arrives (#130 slice d)', () =
     expect(target.innerHTML).toBe('');
   });
 });
+
+describe('the text marks (#144 AC1, AC3)', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.textSize;
+    delete document.documentElement.dataset.font;
+  });
+
+  it('marks <html> with the text size and font, and follows a change', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    mounted = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    const root = document.documentElement.dataset;
+    const first = { size: root.textSize, font: root.font };
+    await settings.setTextSize(175);
+    await settings.setReadableFont(true);
+    flushSync();
+    expect({ first, after: { size: root.textSize, font: root.font } }).toEqual({
+      first: { size: '100', font: 'usual' },
+      after: { size: '175', font: 'readable' },
+    });
+  });
+
+  it('stops following once the game is gone', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    const target = document.createElement('div');
+    document.body.append(target);
+    const game = mount(Game, {
+      target,
+      props: { locale: 'en', settings, onstart: vi.fn() },
+    });
+    flushSync();
+    await unmount(game);
+    await settings.setTextSize(200);
+    await settings.setReadableFont(true);
+    const root = document.documentElement.dataset;
+    expect({ size: root.textSize, font: root.font }).toEqual({
+      size: '100',
+      font: 'usual',
+    });
+  });
+});

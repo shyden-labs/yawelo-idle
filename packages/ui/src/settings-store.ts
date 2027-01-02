@@ -29,6 +29,19 @@ export type Motion = (typeof MOTIONS)[number];
 /** Before the player picks, the device's own preference is honoured (AC2). */
 export const DEFAULT_MOTION: Motion = 'system';
 
+/**
+ * Text sizes the player can pick (#144 AC1), in percent of the game's own
+ * size: up to 200%, as WCAG 1.4.4 Resize Text asks.
+ */
+export const TEXT_SIZES = [100, 125, 150, 175, 200] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** Before the player picks, text shows at the game's own size. */
+export const DEFAULT_TEXT_SIZE: TextSize = 100;
+
+/** The easier-to-read font (#144 AC3) is off until switched on in Settings. */
+export const DEFAULT_READABLE_FONT = false;
+
 export interface SettingsStore {
   /** Svelte's store contract: `run` gets the notation now and on every change. */
   subscribe(run: (notation: Notation) => void): () => void;
@@ -44,6 +57,14 @@ export interface SettingsStore {
   subscribeMotion(run: (motion: Motion) => void): () => void;
   /** Applies `motion` at once, then stores it. */
   setMotion(motion: Motion): Promise<void>;
+  /** `run` gets the text size, now and on every change. */
+  subscribeTextSize(run: (size: TextSize) => void): () => void;
+  /** Applies `size` at once, then stores it. */
+  setTextSize(size: TextSize): Promise<void>;
+  /** `run` gets whether the easier-to-read font is on, now and on every change. */
+  subscribeReadableFont(run: (on: boolean) => void): () => void;
+  /** Switches the easier-to-read font on or off at once, then stores it. */
+  setReadableFont(on: boolean): Promise<void>;
 }
 
 function isMotion(value: unknown): value is Motion {
@@ -154,6 +175,22 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       }
       applyMotion(next);
       await save();
+    },
+
+    subscribeTextSize() {
+      throw new Error('not built yet (#144)');
+    },
+
+    setTextSize() {
+      throw new Error('not built yet (#144)');
+    },
+
+    subscribeReadableFont() {
+      throw new Error('not built yet (#144)');
+    },
+
+    setReadableFont() {
+      throw new Error('not built yet (#144)');
     },
 
     async setNotation(next) {
