@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./contract": "./contract/index.ts",
     "./electron": "./src/electron.ts",
+    "./visit-counter": "./src/visit-counter.ts",
     "./contract/web-host": "./contract/web-host.ts"
   },
   "scripts": {
