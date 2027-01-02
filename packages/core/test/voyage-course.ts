@@ -18,9 +18,9 @@ import { Num, type NumTuple } from '../src/num';
 import type { Rejection, Result } from '../src/sim';
 import { initialState, withSail, type GameState } from '../src/state';
 
-export const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
+const START: WallMs = wallMs(Date.UTC(2027, 0, 4));
 /** Words in each destination's lexicon: enough for words(11) = 30. */
-export const LEXICON_SIZE = 30;
+const LEXICON_SIZE = 30;
 
 export function destination(r: number, d: number): Destination {
   return {
@@ -33,11 +33,11 @@ export function destination(r: number, d: number): Destination {
   };
 }
 
-export function encounter(r: number): Encounter {
+function encounter(r: number): Encounter {
   return { id: `e${String(r)}`, tags: ['food'], c0: 10, p0: 1 };
 }
 
-export function card(r: number): CultureCard {
+function card(r: number): CultureCard {
   return {
     id: `c${String(r)}`,
     setId: `s${String(r)}`,
@@ -89,7 +89,7 @@ export const LAST = 11;
  * rounded down to 3 s.f.) rather than read from `BALANCE`, so a change to
  * the table is a deliberate edit here too.
  */
-export const GOAL_U = [
+const GOAL_U = [
   2.12e9, 2.07e13, 1.42e14, 4.73e14, 4.329e17, 1.017e18, 2.241e18, 2.682e18,
   2.75e21, 5.08e21, 8.8e21, 1.2e22,
 ] as const;

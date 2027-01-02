@@ -129,7 +129,7 @@ export async function takeShot(
 }
 
 /** A page a shot is taken on, closed after. */
-export interface ShotPage extends ShotTab {
+interface ShotPage extends ShotTab {
   close(): Promise<void>;
 }
 
