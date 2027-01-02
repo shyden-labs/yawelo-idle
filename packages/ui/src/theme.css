@@ -1,8 +1,3 @@
-/* The Easier-to-read font (#144 AC3), bundled and served by this site: its
-   Latin face only, which covers English and Indonesian. A browser fetches it
-   only once the font is in use. */
-@import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
-
 /*
  * The game's look (#125; spec §7): every colour, space, size and motion as a
  * token, then the base rules that use them. Components name tokens and write
@@ -106,7 +101,8 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* The Easier-to-read font (#144 AC3): a clear sans-serif with a little more
+/* The Easier-to-read font (#144 AC3), bundled and served by this site (its
+ * Latin face, loaded by text-mark.ts only once the font is on): a clear sans-serif with a little more
  * space between letters and words, as Shyden chose (2027-01-02). */
 :root[data-font='readable'] body {
   font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
