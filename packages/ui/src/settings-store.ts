@@ -71,6 +71,10 @@ function isMotion(value: unknown): value is Motion {
   return (MOTIONS as readonly unknown[]).includes(value);
 }
 
+function isTextSize(value: unknown): value is TextSize {
+  return (TEXT_SIZES as readonly unknown[]).includes(value);
+}
+
 function isNotation(value: unknown): value is Notation {
   return (NOTATIONS as readonly unknown[]).includes(value);
 }
@@ -79,6 +83,8 @@ interface Stored {
   readonly notation?: unknown;
   readonly breakReminder?: unknown;
   readonly motion?: unknown;
+  readonly textSize?: unknown;
+  readonly readableFont?: unknown;
 }
 
 /** The stored settings, each field as found; unreadable bytes give none. */
@@ -99,6 +105,20 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   const reminderRuns = new Set<(on: boolean) => void>();
   let motion: Motion = DEFAULT_MOTION;
   const motionRuns = new Set<(motion: Motion) => void>();
+  let textSize: TextSize = DEFAULT_TEXT_SIZE;
+  const textSizeRuns = new Set<(size: TextSize) => void>();
+  let readableFont = DEFAULT_READABLE_FONT;
+  const fontRuns = new Set<(on: boolean) => void>();
+
+  function applyTextSize(next: TextSize): void {
+    textSize = next;
+    for (const run of textSizeRuns) run(textSize);
+  }
+
+  function applyFont(next: boolean): void {
+    readableFont = next;
+    for (const run of fontRuns) run(readableFont);
+  }
 
   function applyMotion(next: Motion): void {
     motion = next;
@@ -120,7 +140,13 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
     return storage.set(
       SETTINGS_KEY,
       new TextEncoder().encode(
-        JSON.stringify({ notation, breakReminder, motion }),
+        JSON.stringify({
+          notation,
+          breakReminder,
+          motion,
+          textSize,
+          readableFont,
+        }),
       ),
     );
   }
@@ -141,6 +167,9 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       if (typeof found.breakReminder === 'boolean')
         applyReminder(found.breakReminder);
       if (isMotion(found.motion)) applyMotion(found.motion);
+      if (isTextSize(found.textSize)) applyTextSize(found.textSize);
+      if (typeof found.readableFont === 'boolean')
+        applyFont(found.readableFont);
     },
 
     subscribeBreakReminder(run) {
@@ -177,20 +206,40 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       await save();
     },
 
-    subscribeTextSize() {
-      throw new Error('not built yet (#144)');
+    subscribeTextSize(run) {
+      textSizeRuns.add(run);
+      run(textSize);
+      return () => {
+        textSizeRuns.delete(run);
+      };
     },
 
-    setTextSize() {
-      throw new Error('not built yet (#144)');
+    async setTextSize(next) {
+      if (!isTextSize(next)) {
+        throw new RangeError(
+          `setTextSize: not a size offered: ${String(next)}`,
+        );
+      }
+      applyTextSize(next);
+      await save();
     },
 
-    subscribeReadableFont() {
-      throw new Error('not built yet (#144)');
+    subscribeReadableFont(run) {
+      fontRuns.add(run);
+      run(readableFont);
+      return () => {
+        fontRuns.delete(run);
+      };
     },
 
-    setReadableFont() {
-      throw new Error('not built yet (#144)');
+    async setReadableFont(on) {
+      if (typeof on !== 'boolean') {
+        throw new RangeError(
+          `setReadableFont: not true or false: ${String(on)}`,
+        );
+      }
+      applyFont(on);
+      await save();
     },
 
     async setNotation(next) {

@@ -7,8 +7,17 @@ import type { SettingsStore } from './settings-store';
  * Returns one unsubscribe for both.
  */
 export function markText(
-  _settings: Pick<SettingsStore, 'subscribeTextSize' | 'subscribeReadableFont'>,
-  _root: { dataset: DOMStringMap },
+  settings: Pick<SettingsStore, 'subscribeTextSize' | 'subscribeReadableFont'>,
+  root: { dataset: DOMStringMap },
 ): () => void {
-  throw new Error('not built yet (#144)');
+  const stopSize = settings.subscribeTextSize((size) => {
+    root.dataset.textSize = String(size);
+  });
+  const stopFont = settings.subscribeReadableFont((on) => {
+    root.dataset.font = on ? 'readable' : 'usual';
+  });
+  return () => {
+    stopSize();
+    stopFont();
+  };
 }

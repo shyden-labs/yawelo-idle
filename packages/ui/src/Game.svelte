@@ -14,6 +14,7 @@
   import { t, type UiLocale } from './i18n/catalogue';
   import type { SettingsStore } from './settings-store';
   import { markMotion } from './motion-mark';
+  import { markText } from './text-mark';
   import type { PlayDeps } from './play';
   import type { CourseId, StartChoice } from './start';
 
@@ -128,6 +129,8 @@
   // The page follows the player's motion setting (#144 AC2) while the game
   // is open; theme.css reads the mark.
   $effect(() => markMotion(settings, document.documentElement));
+  // And its text size and font (#144 AC1, AC3).
+  $effect(() => markText(settings, document.documentElement));
 
   const takeFocusBack: Attachment<HTMLButtonElement> = (button) => {
     if (closes > 0) button.focus();
