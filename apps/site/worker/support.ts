@@ -47,17 +47,36 @@ export function isSupportPath(pathname: string): boolean {
   return SUPPORT_PATHS.has(pathname);
 }
 
-/** The support pages' security policy: the site, ShyDesk's host, Turnstile and the analytics beacon only. */
 /** Which support page is served: the contact form or a ticket's page. */
 export type SupportView = 'contact' | 'ticket';
 
-export function supportPolicy(host: string, _view: SupportView): string {
+/** The ticket pages, by their exact paths, in every language. */
+const TICKET_PATHS: ReadonlySet<string> = new Set(
+  LOCALES.map((locale) => pagePath(locale, 'supportTicket')),
+);
+
+/** The view a support path serves. */
+function supportView(pathname: string): SupportView {
+  return TICKET_PATHS.has(pathname) ? 'ticket' : 'contact';
+}
+
+/**
+ * The support pages' security policy: the site, ShyDesk's host and
+ * Turnstile; the contact page also admits the analytics beacon. A ticket
+ * page admits no analytics: its address holds the ticket's access token
+ * (`#t=`), and no third-party script runs on a page whose address holds a
+ * secret (W3C TAG, "Good Practices for Capability URLs"; #1567). That also
+ * refuses the beacon the edge injects.
+ */
+export function supportPolicy(host: string, view: SupportView): string {
+  const beacon = view === 'contact' ? ` ${BEACON}` : '';
+  const reports = view === 'contact' ? ` ${BEACON_REPORTS}` : '';
   return [
     "default-src 'none'",
-    `script-src 'self' ${host} ${TURNSTILE} ${BEACON}`,
+    `script-src 'self' ${host} ${TURNSTILE}${beacon}`,
     // The edge's beacon reports to this origin's own /cdn-cgi/rum, the
     // page's own to Cloudflare's.
-    `connect-src 'self' ${host} ${BEACON_REPORTS}`,
+    `connect-src 'self' ${host}${reports}`,
     `frame-src ${TURNSTILE}`,
     "img-src 'self' blob:",
     'media-src blob:',
@@ -138,7 +157,7 @@ function isHttpsOrigin(host: string | undefined): host is string {
 export async function supportPage(
   page: Response,
   host: string | undefined,
-  _view: SupportView,
+  view: SupportView,
 ): Promise<Response> {
   if (!page.ok) return page;
   if (!isHttpsOrigin(host))
@@ -150,7 +169,7 @@ export async function supportPage(
   const headers = new Headers(page.headers);
   headers.delete('ETag');
   headers.delete('Content-Length');
-  headers.set('Content-Security-Policy', supportPolicy(host, 'contact'));
+  headers.set('Content-Security-Policy', supportPolicy(host, view));
   headers.set('Vary', VARY);
   return new Response(html, { status: page.status, headers });
 }
@@ -171,6 +190,10 @@ export async function serveSupport(
 ): Promise<Response> {
   return (
     ticketRedirect(request) ??
-    supportPage(await assets.fetch(request), host, 'contact')
+    supportPage(
+      await assets.fetch(request),
+      host,
+      supportView(new URL(request.url).pathname),
+    )
   );
 }

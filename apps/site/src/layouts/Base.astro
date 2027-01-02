@@ -68,6 +68,6 @@ import VisitCounter from './VisitCounter.astro';
     <main>
       <slot />
     </main>
-    <VisitCounter />
+    {page !== 'supportTicket' && <VisitCounter />}
   </body>
 </html>
