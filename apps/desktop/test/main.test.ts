@@ -14,18 +14,37 @@ type Handler = (...args: never[]) => unknown;
 const electron = vi.hoisted(() => {
   const appListeners = new Map<string, Handler>();
   const onceListeners = new Map<string, Handler>();
-  const windows: { options: unknown; loadURL: ReturnType<typeof vi.fn> }[] = [];
+  const ipcHandlers = new Map<string, Handler>();
+  const notifications: { options: unknown; show: ReturnType<typeof vi.fn> }[] =
+    [];
+  const windows: FakeWindow[] = [];
   class FakeWindow {
     loadURL = vi.fn(() => Promise.resolve());
+    readonly listeners = new Map<string, Handler>();
+    on = vi.fn((name: string, handler: Handler) => {
+      this.listeners.set(name, handler);
+    });
+    webContents = { send: vi.fn() };
     options: unknown;
     constructor(options: unknown) {
       this.options = options;
       windows.push(this);
     }
   }
+  class FakeNotification {
+    static isSupported = vi.fn(() => true);
+    show = vi.fn();
+    options: unknown;
+    constructor(options: unknown) {
+      this.options = options;
+      notifications.push(this);
+    }
+  }
   return {
     appListeners,
     onceListeners,
+    ipcHandlers,
+    notifications,
     windows,
     module: {
       app: {
@@ -37,8 +56,15 @@ const electron = vi.hoisted(() => {
         }),
         isReady: vi.fn(() => false),
         quit: vi.fn(),
+        getPath: vi.fn((name: string) => `/${name}`),
       },
       BrowserWindow: FakeWindow,
+      Notification: FakeNotification,
+      ipcMain: {
+        handle: vi.fn((channel: string, handler: Handler) => {
+          ipcHandlers.set(channel, handler);
+        }),
+      },
       net: { fetch: vi.fn() },
       protocol: { registerSchemesAsPrivileged: vi.fn(), handle: vi.fn() },
       session: {
@@ -52,6 +78,15 @@ const electron = vi.hoisted(() => {
 });
 
 vi.mock('electron', () => electron.module);
+
+/** The save folder's disk, stood in by memory (no file is written). */
+const disk = vi.hoisted(() => ({ files: new Map<string, Uint8Array>() }));
+vi.mock('node:fs/promises', async () => {
+  const { memoryFiles } = await import('./memory-files.ts');
+  const files = memoryFiles();
+  disk.files = files.files;
+  return { ...files, default: files };
+});
 
 const { app, net, protocol, session } = electron.module;
 const GAME_ROOT = join(
@@ -285,6 +320,104 @@ describe('serving app:// (#256 AC1, AC3)', () => {
 describe('closing the last window quits (#256)', () => {
   it('quits when every window is closed', () => {
     electron.appListeners.get('window-all-closed')?.();
+    expect(app.quit).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** Sends one request to main as the game's page would. */
+function request(raw: unknown, url: string = START_URL): Promise<unknown> {
+  const handler = electron.ipcHandlers.get('yawelo:request');
+  if (handler === undefined) throw new Error('no yawelo:request handler');
+  return handler(
+    { senderFrame: { url } } as never,
+    raw as never,
+  ) as Promise<unknown>;
+}
+
+/** The game's window, as main.ts made it at load. */
+function gameWindow() {
+  const [window] = electron.windows;
+  if (window === undefined) throw new Error('no window');
+  return window;
+}
+
+describe('the game reaches the shell over yawelo:request (#257 AC1, AC4)', () => {
+  it('keeps saves in the app data folder, under saves/', async () => {
+    await request({
+      channel: 'storage.set',
+      key: 'start-choice',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(app.getPath).toHaveBeenCalledWith('userData');
+    expect(
+      [...disk.files.keys()].map((path) =>
+        path.slice(0, path.lastIndexOf('/')),
+      ),
+    ).toEqual(['/userData/saves']);
+    await expect(
+      request({ channel: 'storage.get', key: 'start-choice' }),
+    ).resolves.toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it('refuses a request from a page off app://yawelo', async () => {
+    await expect(
+      request({ channel: 'storage.keys' }, 'https://example.com/'),
+    ).rejects.toThrow(
+      'The shell refused a request from "https://example.com/"',
+    );
+  });
+
+  it('shows a scheduled notification at its time, as the system’s own', async () => {
+    vi.useFakeTimers({ now: 10_000 });
+    try {
+      await expect(
+        request({
+          channel: 'notifications.schedule',
+          notification: {
+            id: 'n',
+            title: 'Yawelo',
+            body: 'Back?',
+            atMs: 11_000,
+          },
+        }),
+      ).resolves.toEqual({ done: true });
+      expect(electron.notifications).toHaveLength(0);
+      vi.advanceTimersByTime(1_000);
+      expect(electron.notifications.map((shown) => shown.options)).toEqual([
+        { title: 'Yawelo', body: 'Back?' },
+      ]);
+      expect(electron.notifications[0]?.show).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('the game hears what happens to its window on yawelo:event (#257 AC1)', () => {
+  it('a minimised window tells the game it is hidden', () => {
+    gameWindow().listeners.get('minimize')?.();
+    expect(gameWindow().webContents.send.mock.calls).toEqual([
+      ['yawelo:event', { kind: 'visibility', visible: false }],
+    ]);
+  });
+
+  it('a window left tells the game to save', () => {
+    gameWindow().listeners.get('blur')?.();
+    expect(gameWindow().webContents.send.mock.calls).toEqual([
+      ['yawelo:event', { kind: 'pageHide' }],
+    ]);
+  });
+
+  // Last of main's own tests: once released, the shell quits freely.
+  it('a quit waits for the game, then quits when it says it has saved (AC3)', async () => {
+    const event = { preventDefault: vi.fn() };
+    electron.appListeners.get('before-quit')?.(event as never);
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(gameWindow().webContents.send.mock.calls).toEqual([
+      ['yawelo:event', { kind: 'quit' }],
+    ]);
+    expect(app.quit).not.toHaveBeenCalled();
+    await request({ channel: 'lifecycle.quitReady' });
     expect(app.quit).toHaveBeenCalledTimes(1);
   });
 });
