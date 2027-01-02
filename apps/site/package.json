@@ -26,10 +26,10 @@
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@types/pngjs": "^6.0.5",
     "ajv": "^8.21.0",
-    "astro": "^7.5.3",
+    "astro": "^7.5.5",
     "cf": "^1.4.0",
     "pngjs": "^7.0.0",
-    "svelte": "^5.61.0",
+    "svelte": "^5.63.1",
     "svelte-check": "^4.8.2",
     "vite": "^8.4.5"
   }
