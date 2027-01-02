@@ -24,6 +24,8 @@ import { committableFiles } from '../unit/tracked-files';
  * and fails on any difference.
  */
 const TSCONFIGS = [
+  'apps/desktop/tsconfig.build.json',
+  'apps/desktop/tsconfig.json',
   'apps/door/tsconfig.json',
   'apps/door/tsconfig.node.json',
   'apps/door/tsconfig.worker.json',
@@ -61,6 +63,7 @@ const TSCONFIGS = [
   'packages/ui/properties/tsconfig.json',
   'packages/ui/test/tsconfig.json',
   'packages/ui/tsconfig.json',
+  'tests/desktop/tsconfig.json',
   'tests/engines/tsconfig.json',
   'tests/prod-site/tsconfig.json',
   'tests/site/tsconfig.json',
