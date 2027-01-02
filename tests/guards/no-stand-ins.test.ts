@@ -178,6 +178,12 @@ describe('no stand-in in a non-unit suite without a ruling (#813)', () => {
     expect(standInReasons('tests/unit/a.test.ts', 'vi.mock("x")')).toEqual([]);
   });
 
+  it("leaves the desktop shell's unit tests alone (vitest.config.ts runs apps/desktop in the unit suite)", () => {
+    expect(
+      standInReasons('apps/desktop/test/main.test.ts', 'vi.mock("electron")'),
+    ).toEqual([]);
+  });
+
   it('reads words whole, so "mockingbird" and "echoes" pass', () => {
     expect(
       standInReasons('tests/web/a.spec.ts', 'mockingbird echoes stubborn'),
