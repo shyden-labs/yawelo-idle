@@ -22,9 +22,6 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
       'tests/engines',
       'tests/desktop',
     ].flatMap(sources),
-    // The desktop shell's preload runs only inside Electron, which only the
-    // desktop suite starts (#256). Its main process is unit tested.
-    'apps/desktop/src/preload.cts',
     ...readdirSync('.').filter((file) =>
       /^playwright\..+\.config\.ts$/.test(file),
     ),
