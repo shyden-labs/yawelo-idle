@@ -1,0 +1,17 @@
+---
+/**
+ * Cloudflare Web Analytics' cookieless visit counter (#1567): the page adds
+ * the beacon itself, with the site token its build stamped into the
+ * `yawelo-visit-counter` meta, while the visitor counts. Astro emits this as
+ * an external module, which the pages' `script-src 'self'` admits.
+ */
+---
+
+<script>
+  import {
+    pageToken,
+    startVisitCounter,
+  } from '@yawelo-idle/platform/visit-counter';
+
+  startVisitCounter(document, localStorage, pageToken(document));
+</script>

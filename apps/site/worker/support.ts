@@ -25,9 +25,13 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
  * Cloudflare Web Analytics' beacon, which Cloudflare injects on every page:
  * the site-wide exception to "no third-party requests" (website spec W17),
  * allowed as the game's policy allows it (apps/web/worker/policy.ts, #451).
- * The trailing `/` matches every versioned beacon URL (CSP3).
+ * The trailing `/` matches every versioned beacon URL (CSP3); the exact URL
+ * is the manual snippet's, which the page adds itself (#1567) and which
+ * reports to {@link BEACON_REPORTS}.
  */
-const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js/';
+const BEACON =
+  'https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/';
+const BEACON_REPORTS = 'https://cloudflareinsights.com';
 
 const SUPPORT_PATHS: ReadonlySet<string> = new Set(
   LOCALES.flatMap((locale) => [
@@ -48,8 +52,9 @@ export function supportPolicy(host: string): string {
   return [
     "default-src 'none'",
     `script-src 'self' ${host} ${TURNSTILE} ${BEACON}`,
-    // The beacon reports to this origin's own /cdn-cgi/rum.
-    `connect-src 'self' ${host}`,
+    // The edge's beacon reports to this origin's own /cdn-cgi/rum, the
+    // page's own to Cloudflare's.
+    `connect-src 'self' ${host} ${BEACON_REPORTS}`,
     `frame-src ${TURNSTILE}`,
     "img-src 'self' blob:",
     'media-src blob:',

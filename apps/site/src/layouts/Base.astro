@@ -29,6 +29,7 @@ const other = otherLocale(locale);
 const switchTo = pagePath(other, page ?? 'home');
 /** The switch appears only where the page exists in the other language (#925, #928). */
 const switchable = page === undefined || localesOf(page).includes(other);
+import VisitCounter from './VisitCounter.astro';
 ---
 
 <!doctype html>
@@ -39,6 +40,7 @@ const switchable = page === undefined || localesOf(page).includes(other);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="yawelo-idle-commit" content="%YAWELO_IDLE_COMMIT%" />
+    <meta name="yawelo-visit-counter" content="%YAWELO_VISIT_COUNTER_TOKEN%" />
     <title>{title}</title>
     {page !== undefined &&
       alternates(page).map(({ hreflang, href }) => (
@@ -66,5 +68,6 @@ const switchable = page === undefined || localesOf(page).includes(other);
     <main>
       <slot />
     </main>
+    <VisitCounter />
   </body>
 </html>

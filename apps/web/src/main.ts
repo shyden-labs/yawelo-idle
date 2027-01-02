@@ -8,3 +8,10 @@ if (target === null) {
 }
 
 export default mount(Shell, { target });
+
+// Cloudflare's cookieless visit counter, while the visitor counts (#1567),
+// fetched after the first paint, which it is no part of (test/bundle.test.ts).
+void import('@yawelo-idle/platform/visit-counter').then(
+  ({ pageToken, startVisitCounter }) =>
+    startVisitCounter(document, localStorage, pageToken(document)),
+);

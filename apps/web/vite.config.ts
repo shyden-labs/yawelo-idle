@@ -1,7 +1,7 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
-import { commitStamp } from './commit-stamp.ts';
+import { commitStamp, visitCounterStamp } from './commit-stamp.ts';
 import { gamePage } from './game-page.ts';
 
 /**
@@ -16,7 +16,11 @@ export default defineConfig({
     cloudflare(),
     svelte(),
     commitStamp(process.env.YAWELO_IDLE_COMMIT),
-    gamePage(process.env.YAWELO_IDLE_COMMIT),
+    visitCounterStamp(process.env.YAWELO_VISIT_COUNTER_TOKEN),
+    gamePage(
+      process.env.YAWELO_IDLE_COMMIT,
+      process.env.YAWELO_VISIT_COUNTER_TOKEN,
+    ),
   ],
   // The Worker suites' coverage is read back through the Worker's map (#1093);
   // the game's own files carry none.
