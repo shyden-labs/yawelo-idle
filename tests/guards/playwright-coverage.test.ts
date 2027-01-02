@@ -15,16 +15,22 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
       .filter((file) => /\.(ts|js|mjs)$/.test(file))
       .map((file) => `${dir}/${file}`);
   const playwrightFiles = [
-    ...['tests/web', 'tests/site', 'tests/prod-site', 'tests/engines'].flatMap(
-      sources,
-    ),
+    ...[
+      'tests/web',
+      'tests/site',
+      'tests/prod-site',
+      'tests/engines',
+      'tests/desktop',
+    ].flatMap(sources),
     ...readdirSync('.').filter((file) =>
       /^playwright\..+\.config\.ts$/.test(file),
     ),
   ].sort();
-  // The unit suite imports these (desktop-targets, web-e2e-harness and
-  // cross-engine-harness tests), so they run and count.
+  // The unit suite imports these (desktop-targets, web-e2e-harness,
+  // cross-engine-harness and the desktop main-process tests), so they run and
+  // count.
   const RUN_BY_UNIT = [
+    'apps/desktop/src/main.ts',
     'playwright.engines.config.ts',
     'playwright.prod-site.config.ts',
     'playwright.web.config.ts',
@@ -48,10 +54,11 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
     expect(excluded(file)).toBe(false);
   });
 
-  it.each(['packages/core/src/index.ts', 'tests/desktop-targets.ts'])(
-    'keeps %s, code a measured suite runs',
-    (file) => {
-      expect(excluded(file)).toBe(false);
-    },
-  );
+  it.each([
+    'packages/core/src/index.ts',
+    'tests/desktop-targets.ts',
+    'apps/desktop/src/origin.ts',
+  ])('keeps %s, code a measured suite runs', (file) => {
+    expect(excluded(file)).toBe(false);
+  });
 });

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { SVELTE_PLUGINS } from './scripts/svelte-plugin.ts';
 import { unitWorkers, workerOptions } from './scripts/unit-workers.ts';
+import { TYPESCRIPT_FILES } from './scripts/vite-typescript.ts';
 
 /**
  * The unit suite: tests/unit and every workspace that runs in plain Node.
@@ -18,6 +19,7 @@ export default defineConfig({
   // environment; there Svelte must resolve its browser build, which has
   // mount. Node-environment tests keep the server build.
   environments: { client: { resolve: { conditions: ['browser'] } } },
+  oxc: TYPESCRIPT_FILES,
   test: {
     testTimeout: 1_000,
     hookTimeout: 1_000,
@@ -30,6 +32,7 @@ export default defineConfig({
       'tests/**/*.test.ts',
       'apps/web/**/*.test.ts',
       'apps/site/**/*.test.ts',
+      'apps/desktop/**/*.test.ts',
       'packages/*/test/**/*.test.ts',
     ],
     // apps/web/test and apps/site/test drive the built dev Workers through

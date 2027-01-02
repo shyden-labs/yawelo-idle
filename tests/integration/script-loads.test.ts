@@ -36,6 +36,7 @@ const SCRIPTS = [
   'scripts/content.ts',
   'scripts/coverage.ts',
   'scripts/dependabot-check.ts',
+  'scripts/desktop-plain-launch.ts',
   'scripts/dev-behind-develop.ts',
   'scripts/dev-secrets.ts',
   'scripts/develop-squash-only.ts',

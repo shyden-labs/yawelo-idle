@@ -1,0 +1,15 @@
+{
+  // The desktop shell (#256): Electron's main process, its sandboxed preload
+  // and the build script, checked as Node code; tsconfig.build.json emits
+  // the shell into dist/. DOM is in lib because Electron's own declarations
+  // name DOM types (VideoFrame, HTMLElement).
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM"],
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.cts", "scripts/**/*.ts", "test/**/*.ts"]
+}

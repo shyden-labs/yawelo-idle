@@ -29,9 +29,11 @@
   // Playwright or Svelte are in tsconfig.dom.json.
   "exclude": [
     "tests/web/**",
+    "tests/desktop/**",
     "tests/site/**",
     "tests/engines/**",
     "tests/prod-site/**",
+    "playwright.desktop.config.ts",
     "playwright.engines.config.ts",
     "playwright.prod-site.config.ts",
     "playwright.site.config.ts",

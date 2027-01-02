@@ -227,3 +227,20 @@ describe('harness test files leave the figure; Worker source stays (#863)', () =
     expect(excluded('packages/core/test/clock-laws.ts')).toBe(false);
   });
 });
+
+// Coverage loads every file no test reached through Vite, which strips
+// TypeScript from .ts, .mts and .tsx by default but not .cts: the desktop
+// preload (#256) would fail to parse and drop out of the count.
+describe.each([
+  ['unit', coverageUnit],
+  ['guards', coverageGuards],
+  ['integration', coverageIntegration],
+  ['properties', coverageProperties],
+  ['pacing', coveragePacing],
+])('%s under coverage', (_name, config) => {
+  it('strips TypeScript from .cts files too', () => {
+    const include = (config as { oxc?: { include?: RegExp } }).oxc?.include;
+    expect(include?.test('apps/desktop/src/preload.cts')).toBe(true);
+    expect(include?.test('scripts/coverage.ts')).toBe(true);
+  });
+});

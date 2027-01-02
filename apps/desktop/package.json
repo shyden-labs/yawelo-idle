@@ -1,0 +1,14 @@
+{
+  "name": "@yawelo-idle/desktop",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:app": "tsc -p tsconfig.build.json && node scripts/copy-game.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3"
+  }
+}

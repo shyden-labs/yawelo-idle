@@ -9,9 +9,13 @@ import { committableFiles } from '../unit/tracked-files';
  * #813. Unit tests keep their mocks and are not judged here.
  */
 
-/** Where the non-unit suites live: integration, Playwright (game and site, #827), Worker harnesses. */
+/**
+ * Where the non-unit suites live: integration, Playwright (game and site,
+ * #827), Worker harnesses. apps/desktop/test is the desktop shell's unit
+ * suite (vitest.config.ts runs it there, #256), so it keeps its mocks.
+ */
 const NON_UNIT =
-  /^(tests\/(integration|web|engines|site)\/|apps\/[^/]+\/test\/)/;
+  /^(tests\/(integration|web|engines|site)\/|apps\/(?!desktop\/)[^/]+\/test\/)/;
 
 /**
  * The stand-ins Shyden ruled may stay (#813, 2026-11-01): the roadmap's fake
@@ -176,6 +180,12 @@ describe('no stand-in in a non-unit suite without a ruling (#813)', () => {
 
   it('leaves unit tests alone', () => {
     expect(standInReasons('tests/unit/a.test.ts', 'vi.mock("x")')).toEqual([]);
+  });
+
+  it("leaves the desktop shell's unit tests alone (vitest.config.ts runs apps/desktop in the unit suite)", () => {
+    expect(
+      standInReasons('apps/desktop/test/main.test.ts', 'vi.mock("electron")'),
+    ).toEqual([]);
   });
 
   it('reads words whole, so "mockingbird" and "echoes" pass', () => {
