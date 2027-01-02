@@ -30,6 +30,7 @@ export default defineConfig({
       'tests/**/*.test.ts',
       'apps/web/**/*.test.ts',
       'apps/site/**/*.test.ts',
+      'apps/desktop/**/*.test.ts',
       'packages/*/test/**/*.test.ts',
     ],
     // apps/web/test and apps/site/test drive the built dev Workers through

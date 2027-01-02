@@ -1,0 +1,13 @@
+{
+  // Emits the shell Electron runs (#256): dist/main.js (ESM) and
+  // dist/preload.cjs (CommonJS, as a sandboxed preload must be).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": false
+  },
+  "include": ["src/**/*.ts", "src/**/*.cts"]
+}
