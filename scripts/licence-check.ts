@@ -140,6 +140,8 @@ const NODE_MODULES = 'node_modules/';
 export function checkLicences(lock: Lockfile): {
   judged: number;
   findings: Finding[];
+  refused: Finding[];
+  unknown: Finding[];
 } {
   const shipped = new Set(shippedPackages(lock).map((p) => p.path));
   const findings: Finding[] = [];
@@ -158,7 +160,7 @@ export function checkLicences(lock: Lockfile): {
       reason,
     });
   }
-  return { judged, findings };
+  return { judged, findings, refused: findings, unknown: [] };
 }
 
 /** One line per finding, for a test message or the terminal. */

@@ -18,6 +18,8 @@ export interface LockPackage {
   dev?: boolean;
   /** A workspace symlink: our own code, not a third-party package. */
   link?: boolean;
+  /** Where npm fetched the package from: its published source. */
+  resolved?: string;
 }
 
 export interface Lockfile {
@@ -30,6 +32,13 @@ export interface Bundled {
   license: string;
   /** The package's lockfile key, which is also its path from the repo root. */
   path: string;
+  /** Where to get its source, when its licence asks for that. */
+  source?: string;
+}
+
+/** Stub so the red tests compile (#1571); built next. */
+export function packageLine(_pkg: Bundled): string {
+  throw new Error('packageLine is not built yet (#1571)');
 }
 
 const FILE_PATTERNS = {
