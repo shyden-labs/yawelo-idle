@@ -148,3 +148,10 @@ export function parseScientific(text: string, locale: UiLocale): Num {
   );
   return value;
 }
+
+/** A percentage in the player's language (#144 AC1). */
+export function formatPercent(value: number, locale: UiLocale): string {
+  throw new Error(
+    `formatPercent(${String(value)}, ${locale}) is not built yet`,
+  );
+}
