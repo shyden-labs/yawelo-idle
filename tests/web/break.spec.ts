@@ -63,7 +63,7 @@ for (const [locale, browserLocale] of LOCALES) {
     test.use({ locale: browserLocale });
 
     for (const scheme of SCHEMES) {
-      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6); Less motion stops the motion tokens at once and after a reload, and Full motion keeps them on a device asking for less (#144 AC2, AC4)`, async ({
+      test(`the break reminder in ${scheme} mode, in ${locale}: none before an hour in front, then shown and axe clean with 44 px targets on a phone and a tablet (#323 AC5), and Keep playing by a real key press takes it away (#1415 AC3); switched off in Settings by real clicks, another hour brings none (#144 AC6); Less motion stops the motion tokens at once and after a reload, and Full motion keeps them on a device asking for less (#144 AC2, AC4); Text size 200% doubles every word with no sideways scrolling, and the Easier-to-read font, served by this site, becomes the whole UI's font, both at once and after a reload (#144 AC1, AC3, AC4)`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -185,6 +185,96 @@ for (const [locale, browserLocale] of LOCALES) {
         await motion('system').click();
         await expect(motion('system')).toBeChecked();
         await expect.poll(quick).toBe(0);
+
+        // The Text size row (#144 AC1, AC4; WCAG 2.2 SC 1.4.4 Resize Text),
+        // by real clicks: every size is in rem, so the root font size the
+        // browser computes is what every word scales by. 200% applies at
+        // once, keeps the page free of sideways scrolling (SC 1.4.10
+        // Reflow) and survives a reload; 100% puts it back.
+        const rootSize = (): Promise<number> =>
+          page.evaluate(() =>
+            Number.parseFloat(
+              getComputedStyle(document.documentElement).fontSize,
+            ),
+          );
+        const sideways = (): Promise<number> =>
+          page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          );
+        const size = (percent: number) =>
+          settings.getByRole('radio', { name: `${String(percent)}%` });
+        await expect.poll(rootSize).toBe(16);
+        await expect(size(100)).toBeChecked();
+        await size(200).click();
+        await expect(size(200)).toBeChecked();
+        await expect.poll(rootSize).toBe(32);
+        await expect.soft.poll(sideways).toBeLessThanOrEqual(0);
+
+        // The Easier-to-read font (#144 AC3, AC4), by a real click: the
+        // whole UI's computed font-family is the bundled clear sans-serif,
+        // with wider letter spacing, and the font is served by this site,
+        // never a third party.
+        const requests: string[] = [];
+        page.on('request', (request) => requests.push(request.url()));
+        const bodyFont = (): Promise<{ family: string; spacing: string }> =>
+          page.evaluate(() => {
+            const style = getComputedStyle(document.body);
+            return { family: style.fontFamily, spacing: style.letterSpacing };
+          });
+        const readable = settings.getByRole('checkbox', {
+          name: t(locale, 'settings.readableFont'),
+        });
+        await expect(readable).not.toBeChecked();
+        await expect
+          .poll(async () => (await bodyFont()).family)
+          .not.toContain('Atkinson Hyperlegible Next');
+        await readable.click();
+        await expect(readable).toBeChecked();
+        await expect
+          .poll(async () => (await bodyFont()).family)
+          .toContain('Atkinson Hyperlegible Next');
+        await expect
+          .poll(async () => (await bodyFont()).spacing)
+          .not.toBe('normal');
+        await expect
+          .poll(() =>
+            page.evaluate(() =>
+              document.fonts.check('16px "Atkinson Hyperlegible Next"'),
+            ),
+          )
+          .toBe(true);
+        const origin = new URL(page.url()).origin;
+        expect
+          .soft(
+            requests.filter(
+              (url) => url.startsWith('http') && !url.startsWith(origin),
+            ),
+          )
+          .toEqual([]);
+        await close.click();
+        await expect(settings).toHaveCount(0);
+
+        await page.reload();
+        await expect(page.locator('#app')).not.toBeEmpty();
+        await expect.poll(rootSize).toBe(32);
+        await expect
+          .poll(async () => (await bodyFont()).family)
+          .toContain('Atkinson Hyperlegible Next');
+        await expect(open).toBeVisible();
+        await open.click();
+        await expect(settings).toBeVisible();
+        await expect(size(200)).toBeChecked();
+        await expect(readable).toBeChecked();
+        await readable.click();
+        await expect(readable).not.toBeChecked();
+        await expect
+          .poll(async () => (await bodyFont()).family)
+          .not.toContain('Atkinson Hyperlegible Next');
+        await size(100).click();
+        await expect(size(100)).toBeChecked();
+        await expect.poll(rootSize).toBe(16);
       });
     }
   });
