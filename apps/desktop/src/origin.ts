@@ -24,7 +24,7 @@ export const START_URL = `${ORIGIN}/play/game/`;
  * beacon, which the shell never loads, and with forms sent nowhere.
  */
 export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 
 /** Whether a URL belongs to the shell's own origin. */
 export function isAppUrl(url: string): boolean {

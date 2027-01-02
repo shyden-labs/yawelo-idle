@@ -101,9 +101,12 @@ describe('assetPath (#256)', () => {
 });
 
 describe('CONTENT_SECURITY_POLICY (#256)', () => {
+  // script-src stated, not left to default-src: Chromium otherwise adds a
+  // separate "Note that 'script-src' was not explicitly set" message to each
+  // refusal (desktop CI run 53260578966, AC5), and the web game states it too.
   it('allows only the shell origin and refuses plug-ins, base tags, framing and forms', () => {
     expect(CONTENT_SECURITY_POLICY).toBe(
-      "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     );
   });
 });
