@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   _electron as electron,
   expect,
@@ -30,15 +32,22 @@ const mainMessages: string[] = [];
 const stderr: string[] = [];
 const requests: string[] = [];
 
-/** Starts the built shell, as a player does. */
-async function launchShell(): Promise<ElectronApplication> {
+/**
+ * Starts the built shell, as a player does: in its own app data folder when
+ * one is given, so a journey's saves are its own.
+ */
+async function launchShell(userData?: string): Promise<ElectronApplication> {
   // The CI runner's X server (xvfb) has no GPU, so Chromium's GPU process
   // fails to start and says so on stderr. There it is told there is none.
   const noGpu = process.env['CI'] ? ['--disable-gpu'] : [];
   // On Linux Playwright adds --no-sandbox unless told not to; a player's
   // launch has Chromium's sandbox on, so the suite keeps it on too (AC1).
   return electron.launch({
-    args: [...noGpu, 'apps/desktop'],
+    args: [
+      ...noGpu,
+      ...(userData === undefined ? [] : [`--user-data-dir=${userData}`]),
+      'apps/desktop',
+    ],
     chromiumSandbox: true,
   });
 }
@@ -140,7 +149,7 @@ test('the window opens the game at app://yawelo/play/game/ with context isolatio
   });
 });
 
-test('the preload adds one name to the page, yaweloDesktop, holding only { shell: "electron" } (AC2)', async () => {
+test('the preload adds one name to the page, yaweloDesktop, holding only its shell, invoke and onEvent (#256 AC2, #257)', async () => {
   const page = await game();
   const inGame = await page.evaluate(() => Object.getOwnPropertyNames(window));
   // The same game in a window with the same settings and no preload: every
@@ -164,11 +173,24 @@ test('the preload adds one name to the page, yaweloDesktop, holding only { shell
   expect(inGame.filter((name) => !without.includes(name))).toEqual([
     'yaweloDesktop',
   ]);
+  // A function does not cross into Playwright, so each member is described.
   expect(
-    await page.evaluate(
-      () => (window as unknown as Record<string, unknown>)['yaweloDesktop'],
-    ),
-  ).toEqual({ shell: 'electron' });
+    await page.evaluate(() => {
+      const bridge = (window as unknown as Record<string, object>)[
+        'yaweloDesktop'
+      ];
+      return Object.entries(bridge ?? {}).map(
+        ([name, value]: [string, unknown]) => [
+          name,
+          typeof value === 'function' ? 'function' : value,
+        ],
+      );
+    }),
+  ).toEqual([
+    ['shell', 'electron'],
+    ['invoke', 'function'],
+    ['onEvent', 'function'],
+  ]);
 });
 
 test('the game is served with the shell’s Content Security Policy, which refuses eval (AC3)', async () => {
@@ -373,4 +395,70 @@ test('the shell runs with no warning or error in the page, the main process or s
   expect(rendererMessages).toEqual([]);
   expect(mainMessages).toEqual([]);
   expect(stderr.join('')).toBe('');
+});
+
+/** The keys kept in a shell's saves folder, decoded from their file names. */
+function savedKeys(userData: string): string[] {
+  return readdirSync(join(userData, 'saves'))
+    .filter((name) => name.endsWith('.bin'))
+    .map((name) =>
+      Buffer.from(name.slice(0, -'.bin'.length), 'base64url').toString('utf8'),
+    )
+    .sort();
+}
+
+/** Resolves once the shell's process has exited. */
+function exited(app: ElectronApplication): Promise<void> {
+  return new Promise((resolve) => {
+    const child = app.process();
+    if (child.exitCode !== null || child.signalCode !== null) resolve();
+    else
+      child.once('exit', () => {
+        resolve();
+      });
+  });
+}
+
+test('a choice made in the shell is saved in its app data folder, survives a quit and a kill, and the next launch opens with it (#257 AC1, AC3)', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'yawelo-desktop-'));
+  const first = await launchShell(userData);
+  expect(await first.evaluate(({ app }) => app.getPath('userData'))).toBe(
+    userData,
+  );
+  const page = await game(await first.firstWindow());
+  await page.getByLabel('Learn English').click();
+  await page.getByLabel('Bahasa Indonesia', { exact: true }).click();
+  await page
+    .getByRole('button', { name: /^(Start playing|Mulai bermain)$/ })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'good morning' }),
+  ).toBeVisible();
+
+  // The player quits: the shell asks the game to save and closes once it has.
+  const quit = exited(first);
+  await first.evaluate(({ app }) => {
+    app.quit();
+  });
+  await quit;
+  // start-choice is CHOICE_KEY in packages/ui/src/start-choice.ts.
+  expect(savedKeys(userData)).toContain('start-choice');
+
+  const second = await launchShell(userData);
+  const resumed = await game(await second.firstWindow());
+  await expect(resumed.locator('fieldset legend').first()).toHaveText(
+    'Apa yang ingin Anda pelajari?',
+  );
+  // Killed with no chance to save: the last good save is still there.
+  const killed = exited(second);
+  second.process().kill('SIGKILL');
+  await killed;
+  expect(savedKeys(userData)).toContain('start-choice');
+
+  const third = await launchShell(userData);
+  const afterKill = await game(await third.firstWindow());
+  await expect(afterKill.locator('fieldset legend').first()).toHaveText(
+    'Apa yang ingin Anda pelajari?',
+  );
+  await third.close();
 });
