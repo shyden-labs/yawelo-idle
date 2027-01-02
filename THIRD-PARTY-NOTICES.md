@@ -9,6 +9,7 @@ text they ship follows the list, printed once with the packages it covers.
 
 ## Packages
 
+- `@fontsource/atkinson-hyperlegible-next` 6.0.1 (OFL-1.1)
 - `@noble/hashes` 2.5.1 (MIT)
 - `@open-spaced-repetition/srs-kit` 1.0.1 (BSD-3-Clause)
 - `@scarf/scarf` 1.4.0 (Apache-2.0)
@@ -185,6 +186,106 @@ text they ship follows the list, printed once with the packages it covers.
 
 ### Text 1
 
+Covers: `@fontsource/atkinson-hyperlegible-next`.
+
+```text
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+```
+
+### Text 2
+
 Covers: `@noble/hashes`.
 
 ```text
@@ -211,7 +312,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Text 2
+### Text 3
 
 Covers: `@open-spaced-repetition/srs-kit`.
 
@@ -246,7 +347,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### Text 3
+### Text 4
 
 Covers: `@scarf/scarf`.
 
@@ -454,7 +555,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 4
+### Text 5
 
 Covers: `@stdlib/array-float32`, `@stdlib/array-float64`, `@stdlib/array-uint16`, `@stdlib/array-uint32`, `@stdlib/array-uint8`, `@stdlib/assert-has-float32array-support`, `@stdlib/assert-has-float64array-support`, `@stdlib/assert-has-own-property`, `@stdlib/assert-has-symbol-support`, `@stdlib/assert-has-to-primitive-symbol-support`, `@stdlib/assert-has-tostringtag-support`, `@stdlib/assert-has-uint16array-support`, `@stdlib/assert-has-uint32array-support`, `@stdlib/assert-has-uint8array-support`, `@stdlib/assert-is-array`, `@stdlib/assert-is-big-endian`, `@stdlib/assert-is-boolean`, `@stdlib/assert-is-buffer`, `@stdlib/assert-is-float32array`, `@stdlib/assert-is-float64array`, `@stdlib/assert-is-function`, `@stdlib/assert-is-little-endian`, `@stdlib/assert-is-number`, `@stdlib/assert-is-object`, `@stdlib/assert-is-object-like`, `@stdlib/assert-is-plain-object`, `@stdlib/assert-is-regexp`, `@stdlib/assert-is-string`, `@stdlib/assert-is-uint16array`, `@stdlib/assert-is-uint32array`, `@stdlib/assert-is-uint8array`, `@stdlib/assert-napi-equal-types`, `@stdlib/assert-napi-is-type`, `@stdlib/assert-napi-status-ok`, `@stdlib/assert-tools-array-function`, `@stdlib/boolean-ctor`, `@stdlib/complex-float32-ctor`, `@stdlib/complex-float32-reim`, `@stdlib/complex-float64-ctor`, `@stdlib/complex-float64-reim`, `@stdlib/constants-float16-eps`, `@stdlib/constants-float16-exponent-bias`, `@stdlib/constants-float16-exponent-mask`, `@stdlib/constants-float16-max`, `@stdlib/constants-float16-num-significand-bits`, `@stdlib/constants-float16-sign-mask`, `@stdlib/constants-float16-significand-mask`, `@stdlib/constants-float16-smallest-normal`, `@stdlib/constants-float32-abs-mask`, `@stdlib/constants-float32-eps`, `@stdlib/constants-float32-exponent-bias`, `@stdlib/constants-float32-exponent-mask`, `@stdlib/constants-float32-ninf`, `@stdlib/constants-float32-num-significand-bits`, `@stdlib/constants-float32-pinf`, `@stdlib/constants-float32-sign-mask`, `@stdlib/constants-float32-significand-mask`, `@stdlib/constants-float64-eps`, `@stdlib/constants-float64-exponent-bias`, `@stdlib/constants-float64-half-ln-two`, `@stdlib/constants-float64-high-word-abs-mask`, `@stdlib/constants-float64-high-word-exponent-mask`, `@stdlib/constants-float64-high-word-sign-mask`, `@stdlib/constants-float64-high-word-significand-mask`, `@stdlib/constants-float64-ln-two`, `@stdlib/constants-float64-max-base2-exponent`, `@stdlib/constants-float64-max-base2-exponent-subnormal`, `@stdlib/constants-float64-min-base2-exponent-subnormal`, `@stdlib/constants-float64-ninf`, `@stdlib/constants-float64-num-high-word-significand-bits`, `@stdlib/constants-float64-pinf`, `@stdlib/constants-float64-smallest-normal`, `@stdlib/constants-uint16-max`, `@stdlib/constants-uint32-max`, `@stdlib/constants-uint8-max`, `@stdlib/error-tools-fmtprodmsg`, `@stdlib/fs-exists`, `@stdlib/fs-resolve-parent-path`, `@stdlib/math-base-assert-is-even`, `@stdlib/math-base-assert-is-finite`, `@stdlib/math-base-assert-is-finitef`, `@stdlib/math-base-assert-is-infinite`, `@stdlib/math-base-assert-is-integer`, `@stdlib/math-base-assert-is-nan`, `@stdlib/math-base-assert-is-nanf`, `@stdlib/math-base-assert-is-odd`, `@stdlib/math-base-napi-binary`, `@stdlib/math-base-napi-unary`, `@stdlib/math-base-special-abs`, `@stdlib/math-base-special-absf`, `@stdlib/math-base-special-ceil`, `@stdlib/math-base-special-copysign`, `@stdlib/math-base-special-floor`, `@stdlib/math-base-special-ldexp`, `@stdlib/math-base-special-sqrt`, `@stdlib/math-base-special-trunc`, `@stdlib/napi-argv`, `@stdlib/napi-argv-double`, `@stdlib/napi-argv-float`, `@stdlib/napi-argv-int32`, `@stdlib/napi-create-int32`, `@stdlib/napi-export`, `@stdlib/number-ctor`, `@stdlib/number-float16-base-to-float32`, `@stdlib/number-float16-base-to-float64`, `@stdlib/number-float16-ctor`, `@stdlib/number-float32-base-exponent`, `@stdlib/number-float32-base-to-float16`, `@stdlib/number-float32-base-to-word`, `@stdlib/number-float64-base-exponent`, `@stdlib/number-float64-base-from-words`, `@stdlib/number-float64-base-get-high-word`, `@stdlib/number-float64-base-normalize`, `@stdlib/number-float64-base-set-high-word`, `@stdlib/number-float64-base-set-low-word`, `@stdlib/number-float64-base-to-float16`, `@stdlib/number-float64-base-to-float32`, `@stdlib/number-float64-base-to-words`, `@stdlib/number-uint32-base-to-int32`, `@stdlib/object-ctor`, `@stdlib/os-byte-order`, `@stdlib/os-float-word-order`, `@stdlib/process-cwd`, `@stdlib/regexp-extended-length-path`, `@stdlib/regexp-function-name`, `@stdlib/string-base-format-interpolate`, `@stdlib/string-base-format-tokenize`, `@stdlib/string-base-lowercase`, `@stdlib/string-base-replace`, `@stdlib/string-format`, `@stdlib/string-replace`, `@stdlib/symbol-ctor`, `@stdlib/symbol-to-primitive`, `@stdlib/types`, `@stdlib/utils-constructor-name`, `@stdlib/utils-convert-path`, `@stdlib/utils-define-nonenumerable-read-only-property`, `@stdlib/utils-define-property`, `@stdlib/utils-define-read-only-property`, `@stdlib/utils-escape-regexp-string`, `@stdlib/utils-get-prototype-of`, `@stdlib/utils-global`, `@stdlib/utils-library-manifest`, `@stdlib/utils-native-class`, `@stdlib/utils-type-of`.
 
@@ -637,7 +738,7 @@ Apache License
    END OF TERMS AND CONDITIONS
 ```
 
-### Text 5
+### Text 6
 
 Covers: `@stdlib/array-float32`, `@stdlib/array-float64`, `@stdlib/array-uint16`, `@stdlib/array-uint32`, `@stdlib/array-uint8`, `@stdlib/assert-has-float32array-support`, `@stdlib/assert-has-float64array-support`, `@stdlib/assert-has-own-property`, `@stdlib/assert-has-symbol-support`, `@stdlib/assert-has-to-primitive-symbol-support`, `@stdlib/assert-has-tostringtag-support`, `@stdlib/assert-has-uint16array-support`, `@stdlib/assert-has-uint32array-support`, `@stdlib/assert-has-uint8array-support`, `@stdlib/assert-is-array`, `@stdlib/assert-is-big-endian`, `@stdlib/assert-is-boolean`, `@stdlib/assert-is-buffer`, `@stdlib/assert-is-float32array`, `@stdlib/assert-is-float64array`, `@stdlib/assert-is-function`, `@stdlib/assert-is-little-endian`, `@stdlib/assert-is-number`, `@stdlib/assert-is-object`, `@stdlib/assert-is-object-like`, `@stdlib/assert-is-plain-object`, `@stdlib/assert-is-regexp`, `@stdlib/assert-is-string`, `@stdlib/assert-is-uint16array`, `@stdlib/assert-is-uint32array`, `@stdlib/assert-is-uint8array`, `@stdlib/assert-napi-equal-types`, `@stdlib/assert-napi-is-type`, `@stdlib/assert-napi-status-ok`, `@stdlib/assert-tools-array-function`, `@stdlib/boolean-ctor`, `@stdlib/complex-float32-ctor`, `@stdlib/complex-float32-reim`, `@stdlib/complex-float64-ctor`, `@stdlib/complex-float64-reim`, `@stdlib/constants-float16-eps`, `@stdlib/constants-float16-exponent-bias`, `@stdlib/constants-float16-exponent-mask`, `@stdlib/constants-float16-max`, `@stdlib/constants-float16-num-significand-bits`, `@stdlib/constants-float16-sign-mask`, `@stdlib/constants-float16-significand-mask`, `@stdlib/constants-float16-smallest-normal`, `@stdlib/constants-float32-abs-mask`, `@stdlib/constants-float32-eps`, `@stdlib/constants-float32-exponent-bias`, `@stdlib/constants-float32-exponent-mask`, `@stdlib/constants-float32-ninf`, `@stdlib/constants-float32-num-significand-bits`, `@stdlib/constants-float32-pinf`, `@stdlib/constants-float32-sign-mask`, `@stdlib/constants-float32-significand-mask`, `@stdlib/constants-float64-eps`, `@stdlib/constants-float64-exponent-bias`, `@stdlib/constants-float64-half-ln-two`, `@stdlib/constants-float64-high-word-abs-mask`, `@stdlib/constants-float64-high-word-exponent-mask`, `@stdlib/constants-float64-high-word-significand-mask`, `@stdlib/constants-float64-ln-two`, `@stdlib/constants-float64-max-base2-exponent`, `@stdlib/constants-float64-ninf`, `@stdlib/constants-float64-num-high-word-significand-bits`, `@stdlib/constants-float64-pinf`, `@stdlib/constants-float64-smallest-normal`, `@stdlib/constants-uint16-max`, `@stdlib/constants-uint32-max`, `@stdlib/constants-uint8-max`, `@stdlib/error-tools-fmtprodmsg`, `@stdlib/fs-exists`, `@stdlib/fs-resolve-parent-path`, `@stdlib/math-base-assert-is-even`, `@stdlib/math-base-assert-is-finite`, `@stdlib/math-base-assert-is-finitef`, `@stdlib/math-base-assert-is-infinite`, `@stdlib/math-base-assert-is-integer`, `@stdlib/math-base-assert-is-nan`, `@stdlib/math-base-assert-is-nanf`, `@stdlib/math-base-assert-is-odd`, `@stdlib/math-base-napi-binary`, `@stdlib/math-base-napi-unary`, `@stdlib/math-base-special-abs`, `@stdlib/math-base-special-absf`, `@stdlib/math-base-special-ceil`, `@stdlib/math-base-special-copysign`, `@stdlib/math-base-special-exp`, `@stdlib/math-base-special-expm1`, `@stdlib/math-base-special-floor`, `@stdlib/math-base-special-kernel-log1p`, `@stdlib/math-base-special-ldexp`, `@stdlib/math-base-special-ln`, `@stdlib/math-base-special-log10`, `@stdlib/math-base-special-log1p`, `@stdlib/math-base-special-pow`, `@stdlib/math-base-special-sqrt`, `@stdlib/math-base-special-trunc`, `@stdlib/napi-argv`, `@stdlib/napi-argv-double`, `@stdlib/napi-argv-float`, `@stdlib/napi-argv-int32`, `@stdlib/napi-create-int32`, `@stdlib/napi-export`, `@stdlib/number-ctor`, `@stdlib/number-float16-base-to-float32`, `@stdlib/number-float16-base-to-float64`, `@stdlib/number-float16-ctor`, `@stdlib/number-float32-base-exponent`, `@stdlib/number-float32-base-to-float16`, `@stdlib/number-float32-base-to-word`, `@stdlib/number-float64-base-exponent`, `@stdlib/number-float64-base-from-words`, `@stdlib/number-float64-base-get-high-word`, `@stdlib/number-float64-base-normalize`, `@stdlib/number-float64-base-set-high-word`, `@stdlib/number-float64-base-set-low-word`, `@stdlib/number-float64-base-to-float16`, `@stdlib/number-float64-base-to-float32`, `@stdlib/number-float64-base-to-words`, `@stdlib/number-uint32-base-to-int32`, `@stdlib/object-ctor`, `@stdlib/os-byte-order`, `@stdlib/os-float-word-order`, `@stdlib/process-cwd`, `@stdlib/regexp-extended-length-path`, `@stdlib/regexp-function-name`, `@stdlib/string-base-format-interpolate`, `@stdlib/string-base-format-tokenize`, `@stdlib/string-base-lowercase`, `@stdlib/string-base-replace`, `@stdlib/string-format`, `@stdlib/string-replace`, `@stdlib/symbol-ctor`, `@stdlib/symbol-to-primitive`, `@stdlib/utils-constructor-name`, `@stdlib/utils-convert-path`, `@stdlib/utils-define-nonenumerable-read-only-property`, `@stdlib/utils-define-property`, `@stdlib/utils-define-read-only-property`, `@stdlib/utils-escape-regexp-string`, `@stdlib/utils-get-prototype-of`, `@stdlib/utils-global`, `@stdlib/utils-library-manifest`, `@stdlib/utils-native-class`, `@stdlib/utils-type-of`.
 
@@ -645,7 +746,7 @@ Covers: `@stdlib/array-float32`, `@stdlib/array-float64`, `@stdlib/array-uint16`
 Copyright (c) 2016-2026 The Stdlib Authors.
 ```
 
-### Text 6
+### Text 7
 
 Covers: `@stdlib/constants-float64-high-word-sign-mask`, `@stdlib/constants-float64-max-base2-exponent-subnormal`, `@stdlib/constants-float64-min-base2-exponent-subnormal`, `@stdlib/types`.
 
@@ -653,7 +754,7 @@ Covers: `@stdlib/constants-float64-high-word-sign-mask`, `@stdlib/constants-floa
 Copyright (c) 2016-2024 The Stdlib Authors.
 ```
 
-### Text 7
+### Text 8
 
 Covers: `@stdlib/math-base-special-exp`.
 
@@ -881,7 +982,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### Text 8
+### Text 9
 
 Covers: `@stdlib/math-base-special-expm1`, `@stdlib/math-base-special-log1p`.
 
@@ -1079,7 +1180,7 @@ software is freely granted, provided that this notice
 is preserved.
 ```
 
-### Text 9
+### Text 10
 
 Covers: `@stdlib/math-base-special-kernel-log1p`, `@stdlib/math-base-special-ln`, `@stdlib/math-base-special-log10`, `@stdlib/math-base-special-pow`.
 
@@ -1277,7 +1378,7 @@ software is freely granted, provided that this notice
 is preserved.
 ```
 
-### Text 10
+### Text 11
 
 Covers: `break_infinity.js`.
 
@@ -1305,7 +1406,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 11
+### Text 12
 
 Covers: `debug`.
 
@@ -1330,7 +1431,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 12
+### Text 13
 
 Covers: `es-errors`.
 
@@ -1358,7 +1459,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 13
+### Text 14
 
 Covers: `fflate`.
 
@@ -1386,7 +1487,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 14
+### Text 15
 
 Covers: `function-bind`.
 
@@ -1412,7 +1513,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Text 15
+### Text 16
 
 Covers: `hasown`.
 
@@ -1440,7 +1541,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 16
+### Text 17
 
 Covers: `is-core-module`.
 
@@ -1467,7 +1568,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 17
+### Text 18
 
 Covers: `jose`.
 
@@ -1495,7 +1596,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 18
+### Text 19
 
 Covers: `ms`.
 
@@ -1523,7 +1624,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 19
+### Text 20
 
 Covers: `pad-end`.
 
@@ -1551,7 +1652,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 20
+### Text 21
 
 Covers: `path-parse`.
 
@@ -1579,7 +1680,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 21
+### Text 22
 
 Covers: `resolve`.
 
@@ -1607,7 +1708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 22
+### Text 23
 
 Covers: `supports-preserve-symlinks-flag`.
 
@@ -1635,7 +1736,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 23
+### Text 24
 
 Covers: `swagger-ui-dist`.
 
@@ -1843,7 +1944,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 24
+### Text 25
 
 Covers: `swagger-ui-dist`.
 
@@ -1852,7 +1953,7 @@ swagger-ui
 Copyright 2020-2021 SmartBear Software Inc.
 ```
 
-### Text 25
+### Text 26
 
 Covers: `ts-fsrs`.
 
@@ -1880,7 +1981,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 26
+### Text 27
 
 Covers: `zod`.
 
