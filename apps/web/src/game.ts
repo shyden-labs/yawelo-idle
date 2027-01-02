@@ -17,6 +17,10 @@ import {
   type UiLocale,
 } from '@yawelo-idle/ui/start';
 import '@yawelo-idle/ui/theme.css';
+import {
+  pageToken,
+  startVisitCounter,
+} from '@yawelo-idle/platform/visit-counter';
 
 /**
  * The unfinished game at /play/game/ (#127), on DEV alone: the first-launch
@@ -28,6 +32,9 @@ const target = document.getElementById('app');
 if (target === null) {
   throw new Error('play/game/index.html has no #app element to mount into');
 }
+
+// Cloudflare's cookieless visit counter, while the visitor counts (#1567).
+startVisitCounter(document, localStorage, pageToken(document));
 
 /** The choice kept at an earlier launch; none when storage cannot say. */
 async function earlierChoice(

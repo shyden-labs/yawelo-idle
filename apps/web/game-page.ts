@@ -1,6 +1,6 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build, type Plugin } from 'vite';
-import { commitStamp } from './commit-stamp.ts';
+import { commitStamp, visitCounterStamp } from './commit-stamp.ts';
 
 /**
  * The game at /play/game/ (#127), which the Worker serves only where
@@ -11,7 +11,10 @@ import { commitStamp } from './commit-stamp.ts';
  * 20,946 bytes on PR #1336). Built apart, neither page fetches the other's
  * code. Its files go beside the coming-soon page's, which stay.
  */
-export const gamePage = (commit: string | undefined): Plugin => ({
+export const gamePage = (
+  commit: string | undefined,
+  visitToken?: string,
+): Plugin => ({
   name: 'yawelo-idle-game-page',
   apply: 'build',
   applyToEnvironment: (environment) => environment.name === 'client',
@@ -22,7 +25,7 @@ export const gamePage = (commit: string | undefined): Plugin => ({
       root,
       mode,
       logLevel: 'warn',
-      plugins: [svelte(), commitStamp(commit)],
+      plugins: [svelte(), commitStamp(commit), visitCounterStamp(visitToken)],
       build: {
         outDir: built.outDir,
         emptyOutDir: false,

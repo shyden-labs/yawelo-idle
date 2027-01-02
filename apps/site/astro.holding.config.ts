@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { SITE } from './src/i18n.ts';
-import { commitStamp } from './commit-stamp.ts';
+import { commitStamp, visitCounterStamp } from './commit-stamp.ts';
 
 /**
  * The production holding page (#621): four prerendered pages (home and 404,
@@ -21,7 +21,10 @@ export default defineConfig({
   outDir: './dist-holding',
   build: { format: 'preserve', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
+  integrations: [
+    commitStamp(process.env['YAWELO_IDLE_COMMIT']),
+    visitCounterStamp(process.env['YAWELO_VISIT_COUNTER_TOKEN']),
+  ],
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',

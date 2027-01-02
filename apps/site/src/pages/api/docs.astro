@@ -9,6 +9,7 @@
 import bundle from 'swagger-ui-dist/swagger-ui-bundle.js?url';
 import styles from 'swagger-ui-dist/swagger-ui.css?url';
 import specUrl from '../../../api/roadmap.openapi.json?url';
+import VisitCounter from '../../layouts/VisitCounter.astro';
 ---
 
 <!doctype html>
@@ -17,6 +18,7 @@ import specUrl from '../../../api/roadmap.openapi.json?url';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="yawelo-idle-commit" content="%YAWELO_IDLE_COMMIT%" />
+    <meta name="yawelo-visit-counter" content="%YAWELO_VISIT_COUNTER_TOKEN%" />
     <title>Yawelo Idle roadmap API</title>
     <link rel="stylesheet" href={styles} />
   </head>
@@ -33,5 +35,6 @@ import specUrl from '../../../api/roadmap.openapi.json?url';
         supportedSubmitMethods: ['get'],
       });
     </script>
+    <VisitCounter />
   </body>
 </html>

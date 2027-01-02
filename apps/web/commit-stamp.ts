@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite';
+import { stampVisitCounterToken } from '@yawelo-idle/platform/visit-counter';
 
 /**
  * Stamps the commit a build came from into index.html, so the dev deploy's
@@ -31,4 +32,13 @@ export function stampCommit(html: string, commit: string | undefined): string {
 export const commitStamp = (commit: string | undefined): Plugin => ({
   name: 'yawelo-idle-commit-stamp',
   transformIndexHtml: (html) => stampCommit(html, commit),
+});
+
+/**
+ * Stamps the build's Cloudflare Web Analytics site token into the page
+ * (#1567), which reads it to add the beacon itself; none leaves it dark.
+ */
+export const visitCounterStamp = (token: string | undefined): Plugin => ({
+  name: 'yawelo-idle-visit-counter-stamp',
+  transformIndexHtml: (html) => stampVisitCounterToken(html, token),
 });

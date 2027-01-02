@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type Response } from '@playwright/test';
 import { COPY } from '../../apps/site/src/copy';
 import { pagePath, type Locale } from '../../apps/site/src/i18n';
 import { press } from '../press';
@@ -13,6 +13,38 @@ import { contrast } from './contrast';
  * each size with the button on it, and that the link is a button: its own
  * background, its text read against it (Shyden, 2026-11-30, #1190).
  */
+
+/**
+ * The beacon's address in Cloudflare's manual snippet, which each page adds
+ * itself while the visitor counts (#1567), with the site token its build
+ * stamped in. CI builds with a placeholder token of the real shape.
+ */
+const VISIT_BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+const VISIT_TOKEN = process.env.YAWELO_VISIT_COUNTER_TOKEN ?? '';
+
+/**
+ * The page added Cloudflare's beacon itself, once, with its build's token;
+ * Cloudflare served it; and the page's policy refused nothing (#1567).
+ */
+async function expectCounted(
+  page: Page,
+  served: Promise<Response>,
+): Promise<void> {
+  const beacon = await served;
+  expect.soft(beacon.status(), `Cloudflare served ${VISIT_BEACON}`).toBe(200);
+  const own = page.locator(`script[src="${VISIT_BEACON}"]`);
+  await expect.soft(own).toHaveCount(1);
+  await expect
+    .soft(own)
+    .toHaveAttribute('data-cf-beacon', JSON.stringify({ token: VISIT_TOKEN }));
+  expect
+    .soft(
+      await page.evaluate(
+        () => (window as unknown as { __violations: string[] }).__violations,
+      ),
+    )
+    .toEqual([]);
+}
 
 /** Portrait phones, a tablet and desktops (#1190 AC2), each a step. */
 const SCREENS = [
@@ -51,6 +83,18 @@ function journey(mode: Mode, locale: Locale): void {
     baseURL,
   }) => {
     const copy = COPY[locale];
+    // No fallback: a run without the build's token fails here naming it.
+    expect(VISIT_TOKEN, 'YAWELO_VISIT_COUNTER_TOKEN for the build').toMatch(
+      /^[0-9a-f]{32}$/,
+    );
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.defineProperty(window, '__violations', { value: seen });
+      document.addEventListener('securitypolicyviolation', (event) => {
+        seen.push(`${event.violatedDirective} ${event.blockedURI}`);
+      });
+    });
+    const homeBeacon = page.waitForResponse(VISIT_BEACON, { timeout: 15_000 });
     await page.goto(pagePath(locale, 'home'));
     // The browser really is in the mode under test.
     expect(
@@ -62,6 +106,9 @@ function journey(mode: Mode, locale: Locale): void {
     const link = page.getByRole('link', { name: copy.roadmapLink });
     await expect(link).toBeVisible();
     await expect(link).toHaveText(copy.roadmapLink);
+    await test.step('the coming-soon page counts the visit', async () => {
+      await expectCounted(page, homeBeacon);
+    });
 
     const colours: Colours = await link.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -111,6 +158,9 @@ function journey(mode: Mode, locale: Locale): void {
     }
 
     await test.step('the roadmap button opens the roadmap', async () => {
+      const roadmapBeacon = page.waitForResponse(VISIT_BEACON, {
+        timeout: 15_000,
+      });
       await press(link, hasTouch);
       await expect(page).toHaveURL(
         new URL(pagePath(locale, 'roadmap'), baseURL).href,
@@ -121,6 +171,7 @@ function journey(mode: Mode, locale: Locale): void {
       });
       await expect(heading).toBeVisible();
       await expect(heading).toHaveText(copy.titles.roadmap);
+      await expectCounted(page, roadmapBeacon);
     });
   });
 }

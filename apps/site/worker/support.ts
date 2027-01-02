@@ -25,9 +25,13 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
  * Cloudflare Web Analytics' beacon, which Cloudflare injects on every page:
  * the site-wide exception to "no third-party requests" (website spec W17),
  * allowed as the game's policy allows it (apps/web/worker/policy.ts, #451).
- * The trailing `/` matches every versioned beacon URL (CSP3).
+ * The trailing `/` matches every versioned beacon URL (CSP3); the exact URL
+ * is the manual snippet's, which the page adds itself (#1567) and which
+ * reports to {@link BEACON_REPORTS}.
  */
-const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js/';
+const BEACON =
+  'https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/';
+const BEACON_REPORTS = 'https://cloudflareinsights.com';
 
 const SUPPORT_PATHS: ReadonlySet<string> = new Set(
   LOCALES.flatMap((locale) => [
@@ -43,13 +47,36 @@ export function isSupportPath(pathname: string): boolean {
   return SUPPORT_PATHS.has(pathname);
 }
 
-/** The support pages' security policy: the site, ShyDesk's host, Turnstile and the analytics beacon only. */
-export function supportPolicy(host: string): string {
+/** Which support page is served: the contact form or a ticket's page. */
+export type SupportView = 'contact' | 'ticket';
+
+/** The ticket pages, by their exact paths, in every language. */
+const TICKET_PATHS: ReadonlySet<string> = new Set(
+  LOCALES.map((locale) => pagePath(locale, 'supportTicket')),
+);
+
+/** The view a support path serves. */
+function supportView(pathname: string): SupportView {
+  return TICKET_PATHS.has(pathname) ? 'ticket' : 'contact';
+}
+
+/**
+ * The support pages' security policy: the site, ShyDesk's host and
+ * Turnstile; the contact page also admits the analytics beacon. A ticket
+ * page admits no analytics: its address holds the ticket's access token
+ * (`#t=`), and no third-party script runs on a page whose address holds a
+ * secret (W3C TAG, "Good Practices for Capability URLs"; #1567). That also
+ * refuses the beacon the edge injects.
+ */
+export function supportPolicy(host: string, view: SupportView): string {
+  const beacon = view === 'contact' ? ` ${BEACON}` : '';
+  const reports = view === 'contact' ? ` ${BEACON_REPORTS}` : '';
   return [
     "default-src 'none'",
-    `script-src 'self' ${host} ${TURNSTILE} ${BEACON}`,
-    // The beacon reports to this origin's own /cdn-cgi/rum.
-    `connect-src 'self' ${host}`,
+    `script-src 'self' ${host} ${TURNSTILE}${beacon}`,
+    // The edge's beacon reports to this origin's own /cdn-cgi/rum, the
+    // page's own to Cloudflare's.
+    `connect-src 'self' ${host}${reports}`,
     `frame-src ${TURNSTILE}`,
     "img-src 'self' blob:",
     'media-src blob:',
@@ -130,6 +157,7 @@ function isHttpsOrigin(host: string | undefined): host is string {
 export async function supportPage(
   page: Response,
   host: string | undefined,
+  view: SupportView,
 ): Promise<Response> {
   if (!page.ok) return page;
   if (!isHttpsOrigin(host))
@@ -141,7 +169,7 @@ export async function supportPage(
   const headers = new Headers(page.headers);
   headers.delete('ETag');
   headers.delete('Content-Length');
-  headers.set('Content-Security-Policy', supportPolicy(host));
+  headers.set('Content-Security-Policy', supportPolicy(host, view));
   headers.set('Vary', VARY);
   return new Response(html, { status: page.status, headers });
 }
@@ -161,6 +189,11 @@ export async function serveSupport(
   host: string | undefined,
 ): Promise<Response> {
   return (
-    ticketRedirect(request) ?? supportPage(await assets.fetch(request), host)
+    ticketRedirect(request) ??
+    supportPage(
+      await assets.fetch(request),
+      host,
+      supportView(new URL(request.url).pathname),
+    )
   );
 }

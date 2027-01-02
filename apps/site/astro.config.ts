@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import { SITE } from './src/i18n.ts';
-import { commitStamp } from './commit-stamp.ts';
+import { commitStamp, visitCounterStamp } from './commit-stamp.ts';
 import { holdingVideo } from './holding-video.ts';
 
 /**
@@ -26,6 +26,7 @@ export default defineConfig({
   integrations: [
     svelte(),
     commitStamp(process.env['YAWELO_IDLE_COMMIT']),
+    visitCounterStamp(process.env['YAWELO_VISIT_COUNTER_TOKEN']),
     holdingVideo(),
   ],
   i18n: {

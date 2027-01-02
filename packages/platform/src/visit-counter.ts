@@ -69,3 +69,49 @@ export function startVisitCounter(
   doc.body.append(script);
   return true;
 }
+
+/** The meta element each page carries its build's site token in. */
+export const VISIT_COUNTER_META = 'yawelo-visit-counter';
+
+/** What a build replaces with its site token. */
+export const VISIT_COUNTER_PLACEHOLDER = '%YAWELO_VISIT_COUNTER_TOKEN%';
+
+/** A Cloudflare Web Analytics site token: 32 hex digits. */
+const SITE_TOKEN = /^[0-9a-f]{32}$/;
+
+/**
+ * The site token this page's build stamped into it, or `''` when the build
+ * had none (or left the placeholder), so the page stays dark.
+ */
+export function pageToken(doc: Document): string {
+  const content =
+    doc
+      .querySelector<HTMLMetaElement>(`meta[name="${VISIT_COUNTER_META}"]`)
+      ?.getAttribute('content') ?? '';
+  return SITE_TOKEN.test(content) ? content : '';
+}
+
+/**
+ * Stamps a build's site token into a page in place of its one placeholder:
+ * nothing when the build has none, so no page adds a beacon while
+ * Cloudflare still injects its own (one snippet per page). Refuses a token
+ * of the wrong shape and a page without exactly one placeholder.
+ */
+export function stampVisitCounterToken(
+  html: string,
+  token: string | undefined,
+): string {
+  const value = token ?? '';
+  if (value !== '' && !SITE_TOKEN.test(value)) {
+    throw new Error(
+      `YAWELO_VISIT_COUNTER_TOKEN must be 32 hex digits, got ${JSON.stringify(value)}`,
+    );
+  }
+  const occurrences = html.split(VISIT_COUNTER_PLACEHOLDER).length - 1;
+  if (occurrences !== 1) {
+    throw new Error(
+      `a page must carry ${VISIT_COUNTER_PLACEHOLDER} exactly once, found ${String(occurrences)}`,
+    );
+  }
+  return html.replace(VISIT_COUNTER_PLACEHOLDER, value);
+}

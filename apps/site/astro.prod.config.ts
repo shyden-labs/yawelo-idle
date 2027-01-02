@@ -1,7 +1,7 @@
 import svelte from '@astrojs/svelte';
 import { defineConfig } from 'astro/config';
 import { SITE } from './src/i18n.ts';
-import { commitStamp } from './commit-stamp.ts';
+import { commitStamp, visitCounterStamp } from './commit-stamp.ts';
 
 /**
  * The production site (#425): the coming-soon pages and the live roadmap's two
@@ -24,7 +24,11 @@ export default defineConfig({
   outDir: './dist-prod',
   build: { format: 'preserve', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [svelte(), commitStamp(process.env['YAWELO_IDLE_COMMIT'])],
+  integrations: [
+    svelte(),
+    commitStamp(process.env['YAWELO_IDLE_COMMIT']),
+    visitCounterStamp(process.env['YAWELO_VISIT_COUNTER_TOKEN']),
+  ],
   i18n: {
     locales: ['en', 'id'],
     defaultLocale: 'en',

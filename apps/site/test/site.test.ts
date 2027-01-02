@@ -521,6 +521,18 @@ describe('through the dev site’s door, the site being built (#784, #1078)', ()
   });
 });
 
+/**
+ * A page counts visits as every site page does (#1567): the meta its build
+ * stamps with the site token (empty when the build has none) and the page's
+ * own loader, an external module from the site.
+ */
+function expectVisitCounter(html: string): void {
+  expect(html).toMatch(
+    /<meta name="yawelo-visit-counter" content="(?:[0-9a-f]{32})?">/,
+  );
+  expect(html).toMatch(/<script type="module" src="\/[^"]+"><\/script>/);
+}
+
 describe('the roadmap API docs (#588)', () => {
   const DOCS = '/api/docs';
   const SPEC = readFileSync(
@@ -558,6 +570,10 @@ describe('the roadmap API docs (#588)', () => {
 
   it('serves the page on dev through the door', async () => {
     expect(await docsPage(DEV)).toContain('Yawelo Idle roadmap API');
+  });
+
+  it('counts visits as every site page does (#1567)', async () => {
+    expectVisitCounter(await docsPage(PROD));
   });
 
   it('loads every file from the site’s own origin, never a CDN', async () => {
@@ -657,6 +673,10 @@ describe('the private API docs, dev only (#589)', () => {
     expect(await docsPage()).toContain('Yawelo Idle private operations API');
   });
 
+  it('counts visits as every site page does (#1567)', async () => {
+    expectVisitCounter(await docsPage());
+  });
+
   it('serves the hand-written spec on dev through the door', async () => {
     const response = await get(`${DEV}${SPEC_PATH}`);
     expect(response.status).toBe(200);
@@ -728,9 +748,15 @@ describe('the support pages (#860)', () => {
       const response = await front(pagePath(locale, page));
       expect(response.status).toBe(200);
       expect(response.headers.get('Content-Security-Policy')).toBe(
-        supportPolicy(SHYDESK_DEV),
+        supportPolicy(SHYDESK_DEV, view),
       );
       const html = await response.text();
+      // The ticket pages run no analytics: their address holds the
+      // ticket's token (#1567). The stamped meta stays on every page.
+      expect(html).toContain('<meta name="yawelo-visit-counter"');
+      expect(html.includes('VisitCounter.astro'), 'the visit counter').toBe(
+        view === 'contact',
+      );
       expect(html).not.toContain(' data-coming-soon>');
       expect(html).toContain(
         `<script src="${SHYDESK_DEV}/embed.js" defer></script>`,
