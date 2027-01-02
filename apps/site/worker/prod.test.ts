@@ -163,9 +163,13 @@ describe('the production site Worker’s pages (#425 AC2)', () => {
   });
 });
 
-/** The coming-soon page's policy (holding/public/_headers), plus the live map's reads. */
+/**
+ * The coming-soon page's policy (holding/public/_headers), plus the live
+ * map's reads; both admit the visit counter's beacon, which the page adds
+ * itself and which reports to cloudflareinsights.com (#1567).
+ */
 const ROADMAP_POLICY =
-  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 describe('the production roadmap pages’ headers (#425 AC7)', () => {
   it('sets a content security policy reading only its own origin', async () => {

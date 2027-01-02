@@ -308,6 +308,10 @@ jobs:
       - name: Web end-to-end (the built game in a local Worker, on every desktop browser)
         timeout-minutes: 9
         id: web
+        # A placeholder site token of the real shape: the pages add
+        # Cloudflare's real beacon with it, and it counts nothing (#1567).
+        env:
+          YAWELO_VISIT_COUNTER_TOKEN: 00000000000000000000000000001567
         run: npm run test:web
       # A failing picture leaves what the browser painted beside the one it
       # was compared with (#126).
@@ -325,6 +329,10 @@ jobs:
       # so 3 minutes is over 3 times the slowest (#476, #1502).
       - name: Production site in light and dark (the built site in a local Worker, on every desktop browser)
         timeout-minutes: 3
+        # A placeholder site token of the real shape: the pages add
+        # Cloudflare's real beacon with it, and it counts nothing (#1567).
+        env:
+          YAWELO_VISIT_COUNTER_TOKEN: 00000000000000000000000000001567
         run: npm run test:prod-site
       # #425 AC9: the dry-run builds dist-prod's Worker, binds Roadmap and
       # names no dev resource (scripts/prod-bundle-check.ts). 1.2 s on the

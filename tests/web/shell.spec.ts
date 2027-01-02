@@ -28,6 +28,13 @@ const NEIGHBOUR_SCRIPT = 'https://static.cloudflareinsights.com/planted.js';
  */
 const BEACON =
   'https://static.cloudflareinsights.com/beacon.min.js/v8b253dfea2ab4077af8c6f58422dfbfd1689876627854';
+/**
+ * The beacon's address in Cloudflare's manual snippet, which the page adds
+ * itself while the visitor counts (#1567), with the site token its build
+ * stamped in. CI builds with a placeholder token of the real shape.
+ */
+const VISIT_BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+const VISIT_TOKEN = process.env.YAWELO_VISIT_COUNTER_TOKEN ?? '';
 /** Every address the journey plants; each must be refused. */
 const PLANTED = [FOREIGN_IMAGE, FOREIGN_SCRIPT, NEIGHBOUR_SCRIPT] as const;
 /** The axe rule an image with no text alternative breaks. */
@@ -74,6 +81,11 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
     });
   });
 
+  // No fallback: a run without the build's token fails here naming it.
+  expect(VISIT_TOKEN, 'YAWELO_VISIT_COUNTER_TOKEN for the build').toMatch(
+    /^[0-9a-f]{32}$/,
+  );
+  const visitBeacon = page.waitForResponse(VISIT_BEACON, { timeout: 15_000 });
   const response = await page.goto('/play/');
   expect
     .soft(response?.headers()['content-security-policy'])
@@ -83,6 +95,16 @@ test("the shell: no console or page errors, no axe violations, its Content Secur
     name: 'Yawelo Idle',
   });
   await expect(heading).toBeVisible();
+
+  // The visit counter (#1567): the page adds Cloudflare's beacon itself,
+  // once, with its build's token, and Cloudflare serves it.
+  const counted = await visitBeacon;
+  expect.soft(counted.status(), `Cloudflare served ${VISIT_BEACON}`).toBe(200);
+  const own = page.locator(`script[src="${VISIT_BEACON}"]`);
+  await expect.soft(own).toHaveCount(1);
+  await expect
+    .soft(own)
+    .toHaveAttribute('data-cf-beacon', JSON.stringify({ token: VISIT_TOKEN }));
 
   // The look (#125): the game's own tokens, dark in either system scheme.
   const look = () =>

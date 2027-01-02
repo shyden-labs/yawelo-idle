@@ -3,8 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   BEACON_SRC,
   DONT_COUNT_KEY,
+  VISIT_COUNTER_META,
+  VISIT_COUNTER_PLACEHOLDER,
   countsVisits,
+  pageToken,
   setCountsVisits,
+  stampVisitCounterToken,
   startVisitCounter,
 } from '../src/visit-counter';
 
@@ -93,5 +97,71 @@ describe('the beacon is added only while visits are counted (#1567 AC2)', () => 
     startVisitCounter(document, localStorage, TOKEN);
     expect(startVisitCounter(document, localStorage, TOKEN)).toBe(false);
     expect(beacons(document)).toHaveLength(1);
+  });
+});
+
+/** A Cloudflare Web Analytics site token has the shape of 32 hex digits. */
+const SITE_TOKEN = '0123456789abcdef0123456789abcdef';
+
+function pageWithMeta(content: string): Document {
+  const doc = document.implementation.createHTMLDocument('page');
+  const meta = doc.createElement('meta');
+  meta.name = VISIT_COUNTER_META;
+  meta.content = content;
+  doc.head.append(meta);
+  return doc;
+}
+
+describe('a page reads the site token its build stamped into it (#1567 slice 2)', () => {
+  it('reads the stamped token', () => {
+    expect(pageToken(pageWithMeta(SITE_TOKEN))).toBe(SITE_TOKEN);
+  });
+
+  it('reads no token from a page without the meta', () => {
+    expect(pageToken(document.implementation.createHTMLDocument('page'))).toBe(
+      '',
+    );
+  });
+
+  it('reads no token from a page a build left unstamped', () => {
+    expect(pageToken(pageWithMeta(VISIT_COUNTER_PLACEHOLDER))).toBe('');
+  });
+
+  it('reads no token from a build given none', () => {
+    expect(pageToken(pageWithMeta(''))).toBe('');
+  });
+});
+
+describe('a build stamps its site token into each page (#1567 slice 2)', () => {
+  const page = `<meta name="${VISIT_COUNTER_META}" content="${VISIT_COUNTER_PLACEHOLDER}">`;
+
+  it('stamps the token in place of the placeholder', () => {
+    expect(stampVisitCounterToken(page, SITE_TOKEN)).toBe(
+      `<meta name="${VISIT_COUNTER_META}" content="${SITE_TOKEN}">`,
+    );
+  });
+
+  it.each([undefined, ''])(
+    'stamps an empty token when the build has none (%j), so the page stays dark',
+    (token) => {
+      expect(stampVisitCounterToken(page, token)).toBe(
+        `<meta name="${VISIT_COUNTER_META}" content="">`,
+      );
+    },
+  );
+
+  it('refuses a token that is not 32 hex digits', () => {
+    expect(() => stampVisitCounterToken(page, 'not-a-token')).toThrow(
+      /YAWELO_VISIT_COUNTER_TOKEN must be 32 hex digits/,
+    );
+  });
+
+  it.each([
+    ['no placeholder', '<p></p>'],
+    ['two placeholders', page + page],
+  ])('refuses a page carrying %s', (_, html) => {
+    expect(() => stampVisitCounterToken(html, SITE_TOKEN)).toThrow(
+      /exactly once/,
+    );
   });
 });

@@ -47,9 +47,10 @@ describe('supportPolicy (#860 AC6)', () => {
         "default-src 'none'",
         // Cloudflare Web Analytics' beacon, the site-wide exception (website
         // spec W17, as the game's policy allows it, #451); it reports to
-        // this origin's own /cdn-cgi/rum.
-        `script-src 'self' ${HOST} https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js/`,
-        `connect-src 'self' ${HOST}`,
+        // this origin's own /cdn-cgi/rum when the edge injects it, and to
+        // cloudflareinsights.com when the page adds it itself (#1567).
+        `script-src 'self' ${HOST} https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/`,
+        `connect-src 'self' ${HOST} https://cloudflareinsights.com`,
         'frame-src https://challenges.cloudflare.com',
         "img-src 'self' blob:",
         'media-src blob:',

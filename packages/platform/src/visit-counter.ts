@@ -69,3 +69,22 @@ export function startVisitCounter(
   doc.body.append(script);
   return true;
 }
+
+/** The meta element each page carries its build's site token in. */
+export const VISIT_COUNTER_META = 'yawelo-visit-counter';
+
+/** What a build replaces with its site token. */
+export const VISIT_COUNTER_PLACEHOLDER = '%YAWELO_VISIT_COUNTER_TOKEN%';
+
+/** Stub (#1567 slice 2, red first). */
+export function pageToken(_doc: Document): string {
+  throw new Error('not yet built');
+}
+
+/** Stub (#1567 slice 2, red first). */
+export function stampVisitCounterToken(
+  _html: string,
+  _token: string | undefined,
+): string {
+  throw new Error('not yet built');
+}
