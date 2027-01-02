@@ -31,7 +31,10 @@ const stderr: string[] = [];
 const requests: string[] = [];
 
 test.beforeAll(async () => {
-  shell = await electron.launch({ args: ['apps/desktop'] });
+  // The CI runner's X server (xvfb) has no GPU, so Chromium's GPU process
+  // fails to start and says so on stderr. There it is told there is none.
+  const noGpu = process.env['CI'] ? ['--disable-gpu'] : [];
+  shell = await electron.launch({ args: [...noGpu, 'apps/desktop'] });
   shell.on('console', (message) => {
     if (message.type() === 'warning' || message.type() === 'error')
       mainMessages.push(`${message.type()}: ${message.text()}`);
@@ -163,6 +166,7 @@ test('the game is served with the shell’s Content Security Policy, which refus
       } catch (error) {
         probe.dataset['result'] =
           error instanceof EvalError ? 'EvalError' : String(error);
+        probe.dataset['message'] = error instanceof Error ? error.message : '';
       }
     });
     document.body.append(probe);
@@ -170,7 +174,11 @@ test('the game is served with the shell’s Content Security Policy, which refus
   const probe = page.locator('#eval-probe');
   await probe.click();
   await expect(probe).toHaveAttribute('data-result', 'EvalError');
-  await provoked(/Refused to evaluate a string as JavaScript/);
+  // Chromium puts the refusal in the error the page catches, not the console.
+  await expect(probe).toHaveAttribute(
+    'data-message',
+    /Refused to evaluate a string as JavaScript/,
+  );
   await page.evaluate(() => {
     document.querySelector('#eval-probe')?.remove();
   });
@@ -222,7 +230,11 @@ test('the game cannot navigate its window off app://yawelo (AC3)', async () => {
     away.textContent = 'away';
     document.body.append(away);
   });
-  await page.locator('#away-link').click();
+  // The mouse itself: a locator's click then waits for the navigation to
+  // finish, and a refused one never does.
+  const link = await page.locator('#away-link').boundingBox();
+  if (link === null) throw new Error('the link is not on screen');
+  await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
   await expect
     .poll(() =>
       shell.evaluate(
