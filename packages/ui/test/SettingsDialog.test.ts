@@ -56,7 +56,9 @@ function view(
 const radio = (root: HTMLElement, value: string) =>
   root.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`);
 const reminder = (root: HTMLElement) =>
-  root.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  root.querySelector<HTMLInputElement>(
+    'input[type="checkbox"][aria-describedby="settings-break-help"]',
+  );
 
 /** The text of the element `id` names, or undefined. */
 const textOf = (root: HTMLElement, id: string | null) =>
@@ -306,5 +308,146 @@ describe('the Motion row in Settings (#144 AC2, AC4, AC5)', () => {
     expect(seen.at(-1)).toBe('reduce');
     expect(radio(root, 'reduce')?.checked).toBe(true);
     expect(radio(root, 'system')?.checked).toBe(false);
+  });
+});
+
+describe('the Text size row in Settings (#144 AC1, AC4, AC5)', () => {
+  /** The text size group: the fieldset whose radios are named `textSize`. */
+  const sizeGroup = (root: HTMLElement) =>
+    root.querySelector('input[name="textSize"]')?.closest('fieldset');
+  const size = (root: HTMLElement, value: number) =>
+    root.querySelector<HTMLInputElement>(
+      `input[name="textSize"][value="${String(value)}"]`,
+    );
+
+  it.each([
+    ['en', 'Text size', 'Makes every word in the game bigger or smaller.'],
+    [
+      'id',
+      'Ukuran teks',
+      'Memperbesar atau memperkecil semua tulisan dalam game.',
+    ],
+  ] as const)(
+    'labels the text size choice and describes it (%s, AC5)',
+    (locale, label, help) => {
+      const { root } = view(locale);
+      const group = sizeGroup(root);
+      expect(group?.querySelector('legend')?.textContent.trim()).toBe(label);
+      expect(
+        textOf(root, group?.getAttribute('aria-describedby') ?? null),
+      ).toBe(help);
+    },
+  );
+
+  it.each([
+    ['en', 100],
+    ['en', 125],
+    ['en', 150],
+    ['en', 175],
+    ['en', 200],
+    ['id', 100],
+    ['id', 200],
+  ] as const)(
+    'names the %s %i choice as its percentage (AC1, WCAG 1.4.4)',
+    (locale, value) => {
+      const { root } = view(locale);
+      expect(size(root, value)?.closest('label')?.textContent.trim()).toBe(
+        `${String(value)}%`,
+      );
+    },
+  );
+
+  it('offers the five sizes, in order', () => {
+    const { root } = view();
+    expect(
+      [
+        ...root.querySelectorAll<HTMLInputElement>('input[name="textSize"]'),
+      ].map((input) => input.value),
+    ).toEqual(['100', '125', '150', '175', '200']);
+  });
+
+  it('starts on 100%, the default (AC1)', () => {
+    const { root } = view();
+    expect(size(root, 100)?.checked).toBe(true);
+    expect(size(root, 150)?.checked).toBe(false);
+  });
+
+  it('starts on the size the store holds', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    await settings.setTextSize(175);
+    const { root } = view('en', settings);
+    expect(size(root, 175)?.checked).toBe(true);
+    expect(size(root, 100)?.checked).toBe(false);
+  });
+
+  it('applies a picked size at once, through the store (AC4)', () => {
+    const { root, settings } = view();
+    const seen: number[] = [];
+    settings.subscribeTextSize((next) => seen.push(next));
+    size(root, 150)?.click();
+    flushSync();
+    expect(seen.at(-1)).toBe(150);
+    expect(size(root, 150)?.checked).toBe(true);
+    expect(size(root, 100)?.checked).toBe(false);
+  });
+});
+
+describe('the Easier-to-read font row in Settings (#144 AC3, AC4, AC5)', () => {
+  const font = (root: HTMLElement) =>
+    root.querySelector<HTMLInputElement>(
+      'input[type="checkbox"][aria-describedby="settings-font-help"]',
+    );
+
+  it.each([
+    [
+      'en',
+      'Easier-to-read font',
+      'A clearer font with more space between letters, in every menu and card.',
+    ],
+    [
+      'id',
+      'Font yang lebih mudah dibaca',
+      'Font yang lebih jelas dengan jarak antarhuruf yang lebih lebar, di semua menu dan kartu.',
+    ],
+  ] as const)(
+    'labels the font switch and describes it (%s, AC5)',
+    (locale, label, help) => {
+      const { root } = view(locale);
+      const input = font(root);
+      expect(input?.closest('label')?.textContent.trim()).toBe(label);
+      expect(
+        textOf(root, input?.getAttribute('aria-describedby') ?? null),
+      ).toBe(help);
+    },
+  );
+
+  it('starts off, the default (AC3)', () => {
+    const { root } = view();
+    expect(font(root)?.checked).toBe(false);
+  });
+
+  it('starts on when the store holds it on', async () => {
+    const settings = createSettingsStore(memoryStorage());
+    await settings.setReadableFont(true);
+    const { root } = view('en', settings);
+    expect(font(root)?.checked).toBe(true);
+  });
+
+  it('switches the font on and off again through the store (AC4)', () => {
+    const { root, settings } = view();
+    const seen: boolean[] = [];
+    settings.subscribeReadableFont((on) => seen.push(on));
+    font(root)?.click();
+    flushSync();
+    const afterOn = { stored: seen.at(-1), shown: font(root)?.checked };
+    font(root)?.click();
+    flushSync();
+    expect({
+      afterOn,
+      afterOff: { stored: seen.at(-1), shown: font(root)?.checked },
+    }).toEqual({
+      afterOn: { stored: true, shown: true },
+      afterOff: { stored: false, shown: false },
+    });
   });
 });

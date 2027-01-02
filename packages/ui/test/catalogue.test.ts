@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { missingEvidence, reviewSchema } from '@yawelo-idle/content';
-import { en, id, slots, type UiKey } from '../src/i18n/catalogue';
+import {
+  en as firstPaintEn,
+  id as firstPaintId,
+  slots,
+  type UiKey,
+} from '../src/i18n/catalogue';
+import { settingsEn, settingsId } from '../src/i18n/settings-strings';
 import evidence from '../src/i18n/review.json' with { type: 'json' };
 import { batches, fromEvidence, review } from '../src/i18n/review';
 import { sameInBoth } from '../src/i18n/same-in-both';
@@ -9,7 +15,10 @@ import { sameInBoth } from '../src/i18n/same-in-both';
  * The UI catalogue is checked like content (#104; spec §5.5): a bad
  * machine-seeded label never ships. One test per key and check.
  */
+/** Every string: the first paint's and the Settings dialog's (#144). */
+const en: Record<UiKey, string> = { ...firstPaintEn, ...settingsEn };
 const keys = Object.keys(en) as UiKey[];
+const id: Record<UiKey, string> = { ...firstPaintId, ...settingsId };
 const sorted = (list: readonly string[]): string[] => [...list].sort();
 
 describe('the catalogues’ keys (AC3)', () => {

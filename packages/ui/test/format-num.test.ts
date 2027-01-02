@@ -1,6 +1,6 @@
 import { Num } from '@yawelo-idle/core';
 import { describe, expect, it } from 'vitest';
-import { formatNum, parseScientific } from '../src/format-num';
+import { formatNum, formatPercent, parseScientific } from '../src/format-num';
 import type { UiLocale } from '../src/i18n/catalogue';
 import { withinPrecision } from './num-precision';
 
@@ -209,5 +209,23 @@ describe('parseScientific', () => {
     ['en', '1e5.5'],
   ] as const)('in %s, refuses "%s"', (locale, text) => {
     expect(() => parseScientific(text, locale)).toThrow(RangeError);
+  });
+});
+
+/**
+ * A percentage in the player's language (#144 AC1, Text size), by the
+ * browser's CLDR percent pattern (ECMA-402 `style: 'percent'`), so no "%"
+ * is written by hand in a screen. Both languages put the sign after the
+ * digits with no space.
+ */
+describe('formatPercent', () => {
+  it.each([
+    ['en', 100, '100%'],
+    ['en', 125, '125%'],
+    ['en', 200, '200%'],
+    ['id', 100, '100%'],
+    ['id', 175, '175%'],
+  ] as const)('in %s, writes %i as "%s"', (locale, value, text) => {
+    expect(formatPercent(value, locale)).toBe(text);
   });
 });
