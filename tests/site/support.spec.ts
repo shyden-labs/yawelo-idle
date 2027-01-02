@@ -119,7 +119,7 @@ const contactPage = (locale: Locale, path: string) => {
     const response = await page.goto(`${DOOR}${path}`);
     expect(response?.status(), 'the support page').toBe(200);
     expect(response?.headers()['content-security-policy']).toBe(
-      supportPolicy(SHYDESK_DEV),
+      supportPolicy(SHYDESK_DEV, 'contact'),
     );
     await expect(page.locator('h1')).toHaveText(COPY[locale].titles.support);
     await expect(page.locator('[data-support-intro]')).toHaveText(
@@ -211,7 +211,7 @@ test.describe('a browser preferring English', () => {
     await expect(page).toHaveURL(`${DOOR}/support/ticket${TOKEN}`);
     await expect(page.locator('h1')).toHaveText(COPY.en.titles.supportTicket);
     expect(response?.headers()['content-security-policy']).toBe(
-      supportPolicy(SHYDESK_DEV),
+      supportPolicy(SHYDESK_DEV, 'ticket'),
     );
     await expect(page.locator('[data-support-intro]')).toHaveText(
       COPY.en.support.ticketIntro,
@@ -224,6 +224,10 @@ test.describe('a browser preferring English', () => {
     await expect(page).toHaveURL(`${DOOR}/id/support/ticket${TOKEN}`);
     await expect(page.locator('shydesk-support')).toHaveAttribute('lang', 'id');
     expect([...seen.origins].filter((o) => !ALLOWED.includes(o))).toEqual([]);
+    // No analytics on a page whose address holds the ticket's token (#1567).
+    expect(
+      [...seen.origins].filter((o) => o.includes('cloudflareinsights')),
+    ).toEqual([]);
     expect(seen.refusals).toEqual([]);
   });
 });

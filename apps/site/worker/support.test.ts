@@ -42,7 +42,7 @@ describe('isSupportPath (#860)', () => {
 
 describe('supportPolicy (#860 AC6)', () => {
   it('admits only the site, ShyDesk’s host, Turnstile’s frame and script, and the analytics beacon', () => {
-    expect(supportPolicy(HOST)).toBe(
+    expect(supportPolicy(HOST, 'contact')).toBe(
       [
         "default-src 'none'",
         // Cloudflare Web Analytics' beacon, the site-wide exception (website
@@ -56,6 +56,28 @@ describe('supportPolicy (#860 AC6)', () => {
         'media-src blob:',
         // No inline styles (#1075): ShyDesk's piece styles its shadow root
         // with adoptedStyleSheets since shyden-labs/shydesk#266.
+        "style-src 'self'",
+        "font-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+      ].join('; '),
+    );
+  });
+
+  it('admits no analytics on the ticket pages, whose address holds the ticket’s token', () => {
+    // The ticket's access token is in the page's address (`#t=`); no
+    // third-party script runs on a page whose address holds a secret (W3C
+    // TAG, "Good Practices for Capability URLs"). This refuses the beacon
+    // the edge injects too.
+    expect(supportPolicy(HOST, 'ticket')).toBe(
+      [
+        "default-src 'none'",
+        `script-src 'self' ${HOST} https://challenges.cloudflare.com`,
+        `connect-src 'self' ${HOST}`,
+        'frame-src https://challenges.cloudflare.com',
+        "img-src 'self' blob:",
+        'media-src blob:',
         "style-src 'self'",
         "font-src 'self'",
         "base-uri 'none'",
@@ -172,20 +194,27 @@ describe('supportPage (#860)', () => {
     });
 
   it('names ShyDesk’s host where the page loads its piece', async () => {
-    const html = await (await supportPage(built(), HOST)).text();
+    const html = await (await supportPage(built(), HOST, 'contact')).text();
     expect(html).toContain(`<script src="${HOST}/embed.js" defer></script>`);
     expect(html).not.toContain(SHYDESK_SENTINEL);
   });
 
   it('adds the support policy for that host', async () => {
-    const response = await supportPage(built(), HOST);
+    const response = await supportPage(built(), HOST, 'contact');
     expect(response.headers.get('Content-Security-Policy')).toBe(
-      supportPolicy(HOST),
+      supportPolicy(HOST, 'contact'),
+    );
+  });
+
+  it('adds the ticket policy to a ticket page', async () => {
+    const response = await supportPage(built(), HOST, 'ticket');
+    expect(response.headers.get('Content-Security-Policy')).toBe(
+      supportPolicy(HOST, 'ticket'),
     );
   });
 
   it('keeps the page’s status and type, and drops its ETag (the bytes changed)', async () => {
-    const response = await supportPage(built(), HOST);
+    const response = await supportPage(built(), HOST, 'contact');
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe(
       'text/html; charset=utf-8',
@@ -194,7 +223,7 @@ describe('supportPage (#860)', () => {
   });
 
   it('says it varies by language and fetch site, as the ticket address does', async () => {
-    const response = await supportPage(built(), HOST);
+    const response = await supportPage(built(), HOST, 'contact');
     expect(response.headers.get('Vary')).toBe(
       'Accept-Language, Sec-Fetch-Site',
     );
@@ -202,7 +231,7 @@ describe('supportPage (#860)', () => {
 
   it('passes a page that is not there through untouched', async () => {
     const missing = new Response('not found', { status: 404 });
-    const response = await supportPage(missing, HOST);
+    const response = await supportPage(missing, HOST, 'contact');
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('not found');
   });
@@ -216,7 +245,7 @@ describe('supportPage (#860)', () => {
   ])(
     'refuses to serve the page with ShyDesk’s host set to %j, naming the setting',
     async (host) => {
-      const response = await supportPage(built(), host);
+      const response = await supportPage(built(), host, 'contact');
       expect(response.status).toBe(503);
       expect(await response.text()).toBe(
         'SHYDESK_HOST is not an https origin: the support page cannot name ShyDesk’s host',
@@ -262,8 +291,35 @@ describe('serveSupport (#860)', () => {
     );
     expect(seen).toEqual(['/support']);
     expect(response.headers.get('Content-Security-Policy')).toBe(
-      supportPolicy(HOST),
+      supportPolicy(HOST, 'contact'),
     );
     expect(await response.text()).toContain(`${HOST}/embed.js`);
+  });
+
+  it.each(['/support/ticket', '/id/support/ticket'])(
+    'serves %s with the ticket policy',
+    async (path) => {
+      const seen: string[] = [];
+      const response = await serveSupport(
+        new Request(`https://dev.yaweloidle.com${path}`),
+        assets(seen),
+        HOST,
+      );
+      expect(seen).toEqual([path]);
+      expect(response.headers.get('Content-Security-Policy')).toBe(
+        supportPolicy(HOST, 'ticket'),
+      );
+    },
+  );
+
+  it('serves the Indonesian contact page with the contact policy', async () => {
+    const response = await serveSupport(
+      new Request('https://dev.yaweloidle.com/id/support'),
+      assets([]),
+      HOST,
+    );
+    expect(response.headers.get('Content-Security-Policy')).toBe(
+      supportPolicy(HOST, 'contact'),
+    );
   });
 });

@@ -48,7 +48,10 @@ export function isSupportPath(pathname: string): boolean {
 }
 
 /** The support pages' security policy: the site, ShyDesk's host, Turnstile and the analytics beacon only. */
-export function supportPolicy(host: string): string {
+/** Which support page is served: the contact form or a ticket's page. */
+export type SupportView = 'contact' | 'ticket';
+
+export function supportPolicy(host: string, _view: SupportView): string {
   return [
     "default-src 'none'",
     `script-src 'self' ${host} ${TURNSTILE} ${BEACON}`,
@@ -135,6 +138,7 @@ function isHttpsOrigin(host: string | undefined): host is string {
 export async function supportPage(
   page: Response,
   host: string | undefined,
+  _view: SupportView,
 ): Promise<Response> {
   if (!page.ok) return page;
   if (!isHttpsOrigin(host))
@@ -146,7 +150,7 @@ export async function supportPage(
   const headers = new Headers(page.headers);
   headers.delete('ETag');
   headers.delete('Content-Length');
-  headers.set('Content-Security-Policy', supportPolicy(host));
+  headers.set('Content-Security-Policy', supportPolicy(host, 'contact'));
   headers.set('Vary', VARY);
   return new Response(html, { status: page.status, headers });
 }
@@ -166,6 +170,7 @@ export async function serveSupport(
   host: string | undefined,
 ): Promise<Response> {
   return (
-    ticketRedirect(request) ?? supportPage(await assets.fetch(request), host)
+    ticketRedirect(request) ??
+    supportPage(await assets.fetch(request), host, 'contact')
   );
 }

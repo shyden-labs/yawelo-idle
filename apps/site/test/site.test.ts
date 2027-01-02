@@ -748,9 +748,15 @@ describe('the support pages (#860)', () => {
       const response = await front(pagePath(locale, page));
       expect(response.status).toBe(200);
       expect(response.headers.get('Content-Security-Policy')).toBe(
-        supportPolicy(SHYDESK_DEV),
+        supportPolicy(SHYDESK_DEV, view),
       );
       const html = await response.text();
+      // The ticket pages run no analytics: their address holds the
+      // ticket's token (#1567). The stamped meta stays on every page.
+      expect(html).toContain('<meta name="yawelo-visit-counter"');
+      expect(html.includes('VisitCounter.astro'), 'the visit counter').toBe(
+        view === 'contact',
+      );
       expect(html).not.toContain(' data-coming-soon>');
       expect(html).toContain(
         `<script src="${SHYDESK_DEV}/embed.js" defer></script>`,
