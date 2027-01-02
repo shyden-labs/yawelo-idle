@@ -63,30 +63,40 @@ app.on('window-all-closed', () => {
   app.quit();
 });
 
-await app.whenReady();
-protocol.handle(SCHEME, serve);
-// No permission is granted, asked or checked (item 5).
-session.defaultSession.setPermissionRequestHandler(
-  (_contents, _permission, callback) => {
-    callback(false);
-  },
-);
-session.defaultSession.setPermissionCheckHandler(() => false);
+/**
+ * Serves app:// and opens the one window, once Electron is ready. Started by
+ * an isReady check and the ready event (Electron's documented alternative to
+ * whenReady), not by a top-level await: that held Electron's start-up under
+ * Playwright's launcher, so the window never opened (CI run 53256299605).
+ */
+function openWindow(): void {
+  protocol.handle(SCHEME, serve);
+  // No permission is granted, asked or checked (item 5).
+  session.defaultSession.setPermissionRequestHandler(
+    (_contents, _permission, callback) => {
+      callback(false);
+    },
+  );
+  session.defaultSession.setPermissionCheckHandler(() => false);
 
-const window = new BrowserWindow({
-  width: 1280,
-  height: 800,
-  webPreferences: {
-    preload: PRELOAD,
-    contextIsolation: true,
-    sandbox: true,
-    nodeIntegration: false,
-    nodeIntegrationInWorker: false,
-    nodeIntegrationInSubFrames: false,
-    webSecurity: true,
-    allowRunningInsecureContent: false,
-    experimentalFeatures: false,
-    webviewTag: false,
-  },
-});
-await window.loadURL(START_URL);
+  const window = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      nodeIntegrationInWorker: false,
+      nodeIntegrationInSubFrames: false,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      experimentalFeatures: false,
+      webviewTag: false,
+    },
+  });
+  void window.loadURL(START_URL);
+}
+
+if (app.isReady()) openWindow();
+else app.once('ready', openWindow);

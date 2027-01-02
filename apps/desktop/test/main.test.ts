@@ -13,6 +13,7 @@ type Handler = (...args: never[]) => unknown;
 
 const electron = vi.hoisted(() => {
   const appListeners = new Map<string, Handler>();
+  const onceListeners = new Map<string, Handler>();
   const windows: { options: unknown; loadURL: ReturnType<typeof vi.fn> }[] = [];
   class FakeWindow {
     loadURL = vi.fn(() => Promise.resolve());
@@ -24,13 +25,17 @@ const electron = vi.hoisted(() => {
   }
   return {
     appListeners,
+    onceListeners,
     windows,
     module: {
       app: {
         on: vi.fn((name: string, handler: Handler) => {
           appListeners.set(name, handler);
         }),
-        whenReady: vi.fn(() => Promise.resolve()),
+        once: vi.fn((name: string, handler: Handler) => {
+          onceListeners.set(name, handler);
+        }),
+        isReady: vi.fn(() => false),
         quit: vi.fn(),
       },
       BrowserWindow: FakeWindow,
@@ -56,18 +61,23 @@ const GAME_ROOT = join(
 
 type Mock = ReturnType<typeof vi.fn>;
 
+/** How many times main.ts served app:// or opened a window before ready. */
+let beforeReady = -1;
+
 /**
- * What main.ts asked of Electron as it loaded. Kept here because Vitest clears
+ * What main.ts asked of Electron as it loaded, and once Electron was ready. Kept here because Vitest clears
  * every mock's calls before each test (its default, clearMocks: true).
  */
 const atLoad = new Map<Mock, { calls: unknown[][]; order: number[] }>();
 
 beforeAll(async () => {
   await import('../src/main.ts');
+  beforeReady = protocol.handle.mock.calls.length + electron.windows.length;
+  electron.onceListeners.get('ready')?.();
   for (const mock of [
     protocol.registerSchemesAsPrivileged,
     protocol.handle,
-    app.whenReady,
+    app.once,
     session.defaultSession.setPermissionRequestHandler,
     session.defaultSession.setPermissionCheckHandler,
     ...electron.windows.map((window) => window.loadURL),
@@ -134,8 +144,13 @@ describe('the shell registers app:// before the app is ready (#256 AC1)', () => 
 
   it('before it waits for ready', () => {
     const [registered] = loaded(protocol.registerSchemesAsPrivileged).order;
-    const [waited] = loaded(app.whenReady).order;
+    const [waited] = loaded(app.once).order;
+    expect(loaded(app.once).calls).toEqual([['ready', expect.any(Function)]]);
     expect(registered).toBeLessThan(waited ?? 0);
+  });
+
+  it('and serves nothing and opens no window until then', () => {
+    expect(beforeReady).toBe(0);
   });
 
   it('and serves it once ready', () => {
@@ -271,5 +286,16 @@ describe('closing the last window quits (#256)', () => {
   it('quits when every window is closed', () => {
     electron.appListeners.get('window-all-closed')?.();
     expect(app.quit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a shell started after Electron is ready (#256 AC1)', () => {
+  it('opens the window at once when Electron is already ready', async () => {
+    const opened = electron.windows.length;
+    app.isReady.mockReturnValueOnce(true);
+    vi.resetModules();
+    await import('../src/main.ts');
+    expect(electron.windows).toHaveLength(opened + 1);
+    expect(electron.windows.at(-1)?.loadURL.mock.calls).toEqual([[START_URL]]);
   });
 });
