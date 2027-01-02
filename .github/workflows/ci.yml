@@ -431,11 +431,14 @@ jobs:
         with:
           path: ~/.cache/electron
           key: ${{ steps.electron.outputs.key }}
+      # A desktop session bus, as a player's Linux desktop has: without one
+      # Chromium writes "Failed to connect to the bus" to stderr (desktop CI
+      # run 53261569344, AC5), which the suite counts as a fault.
       - name: Run the desktop suite (the built game in the built shell)
         timeout-minutes: 10
-        run: npm run test:desktop
+        run: dbus-run-session -- npm run test:desktop
       # Playwright holds Electron's ready event back, so only a plain launch
       # shows the scheme is registered before it under ESM (#256).
       - name: Start the built shell as a player does (no Playwright)
         timeout-minutes: 2
-        run: xvfb-run -a node scripts/desktop-plain-launch.ts
+        run: dbus-run-session -- xvfb-run -a node scripts/desktop-plain-launch.ts

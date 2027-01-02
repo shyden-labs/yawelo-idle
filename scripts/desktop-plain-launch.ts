@@ -10,7 +10,7 @@
  * nothing to stderr but Chromium's own DevTools line. Fails naming what it
  * saw otherwise, or at the stated ceiling.
  *
- * Usage (on Linux CI, under a display): xvfb-run -a node scripts/desktop-plain-launch.ts
+ * Usage (on Linux CI, under a display and a session bus): dbus-run-session -- xvfb-run -a node scripts/desktop-plain-launch.ts
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
