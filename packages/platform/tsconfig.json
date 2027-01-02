@@ -8,6 +8,8 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "lib": ["ES2023", "DOM"],
     "types": [],
     "strict": true,

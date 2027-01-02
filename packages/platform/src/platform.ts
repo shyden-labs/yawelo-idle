@@ -1,4 +1,4 @@
-import type { PlatformAudio } from './audio';
+import type { PlatformAudio } from './audio.ts';
 
 /**
  * The one contract every shell implements (spec §6.4, #124): the browser

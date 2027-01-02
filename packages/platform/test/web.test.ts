@@ -2,11 +2,11 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { describePlatformContract } from '../contract/index';
 import { audioUrl, createWebPlatform, webPlatform } from '../src/web';
-import { standIn } from './web-host';
+import { standIn } from '../contract/web-host';
 
 /**
  * The web implementation (#124 AC1, AC2, AC4), over a stood-in browser
- * (test/web-host.ts).
+ * (contract/web-host.ts).
  */
 
 describePlatformContract('the web platform', () => {

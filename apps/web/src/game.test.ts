@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import type { PlatformStorage } from '@yawelo-idle/platform';
+import type {
+  DesktopBridge,
+  DesktopRequest,
+  PlatformStorage,
+} from '@yawelo-idle/platform';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // #1499: the page's modules, loaded once while the file is collected, where
 // no 1 s test limit runs. Without them the first test paid their cold load
@@ -346,4 +350,64 @@ describe('the play screen on the game page (#130 slice d)', () => {
       }).toEqual({ phrase: true, lang, startScreen: null });
     },
   );
+});
+
+describe('the game page inside the desktop shell (#257 AC1)', () => {
+  /** What the shell's main process holds, and every request it was sent. */
+  const shell = { held: new Map<string, Uint8Array>(), sent: [] as unknown[] };
+
+  /** A stand-in for the preload's `window.yaweloDesktop`. */
+  const bridge: DesktopBridge = {
+    shell: 'electron',
+    invoke: ((request: DesktopRequest) => {
+      shell.sent.push(request);
+      switch (request.channel) {
+        case 'storage.get':
+          return Promise.resolve(shell.held.get(request.key));
+        case 'storage.set':
+          shell.held.set(request.key, request.bytes);
+          return Promise.resolve(undefined);
+        case 'storage.delete':
+          shell.held.delete(request.key);
+          return Promise.resolve(undefined);
+        case 'storage.keys':
+          return Promise.resolve([...shell.held.keys()].sort());
+        default:
+          return Promise.resolve({ done: true });
+      }
+    }) as DesktopBridge['invoke'],
+    onEvent: () => () => {},
+  };
+
+  beforeEach(() => {
+    shell.held.clear();
+    shell.sent.length = 0;
+    Object.defineProperty(window, 'yaweloDesktop', {
+      value: bridge,
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'yaweloDesktop');
+  });
+
+  it('keeps the player’s choice in the shell, not the browser, and opens a later launch with it', async () => {
+    page('en-GB');
+    await load();
+    expect(shell.sent).toContainEqual({
+      channel: 'storage.get',
+      key: 'start-choice',
+    });
+    choose('course', 'id-en');
+    start();
+    await vi.waitFor(() => {
+      expect(shell.held.get('start-choice')).toBeDefined();
+    }, 500);
+    expect(browser.held.size).toBe(0);
+
+    page('en-GB');
+    await load();
+    expect(document.documentElement.lang).toBe('id');
+  });
 });

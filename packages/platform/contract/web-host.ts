@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
-import type { LifecycleDriver } from '../contract/index';
-import type { WebHost } from '../src/web';
-import { audioStandIn, type AudioStandIn } from './audio-host';
+import type { LifecycleDriver } from './index.ts';
+import type { WebHost } from '../src/web.ts';
+import { audioStandIn, type AudioStandIn } from './audio-host.ts';
 
 /**
  * A browser stood in for the unit tests (#124): fake-indexeddb for

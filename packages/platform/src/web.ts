@@ -1,11 +1,11 @@
 import manifest from '@yawelo-idle/content/audio/manifest.json' with { type: 'json' };
-import { createWebAudio, type AudioHost } from './audio';
+import { createWebAudio, type AudioHost } from './audio.ts';
 import type {
   Outcome,
   Platform,
   PlatformLifecycle,
   PlatformStorage,
-} from './platform';
+} from './platform.ts';
 
 /**
  * What the web platform reads from the browser, passed in so the unit tests
