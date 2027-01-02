@@ -149,6 +149,23 @@ describe('what counts as a failed download (#1250)', () => {
         true,
       ],
     ),
+    // #1576: packages.microsoft.com answered the signing key with 1,484 bytes
+    // that were not a key (browsers run 53250209276), so the Edge install
+    // stopped; the same URL served the key from elsewhere minutes later.
+    [
+      'a signing key that came back as something else',
+      {
+        status: 1,
+        output:
+          '+ gpg --dearmor\ngpg: no valid OpenPGP data found.\nFailed to install browsers\nError: Failed to install msedge',
+      },
+      true,
+    ],
+    [
+      'a signing key that came back as something else, then a stall',
+      { status: 124, output: 'gpg: no valid OpenPGP data found.\n' },
+      true,
+    ],
     [
       'a file that is not there (404)',
       {

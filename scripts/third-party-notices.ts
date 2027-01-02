@@ -18,6 +18,8 @@ export interface LockPackage {
   dev?: boolean;
   /** A workspace symlink: our own code, not a third-party package. */
   link?: boolean;
+  /** Where npm fetched the package from: its published source. */
+  resolved?: string;
 }
 
 export interface Lockfile {
@@ -30,7 +32,23 @@ export interface Bundled {
   license: string;
   /** The package's lockfile key, which is also its path from the repo root. */
   path: string;
+  /** Where to get its source, when its licence asks for that. */
+  source?: string;
 }
+
+/** One package in the notices' list, with its source link when it has one. */
+export function packageLine(pkg: Bundled): string {
+  const line = `- \`${pkg.name}\` ${pkg.version} (${pkg.license})`;
+  return pkg.source === undefined ? line : `${line}; source: ${pkg.source}`;
+}
+
+/**
+ * Licences whose terms ask that recipients be told how to get the source
+ * (MPL-2.0 s3.2a, LGPL-2.1 s6, LGPL-3.0 s4d), and LGPL-3.0, whose s4b also
+ * asks for the GNU GPL text, which no shipped package brings.
+ */
+const NEEDS_SOURCE = /(^|[\s(])(MPL|LGPL)-/;
+const NEEDS_GPL_TEXT = /(^|[\s(])LGPL-3/;
 
 const FILE_PATTERNS = {
   licence: /^licen[cs]e(\.(md|txt))?$/i,
@@ -67,14 +85,28 @@ export function shippedPackages(lock: Lockfile): Bundled[] {
   for (const [path, entry] of Object.entries(lock.packages)) {
     if (!path.includes(NODE_MODULES)) continue;
     if (entry.dev === true || entry.link === true) continue;
-    if (entry.version === undefined || entry.license === undefined)
-      throw new Error(`${path} has no version or licence in package-lock.json`);
-    shipped.push({
+    if (entry.version === undefined)
+      throw new Error(`${path} has no version in package-lock.json`);
+    // An undeclared licence may ship (#1571): the licence check names it.
+    const license = entry.license ?? 'no licence declared';
+    const pkg: Bundled = {
       name: path.slice(path.lastIndexOf(NODE_MODULES) + NODE_MODULES.length),
       version: entry.version,
-      license: entry.license,
+      license,
       path,
-    });
+    };
+    if (NEEDS_GPL_TEXT.test(license))
+      throw new Error(
+        `${path} ships under ${license}, whose terms (s4b) need the GNU GPL text in THIRD-PARTY-NOTICES.md: supply it by hand`,
+      );
+    if (NEEDS_SOURCE.test(license)) {
+      if (entry.resolved === undefined)
+        throw new Error(
+          `${path} ships under ${license}, whose terms need a source link: it has no resolved URL in package-lock.json`,
+        );
+      pkg.source = entry.resolved;
+    }
+    shipped.push(pkg);
   }
   return shipped.sort(
     (a, b) =>
@@ -135,7 +167,7 @@ export function renderNotices(lock: Lockfile, root: string): string {
     '',
     '## Packages',
     '',
-    ...packages.map((p) => `- \`${p.name}\` ${p.version} (${p.license})`),
+    ...packages.map(packageLine),
     '',
     '## Licence and notice texts',
   ];
