@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { markText } from '../src/text-mark';
 import { createSettingsStore } from '../src/settings-store';
 import type { PlatformStorage } from '@yawelo-idle/platform';
@@ -55,5 +55,19 @@ describe('the text marks on <html> (#144 AC1, AC3)', () => {
       textSize: root.dataset.textSize,
       font: root.dataset.font,
     }).toEqual({ textSize: '100', font: 'usual' });
+  });
+
+  // The Easier-to-read font's @font-face is kept out of the first paint
+  // (the 20,800 B budget, #123 AC4): it loads only once the font is on.
+  it('loads the font only when the player turns it on, and only once', async () => {
+    const settings = createSettingsStore(nowhere);
+    const root = { dataset: {} as DOMStringMap };
+    const loadFont = vi.fn();
+    markText(settings, root, loadFont);
+    expect(loadFont).not.toHaveBeenCalled();
+    await settings.setReadableFont(true);
+    await settings.setReadableFont(false);
+    await settings.setReadableFont(true);
+    expect(loadFont).toHaveBeenCalledOnce();
   });
 });

@@ -5,7 +5,7 @@ import { shippedPackages, type Lockfile } from './third-party-notices.ts';
  * Judges every package in package-lock.json against the licence rule (#464,
  * Shyden 2026-10-07): what ships to players must be permissive; build and
  * test tools may also be weak copyleft or ask only for credit, since their
- * code is only run, never handed on. GPL, AGPL, SSPL, a missing or an unreadable licence is red.
+ * code is only run, never handed on. A font may ship under its font licence. GPL, AGPL, SSPL, a missing or an unreadable licence is red.
  * The tier comes from npm: a package it does not mark `dev` ships.
  */
 
@@ -40,12 +40,21 @@ export const WEAK_COPYLEFT = [
  */
 export const ATTRIBUTION = ['CC-BY-4.0'] as const;
 
+/**
+ * Font licences, which anything may carry, shipped fonts included: a
+ * licence is refused only when it is known to clash with ours (Shyden,
+ * 2026-11-09 and 2026-12-07), and the SIL Open Font License lets a font be
+ * bundled with any software, its licence going with it in
+ * THIRD-PARTY-NOTICES.md (#144's Easier-to-read font).
+ */
+export const FONT = ['OFL-1.1'] as const;
+
 /** Whether a package ships to players or only builds and tests the game. */
 export type Tier = 'shipped' | 'build';
 
 const ALLOWED: Readonly<Record<Tier, ReadonlySet<string>>> = {
-  shipped: new Set(PERMISSIVE),
-  build: new Set([...PERMISSIVE, ...WEAK_COPYLEFT, ...ATTRIBUTION]),
+  shipped: new Set([...PERMISSIVE, ...FONT]),
+  build: new Set([...PERMISSIVE, ...WEAK_COPYLEFT, ...ATTRIBUTION, ...FONT]),
 };
 
 const IDENTIFIER = /^[A-Za-z0-9.+-]+$/;

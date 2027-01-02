@@ -73,6 +73,24 @@
   }
 }
 
+/* The player's Text size (#144 AC1, set on <html> by text-mark.ts): every
+ * size is in rem, so the root font size scales every word (WCAG 2.2 SC 1.4.4). */
+:root[data-text-size='125'] {
+  font-size: 125%;
+}
+
+:root[data-text-size='150'] {
+  font-size: 150%;
+}
+
+:root[data-text-size='175'] {
+  font-size: 175%;
+}
+
+:root[data-text-size='200'] {
+  font-size: 200%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -81,6 +99,15 @@ body {
   font-size: var(--text-body);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* The Easier-to-read font (#144 AC3), bundled and served by this site (its
+ * Latin face, loaded by text-mark.ts only once the font is on): a clear sans-serif with a little more
+ * space between letters and words, as Shyden chose (2027-01-02). */
+:root[data-font='readable'] body {
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
 }
 
 main {
