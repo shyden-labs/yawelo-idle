@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
+  packageLine,
   pickFile,
   shippedPackages,
   type Lockfile,
@@ -143,13 +144,116 @@ describe('shippedPackages', () => {
     ]);
   });
 
-  it('refuses a shipped package with no licence in the lockfile', () => {
-    expect(() =>
+  it('keeps a shipped package with no licence, as undeclared (#1571)', () => {
+    expect(
       shippedPackages({
         packages: { 'node_modules/bare': { version: '1.0.0' } },
       }),
+    ).toEqual([
+      {
+        name: 'bare',
+        version: '1.0.0',
+        license: 'no licence declared',
+        path: 'node_modules/bare',
+      },
+    ]);
+  });
+
+  it('refuses a shipped package with no version in the lockfile', () => {
+    expect(() =>
+      shippedPackages({
+        packages: { 'node_modules/bare': { license: 'MIT' } },
+      }),
+    ).toThrow('node_modules/bare has no version in package-lock.json');
+  });
+
+  // MPL-2.0 s3.2(a), LGPL-2.1 s6 and LGPL-3.0 s4(d): recipients are told
+  // how to get the library's source. npm's tarball is that source.
+  it.each(['MPL-2.0', 'LGPL-2.1-only', '(MIT AND LGPL-2.1-or-later)'])(
+    'keeps the source link of a shipped %s package',
+    (license) => {
+      expect(
+        shippedPackages({
+          packages: {
+            'node_modules/weak': {
+              version: '1.0.0',
+              license,
+              resolved: 'https://registry.npmjs.org/weak/-/weak-1.0.0.tgz',
+            },
+          },
+        })[0]?.source,
+      ).toBe('https://registry.npmjs.org/weak/-/weak-1.0.0.tgz');
+    },
+  );
+
+  it('leaves out the source link of a permissive package', () => {
+    expect(
+      shippedPackages({
+        packages: {
+          'node_modules/fine': {
+            version: '1.0.0',
+            license: 'MIT',
+            resolved: 'https://registry.npmjs.org/fine/-/fine-1.0.0.tgz',
+          },
+        },
+      })[0]?.source,
+    ).toBeUndefined();
+  });
+
+  it('refuses a shipped MPL package with no source link', () => {
+    expect(() =>
+      shippedPackages({
+        packages: {
+          'node_modules/weak': { version: '1.0.0', license: 'MPL-2.0' },
+        },
+      }),
     ).toThrow(
-      'node_modules/bare has no version or licence in package-lock.json',
+      'node_modules/weak ships under MPL-2.0, whose terms need a source link: it has no resolved URL in package-lock.json',
+    );
+  });
+
+  // LGPL-3.0 s4(b): the GNU GPL text goes with the work, and no shipped
+  // package brings it yet, so the notices cannot meet the terms unaided.
+  it('refuses a shipped LGPL-3.0 package until the GNU GPL text is supplied', () => {
+    expect(() =>
+      shippedPackages({
+        packages: {
+          'node_modules/weak': {
+            version: '1.0.0',
+            license: 'LGPL-3.0-or-later',
+            resolved: 'https://registry.npmjs.org/weak/-/weak-1.0.0.tgz',
+          },
+        },
+      }),
+    ).toThrow(
+      'node_modules/weak ships under LGPL-3.0-or-later, whose terms (s4b) need the GNU GPL text in THIRD-PARTY-NOTICES.md: supply it by hand',
+    );
+  });
+});
+
+describe('packageLine', () => {
+  it('names a package, its version and licence', () => {
+    expect(
+      packageLine({
+        name: 'fine',
+        version: '1.0.0',
+        license: 'MIT',
+        path: 'node_modules/fine',
+      }),
+    ).toBe('- `fine` 1.0.0 (MIT)');
+  });
+
+  it('adds the source link where the licence asks for one', () => {
+    expect(
+      packageLine({
+        name: 'weak',
+        version: '1.0.0',
+        license: 'MPL-2.0',
+        path: 'node_modules/weak',
+        source: 'https://registry.npmjs.org/weak/-/weak-1.0.0.tgz',
+      }),
+    ).toBe(
+      '- `weak` 1.0.0 (MPL-2.0); source: https://registry.npmjs.org/weak/-/weak-1.0.0.tgz',
     );
   });
 });
