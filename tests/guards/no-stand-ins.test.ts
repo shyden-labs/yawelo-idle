@@ -9,9 +9,13 @@ import { committableFiles } from '../unit/tracked-files';
  * #813. Unit tests keep their mocks and are not judged here.
  */
 
-/** Where the non-unit suites live: integration, Playwright (game and site, #827), Worker harnesses. */
+/**
+ * Where the non-unit suites live: integration, Playwright (game and site,
+ * #827), Worker harnesses. apps/desktop/test is the desktop shell's unit
+ * suite (vitest.config.ts runs it there, #256), so it keeps its mocks.
+ */
 const NON_UNIT =
-  /^(tests\/(integration|web|engines|site)\/|apps\/[^/]+\/test\/)/;
+  /^(tests\/(integration|web|engines|site)\/|apps\/(?!desktop\/)[^/]+\/test\/)/;
 
 /**
  * The stand-ins Shyden ruled may stay (#813, 2026-11-01): the roadmap's fake

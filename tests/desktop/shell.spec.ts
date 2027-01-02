@@ -66,7 +66,22 @@ async function game(): Promise<Page> {
   await expect
     .poll(() => gameWindow.evaluate(() => location.href))
     .toBe(START_URL);
-  await expect(gameWindow.locator('fieldset legend').first()).toBeVisible();
+  // Read from the page too: a locator waits for that refused navigation to
+  // finish, which it never does (CI run 53257221129, the second call in the
+  // navigation test). Visible here is what toBeVisible checks: rendered, not
+  // hidden by CSS, and showing text.
+  await expect
+    .poll(() =>
+      gameWindow.evaluate(() => {
+        const legend = document.querySelector('fieldset legend');
+        return (
+          legend !== null &&
+          legend.checkVisibility({ visibilityProperty: true }) &&
+          legend.textContent.trim() !== ''
+        );
+      }),
+    )
+    .toBe(true);
   return gameWindow;
 }
 
@@ -174,10 +189,13 @@ test('the game is served with the shell’s Content Security Policy, which refus
   const probe = page.locator('#eval-probe');
   await probe.click();
   await expect(probe).toHaveAttribute('data-result', 'EvalError');
-  // Chromium puts the refusal in the error the page catches, not the console.
+  // Chromium puts the refusal in the error the page catches, not the console:
+  // "Evaluating a string as JavaScript violates the following Content Security
+  // Policy directive because 'unsafe-eval' is not an allowed source of script"
+  // (Electron 45, CI run 53257221129).
   await expect(probe).toHaveAttribute(
     'data-message',
-    /Refused to evaluate a string as JavaScript/,
+    /violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script/,
   );
   await page.evaluate(() => {
     document.querySelector('#eval-probe')?.remove();
