@@ -423,7 +423,7 @@ describe('the text marks (#144 AC1, AC3)', () => {
     document.body.append(target);
     mounted = mount(Game, {
       target,
-      props: { locale: 'en', settings, onstart: vi.fn() },
+      props: { locale: 'en', settings, onstart: vi.fn(), play: playDeps() },
     });
     flushSync();
     const root = document.documentElement.dataset;
@@ -443,7 +443,7 @@ describe('the text marks (#144 AC1, AC3)', () => {
     document.body.append(target);
     const game = mount(Game, {
       target,
-      props: { locale: 'en', settings, onstart: vi.fn() },
+      props: { locale: 'en', settings, onstart: vi.fn(), play: playDeps() },
     });
     flushSync();
     await unmount(game);
