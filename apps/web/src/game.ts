@@ -1,6 +1,11 @@
 import { mount } from 'svelte';
 import { wallMs } from '@yawelo-idle/core';
-import { webPlatform, type PlatformStorage } from '@yawelo-idle/platform';
+import {
+  webPlatform,
+  type DesktopBridge,
+  type Platform,
+  type PlatformStorage,
+} from '@yawelo-idle/platform';
 import { intervalEvery } from '@yawelo-idle/ui/game-store';
 import {
   createSettingsStore,
@@ -35,7 +40,28 @@ async function earlierChoice(
   }
 }
 
-const { storage, lifecycle, audio } = webPlatform();
+declare global {
+  interface Window {
+    /** The desktop shell's bridge, set by its preload alone (#257). */
+    readonly yaweloDesktop?: DesktopBridge;
+  }
+}
+
+/**
+ * The platform the game runs on: the desktop shell's, over the bridge its
+ * preload gave, or else the browser's. The shell's renderer is fetched only
+ * inside the shell, so the browser's first paint pays nothing for it.
+ */
+async function choosePlatform(): Promise<Platform> {
+  const base = webPlatform();
+  const bridge = window.yaweloDesktop;
+  if (bridge === undefined) return base;
+  const { createElectronPlatform } =
+    await import('@yawelo-idle/platform/electron');
+  return createElectronPlatform(bridge, base);
+}
+
+const { storage, lifecycle, audio } = await choosePlatform();
 
 /**
  * Each course's pack, fetched only when the player starts it, so neither
