@@ -19,7 +19,7 @@ export const PAIRING_TTL_MS = 10 * 60 * 1000;
 export const PAIRING_MAX_BYTES = 64;
 
 /** A pairing request's body: nothing, strictly, so `K` cannot be sent. */
-export const pairingBody = z.strictObject({});
+const pairingBody = z.strictObject({});
 
 /** The row one QR pairing adds. */
 export interface NewPairing {
@@ -77,7 +77,7 @@ export async function createPairing(
 export const CLAIM_MAX_BYTES = 128;
 
 /** A claim's body: the pairing token from the QR code, and nothing else. */
-export const claimBody = z.strictObject({
+const claimBody = z.strictObject({
   pairingToken: z.string().regex(/^[\w-]{43}$/),
 });
 

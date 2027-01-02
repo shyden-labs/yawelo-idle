@@ -8,7 +8,7 @@
  */
 
 /** Every answer the form can get. */
-export type Outcome =
+type Outcome =
   | 'sent'
   | 'rejected'
   | 'not-found'
@@ -50,7 +50,7 @@ export interface ReportDeps {
 }
 
 export const MAX_BODY_BYTES = 65_536;
-export const MAX_FIELD_UNITS = 1000;
+const MAX_FIELD_UNITS = 1000;
 
 /** Characters a reader cannot see, dropped before matching. */
 const ZERO_WIDTH = /\u200b|\u200c|\u200d|\ufeff/g;

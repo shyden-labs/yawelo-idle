@@ -72,7 +72,7 @@ export type SailOwn = {
 };
 
 /** The homecoming's own state (#1368): none yet; the souvenir tree adds its own (#1369). */
-export type HomecomingOwn = Readonly<Record<string, never>>;
+type HomecomingOwn = Readonly<Record<string, never>>;
 
 /** The records of the layers this build knows. */
 export type KnownLayers = {

@@ -6,23 +6,23 @@ import type { AudioHost } from '../src/audio';
  * player's first gesture, hide or show the page, and end a sound.
  */
 
-export interface FakeParam {
+interface FakeParam {
   value: number;
   readonly ramps: { readonly to: number; readonly at: number }[];
   setValueAtTime(value: number, at: number): void;
   linearRampToValueAtTime(value: number, at: number): void;
 }
 
-export interface FakeNode {
+interface FakeNode {
   readonly connections: unknown[];
   connect(target: unknown): void;
 }
 
-export interface FakeGain extends FakeNode {
+interface FakeGain extends FakeNode {
   readonly gain: FakeParam;
 }
 
-export interface FakeSource extends FakeNode {
+interface FakeSource extends FakeNode {
   buffer: FakeBuffer | null;
   loop: boolean;
   started: boolean;
@@ -32,7 +32,7 @@ export interface FakeSource extends FakeNode {
   stop(at?: number): void;
 }
 
-export interface FakeBuffer {
+interface FakeBuffer {
   readonly from: string;
 }
 
