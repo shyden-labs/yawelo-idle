@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import { START_URL } from '../../apps/desktop/src/origin';
 import {
@@ -5,6 +6,7 @@ import {
   launchArgs,
   type LaunchDeps,
   pageUrlsFrom,
+  shellOf,
   plainLaunch,
   type Shell,
 } from '../../scripts/desktop-plain-launch';
@@ -194,5 +196,26 @@ describe('plainLaunch', () => {
     expect(result.ok).toBe(true);
     expect(pageUrls).toHaveBeenCalledTimes(2);
     expect(pageUrls).toHaveBeenCalledWith('9222');
+  });
+});
+
+describe('shellOf', () => {
+  it('hands on stderr as text, the exit code, and kills the child', () => {
+    const stderr = new EventEmitter();
+    const child = Object.assign(new EventEmitter(), {
+      stderr,
+      kill: vi.fn(() => true),
+    });
+    const shell = shellOf(child);
+    const text: string[] = [];
+    const codes: (number | null)[] = [];
+    shell.onStderr((t) => text.push(t));
+    shell.onExit((code) => codes.push(code));
+    stderr.emit('data', Buffer.from('DevTools listening'));
+    child.emit('exit', 133);
+    shell.kill();
+    expect(text).toEqual(['DevTools listening']);
+    expect(codes).toEqual([133]);
+    expect(child.kill).toHaveBeenCalledOnce();
   });
 });

@@ -59,6 +59,30 @@ export async function pageUrlsFrom(
   return targets.filter((t) => t.type === 'page').map((t) => t.url);
 }
 
+/** The parts of a spawned child the check uses. */
+export interface ShellChild {
+  stderr: { on(event: 'data', listener: (chunk: Buffer) => void): unknown };
+  on(event: 'exit', listener: (code: number | null) => void): unknown;
+  kill(): boolean;
+}
+
+/** A spawned Electron child, seen as a Shell. */
+export function shellOf(child: ShellChild): Shell {
+  return {
+    onStderr: (listener) => {
+      child.stderr.on('data', (chunk) => {
+        listener(chunk.toString());
+      });
+    },
+    onExit: (listener) => {
+      child.on('exit', listener);
+    },
+    kill: () => {
+      child.kill();
+    },
+  };
+}
+
 /** Starts the shell, waits for the game, and returns the verdict's lines. */
 export async function plainLaunch(
   deps: LaunchDeps,
@@ -124,19 +148,8 @@ if (import.meta.main) {
   ) as unknown as string;
   const { ok, lines } = await plainLaunch({
     ci: Boolean(process.env['CI']),
-    start: (args) => {
-      const child = spawn(electron, args, {
-        stdio: ['ignore', 'ignore', 'pipe'],
-      });
-      return {
-        onStderr: (listener) =>
-          child.stderr.on('data', (chunk: Buffer) => {
-            listener(chunk.toString());
-          }),
-        onExit: (listener) => child.on('exit', listener),
-        kill: () => child.kill(),
-      };
-    },
+    start: (args) =>
+      shellOf(spawn(electron, args, { stdio: ['ignore', 'ignore', 'pipe'] })),
     pageUrls: (port) =>
       pageUrlsFrom(async (url) => (await fetch(url)).json(), port),
     now: () => Date.now(),

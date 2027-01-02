@@ -18,6 +18,10 @@ export default defineConfig({
   // environment; there Svelte must resolve its browser build, which has
   // mount. Node-environment tests keep the server build.
   environments: { client: { resolve: { conditions: ['browser'] } } },
+  // Vite strips TypeScript from .ts, .mts and .tsx by default, not .cts; the
+  // desktop preload is .cts (a sandboxed preload must be CommonJS), so the
+  // unit suite loads it too (#256).
+  oxc: { include: /\.([mc]?ts|[jt]sx)$/ },
   test: {
     testTimeout: 1_000,
     hookTimeout: 1_000,
