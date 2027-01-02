@@ -1,6 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { t, type UiLocale } from '../../packages/ui/src/i18n/catalogue';
+// The Settings dialog's words load with the dialog (#144): this spec names them, so it loads them too.
+import '../../packages/ui/src/i18n/settings-strings';
 import {
   expectLegibleText,
   expectNoSidewaysScroll,
