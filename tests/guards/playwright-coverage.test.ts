@@ -15,9 +15,17 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
       .filter((file) => /\.(ts|js|mjs)$/.test(file))
       .map((file) => `${dir}/${file}`);
   const playwrightFiles = [
-    ...['tests/web', 'tests/site', 'tests/prod-site', 'tests/engines'].flatMap(
-      sources,
-    ),
+    ...[
+      'tests/web',
+      'tests/site',
+      'tests/prod-site',
+      'tests/engines',
+      'tests/desktop',
+    ].flatMap(sources),
+    // The desktop shell's main process and preload run only inside Electron,
+    // which only the desktop suite starts (#256).
+    'apps/desktop/src/main.ts',
+    'apps/desktop/src/preload.cts',
     ...readdirSync('.').filter((file) =>
       /^playwright\..+\.config\.ts$/.test(file),
     ),
@@ -48,10 +56,11 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
     expect(excluded(file)).toBe(false);
   });
 
-  it.each(['packages/core/src/index.ts', 'tests/desktop-targets.ts'])(
-    'keeps %s, code a measured suite runs',
-    (file) => {
-      expect(excluded(file)).toBe(false);
-    },
-  );
+  it.each([
+    'packages/core/src/index.ts',
+    'tests/desktop-targets.ts',
+    'apps/desktop/src/origin.ts',
+  ])('keeps %s, code a measured suite runs', (file) => {
+    expect(excluded(file)).toBe(false);
+  });
 });

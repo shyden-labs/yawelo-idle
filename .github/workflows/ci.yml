@@ -379,3 +379,58 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: error
+  # The desktop shell's end-to-end suite (#256): the built game in the built
+  # Electron shell. On the runner itself, not in a container: Chromium's
+  # sandbox needs user namespaces, and a container's root would need
+  # --no-sandbox, which turns off what AC1 proves.
+  desktop:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # The exact Node, from the one file Dependabot bumps (#793, shyden-labs/repo-template#143).
+      - name: Read the exact Node version (docker/node/Dockerfile)
+        id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Node into the tool cache, a stalled download tried again up to 3 times (#1255).
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.6.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'true'
+      - uses: actions/setup-node@v7.2.0
+        timeout-minutes: 5
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: 'npm'
+      - name: Install (a warning fails it)
+        run: scripts/fail-on-warnings.sh npm ci
+      # Electron's binary is fetched on its first require, into @electron/get's
+      # cache (~/.cache/electron on Linux), so the key names the installed
+      # Electron: a newer one misses and is downloaded.
+      - name: Read the installed Electron version
+        id: electron
+        run: |
+          version=$(node -p "require('./node_modules/electron/package.json').version")
+          test -n "$version"
+          echo "key=electron-${version}-${{ runner.os }}" >> "$GITHUB_OUTPUT"
+      - name: Restore the Electron download
+        id: electron-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.cache/electron
+          key: ${{ steps.electron.outputs.key }}
+      - name: Download Electron (restored from the cache when it is there)
+        timeout-minutes: 9
+        run: node scripts/try-download.ts Electron 2 250 15 node -e "require('electron')"
+      - name: Save the Electron download for later runs
+        if: ${{ steps.electron-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.cache/electron
+          key: ${{ steps.electron.outputs.key }}
+      - name: Run the desktop suite (the built game in the built shell)
+        timeout-minutes: 10
+        run: npm run test:desktop

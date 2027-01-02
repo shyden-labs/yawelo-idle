@@ -52,6 +52,11 @@ export const PLAYWRIGHT_ONLY: readonly string[] = [
   'tests/site/**/*.spec.ts',
   'tests/site/beacon.ts',
   'playwright.site.config.ts',
+  // The desktop shell's suite and the two files only Electron runs (#256).
+  'tests/desktop/**',
+  'playwright.desktop.config.ts',
+  'apps/desktop/src/main.ts',
+  'apps/desktop/src/preload.cts',
 ];
 
 export const COVERAGE_EXCLUDE: readonly string[] = [
