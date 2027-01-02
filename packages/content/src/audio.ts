@@ -10,7 +10,7 @@
  */
 import { z } from 'zod';
 
-export const AUDIO_LICENCES = ['CC0-1.0', 'CC-BY-4.0'] as const;
+const AUDIO_LICENCES = ['CC0-1.0', 'CC-BY-4.0'] as const;
 
 const common = {
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),

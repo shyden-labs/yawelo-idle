@@ -19,7 +19,7 @@ export interface PlatformAudio {
 export const MAX_SFX_VOICES = 4;
 
 /** A fetch reply, as far as the engine reads it. */
-export interface AudioReply {
+interface AudioReply {
   readonly ok: boolean;
   readonly status: number;
   arrayBuffer(): Promise<ArrayBuffer>;

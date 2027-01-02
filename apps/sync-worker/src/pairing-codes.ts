@@ -23,10 +23,10 @@ import {
 import { readBody } from './validate';
 
 /** How many digits a pairing code has. */
-export const CODE_DIGITS = 6;
+const CODE_DIGITS = 6;
 
 /** How many codes there are: 000000 to 999999. */
-export const CODE_SPACE = 10 ** CODE_DIGITS;
+const CODE_SPACE = 10 ** CODE_DIGITS;
 
 /**
  * Claims by code, per network (AC2): 5 every 10 minutes. RFC 8628 §5.1
@@ -49,7 +49,7 @@ export const CODE_DRAWS = 3;
 export const CODE_MAX_BYTES = 128;
 
 /** An upload's body: the save key `K`, 32 bytes as unpadded base64url. */
-export const codeBody = z.strictObject({
+const codeBody = z.strictObject({
   saveKey: z.string().regex(/^[\w-]{43}$/),
 });
 
@@ -57,7 +57,7 @@ export const codeBody = z.strictObject({
 export const CODE_CLAIM_MAX_BYTES = 64;
 
 /** A claim's body: the 6-digit code, and nothing else. */
-export const codeClaimBody = z.strictObject({
+const codeClaimBody = z.strictObject({
   code: z.string().regex(/^\d{6}$/),
 });
 

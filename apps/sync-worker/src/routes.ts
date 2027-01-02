@@ -646,7 +646,7 @@ export const ROUTES: Readonly<
 };
 
 /** A listed route's key: its method, a space, its path. */
-export type RouteKey = keyof typeof ROUTES;
+type RouteKey = keyof typeof ROUTES;
 
 /** A listed path, what it matches (`:id` is one path segment), and its route for each method. */
 interface PathMatcher {
