@@ -135,4 +135,11 @@ export default defineConfig(
     files: ['**/*.js'],
     ...tseslint.configs.disableTypeChecked,
   },
+  // A CommonJS file imports with require: under verbatimModuleSyntax an
+  // `import` cannot be written in one, and `import x = require()` is not
+  // erasable. The desktop shell's sandboxed preload must be CommonJS (#256).
+  {
+    files: ['**/*.cts'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 );
