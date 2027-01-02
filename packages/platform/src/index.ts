@@ -22,3 +22,11 @@ export {
   type AudioHost,
   type PlatformAudio,
 } from './audio.ts';
+export type {
+  DesktopBridge,
+  DesktopEvent,
+  DesktopEventChannel,
+  DesktopRequest,
+  DesktopRequestChannel,
+  DesktopResponses,
+} from './desktop-bridge.ts';
