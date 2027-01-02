@@ -5,9 +5,13 @@ import {
   createSettingsStore,
   DEFAULT_MOTION,
   DEFAULT_NOTATION,
+  DEFAULT_READABLE_FONT,
+  DEFAULT_TEXT_SIZE,
   MOTIONS,
   type Motion,
   SETTINGS_KEY,
+  TEXT_SIZES,
+  type TextSize,
 } from '../src/settings-store';
 
 /**
@@ -271,6 +275,185 @@ describe('the reduced motion override (#144 AC2)', () => {
     expect({ motion: motionNow(store), keys: await storage.keys() }).toEqual({
       motion: 'system',
       keys: [],
+    });
+  });
+});
+
+function textSizeNow(store: {
+  subscribeTextSize(run: (size: TextSize) => void): () => void;
+}): TextSize {
+  let seen: TextSize | undefined;
+  store.subscribeTextSize((size) => (seen = size))();
+  if (seen === undefined)
+    throw new Error('subscribeTextSize did not call run at once');
+  return seen;
+}
+
+function readableFontNow(store: {
+  subscribeReadableFont(run: (on: boolean) => void): () => void;
+}): boolean {
+  let seen: boolean | undefined;
+  store.subscribeReadableFont((on) => (seen = on))();
+  if (seen === undefined)
+    throw new Error('subscribeReadableFont did not call run at once');
+  return seen;
+}
+
+describe('the text size setting (#144 AC1)', () => {
+  it('starts at 100%', () => {
+    expect({
+      constant: DEFAULT_TEXT_SIZE,
+      store: textSizeNow(createSettingsStore(memoryStorage())),
+    }).toEqual({ constant: 100, store: 100 });
+  });
+
+  it('offers 100% to 200% in steps of 25 (WCAG 1.4.4)', () => {
+    expect(TEXT_SIZES).toEqual([100, 125, 150, 175, 200]);
+  });
+
+  it.each([100, 125, 150, 175, 200] as const)(
+    'stores %s%, so a fresh store loads it',
+    async (size) => {
+      const storage = memoryStorage();
+      const store = createSettingsStore(storage);
+      await store.setTextSize(size);
+      const fresh = createSettingsStore(storage);
+      await fresh.load();
+      expect({ now: textSizeNow(store), fresh: textSizeNow(fresh) }).toEqual({
+        now: size,
+        fresh: size,
+      });
+    },
+  );
+
+  it('applies a new text size to subscribers before it is stored', () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: TextSize[] = [];
+    const stop = store.subscribeTextSize((size) => seen.push(size));
+    void store.setTextSize(150);
+    stop();
+    expect(seen).toEqual([100, 150]);
+  });
+
+  it('stops calling a subscriber once it unsubscribes', async () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: TextSize[] = [];
+    store.subscribeTextSize((size) => seen.push(size))();
+    await store.setTextSize(200);
+    expect(seen).toEqual([100]);
+  });
+
+  it.each([
+    ['a size not offered', '{"textSize":110}'],
+    ['a size above 200%', '{"textSize":225}'],
+    ['text', '{"textSize":"150"}'],
+    ['null', '{"textSize":null}'],
+    ['nothing', '{"notation":"words"}'],
+  ])('stays at 100% when the stored value is %s', async (_, text) => {
+    const store = createSettingsStore(memoryStorage({ [SETTINGS_KEY]: text }));
+    await store.load();
+    expect(textSizeNow(store)).toBe(100);
+  });
+
+  it('refuses a size it does not offer, changing nothing', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await expect(store.setTextSize(110 as TextSize)).rejects.toThrow(
+      RangeError,
+    );
+    expect({ size: textSizeNow(store), keys: await storage.keys() }).toEqual({
+      size: 100,
+      keys: [],
+    });
+  });
+});
+
+describe('the easier-to-read font setting (#144 AC1, AC3)', () => {
+  it('starts off', () => {
+    expect({
+      constant: DEFAULT_READABLE_FONT,
+      store: readableFontNow(createSettingsStore(memoryStorage())),
+    }).toEqual({ constant: false, store: false });
+  });
+
+  it.each([true, false])('stores %s, so a fresh store loads it', async (on) => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await store.setReadableFont(!on);
+    await store.setReadableFont(on);
+    const fresh = createSettingsStore(storage);
+    await fresh.load();
+    expect({
+      now: readableFontNow(store),
+      fresh: readableFontNow(fresh),
+    }).toEqual({ now: on, fresh: on });
+  });
+
+  it('applies the font to subscribers before it is stored', () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: boolean[] = [];
+    const stop = store.subscribeReadableFont((on) => seen.push(on));
+    void store.setReadableFont(true);
+    stop();
+    expect(seen).toEqual([false, true]);
+  });
+
+  it('stops calling a subscriber once it unsubscribes', async () => {
+    const store = createSettingsStore(memoryStorage());
+    const seen: boolean[] = [];
+    store.subscribeReadableFont((on) => seen.push(on))();
+    await store.setReadableFont(true);
+    expect(seen).toEqual([false]);
+  });
+
+  it.each([
+    ['text', '{"readableFont":"true"}'],
+    ['a number', '{"readableFont":1}'],
+    ['null', '{"readableFont":null}'],
+    ['nothing', '{"notation":"words"}'],
+  ])('stays off when the stored value is %s', async (_, text) => {
+    const store = createSettingsStore(memoryStorage({ [SETTINGS_KEY]: text }));
+    await store.load();
+    expect(readableFontNow(store)).toBe(false);
+  });
+
+  it('refuses a value that is not true or false, changing nothing', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await expect(
+      store.setReadableFont('yes' as unknown as boolean),
+    ).rejects.toThrow(RangeError);
+    expect({ on: readableFontNow(store), keys: await storage.keys() }).toEqual({
+      on: false,
+      keys: [],
+    });
+  });
+});
+
+describe('every setting survives a change to another (#144 AC4)', () => {
+  it('keeps text size and font when the others change, and them when these do', async () => {
+    const storage = memoryStorage();
+    const store = createSettingsStore(storage);
+    await store.setTextSize(175);
+    await store.setReadableFont(true);
+    await store.setNotation('words');
+    await store.setBreakReminder(false);
+    await store.setMotion('reduce');
+    await store.setTextSize(150);
+    const fresh = createSettingsStore(storage);
+    await fresh.load();
+    expect({
+      size: textSizeNow(fresh),
+      font: readableFontNow(fresh),
+      notation: current(fresh),
+      on: reminderOn(fresh),
+      motion: motionNow(fresh),
+    }).toEqual({
+      size: 150,
+      font: true,
+      notation: 'words',
+      on: false,
+      motion: 'reduce',
     });
   });
 });

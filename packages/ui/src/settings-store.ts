@@ -29,6 +29,19 @@ export type Motion = (typeof MOTIONS)[number];
 /** Before the player picks, the device's own preference is honoured (AC2). */
 export const DEFAULT_MOTION: Motion = 'system';
 
+/**
+ * Text sizes the player can pick (#144 AC1), in percent of the game's own
+ * size: up to 200%, as WCAG 1.4.4 Resize Text asks.
+ */
+export const TEXT_SIZES = [100, 125, 150, 175, 200] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** Before the player picks, text shows at the game's own size. */
+export const DEFAULT_TEXT_SIZE: TextSize = 100;
+
+/** The easier-to-read font (#144 AC3) is off until switched on in Settings. */
+export const DEFAULT_READABLE_FONT = false;
+
 export interface SettingsStore {
   /** Svelte's store contract: `run` gets the notation now and on every change. */
   subscribe(run: (notation: Notation) => void): () => void;
@@ -44,10 +57,22 @@ export interface SettingsStore {
   subscribeMotion(run: (motion: Motion) => void): () => void;
   /** Applies `motion` at once, then stores it. */
   setMotion(motion: Motion): Promise<void>;
+  /** `run` gets the text size, now and on every change. */
+  subscribeTextSize(run: (size: TextSize) => void): () => void;
+  /** Applies `size` at once, then stores it. */
+  setTextSize(size: TextSize): Promise<void>;
+  /** `run` gets whether the easier-to-read font is on, now and on every change. */
+  subscribeReadableFont(run: (on: boolean) => void): () => void;
+  /** Switches the easier-to-read font on or off at once, then stores it. */
+  setReadableFont(on: boolean): Promise<void>;
 }
 
 function isMotion(value: unknown): value is Motion {
   return (MOTIONS as readonly unknown[]).includes(value);
+}
+
+function isTextSize(value: unknown): value is TextSize {
+  return (TEXT_SIZES as readonly unknown[]).includes(value);
 }
 
 function isNotation(value: unknown): value is Notation {
@@ -58,6 +83,8 @@ interface Stored {
   readonly notation?: unknown;
   readonly breakReminder?: unknown;
   readonly motion?: unknown;
+  readonly textSize?: unknown;
+  readonly readableFont?: unknown;
 }
 
 /** The stored settings, each field as found; unreadable bytes give none. */
@@ -78,6 +105,20 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
   const reminderRuns = new Set<(on: boolean) => void>();
   let motion: Motion = DEFAULT_MOTION;
   const motionRuns = new Set<(motion: Motion) => void>();
+  let textSize: TextSize = DEFAULT_TEXT_SIZE;
+  const textSizeRuns = new Set<(size: TextSize) => void>();
+  let readableFont = DEFAULT_READABLE_FONT;
+  const fontRuns = new Set<(on: boolean) => void>();
+
+  function applyTextSize(next: TextSize): void {
+    textSize = next;
+    for (const run of textSizeRuns) run(textSize);
+  }
+
+  function applyFont(next: boolean): void {
+    readableFont = next;
+    for (const run of fontRuns) run(readableFont);
+  }
 
   function applyMotion(next: Motion): void {
     motion = next;
@@ -99,7 +140,13 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
     return storage.set(
       SETTINGS_KEY,
       new TextEncoder().encode(
-        JSON.stringify({ notation, breakReminder, motion }),
+        JSON.stringify({
+          notation,
+          breakReminder,
+          motion,
+          textSize,
+          readableFont,
+        }),
       ),
     );
   }
@@ -120,6 +167,9 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
       if (typeof found.breakReminder === 'boolean')
         applyReminder(found.breakReminder);
       if (isMotion(found.motion)) applyMotion(found.motion);
+      if (isTextSize(found.textSize)) applyTextSize(found.textSize);
+      if (typeof found.readableFont === 'boolean')
+        applyFont(found.readableFont);
     },
 
     subscribeBreakReminder(run) {
@@ -153,6 +203,42 @@ export function createSettingsStore(storage: PlatformStorage): SettingsStore {
         throw new RangeError(`setMotion: unknown motion ${String(next)}`);
       }
       applyMotion(next);
+      await save();
+    },
+
+    subscribeTextSize(run) {
+      textSizeRuns.add(run);
+      run(textSize);
+      return () => {
+        textSizeRuns.delete(run);
+      };
+    },
+
+    async setTextSize(next) {
+      if (!isTextSize(next)) {
+        throw new RangeError(
+          `setTextSize: not a size offered: ${String(next)}`,
+        );
+      }
+      applyTextSize(next);
+      await save();
+    },
+
+    subscribeReadableFont(run) {
+      fontRuns.add(run);
+      run(readableFont);
+      return () => {
+        fontRuns.delete(run);
+      };
+    },
+
+    async setReadableFont(on) {
+      if (typeof on !== 'boolean') {
+        throw new RangeError(
+          `setReadableFont: not true or false: ${String(on)}`,
+        );
+      }
+      applyFont(on);
       await save();
     },
 
