@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The Settings dialog (#144): number notation (#129), motion (AC2) and the
-  // break reminder (#1415 AC4), each with a visible label and a description
+  // The Settings dialog (#144): number notation (#129), motion (AC2), text
+  // size (AC1), the easier-to-read font (AC3) and the break reminder (#1415 AC4), each with a visible label and a description
   // (AC5), applied at once through the settings store (AC4). Done or Escape
   // closes it; the keyboard starts on the chosen notation.
   import type { Attachment } from 'svelte/attachments';
@@ -10,8 +10,12 @@
     DEFAULT_BREAK_REMINDER,
     DEFAULT_MOTION,
     DEFAULT_NOTATION,
+    DEFAULT_READABLE_FONT,
+    DEFAULT_TEXT_SIZE,
     MOTIONS,
+    TEXT_SIZES,
     type Motion,
+    type TextSize,
     type SettingsStore,
   } from './settings-store';
 
@@ -30,10 +34,14 @@
   let notation = $state<Notation>(DEFAULT_NOTATION);
   let breakReminder = $state(DEFAULT_BREAK_REMINDER);
   let motion = $state<Motion>(DEFAULT_MOTION);
+  let textSize = $state<TextSize>(DEFAULT_TEXT_SIZE);
+  let readableFont = $state(DEFAULT_READABLE_FONT);
 
   $effect(() => settings.subscribe((next) => (notation = next)));
   $effect(() => settings.subscribeBreakReminder((on) => (breakReminder = on)));
   $effect(() => settings.subscribeMotion((next) => (motion = next)));
+  $effect(() => settings.subscribeTextSize((next) => (textSize = next)));
+  $effect(() => settings.subscribeReadableFont((on) => (readableFont = on)));
 
   const LABELS = {
     words: 'settings.notation.words',
@@ -113,6 +121,35 @@
       </label>
     {/each}
   </fieldset>
+
+  <fieldset aria-describedby="settings-text-size-help">
+    <legend>{t(locale, 'settings.textSize')}</legend>
+    <p id="settings-text-size-help">{t(locale, 'settings.textSizeHelp')}</p>
+    {#each TEXT_SIZES as value (value)}
+      <label>
+        <input
+          type="radio"
+          name="textSize"
+          {value}
+          checked={textSize === value}
+          onchange={() => void settings.setTextSize(value)}
+        />
+        {value}%
+      </label>
+    {/each}
+  </fieldset>
+
+  <label>
+    <input
+      type="checkbox"
+      checked={readableFont}
+      aria-describedby="settings-font-help"
+      onchange={(event) =>
+        void settings.setReadableFont(event.currentTarget.checked)}
+    />
+    {t(locale, 'settings.readableFont')}
+  </label>
+  <p id="settings-font-help">{t(locale, 'settings.readableFontHelp')}</p>
 
   <label>
     <input

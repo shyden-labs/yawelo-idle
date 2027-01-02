@@ -25,6 +25,8 @@ export const batches: Readonly<Record<string, { readonly at: string }>> = {
   '#144': { at: '2026-12-28T13:19:00Z' },
   /** The Settings dialog's Motion row (docs/translations/2026-12-30-settings-motion-id.md). */
   '#144 AC2': { at: '2026-12-30T13:19:00Z' },
+  /** The Settings dialog's Text size and Easier-to-read font rows (docs/translations/2027-01-02-settings-text-size-id.md). */
+  '#144 AC1 AC3': { at: '2027-01-02T01:08:00Z' },
   /** The number formatter's spoken form (docs/translations/2026-12-26-number-notation-id.md). */
   '#129': { at: '2026-12-26T09:20:00Z' },
   /** The unfolding screen's words (docs/translations/2026-12-29-unfolding-id.md). */

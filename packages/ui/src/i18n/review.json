@@ -340,6 +340,41 @@
     "labelAudit": "A radio label, two words: in “Pilih Gerakan penuh agar semua animasi tetap berjalan.” Google reads “Select Full Motion to keep all animations running.” Google’s own en→id is the same words.",
     "notes": "KBBI III (read at kbbi.web.id, 2026-12-30): penuh “sudah berisi seluruhnya (tidak ada yang terluang lagi)”."
   },
+  "settings.textSize": {
+    "batch": "#144 AC1 AC3",
+    "sources": ["kbbi:ukuran", "kbbi:teks", "google:en-id"],
+    "backTranslation": "Text size",
+    "labelAudit": "The text size group’s legend, two words: alone it reads back as “Text size”; in “Buka Ukuran teks di Pengaturan agar tulisan dalam game lebih besar.” Google reads “Open Text size in Settings to make the in-game text larger.” Google’s own en→id of Text size is Ukuran teks.",
+    "notes": "KBBI III (read at kbbi.web.id, 2027-01-02): ukuran (n) “panjang, lebar, luas, besar sesuatu; format”; teks (n) “wacana tertulis”."
+  },
+  "settings.textSizeHelp": {
+    "batch": "#144 AC1 AC3",
+    "sources": ["kbbi:besar", "kbbi:kecil", "kbbi:tulisan", "google:en-id"],
+    "backTranslation": "Zoom in or out on all text in the game.",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2027-01-02): besar “lebih dari ukuran sedang; lawan dari kecil”; kecil “kurang besar (keadaannya dan sebagainya) daripada yang biasa; tidak besar”; tulisan “hasil menulis; barang yang ditulis”. memperbesar and memperkecil are their causative verbs. Google’s own en→id (“Membuat setiap kata dalam permainan menjadi lebih besar atau lebih kecil.”) is longer; game, not permainan, as the catalogue’s other lines say."
+  },
+  "settings.readableFont": {
+    "batch": "#144 AC1 AC3",
+    "sources": ["kbbi:mudah", "kbbi:baca", "google:en-id"],
+    "backTranslation": "Easier to read fonts",
+    "labelAudit": "A checkbox label, five words, audited anyway: in “Nyalakan Font yang lebih mudah dibaca di Pengaturan.” Google reads “Turn on Easier to read fonts in Settings.” Google’s own en→id is the same words.",
+    "notes": "KBBI III (read at kbbi.web.id, 2027-01-02): mudah “tidak memerlukan banyak tenaga atau pikiran dalam mengerjakan; tidak sukar”; membaca “melihat serta memahami isi dari apa yang tertulis”. font has no entry on kbbi.web.id (“Maaf, tidak ditemukan kata yang dicari”; its fon is the linguistic sound, not a typeface); Google’s own en→id keeps font too."
+  },
+  "settings.readableFontHelp": {
+    "batch": "#144 AC1 AC3",
+    "sources": [
+      "kbbi:jelas",
+      "kbbi:jarak",
+      "kbbi:huruf",
+      "kbbi:antar-",
+      "kbbi:lebar",
+      "google:en-id"
+    ],
+    "backTranslation": "Clearer fonts with wider spacing, across all menus and cards.",
+    "labelAudit": null,
+    "notes": "KBBI III (read at kbbi.web.id, 2027-01-02): jelas “terang; nyata; gamblang”; jarak “ruang sela (panjang atau jauh) antara dua benda atau tempat”; huruf “tanda aksara dalam tata tulis”; lebar “lapang; tidak sempit”. Google’s own en→id is “Font yang lebih jelas dengan spasi antar huruf yang lebih lebar, di setiap menu dan kartu.”; jarak antarhuruf is KBBI’s word, not the loan spasi, and antar- is written joined: KBBI gives antar- as “bentuk terikat” (antarbangsa; antarnegara; antarpulau). font has no entry on kbbi.web.id (“Maaf, tidak ditemukan kata yang dicari”; its fon is the linguistic sound, not a typeface); Google’s own en→id keeps font too."
+  },
   "settings.openFailed": {
     "batch": "#1536",
     "sources": ["kbbi:buka", "kbbi:periksa", "kbbi:coba", "google:en-id"],
