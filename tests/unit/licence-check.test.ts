@@ -4,6 +4,7 @@ import {
   ATTRIBUTION,
   checkLicences,
   describeFindings,
+  FONT,
   judge,
   PERMISSIVE,
   WEAK_COPYLEFT,
@@ -56,6 +57,18 @@ describe('attribution licences', () => {
     expect(judge('CC-BY-4.0', 'shipped')).toBe(
       'it ships to players, so it must be permissive',
     );
+  });
+});
+
+// Shyden, 2026-11-09 and 2026-12-07: refuse only a licence known to clash
+// with ours. The SIL Open Font License lets a font be bundled with any
+// software, its licence going with it (THIRD-PARTY-NOTICES.md), so the
+// Easier-to-read font may ship (#144 AC3).
+describe('font licences', () => {
+  it('are allowed for anything, shipped fonts included', () => {
+    expect(FONT).toEqual(['OFL-1.1']);
+    expect(judge('OFL-1.1', 'shipped')).toBeUndefined();
+    expect(judge('OFL-1.1', 'build')).toBeUndefined();
   });
 });
 
