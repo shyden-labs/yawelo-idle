@@ -59,35 +59,34 @@ app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 });
 
-void app.whenReady().then(async () => {
-  protocol.handle(SCHEME, serve);
-  // No permission is granted, asked or checked (item 5).
-  session.defaultSession.setPermissionRequestHandler(
-    (_contents, _permission, callback) => {
-      callback(false);
-    },
-  );
-  session.defaultSession.setPermissionCheckHandler(() => false);
-
-  const window = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    webPreferences: {
-      preload: PRELOAD,
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-      nodeIntegrationInWorker: false,
-      nodeIntegrationInSubFrames: false,
-      webSecurity: true,
-      allowRunningInsecureContent: false,
-      experimentalFeatures: false,
-      webviewTag: false,
-    },
-  });
-  await window.loadURL(START_URL);
-});
-
 app.on('window-all-closed', () => {
   app.quit();
 });
+
+await app.whenReady();
+protocol.handle(SCHEME, serve);
+// No permission is granted, asked or checked (item 5).
+session.defaultSession.setPermissionRequestHandler(
+  (_contents, _permission, callback) => {
+    callback(false);
+  },
+);
+session.defaultSession.setPermissionCheckHandler(() => false);
+
+const window = new BrowserWindow({
+  width: 1280,
+  height: 800,
+  webPreferences: {
+    preload: PRELOAD,
+    contextIsolation: true,
+    sandbox: true,
+    nodeIntegration: false,
+    nodeIntegrationInWorker: false,
+    nodeIntegrationInSubFrames: false,
+    webSecurity: true,
+    allowRunningInsecureContent: false,
+    experimentalFeatures: false,
+    webviewTag: false,
+  },
+});
+await window.loadURL(START_URL);

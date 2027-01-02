@@ -52,10 +52,10 @@ export const PLAYWRIGHT_ONLY: readonly string[] = [
   'tests/site/**/*.spec.ts',
   'tests/site/beacon.ts',
   'playwright.site.config.ts',
-  // The desktop shell's suite and the two files only Electron runs (#256).
+  // The desktop shell's suite and its preload, which only Electron runs
+  // (#256); the main process is unit tested, so it counts.
   'tests/desktop/**',
   'playwright.desktop.config.ts',
-  'apps/desktop/src/main.ts',
   'apps/desktop/src/preload.cts',
 ];
 
