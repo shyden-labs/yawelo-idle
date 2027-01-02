@@ -35,7 +35,12 @@ async function launchShell(): Promise<ElectronApplication> {
   // The CI runner's X server (xvfb) has no GPU, so Chromium's GPU process
   // fails to start and says so on stderr. There it is told there is none.
   const noGpu = process.env['CI'] ? ['--disable-gpu'] : [];
-  return electron.launch({ args: [...noGpu, 'apps/desktop'] });
+  // On Linux Playwright adds --no-sandbox unless told not to; a player's
+  // launch has Chromium's sandbox on, so the suite keeps it on too (AC1).
+  return electron.launch({
+    args: [...noGpu, 'apps/desktop'],
+    chromiumSandbox: true,
+  });
 }
 
 test.beforeAll(async () => {
@@ -121,6 +126,11 @@ test('the window opens the game at app://yawelo/play/game/ with context isolatio
       nodeIntegrationInSubFrames: last.nodeIntegrationInSubFrames,
     };
   });
+  // Chromium's own sandbox is on for the whole app, as a player's launch has it.
+  const noSandbox = await shell.evaluate(({ app }) =>
+    app.commandLine.hasSwitch('no-sandbox'),
+  );
+  expect(noSandbox).toBe(false);
   expect(preferences).toEqual({
     contextIsolation: true,
     sandbox: true,
