@@ -4,7 +4,7 @@
   // (AC5), applied at once through the settings store (AC4). Done or Escape
   // closes it; the keyboard starts on the chosen notation.
   import type { Attachment } from 'svelte/attachments';
-  import { NOTATIONS, type Notation } from './format-num';
+  import { formatPercent, NOTATIONS, type Notation } from './format-num';
   import { t, type UiLocale } from './i18n/catalogue';
   import {
     DEFAULT_BREAK_REMINDER,
@@ -134,7 +134,7 @@
           checked={textSize === value}
           onchange={() => void settings.setTextSize(value)}
         />
-        {value}%
+        {formatPercent(value, locale)}
       </label>
     {/each}
   </fieldset>

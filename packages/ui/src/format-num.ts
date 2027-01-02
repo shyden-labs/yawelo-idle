@@ -151,7 +151,7 @@ export function parseScientific(text: string, locale: UiLocale): Num {
 
 /** A percentage in the player's language (#144 AC1). */
 export function formatPercent(value: number, locale: UiLocale): string {
-  throw new Error(
-    `formatPercent(${String(value)}, ${locale}) is not built yet`,
+  return new Intl.NumberFormat(locale, { style: 'percent' }).format(
+    value / 100,
   );
 }
