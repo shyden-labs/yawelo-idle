@@ -139,7 +139,12 @@ describe('checkLicences', () => {
       'apps/web': { version: '0.0.0' },
       'node_modules/@yawelo-idle/web': { link: true },
       'node_modules/fine': { version: '1.0.0', license: 'MIT' },
-      'node_modules/mpl-shipped': { version: '2.0.0', license: 'MPL-2.0' },
+      'node_modules/mpl-shipped': {
+        version: '2.0.0',
+        license: 'MPL-2.0',
+        resolved:
+          'https://registry.npmjs.org/mpl-shipped/-/mpl-shipped-2.0.0.tgz',
+      },
       'node_modules/gpl-shipped': { version: '5.0.0', license: 'GPL-2.0-only' },
       'node_modules/gpl-tool': {
         version: '3.0.0',
