@@ -431,6 +431,23 @@ jobs:
         with:
           path: ~/.cache/electron
           key: ${{ steps.electron.outputs.key }}
+      # Ubuntu 24.04 and later stop an unconfined program making the user
+      # namespace Chromium's sandbox needs, so the shell aborts in
+      # setuid_sandbox_host (#256). Chromium's recommended fix is a profile
+      # for the one binary granting userns, not turning the restriction off
+      # machine-wide (chromium/src docs/security/apparmor-userns-restrictions.md).
+      - name: Let the Electron binary use Chromium's sandbox (AppArmor profile)
+        run: |
+          binary="$PWD/node_modules/electron/dist/electron"
+          test -x "$binary"
+          sudo tee /etc/apparmor.d/yawelo-electron-ci >/dev/null <<PROFILE
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile yawelo-electron-ci $binary flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          sudo apparmor_parser -r /etc/apparmor.d/yawelo-electron-ci
       # A desktop session bus, as a player's Linux desktop has: without one
       # Chromium writes "Failed to connect to the bus" to stderr (desktop CI
       # run 53261569344, AC5), which the suite counts as a fault.
