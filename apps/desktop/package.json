@@ -8,6 +8,10 @@
     "build:app": "tsc -p tsconfig.build.json && node scripts/copy-game.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.build.json"
   },
+  "dependencies": {
+    "@yawelo-idle/platform": "*",
+    "zod": "^4.6.5"
+  },
   "devDependencies": {
     "electron": "^45.8.3"
   }

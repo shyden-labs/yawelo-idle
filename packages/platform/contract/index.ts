@@ -4,7 +4,7 @@ import type {
   Outcome,
   Platform,
   PLATFORM_MEMBERS,
-} from '../src/platform';
+} from '../src/platform.ts';
 
 /**
  * The contract every Platform implementation passes (#124 AC2): the web one

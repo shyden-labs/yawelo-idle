@@ -1,4 +1,4 @@
-import type { Unsubscribe } from './platform';
+import type { Unsubscribe } from './platform.ts';
 
 /** The three volume channels; music and sfx both pass through master. */
 export type AudioChannel = 'master' | 'music' | 'sfx';
