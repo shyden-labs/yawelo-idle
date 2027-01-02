@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./contract": "./contract/index.ts"
+    "./contract": "./contract/index.ts",
+    "./electron": "./src/electron.ts",
+    "./contract/web-host": "./contract/web-host.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

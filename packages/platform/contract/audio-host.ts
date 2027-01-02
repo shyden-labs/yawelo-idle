@@ -1,4 +1,4 @@
-import type { AudioHost } from '../src/audio';
+import type { AudioHost } from '../src/audio.ts';
 
 /**
  * A stood-in Web Audio API for the audio engine's unit tests (#290): it

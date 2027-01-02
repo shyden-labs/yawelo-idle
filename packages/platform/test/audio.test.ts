@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_SFX_VOICES, createWebAudio } from '../src/audio';
-import { audioStandIn, type FakeContext } from './audio-host';
+import { audioStandIn, type FakeContext } from '../contract/audio-host';
 
 /**
  * The web audio engine (#290 AC1 to AC4, AC6), over a stood-in Web Audio API
- * (test/audio-host.ts). The gain graph is built in a fixed order: master,
+ * (contract/audio-host.ts). The gain graph is built in a fixed order: master,
  * music, sfx, each sound reaching the speakers through its channel and then
  * master.
  */
