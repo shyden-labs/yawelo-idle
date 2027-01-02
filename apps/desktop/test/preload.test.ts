@@ -78,8 +78,12 @@ it('onEvent listens on yawelo:event and hands over the event alone', async () =>
   expect(fake.on).toHaveBeenCalledTimes(1);
   const [channel, listener] = fake.on.mock.calls[0] as [string, IpcListener];
   expect(channel).toBe('yawelo:event');
-  listener({ sender: 'the IPC event' }, { kind: 'quit' });
-  expect(heard).toEqual([{ kind: 'quit' }]);
+  listener({ sender: 'the IPC event' }, { kind: 'visibility', visible: false });
+  listener({ sender: 'the IPC event' }, { kind: 'pageHide' });
+  expect(heard).toEqual([
+    { kind: 'visibility', visible: false },
+    { kind: 'pageHide' },
+  ]);
 });
 
 it('the unsubscribe removes that listener from yawelo:event', async () => {

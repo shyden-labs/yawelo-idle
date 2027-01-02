@@ -115,6 +115,7 @@ beforeAll(async () => {
     app.once,
     session.defaultSession.setPermissionRequestHandler,
     session.defaultSession.setPermissionCheckHandler,
+    app.getPath,
     ...electron.windows.map((window) => window.loadURL),
   ])
     atLoad.set(mock, {
@@ -348,7 +349,7 @@ describe('the game reaches the shell over yawelo:request (#257 AC1, AC4)', () =>
       key: 'start-choice',
       bytes: new Uint8Array([1, 2, 3]),
     });
-    expect(app.getPath).toHaveBeenCalledWith('userData');
+    expect(loaded(app.getPath).calls).toEqual([['userData']]);
     expect(
       [...disk.files.keys()].map((path) =>
         path.slice(0, path.lastIndexOf('/')),

@@ -1,12 +1,6 @@
 /**
- * The one thing the preload hands the game (#256 AC2): `window.yaweloDesktop`.
- * A type only, so the sandboxed preload imports nothing at run time but
- * Electron's `contextBridge`.
+ * The name the preload's bridge has on the game's `window` (#256 AC2):
+ * `window.yaweloDesktop`. The bridge's own type, `DesktopBridge`, lives in
+ * `@yawelo-idle/platform`, beside the renderer that uses it.
  */
-export interface DesktopBridge {
-  /** Which shell the game runs in. */
-  readonly shell: 'electron';
-}
-
-/** The name the bridge has on the game's `window`. */
 export type BridgeKey = 'yaweloDesktop';

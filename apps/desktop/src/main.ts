@@ -1,6 +1,20 @@
+import * as fs from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { app, BrowserWindow, net, protocol, session } from 'electron';
+import type { DesktopEvent, DesktopEventChannel } from '@yawelo-idle/platform';
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  net,
+  Notification,
+  protocol,
+  session,
+} from 'electron';
+import { createFileStorage } from './file-storage.ts';
+import { registerDesktopIpc } from './ipc.ts';
+import { wireLifecycle } from './lifecycle.ts';
+import { createNotifier } from './notifier.ts';
 import {
   CONTENT_SECURITY_POLICY,
   SCHEME,
@@ -20,6 +34,17 @@ const here = dirname(fileURLToPath(import.meta.url));
 const GAME_ROOT = join(here, 'game');
 /** The sandboxed preload, emitted beside this file. */
 const PRELOAD = join(here, 'preload.cjs');
+/** The channel the game hears the shell's events on (#257). */
+const EVENT: DesktopEventChannel = 'yawelo:event';
+
+/**
+ * The timers the shell's services run on, read at each call so a test's fake
+ * timers reach them.
+ */
+const setTimer = (run: () => void, ms: number): unknown => setTimeout(run, ms);
+const clearTimer = (timer: unknown): void => {
+  clearTimeout(timer as ReturnType<typeof setTimeout>);
+};
 
 // A standard, secure scheme (checklist item 18, never file://), registered
 // before the app is ready, as Electron requires.
@@ -93,6 +118,36 @@ function openWindow(): void {
       allowRunningInsecureContent: false,
       experimentalFeatures: false,
       webviewTag: false,
+    },
+  });
+
+  // The game's saves, notifications and lifecycle (#257): saves go under the
+  // app data folder Electron picks for each system, in saves/.
+  const lifecycle = wireLifecycle({
+    window,
+    app,
+    send: (event: DesktopEvent) => {
+      window.webContents.send(EVENT, event);
+    },
+    setTimer,
+    clearTimer,
+    log: (message) => {
+      console.error(message);
+    },
+  });
+  registerDesktopIpc(ipcMain, {
+    storage: createFileStorage(join(app.getPath('userData'), 'saves'), fs),
+    notifier: createNotifier({
+      now: () => Date.now(),
+      setTimer,
+      clearTimer,
+      show: (notification) => {
+        new Notification(notification).show();
+      },
+      supported: () => Notification.isSupported(),
+    }),
+    quitReady: () => {
+      lifecycle.quitReady();
     },
   });
   void window.loadURL(START_URL);
