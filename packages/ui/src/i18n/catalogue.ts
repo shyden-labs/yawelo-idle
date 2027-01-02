@@ -9,22 +9,51 @@
 import enStrings from './en.json' with { type: 'json' };
 import idStrings from './id.json' with { type: 'json' };
 
-/** The English strings, `en.json`: the source, and the list of keys. */
+/** The English strings the first paint shows, `en.json`: the source, and its keys. */
 export const en = enStrings;
 
-export type UiKey = keyof typeof en;
+/** The keys of the first paint's strings. */
+export type FirstPaintKey = keyof typeof en;
+
+/**
+ * The keys of the strings only the Settings dialog shows
+ * (`settings-en.json`, loaded with the dialog by ./settings-strings.ts: #144).
+ * A type-only import, so the first paint does not carry the strings.
+ */
+export type SettingsKey = keyof typeof import('./settings-en.json');
+
+export type UiKey = FirstPaintKey | SettingsKey;
 export type UiLocale = 'en' | 'id';
 
 /**
  * The Indonesian strings, `id.json`: one for every English key, as typed here
  * and as the catalogue test checks (extra keys too).
  */
-export const id: Record<UiKey, string> = idStrings;
+export const id: Record<FirstPaintKey, string> = idStrings;
 
-const catalogues: Readonly<Record<UiLocale, Record<UiKey, string>>> = {
-  en,
-  id,
+const catalogues: Record<UiLocale, Partial<Record<UiKey, string>>> = {
+  en: { ...en },
+  id: { ...id },
 };
+
+/**
+ * Adds the Settings dialog's strings to what `t` and `parts` read; run by
+ * ./settings-strings.ts when the dialog's code loads.
+ */
+export function addSettingsStrings(
+  strings: Readonly<Record<UiLocale, Record<SettingsKey, string>>>,
+): void {
+  Object.assign(catalogues.en, strings.en);
+  Object.assign(catalogues.id, strings.id);
+}
+
+/** The template for `key` in `locale`; a key whose strings have not loaded throws. */
+function template(locale: UiLocale, key: UiKey): string {
+  const found = catalogues[locale][key];
+  if (found === undefined)
+    throw new Error(`t: ${key} (${locale}) is not loaded yet`);
+  return found;
+}
 
 /** One piece of a template: plain text, or the name of a slot. */
 export type Part = { text: string } | { slot: string };
@@ -42,7 +71,7 @@ export function t(
   key: UiKey,
   values: Readonly<Record<string, string>> = {},
 ): string {
-  return catalogues[locale][key].replace(SLOT, (_, name: string) => {
+  return template(locale, key).replace(SLOT, (_, name: string) => {
     const value = values[name];
     if (value === undefined)
       throw new Error(`t: ${key} (${locale}) needs a value for {${name}}`);
@@ -52,15 +81,14 @@ export function t(
 
 /** The string for `key` in `locale`, split into text and slots. */
 export function parts(locale: UiLocale, key: UiKey): Part[] {
-  const template = catalogues[locale][key];
+  const text = template(locale, key);
   const result: Part[] = [];
   let at = 0;
-  for (const match of template.matchAll(SLOT)) {
-    if (match.index > at)
-      result.push({ text: template.slice(at, match.index) });
+  for (const match of text.matchAll(SLOT)) {
+    if (match.index > at) result.push({ text: text.slice(at, match.index) });
     result.push({ slot: match[1] ?? '' });
     at = match.index + match[0].length;
   }
-  if (at < template.length) result.push({ text: template.slice(at) });
+  if (at < text.length) result.push({ text: text.slice(at) });
   return result;
 }

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { licenceCheck } from '@yawelo-idle/content';
-import { en, type UiKey } from '../src/i18n/catalogue';
+import { en as firstPaintEn, type UiKey } from '../src/i18n/catalogue';
+import { settingsEn } from '../src/i18n/settings-strings';
 import { licences } from '../src/i18n/licences';
 
 /**
  * UI strings are licensed per string like content (#102 AC3; spec §5.3, D17):
  * each key records its source and licence, and the same guard judges them.
  */
+/** Every string: the first paint's and the Settings dialog's (#144). */
+const en: Record<UiKey, string> = { ...firstPaintEn, ...settingsEn };
 const keys = Object.keys(en) as UiKey[];
 const sorted = (list: readonly string[]): string[] => [...list].sort();
 

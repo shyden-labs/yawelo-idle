@@ -6,6 +6,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { formatPercent, NOTATIONS, type Notation } from './format-num';
   import { t, type UiLocale } from './i18n/catalogue';
+  import './i18n/settings-strings';
   import {
     DEFAULT_BREAK_REMINDER,
     DEFAULT_MOTION,
