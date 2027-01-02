@@ -22,17 +22,18 @@ describe('the files only Playwright runs leave coverage (#1452)', () => {
       'tests/engines',
       'tests/desktop',
     ].flatMap(sources),
-    // The desktop shell's main process and preload run only inside Electron,
-    // which only the desktop suite starts (#256).
-    'apps/desktop/src/main.ts',
+    // The desktop shell's preload runs only inside Electron, which only the
+    // desktop suite starts (#256). Its main process is unit tested.
     'apps/desktop/src/preload.cts',
     ...readdirSync('.').filter((file) =>
       /^playwright\..+\.config\.ts$/.test(file),
     ),
   ].sort();
-  // The unit suite imports these (desktop-targets, web-e2e-harness and
-  // cross-engine-harness tests), so they run and count.
+  // The unit suite imports these (desktop-targets, web-e2e-harness,
+  // cross-engine-harness and the desktop main-process tests), so they run and
+  // count.
   const RUN_BY_UNIT = [
+    'apps/desktop/src/main.ts',
     'playwright.engines.config.ts',
     'playwright.prod-site.config.ts',
     'playwright.web.config.ts',

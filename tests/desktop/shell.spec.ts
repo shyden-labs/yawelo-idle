@@ -58,9 +58,27 @@ test.afterAll(async () => {
 
 /** The game's window, once it shows the game's first screen. */
 async function game(): Promise<Page> {
-  await expect(gameWindow).toHaveURL(START_URL);
+  // The URL the page itself holds: Playwright's own record of the frame's URL
+  // is left empty by a navigation the shell refuses in will-navigate.
+  await expect
+    .poll(() => gameWindow.evaluate(() => location.href))
+    .toBe(START_URL);
   await expect(gameWindow.locator('fieldset legend').first()).toBeVisible();
   return gameWindow;
+}
+
+/**
+ * Waits for a message a test provoked on purpose (a refusal it asserts), then
+ * takes it out of the page's messages, so AC5 judges only unprovoked ones.
+ */
+async function provoked(pattern: RegExp): Promise<void> {
+  await expect
+    .poll(() => rendererMessages.some((message) => pattern.test(message)))
+    .toBe(true);
+  for (let index = rendererMessages.length - 1; index >= 0; index -= 1) {
+    if (pattern.test(rendererMessages[index] ?? ''))
+      rendererMessages.splice(index, 1);
+  }
 }
 
 test('the window opens the game at app://yawelo/play/game/ with context isolation and the sandbox on and Node off (AC1)', async () => {
@@ -129,17 +147,33 @@ test('the game is served with the shell’s Content Security Policy, which refus
     return response.headers.get('content-security-policy');
   }, START_URL);
   expect(policy).toBe(CONTENT_SECURITY_POLICY);
-  expect(
-    await page.evaluate(() => {
+  // Playwright's evaluate is the DevTools protocol's Runtime.evaluate, whose
+  // allowUnsafeEvalBlockedByCSP "bypasses CSP for this evaluation ...
+  // Defaults to true" (devtools-protocol js_protocol.json). So the page's own
+  // code tries eval: a button's click handler, pressed with a real click.
+  await page.evaluate(() => {
+    const probe = document.createElement('button');
+    probe.id = 'eval-probe';
+    probe.textContent = 'eval probe';
+    probe.addEventListener('click', () => {
       try {
         // The test is that the page cannot: the policy refuses eval.
         eval('1');
-        return 'ran';
+        probe.dataset['result'] = 'ran';
       } catch (error) {
-        return error instanceof EvalError ? 'EvalError' : String(error);
+        probe.dataset['result'] =
+          error instanceof EvalError ? 'EvalError' : String(error);
       }
-    }),
-  ).toBe('EvalError');
+    });
+    document.body.append(probe);
+  });
+  const probe = page.locator('#eval-probe');
+  await probe.click();
+  await expect(probe).toHaveAttribute('data-result', 'EvalError');
+  await provoked(/Refused to evaluate a string as JavaScript/);
+  await page.evaluate(() => {
+    document.querySelector('#eval-probe')?.remove();
+  });
 });
 
 test('the window keeps web security on: no insecure content, no experimental or Blink features, no webview (AC3)', async () => {
@@ -180,9 +214,15 @@ test('the game cannot navigate its window off app://yawelo (AC3)', async () => {
       seen.push(event.defaultPrevented);
     });
   });
+  // A link off the origin, followed with a real click, as a player would.
   await page.evaluate(() => {
-    window.location.href = 'https://example.com/';
+    const away = document.createElement('a');
+    away.id = 'away-link';
+    away.href = 'https://example.com/';
+    away.textContent = 'away';
+    document.body.append(away);
   });
+  await page.locator('#away-link').click();
   await expect
     .poll(() =>
       shell.evaluate(
@@ -190,7 +230,15 @@ test('the game cannot navigate its window off app://yawelo (AC3)', async () => {
       ),
     )
     .toEqual([true]);
-  await expect(page).toHaveURL(START_URL);
+  expect(
+    await shell.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]?.webContents.getURL(),
+    ),
+  ).toBe(START_URL);
+  await game();
+  await page.evaluate(() => {
+    document.querySelector('#away-link')?.remove();
+  });
 });
 
 test('the game cannot open a window (AC3)', async () => {
@@ -254,6 +302,8 @@ test('every request the game makes stays on app://yawelo, and it cannot fetch ov
       }
     }),
   ).toBe('refused');
+  await provoked(/Connecting to 'http:\/\/example\.com\/' violates/);
+  await provoked(/Fetch API cannot load http:\/\/example\.com\//);
 });
 
 test('the first screen asks what to learn (AC4)', async () => {
