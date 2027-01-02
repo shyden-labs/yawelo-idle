@@ -30,11 +30,16 @@ const mainMessages: string[] = [];
 const stderr: string[] = [];
 const requests: string[] = [];
 
-test.beforeAll(async () => {
+/** Starts the built shell, as a player does. */
+async function launchShell(): Promise<ElectronApplication> {
   // The CI runner's X server (xvfb) has no GPU, so Chromium's GPU process
   // fails to start and says so on stderr. There it is told there is none.
   const noGpu = process.env['CI'] ? ['--disable-gpu'] : [];
-  shell = await electron.launch({ args: [...noGpu, 'apps/desktop'] });
+  return electron.launch({ args: [...noGpu, 'apps/desktop'] });
+}
+
+test.beforeAll(async () => {
+  shell = await launchShell();
   shell.on('console', (message) => {
     if (message.type() === 'warning' || message.type() === 'error')
       mainMessages.push(`${message.type()}: ${message.text()}`);
@@ -60,19 +65,17 @@ test.afterAll(async () => {
 });
 
 /** The game's window, once it shows the game's first screen. */
-async function game(): Promise<Page> {
+async function game(window: Page = gameWindow): Promise<Page> {
   // The URL the page itself holds: Playwright's own record of the frame's URL
   // is left empty by a navigation the shell refuses in will-navigate.
-  await expect
-    .poll(() => gameWindow.evaluate(() => location.href))
-    .toBe(START_URL);
+  await expect.poll(() => window.evaluate(() => location.href)).toBe(START_URL);
   // Read from the page too: a locator waits for that refused navigation to
   // finish, which it never does (CI run 53257221129, the second call in the
   // navigation test). Visible here is what toBeVisible checks: rendered, not
   // hidden by CSS, and showing text.
   await expect
     .poll(() =>
-      gameWindow.evaluate(() => {
+      window.evaluate(() => {
         const legend = document.querySelector('fieldset legend');
         return (
           legend !== null &&
@@ -82,7 +85,7 @@ async function game(): Promise<Page> {
       }),
     )
     .toBe(true);
-  return gameWindow;
+  return window;
 }
 
 /**
@@ -231,8 +234,23 @@ test('the window keeps web security on: no insecure content, no experimental or 
 });
 
 test('the game cannot navigate its window off app://yawelo (AC3)', async () => {
-  const page = await game();
-  await shell.evaluate(({ BrowserWindow }) => {
+  // A shell of its own: after a refused navigation, Playwright counts the
+  // window as navigating for good, and every later locator in it waits for
+  // that (CI run 53257975664: AC4's toHaveText timed out in the shared window).
+  const own = await launchShell();
+  try {
+    await refusesNavigation(own, await game(await own.firstWindow()));
+  } finally {
+    await own.close();
+  }
+});
+
+/** A real click on a link off app://yawelo is refused, and the game stays. */
+async function refusesNavigation(
+  own: ElectronApplication,
+  page: Page,
+): Promise<void> {
+  await own.evaluate(({ BrowserWindow }) => {
     const [first] = BrowserWindow.getAllWindows();
     const seen: boolean[] = [];
     (globalThis as Record<string, unknown>)['navigationsRefused'] = seen;
@@ -255,21 +273,18 @@ test('the game cannot navigate its window off app://yawelo (AC3)', async () => {
   await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
   await expect
     .poll(() =>
-      shell.evaluate(
+      own.evaluate(
         () => (globalThis as Record<string, unknown>)['navigationsRefused'],
       ),
     )
     .toEqual([true]);
   expect(
-    await shell.evaluate(({ BrowserWindow }) =>
+    await own.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()[0]?.webContents.getURL(),
     ),
   ).toBe(START_URL);
-  await game();
-  await page.evaluate(() => {
-    document.querySelector('#away-link')?.remove();
-  });
-});
+  await game(page);
+}
 
 test('the game cannot open a window (AC3)', async () => {
   const page = await game();
